@@ -219,14 +219,18 @@ def generate_verified_cells(
     out_strokes: list[list[np.ndarray]] = [[] for _ in range(n)]
     cell_ok: list[bool] = [False] * n
     pending = list(range(n))
-    all_enc = [tokenizer.encode(normalize_cell_for_inkforge(c), max_len=model.cfg.max_text_len) for c in flat_cells]
+    is_v3 = type(model).__name__ == "InkForgeV3Model"
+    all_enc = [
+        tokenizer.encode(c if is_v3 else normalize_cell_for_inkforge(c), max_len=model.cfg.max_text_len)
+        for c in flat_cells
+    ]
 
     if cell_owner is not None and len(cell_owner) != n:
         raise ValueError("cell_owner must contain one equation index per cell")
     owner_counts = Counter(cell_owner) if cell_owner is not None else Counter()
     sampler_options = {"pen_temperature": 1.0}
     if "jump_temp_scale" in inspect.signature(model.generate_batch).parameters:
-        sampler_options = {"pen_temperature": 0.80, "jump_temp_scale": 0.55}
+        sampler_options = {"pen_temperature": 1.0, "jump_temp_scale": 0.55}
 
     for attempt in range(max_retries + 2):
         if attempt > max_retries:

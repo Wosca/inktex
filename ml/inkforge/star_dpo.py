@@ -105,7 +105,7 @@ def build_hard_prompt_pool(
             g1, g2 = rng.sample(rare_greeks, 2)
             cg1, cg2 = rng.sample(cap_greeks, 2)
             iv = rng.choice(idx_vars)
-            b = rng.randrange(14)
+            b = rng.randrange(18)
             if b == 0:
                 p = f"\\ln({v1} {op} {d1}) = {v2}"
             elif b == 1:
@@ -133,6 +133,14 @@ def build_hard_prompt_pool(
                 p = f"\\text{{if }} {v1} > {d1}"
             elif b == 12:
                 p = f"\\forall {v1} \\in \\mathbb{{R}}, \\exists {v2} \\in \\mathbb{{Z}}"
+            elif b == 13:
+                p = f"\\sqrt{{{v1}^2 {op} {d1}{v2}{v3}}}"
+            elif b == 14:
+                p = f"\\sqrt{{{v1}^2 + {v2}^2}} = {v3}"
+            elif b == 15:
+                p = f"\\sqrt{{{d1} + \\sqrt{{{v1}^2 {op} {v2}^2}}}}"
+            elif b == 16:
+                p = f"\\bar{{{c1}}} + \\overline{{{c1}{c2}}} = {d1}"
             else:
                 p = f"\\nabla \\times \\vec{{{c1}}} = -\\frac{{\\partial \\vec{{{c2}}}}}{{\\partial {v1}}}"
             if not tokenizer.has_unk(p) and len(tokenize_inkforge(p)) <= 42:
@@ -899,7 +907,7 @@ def run_star_dpo(args: argparse.Namespace) -> None:
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
-        # Group winners (`reason=="ok"`) & clean recognition-failure losers (`reason=="wrong_latex"`) by prompt
+        # Group winners (`reason=="ok"`) & losers (`wrong_latex` + runaway `hit_cap` capped cleanly) by prompt
         by_prompt: dict[int, tuple[list[dict[str, Any]], list[dict[str, Any]]]] = {}
         reason_counts: Counter[str] = Counter()
         for row, (ok, _pred, reason) in zip(rollout_rows, verdicts):
@@ -907,8 +915,9 @@ def run_star_dpo(args: argparse.Namespace) -> None:
             w_list, l_list = by_prompt.setdefault(row["prompt_idx"], ([], []))
             if ok:
                 w_list.append(row)
-            elif reason == "wrong_latex":
-                # Only definite recognition mismatches form DPO losers.
+            elif reason in ("wrong_latex", "hit_cap"):
+                # Include definite recognition mismatches AND runaway hit_cap traces (no fabricated EOS!)
+                # so Stage 2 explicitly penalizes stalled radical/overbar roofs against clean finished winners.
                 l_list.append(row)
 
         star_winners: list[dict[str, Any]] = []
@@ -924,9 +933,12 @@ def run_star_dpo(args: argparse.Namespace) -> None:
                     star_winners.append(item_w)
                     if ls:
                         l_cand = rng.choice(ls)
-                        item_l = raw_trace_to_inkforge_item(
-                            l_cand["raw_trace"], l_cand["token_ids"], l_cand["style_z"]
-                        )
+                        raw_l = l_cand["raw_trace"]
+                        # Trim runaway hit_cap loser length to at most winner_len + 96 steps for balanced DPO margins
+                        if raw_l is not None and not l_cand["finished"]:
+                            max_l_steps = min(len(raw_l["target_pen"]), len(item_w["target_pen"]) + 96)
+                            raw_l = {k: v[:max_l_steps] for k, v in raw_l.items()}
+                        item_l = raw_trace_to_inkforge_item(raw_l, l_cand["token_ids"], l_cand["style_z"])
                         if item_l is not None:
                             dpo_pairs.append((item_w, item_l))
 

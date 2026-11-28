@@ -492,7 +492,7 @@ class InkForgeV3Model(InkForgeModel):
         style_z: Tensor | None = None,
         *,
         temperature: float | Tensor = 0.40,
-        pen_temperature: float = 0.80,
+        pen_temperature: float = 1.0,
         jump_temp_scale: float = 0.55,
         cfg_scale: float = 1.0,
         max_steps: int = 512,

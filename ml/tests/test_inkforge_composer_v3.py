@@ -215,7 +215,7 @@ class _LegacyGenerator(_Generator):
         return self._generate(token_ids, style_z, max_steps, pen_temperature, None)
 
 
-@pytest.mark.parametrize("generator,options", [(_ModernGenerator, (0.80, 0.55)), (_LegacyGenerator, (1.0, None))])
+@pytest.mark.parametrize("generator,options", [(_ModernGenerator, (1.0, 0.55)), (_LegacyGenerator, (1.0, None))])
 def test_length_adaptive_step_cap_and_sampler_signature(tokenizer, generator, options):
     model = generator()
     labels = ["x" * 60, "x" * 8, "x"]
