@@ -503,12 +503,14 @@ class InkForgeV3Model(InkForgeModel):
         top_p: float = 1.0,
         pen_cfg_scale: float | None = None,
         cfg_ramp_steps: int = 0,
+        done_check_every: int = 16,
+        early_stop_frac: float = 0.0,
     ) -> list[list[np.ndarray]] | tuple[list[list[np.ndarray]], list[dict[str, Any]]]:
         """Generate strokes, optionally emitting the actual autoregressive actions for DPO."""
         if not 1 <= max_steps <= self.dec_rope.cos_cached.shape[0] or min_steps < 0:
             raise ValueError("Generation step limits must fit the decoder's RoPE cache")
-        if not 0 <= min_p <= 1 or not 0 < top_p <= 1 or cfg_ramp_steps < 0:
-            raise ValueError("Invalid mixture truncation or CFG ramp")
+        if not 0 <= min_p <= 1 or not 0 < top_p <= 1 or cfg_ramp_steps < 0 or done_check_every < 1 or not 0 <= early_stop_frac <= 1:
+            raise ValueError("Invalid mixture truncation, CFG ramp, done_check_every, or early_stop_frac")
         if not all(math.isfinite(t) and t > 0 for t in (pen_temperature, jump_temp_scale)):
             raise ValueError("Pen temperature and jump_temp_scale must be finite and positive")
         device = token_ids.device
@@ -523,7 +525,7 @@ class InkForgeV3Model(InkForgeModel):
         if not (temp.isfinite() & temp.ge(0)).all():
             raise ValueError("Coordinate temperatures must be finite and nonnegative")
         if pen_cfg_scale is None:
-            pen_cfg_scale = 1 + 0.5 * (cfg_scale - 1)
+            pen_cfg_scale = cfg_scale
         use_cfg = cfg_scale != 1 or pen_cfg_scale != 1
         if use_cfg:
             token_ids = torch.cat((token_ids, self._make_uncond_tokens(token_ids)), dim=0)
@@ -581,8 +583,12 @@ class InkForgeV3Model(InkForgeModel):
                 deltas[:, step] = delta
             steps = steps + ~done
             done = done | pen.eq(2)
-            if done.all():
-                break
+            if (step + 1) % done_check_every == 0 or step == max_steps - 1:
+                if early_stop_frac > 0.0 and batch >= 16:
+                    if int(done.sum().item()) >= math.ceil(early_stop_frac * batch):
+                        break
+                elif bool(done.all()):
+                    break
             lift = pen.eq(1)
             flags = torch.stack((pen.eq(0), lift, torch.zeros_like(lift)), dim=-1)
             features = torch.cat((delta, xy.clamp(-xy_limit, xy_limit), flags), dim=-1).unsqueeze(1)

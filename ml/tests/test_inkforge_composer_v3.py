@@ -318,3 +318,23 @@ def test_structural_roots_decompose_complex_nested_fractional_and_nth_roots(toke
     assert len(ink) >= 4
     split_counts = {len(draw_human_sqrt(0.0, 0.0, 4.0, 2.0, np.random.default_rng(s), allow_split=True)) for s in range(60)}
     assert split_counts == {1, 2}
+
+
+def test_weakness_targeted_families_and_cell_tier_classifier(tokenizer):
+    rng = random.Random(101)
+    prompts = [sample_programmatic_structured_prompt(rng) for _ in range(400)]
+    families = {p.meta["subkind"] for p in prompts}
+    assert {"script_stress", "accents_bars", "named_funcs", "col_vector", "long_poly_chain"} <= families
+    for p in prompts:
+        assert not tokenizer.has_unk(p.latex)
+        assert all(not tokenizer.has_unk(c) and not c.startswith(("^", "_")) for c in p.cells)
+
+    assert overnight.classify_cell_tier("14") == "tier1"
+    assert overnight.classify_cell_tier("=") == "tier1"
+    assert overnight.classify_cell_tier("x") == "tier1"
+    assert overnight.classify_cell_tier("A =") == "tier2"
+    assert overnight.classify_cell_tier("q") == "tier2"  # ambiguous single char stays tier2
+    assert overnight.classify_cell_tier(r"\sqrt{x^2+y^2}") == "tier2"
+    assert overnight.classify_cell_tier(r"\kappa x + \chi y") == "tier2_oracle"
+    assert overnight.classify_cell_tier(r"\log x + \bar{y}") == "tier2"
+    assert overnight.classify_cell_tier(r"f'(x) + y''") == "tier2"

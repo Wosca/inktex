@@ -521,8 +521,8 @@ def _decompose_big_frac_tree(
             return {"op": "cell", "i": idx}
         return None
 
-    # 1. Split long equations (`>= 18` tokens) at top-level `=` so neither side hits 512 steps!
-    if len(toks) >= 18 and "=" in s:
+    # 1. Split long equations (`>= 14` tokens) at top-level `=` so cells stay in the fast high-precision sweet spot!
+    if len(toks) >= 14 and "=" in s:
         eq_split = _find_top_level_split(s, ("=",))
         if eq_split is not None:
             checkpoint = len(cells)
@@ -738,8 +738,8 @@ def _decompose_big_frac_tree(
                     items.append(s_node)
                 return items[0] if len(items) == 1 else {"op": "hcat", "items": items}
 
-    # 3. Very long expression (`>= 20` tokens) -> split cleanly at top-level `+` / `-`!
-    if len(toks) >= 20:
+    # 3. Long expression (`>= 16` tokens) -> split cleanly at top-level `+` / `-`!
+    if len(toks) >= 16:
         pm_split = _find_top_level_split(s, ("+", "-"))
         if pm_split is not None:
             checkpoint = len(cells)
@@ -1031,7 +1031,7 @@ def parse_unimer_prompt(latex: str, tokenizer: InkForgeTokenizer) -> StructuredP
     toks = tokenize_inkforge(s)
     if not (4 <= len(toks) <= 120) or tokenizer.has_unk(s):
         return None
-    if len(toks) >= 18 or r"\binom" in s or (r"\frac" in s and len(toks) >= 16) or r"\sqrt" in s:
+    if len(toks) >= 14 or r"\binom" in s or (r"\frac" in s and len(toks) >= 12) or r"\sqrt" in s:
         cells: list[str] = []
         tree = _decompose_big_frac_tree(s, tokenizer, cells, depth=0, max_depth=4)
         if tree is not None and (len(cells) >= 2 or tree.get("op") != "cell"):
@@ -1248,7 +1248,8 @@ def _sample_derivation(rng: random.Random, variables: tuple[str, ...]) -> Struct
 
 def _sample_expression_tree(rng: random.Random, variables: tuple[str, ...]) -> StructuredPrompt:
     mode = rng.choice(("big_frac", "nested_frac", "continued_frac", "big_sqrt", "tall_delim",
-                       "binomial_expansion", "definite_integral", "bounded_sum", "bounded_product", "function_limit"))
+                       "binomial_expansion", "definite_integral", "bounded_sum", "bounded_product",
+                       "function_limit", "long_poly_chain"))
     v, w, g = variables
     a, b, c = rng.sample(range(2, 15), 3)
     name = rng.choice(("F", "G", "L", "R", "S", r"\Phi", r"\Psi"))
@@ -1299,11 +1300,26 @@ def _sample_expression_tree(rng: random.Random, variables: tuple[str, ...]) -> S
         upper = rng.choice(("n", "m", str(b)))
         expr = _math_join(rf"{name_op}_{{{index}={rng.randint(0, 3)}}}^{{{upper}}}",
                           _math_frac(_MathExpr(rf"{index}^2 + {a}{v}"), _MathExpr(rf"{index}^2 + {c}")))
+    elif mode == "long_poly_chain":
+        # Long 35-85 token multi-term equation decomposed into crisp hcat/frac/sqrt cells (targets MW/CROHME 51+ drop!)
+        p1 = _math_frac(_MathExpr(rf"{a}{v}^2 + {b}{w}"), _MathExpr(rf"{v} + {c}"))
+        p2 = _math_sqrt(_MathExpr(rf"{v}^2 + {b}{w}^2 + {c}"))
+        p3 = _math_frac(_MathExpr(rf"\sin({a}{g}) + \cos({b}{g})"), _MathExpr(rf"1 + {v}^2"))
+        op1, op2, op3 = rng.choice(("+", "-")), rng.choice(("+", "-")), rng.choice(("+", "-"))
+        expr = _math_join(
+            _MathExpr(rf"{name}({v},{w}) ="),
+            p1,
+            _MathExpr(op1),
+            p2,
+            _MathExpr(op2),
+            p3,
+            _MathExpr(rf"{op3} {c}{v} {w} + {a}"),
+        )
     else:
         upper = rng.choice(("0", str(a), r"\infty"))
         expr = _math_join(rf"\lim_{{{v}\rightarrow {upper}}}",
                           _math_frac(_MathExpr(rf"{v}^2 + {b}{v} + {a}"), _MathExpr(rf"{v}^2 + {c}")))
-    if mode != "binomial_expansion" and rng.random() < 0.78:
+    if mode not in ("binomial_expansion", "long_poly_chain") and rng.random() < 0.78:
         expr = _math_join(rng.choice((name, f"{name}({v})", w)) + " =", expr)
     cells: list[str] = []
     tree = expr.emit(cells)
@@ -1312,7 +1328,7 @@ def _sample_expression_tree(rng: random.Random, variables: tuple[str, ...]) -> S
 
 def _sample_matrix_prompt(rng: random.Random, variables: tuple[str, ...]) -> StructuredPrompt:
     mode = rng.choice(("matrix", "determinant", "matrix_vector", "matrix_product", "eigenvalues",
-                       "augmented", "block_matrix"))
+                       "augmented", "block_matrix", "col_vector"))
     env = rng.choice(("bmatrix", "pmatrix"))
     size = rng.choice((2, 3))
     a, b, c = rng.sample(("A", "B", "C", "D", "H", "M", "Q", "R", "S"), 3)
@@ -1375,6 +1391,20 @@ def _sample_matrix_prompt(rng: random.Random, variables: tuple[str, ...]) -> Str
     elif mode == "augmented":
         add(f"{a} =")
         items.append(matrix([row + [entry()] for row in grid], "bmatrix", divider=size))
+    elif mode == "col_vector":
+        # 2x1 and 3x1 column vectors contrasted with \binom and \frac
+        vec_env = rng.choice(("pmatrix", "bmatrix"))
+        vec_a = [[entry()] for _ in range(size)]
+        if rng.random() < 0.55:
+            lhs = rng.choice((rf"\vec{{{variables[0]}}} =", rf"{a} =", rf"\underline{{{variables[0]}}} ="))
+            add(lhs)
+            items.append(matrix(vec_a, vec_env))
+        else:
+            vec_b = [[entry()] for _ in range(size)]
+            op_v = rng.choice(("+", "-"))
+            items.append(matrix(vec_a, vec_env))
+            add(op_v)
+            items.append(matrix(vec_b, vec_env))
     else:
         m, n = rng.sample(("m", "n", "p", "q", str(size), str(size + 1)), 2)
         zero = _MathExpr(rng.choice(("0", rf"0_{{{m}\times {n}}}")))
@@ -1436,9 +1466,178 @@ def _sample_cases_prompt(rng: random.Random, variables: tuple[str, ...]) -> Stru
                             {"has_prefix": True, "row_pairs": pairs, "subkind": f"cases_{count}"})
 
 
+def _sample_script_stress(rng: random.Random, variables: tuple[str, ...]) -> StructuredPrompt:
+    """Target InkTeX v2 weaknesses: simultaneous sub+superscripts, nested scripts, and primes vs `^1`."""
+    v, w, g = variables
+    a, b, c = rng.sample(range(2, 12), 3)
+    i, j, k, n, m = rng.sample(("i", "j", "k", "n", "m", "p", "q"), 5)
+    cap = rng.choice(("A", "M", "T", "U", "X"))
+    fn1, fn2 = rng.sample(("f", "g", "h", "u", "y"), 2)
+    variant = rng.randrange(6)
+    cells: list[str] = []
+    if variant == 0:
+        # Simultaneous sub + superscripts
+        lhs = rf"{v}_{{{i},{j}}}^{{({k})}} + {w}_{{{n}+1}}^{{{a}{k}}}"
+        rhs = rf"= {cap}_{{{m},{n}}}^{{{k}+1}} + {g}_{{{i}}}^{{{b}}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 1:
+        # Nested subscripts & compound exponents
+        lhs = rf"{v}_{{{w}_1 + {w}_2}} + {cap}_{{{i}_{k}}}"
+        rhs = rf"= {a}^{{{v}_1 + {v}_2}} + e^{{-{v}_{i}^2}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 2:
+        # Prime-heavy calculus explicitly contrasted with `^1`
+        sub = rng.randrange(3)
+        if sub == 0:
+            lines = [
+                rf"{fn1}'({v}) + {a} {fn1}''({v}) = {fn2}'({v})",
+                rf"{v}_1' = {v}_1^1 + {b} {v}_2'",
+            ]
+        elif sub == 1:
+            lines = [
+                rf"{fn1}'' + {a} {fn1}' + {b} {fn1} = 0",
+                rf"({fn1} {fn2})' = {fn1}' {fn2} + {fn1} {fn2}'",
+            ]
+        else:
+            lines = [
+                rf"\frac{{d}}{{d{v}}} {fn1}'({v}) = {fn1}''({v})",
+                rf"{fn1}'({c}) = {a} {v}^1 + {b}",
+            ]
+        body = r" \\ ".join(lines)
+        return StructuredPrompt("multiline", rf"\begin{{aligned}}{body}\end{{aligned}}", lines,
+                                {"env": "aligned", "subkind": "script_stress"})
+    elif variant == 3:
+        # Superscripted sums & integrals
+        lhs = rf"(\sum_{{{i}=1}}^{{{n}}} {v}_{{{i}}})^2"
+        rhs = rf"= \sum_{{{i}=1}}^{{{n}}} {v}_{{{i}}}^2 + 2 \sum_{{{i}<{j}}} {v}_{{{i}}} {v}_{{{j}}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 4:
+        # Tensor / indexed matrix powers
+        lhs = rf"{cap}_{{{i},{j}}}^{{-1}} + ({cap}_{{{n}}})^{{T}}"
+        rhs = rf"= {cap}_{{{i},{j}}}^{{({k})}} + {g}_{{{i},{j}}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    else:
+        # Long multi-term simultaneous script chain
+        p1 = rf"{v}_{{{i},1}}^{{{a}}} + {v}_{{{i},2}}^{{{b}}}"
+        p2 = rf"+ {w}_{{{j},{k}}}^{{({n})}}"
+        p3 = rf"= {cap}_{{{n}+1}}^{{{m}}} - {v}_{{{i}}}'"
+        nodes = [_tree_cell(cells, p1), _tree_cell(cells, p2), _tree_cell(cells, p3)]
+        latex = f"{p1} {p2} {p3}"
+    return StructuredPrompt("tree", latex, cells, {"tree": {"op": "hcat", "items": nodes}, "subkind": "script_stress"})
+
+
+def _sample_accents_bars(rng: random.Random, variables: tuple[str, ...]) -> StructuredPrompt:
+    """Target InkTeX v2 weaknesses: accents, overbars, underlines, dots, hats, tildes, and boxed answers."""
+    v, w, g = variables
+    a, b, c = rng.sample(range(2, 11), 3)
+    c1, c2 = rng.sample(("A", "B", "C", "E", "F", "X", "Y"), 2)
+    variant = rng.randrange(6)
+    cells: list[str] = []
+    if variant == 0:
+        lhs = rf"\bar{{{v}}} + \bar{{{w}}} = \overline{{{v}+{w}}}"
+        rhs = rf", \overline{{{c1}{c2}}} = {a}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs}{rhs}"
+    elif variant == 1:
+        lhs = rf"\hat{{{v}}} \cdot \vec{{{w}}} + \widetilde{{{g}}}"
+        rhs = rf"= \widehat{{{c1}}} + \bar{{{c2}}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 2:
+        # Physics time-derivative dots + vectors
+        tex = rf"{a} \dot{{{v}}} + {b} \dot{{{w}}} + {c} {v} = \vec{{{c1}}}"
+        return StructuredPrompt("single", tex, [tex], {"subkind": "accents_bars"})
+    elif variant == 3:
+        # Underlines (high error in InkTeX v2 autopsy)
+        lhs = rf"\underline{{{v}}} + \underline{{{w}}}"
+        rhs = rf"= \underline{{{g}}}_{{{a}}} + \underline{{{c1}}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 4:
+        # Bayes complement with \bar + boxed final line
+        lines = [
+            rf"P({c1}|\bar{{{c2}}}) P(\bar{{{c2}}}) = P({c1} \cap \bar{{{c2}}})",
+            rf"\boxed{{\widehat{{{v}}} = \bar{{{w}}} + {a}}}",
+        ]
+        body = r" \\ ".join(lines)
+        return StructuredPrompt("multiline", rf"\begin{{aligned}}{body}\end{{aligned}}", lines,
+                                {"env": "aligned", "subkind": "accents_bars"})
+    else:
+        # Multi-token overline & tilde/hat combinations
+        lhs = rf"\overline{{{v}_1 + {v}_2}} = \overline{{{v}_1}} + \overline{{{v}_2}}"
+        rhs = rf"+ \widetilde{{{w}}} + \hat{{{g}}}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    return StructuredPrompt("tree", latex, cells, {"tree": {"op": "hcat", "items": nodes}, "subkind": "accents_bars"})
+
+
+def _sample_named_funcs(rng: random.Random, variables: tuple[str, ...]) -> StructuredPrompt:
+    """Target paren-free named functions (`\\log x`, `\\cos t`), rare Greek, and height-anchored case pairs."""
+    v, w, _ = variables
+    a, b, c = rng.sample(range(2, 12), 3)
+    rare_g = rng.sample((r"\kappa", r"\chi", r"\nu", r"\gamma", r"\omega", r"\rho", r"\xi", r"\zeta", r"\eta", r"\varphi", r"\vartheta"), 4)
+    case_pairs = (("X", "x"), ("P", "p"), ("C", "c"), ("K", "k"), ("V", "v"), ("S", "s"), ("W", "w"), ("Z", "z"))
+    variant = rng.randrange(6)
+    cells: list[str] = []
+    if variant == 0:
+        # Paren-free \log and \ln (35-39% error in CROHME autopsy!)
+        lhs = rf"\log {v} + \log_{{{a}}} {w}"
+        rhs = rf"= \ln(1 + {v}) + \log {b}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 1:
+        # Paren-free trig & exp
+        lhs = rf"\sin^2 {rare_g[0]} + \cos {v} + \tan {rare_g[1]}"
+        rhs = rf"= \exp(-{a}{w}) + {c}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 2:
+        # \det, \max, \min, \lim
+        c1, c2 = rng.sample(("A", "B", "C", "M"), 2)
+        sub = rng.randrange(2)
+        if sub == 0:
+            tex = rf"\det {c1} + \max({v},{w}) = \min({a},{b}) + \det {c2}"
+        else:
+            tex = rf"\lim_{{{v} \rightarrow 0}} \frac{{\sin {v}}}{{{v}}} + \log {a} = {b}"
+        return StructuredPrompt("single", tex, [tex], {"subkind": "named_funcs"})
+    elif variant == 3:
+        # High-error rare Greek cluster (\kappa, \vartheta, \chi, \nu, \Psi, \gamma, \omega, \rho)
+        g0, g1, g2, g3 = rare_g
+        cap_g = rng.choice((r"\Psi", r"\Phi", r"\Omega", r"\Lambda", r"\Gamma"))
+        lhs = rf"{cap_g}({v}) = {g0} {v} + {g1} {w}"
+        rhs = rf"+ {g2} {g3} + {a}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    elif variant == 4:
+        # Explicit height-anchored case pairs (`X = x + 1`, `P(p)`, `C + c_0`, `K_n = k`, `V = v_0`)
+        (u1, l1), (u2, l2) = rng.sample(case_pairs, 2)
+        lines = [
+            rf"{u1} = {l1} + {a}, {u2}({l2}) = {l2}^2 + {b}",
+            rf"{u1}_{{{c}}} + {l1}_0 = {u2} - {l2}",
+        ]
+        body = r" \\ ".join(lines)
+        return StructuredPrompt("multiline", rf"\begin{{aligned}}{body}\end{{aligned}}", lines,
+                                {"env": "aligned", "subkind": "named_funcs"})
+    else:
+        # Mixed paren-free \log / trig + rare Greek + height anchor
+        u1, l1 = rng.choice(case_pairs)
+        lhs = rf"{u1} = \log {l1} + \cos {rare_g[0]}"
+        rhs = rf"+ {rare_g[1]} \sin {rare_g[2]}"
+        nodes = [_tree_cell(cells, lhs), _tree_cell(cells, rhs)]
+        latex = f"{lhs} {rhs}"
+    return StructuredPrompt("tree", latex, cells, {"tree": {"op": "hcat", "items": nodes}, "subkind": "named_funcs"})
+
+
 def _sample_variables(rng: random.Random) -> tuple[str, str, str]:
     v, w = rng.sample(("x", "y", "t", "u", "z", "r", "s", "p", "q"), 2)
-    g = rng.choice((r"\alpha", r"\beta", r"\gamma", r"\theta", r"\lambda", r"\mu", r"\phi", r"\omega"))
+    g = rng.choice((
+        r"\alpha", r"\beta", r"\gamma", r"\theta", r"\lambda", r"\mu", r"\phi", r"\omega",
+        r"\kappa", r"\chi", r"\nu", r"\rho", r"\xi", r"\zeta", r"\eta", r"\varphi", r"\vartheta",
+    ))
     return v, w, g
 
 
@@ -1453,8 +1652,16 @@ def sample_big_fraction_or_multistep_prompt(rng: random.Random) -> StructuredPro
 def sample_programmatic_structured_prompt(rng: random.Random) -> StructuredPrompt:
     """Compose a fresh STEM expression from randomized symbols, operators, and layouts."""
     sampler = rng.choices(
-        (_sample_derivation, _sample_expression_tree, _sample_matrix_prompt, _sample_cases_prompt),
-        weights=(33, 23, 27, 17),
+        (
+            _sample_derivation,
+            _sample_expression_tree,
+            _sample_matrix_prompt,
+            _sample_cases_prompt,
+            _sample_script_stress,
+            _sample_accents_bars,
+            _sample_named_funcs,
+        ),
+        weights=(22, 18, 20, 12, 10, 9, 9),
     )[0]
     return sampler(rng, _sample_variables(rng))
 
@@ -1579,7 +1786,8 @@ def _assemble_ink_node(
                 col_w[c] = max(col_w[c], box[2] - box[0])
                 row_h[r] = max(row_h[r], box[3] - box[1])
         col_gap = float(rng.uniform(0.55, 0.95))
-        row_gap = float(rng.uniform(0.48, 0.82))
+        tall_rows = max(row_h) > 2.2
+        row_gap = float(rng.uniform(0.75, 1.15) if tall_rows else rng.uniform(0.48, 0.82))
         col_xs, xc = [], 0.0
         for cw in col_w:
             col_xs.append(xc)

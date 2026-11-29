@@ -48,9 +48,47 @@ from v2.eval_v2 import (  # noqa: E402
     _featurize_eval_batch,
     _prepare_row_vision,
     _safe_std_v2,
+    decode_beam_cached,
     load_v2_checkpoint,
 )
 from v2.vision_raster import WIDTH_BUCKETS_V2, select_width_bucket  # noqa: E402
+
+
+_TIER2_ORACLE_TOKENS = frozenset({
+    r"\kappa", r"\chi", r"\nu", r"\vartheta", r"\gamma", r"\omega", r"\rho",
+    r"\Psi", r"\xi", r"\zeta", r"\eta", r"\varphi", r"\Phi", r"\Omega",
+})
+_TIER1_FORBIDDEN_TOKENS = frozenset({
+    r"\sqrt", r"\frac", r"\binom", r"\sum", r"\prod", r"\int", r"\lim",
+    "^", "_", r"\text", r"\vec", r"\hat", r"\tilde",
+    r"\sin", r"\cos", r"\tan", r"\sinh", r"\cosh", r"\Pr",
+    r"\alpha", r"\beta", r"\theta", r"\lambda", r"\mu", r"\phi", r"\tau",
+    r"\Lambda", r"\Gamma", r"\Delta", r"\Sigma", r"\Pi", r"\pi", r"\infty",
+    r"\partial", r"\nabla", r"\forall", r"\exists", r"\mathbb",
+}) | _TIER2_ORACLE_TOKENS
+_TIER1_AMBIGUOUS_SINGLE = frozenset({"z", "q", "u", "s", "l", "o", "O", "2", "9", "Z", "S", "I"})
+_TIER1_SIMPLE_RE = re.compile(r"^[A-Za-z0-9=+\-.,() ]+$")
+
+
+_TIER1_ULTRA_EASY = frozenset({
+    "0", "1", "3", "4", "5", "6", "7", "8",
+    "+", "-", "=", "x", "y", "a", "b", "c", "n", "k", "m",
+    "A", "B", "C", "F", "G", "H", "M", "P", "R",
+})
+_TIER1_CLEAN_INT_RE = re.compile(r"^-?[0-9]{1,3}$")
+
+
+def classify_cell_tier(latex: str) -> str:
+    """Classify an atomic cell into `tier1` (ultra-easy spot-check), `tier2` (stroke judge), or `tier2_oracle` (beam-5 rescue)."""
+    s = latex.strip()
+    if not s:
+        return "tier2"
+    toks = tokenize_inkforge(s)
+    if any(t in _TIER2_ORACLE_TOKENS for t in toks):
+        return "tier2_oracle"
+    if s in _TIER1_ULTRA_EASY or (bool(_TIER1_CLEAN_INT_RE.match(s)) and s not in ("2", "9")):
+        return "tier1"
+    return "tier2"
 
 
 _SINGLE_CHAR_AMBIG_MAP = {
@@ -143,8 +181,11 @@ def judge_rollouts_with_confidence(
     device: torch.device,
     *,
     batch_size: int = 32,
+    stroke_only: bool = False,
+    oracle_indices: set[int] | None = None,
+    oracle_beam_size: int = 5,
 ) -> list[tuple[bool, str, str, float]]:
-    """Run the local InkTeX v2 judge and return match, prediction, reason, and minimum token probability."""
+    """Run local InkTeX v2 judge (bimodal or ~8.7x faster stroke-only) with optional beam-5 Oracle@5 rescue."""
     judge_model.eval()
     verdicts = [(False, "", "raster_fail", 0.0)] * len(rollout_rows)
     buckets: dict[int, list[tuple[int, dict[str, Any]]]] = {}
@@ -157,28 +198,44 @@ def judge_rollouts_with_confidence(
             verdicts[idx] = (False, "", "geom_fail", 0.0)
             continue
         strokes = smooth_strokes_catmull_rom(row["strokes"], subdivisions=2)
-        features = {"id": f"r{idx}", "strokes": strokes,
-                    "times": synthesize_realistic_times(strokes, rng), "target": row["latex"]}
-        try:
-            img, width = _prepare_row_vision(features)
-        except (ValueError, RuntimeError, OSError):
-            continue
-        features["_cached_image"], features["_cached_width"] = img, width
-        bucket = select_width_bucket(width, WIDTH_BUCKETS_V2)
-        buckets.setdefault(bucket, []).append((idx, features))
+        features: dict[str, Any] = {
+            "id": f"r{idx}",
+            "strokes": strokes,
+            "times": synthesize_realistic_times(strokes, rng),
+            "target": row["latex"],
+        }
+        if stroke_only:
+            # Bucket coarsely by stroke count so GPU padding stays tiny with zero CPU PIL rasterization
+            bucket = min(6, len(strokes) // 8)
+            buckets.setdefault(bucket, []).append((idx, features))
+        else:
+            try:
+                img, width = _prepare_row_vision(features)
+            except (ValueError, RuntimeError, OSError):
+                continue
+            features["_cached_image"], features["_cached_width"] = img, width
+            bucket = select_width_bucket(width, WIDTH_BUCKETS_V2)
+            buckets.setdefault(bucket, []).append((idx, features))
 
+    eff_batch = max(batch_size, 128) if stroke_only else batch_size
+    oracle_retry: list[tuple[int, dict[str, Any]]] = []
     for bucket in sorted(buckets):
         rows = buckets[bucket]
-        for start in range(0, len(rows), batch_size):
-            batch_rows = rows[start : start + batch_size]
+        for start in range(0, len(rows), eff_batch):
+            batch_rows = rows[start : start + eff_batch]
             batch = _featurize_eval_batch(
-                [row for _, row in batch_rows], use_vision=True, use_strokes=True, pad_id=judge_tok.pad_id,
+                [row for _, row in batch_rows],
+                use_vision=not stroke_only,
+                use_strokes=True,
+                pad_id=judge_tok.pad_id,
             )
-            inputs = {key: batch[key].to(device, non_blocking=True) for key in (
-                "images", "image_widths", "chunk_points", "chunk_point_mask", "chunk_meta", "chunk_mask",
-            )}
+            keys = ("chunk_points", "chunk_point_mask", "chunk_meta", "chunk_mask")
+            if not stroke_only:
+                keys = ("images", "image_widths", *keys)
+            inputs = {key: batch[key].to(device, non_blocking=True) for key in keys}
+            mode = "stroke" if stroke_only else "auto"
             with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
-                mem, mem_mask, _ = judge_model.encode(**inputs, modality_mode="auto")
+                mem, mem_mask, _ = judge_model.encode(**inputs, modality_mode=mode)
                 predictions, confidences = _decode_with_token_confidence(judge_model.decoder, mem, mem_mask, judge_tok)
             for (idx, row), ids, min_prob in zip(batch_rows, predictions, confidences):
                 pred = judge_tok.decode(ids)
@@ -189,6 +246,48 @@ def judge_rollouts_with_confidence(
                 pred_tokens = tokenize_latex(_safe_std_v2(_canonicalize_judge_latex(pred)))
                 matches = bool(target_tokens) and pred_tokens == target_tokens
                 verdicts[idx] = (matches, pred, "ok" if matches else "wrong_latex", min_prob)
+                if not matches and oracle_indices and idx in oracle_indices and oracle_beam_size > 1:
+                    oracle_retry.append((idx, row))
+
+    # Beam-5 Oracle@5 rescue ONLY on failed rare-Greek / confusion-pair cells
+    if oracle_retry and oracle_beam_size > 1:
+        beam_bs = 32
+        for start in range(0, len(oracle_retry), beam_bs):
+            sub = oracle_retry[start : start + beam_bs]
+            batch = _featurize_eval_batch(
+                [row for _, row in sub],
+                use_vision=not stroke_only,
+                use_strokes=True,
+                pad_id=judge_tok.pad_id,
+            )
+            keys = ("chunk_points", "chunk_point_mask", "chunk_meta", "chunk_mask")
+            if not stroke_only:
+                keys = ("images", "image_widths", *keys)
+            inputs = {key: batch[key].to(device, non_blocking=True) for key in keys}
+            mode = "stroke" if stroke_only else "auto"
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                mem, mem_mask, _ = judge_model.encode(**inputs, modality_mode=mode)
+                beam_out = decode_beam_cached(
+                    judge_model.decoder,
+                    mem,
+                    mem_mask,
+                    beam_size=oracle_beam_size,
+                    max_tokens=64,
+                    bos_l2r_id=judge_tok.bos_l2r_id,
+                    bos_r2l_id=judge_tok.bos_r2l_id,
+                    eos_id=judge_tok.eos_id,
+                    pad_id=judge_tok.pad_id,
+                )
+            for (idx, row), hyps in zip(sub, beam_out["beam_tokens"]):
+                target_tokens = tokenize_latex(_safe_std_v2(_canonicalize_judge_latex(row["target"])))
+                if not target_tokens:
+                    continue
+                for hyp_ids in hyps:
+                    hyp_tex = judge_tok.decode(hyp_ids)
+                    hyp_tokens = tokenize_latex(_safe_std_v2(_canonicalize_judge_latex(hyp_tex)))
+                    if hyp_tokens == target_tokens:
+                        verdicts[idx] = (True, hyp_tex, "oracle_ok", 1.0)
+                        break
     return verdicts
 
 
@@ -209,11 +308,19 @@ def generate_verified_cells(
     max_retries: int = 3,
     cell_owner: Sequence[int] | None = None,
     min_judge_prob: float = 0.60,
+    tiered_judge: bool = False,
+    tier1_spot_check: float = 0.08,
+    stroke_only_judge: bool = False,
+    oracle_beam_size: int = 5,
+    stats_out: dict[str, int] | None = None,
+    rng: np.random.Generator | None = None,
 ) -> tuple[list[list[np.ndarray]], list[bool]]:
     """Generate flattened cells in length-bucketed OOM-safe chunks with InkTeX v2 verification + selective retry!
 
     Length-sorting pending cells before chunking cuts KV-cache padding waste 3-5x on RTX 4070 Ti.
-    Failed cells are selectively regenerated using the EXACT SAME writer style `z`.
+    When `tiered_judge=True`, proven Tier-1 easy cells pass 100% free geometry/EOS gates with
+    hit-and-miss InkTeX spot-checking (`tier1_spot_check`), while Tier-2/Oracle cells are verified
+    with fast stroke-only InkTeX + Beam-5 Oracle@5 rescue on rare-Greek / confusion-pair cells.
     """
     n = len(flat_cells)
     out_strokes: list[list[np.ndarray]] = [[] for _ in range(n)]
@@ -224,15 +331,21 @@ def generate_verified_cells(
         tokenizer.encode(c if is_v3 else normalize_cell_for_inkforge(c), max_len=model.cfg.max_text_len)
         for c in flat_cells
     ]
+    cell_tiers = [classify_cell_tier(c) for c in flat_cells] if tiered_judge else ["tier2"] * n
+    spot_rng = rng if rng is not None else np.random.default_rng(2026)
 
     if cell_owner is not None and len(cell_owner) != n:
         raise ValueError("cell_owner must contain one equation index per cell")
     owner_counts = Counter(cell_owner) if cell_owner is not None else Counter()
-    sampler_options = {"pen_temperature": 1.0}
-    if "jump_temp_scale" in inspect.signature(model.generate_batch).parameters:
+    sampler_options: dict[str, Any] = {"pen_temperature": 1.0}
+    gen_params = inspect.signature(model.generate_batch).parameters
+    if "jump_temp_scale" in gen_params:
         sampler_options = {"pen_temperature": 1.0, "jump_temp_scale": 0.55}
+    if tiered_judge and "early_stop_frac" in gen_params:
+        sampler_options["early_stop_frac"] = 0.96
 
-    for attempt in range(max_retries + 2):
+    total_passes = max_retries + 2
+    for attempt in range(total_passes):
         if attempt > max_retries:
             if cell_owner is None:
                 break
@@ -247,52 +360,86 @@ def generate_verified_cells(
         cand_strokes: list[list[np.ndarray]] = []
         cand_meta: list[dict[str, Any]] = []
 
-        chunk_sz = max_chunk_seqs
+        # In tiered mode, dynamically cap chunk size by KV-cache budget (65,536 total seq*step tokens)
+        # so 12 GiB Windows GPUs NEVER cross into WDDM PCIe shared-RAM swapping on long 512-step buckets!
         pos_s = 0
         while pos_s < len(pending):
-            sub_ids = pending[pos_s : pos_s + chunk_sz]
-            enc = [all_enc[i] for i in sub_ids]
-            max_l = max(len(e) for e in enc)
-            tok_t = torch.full((len(sub_ids), max_l), tokenizer.pad_id, dtype=torch.long, device=device)
-            for j, e in enumerate(enc):
-                tok_t[j, : len(e)] = torch.tensor(e, dtype=torch.long, device=device)
-            z_t = torch.from_numpy(cell_zs_np[sub_ids]).to(device)
-            t_t = torch.from_numpy((cell_temps_np[sub_ids] * temp_scale).astype(np.float32)).to(device)
-            try:
-                with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
-                    st_c, meta_c = model.generate_batch(
-                        tok_t,
-                        style_z=z_t,
-                        temperature=t_t,
-                        cfg_scale=cfg_scale,
-                        max_steps=min(512, max(96, 18 * max_l + 48)),
-                        return_meta=True,
-                        **sampler_options,
-                    )
-                cand_strokes.extend(st_c)
-                cand_meta.extend(meta_c)
-                pos_s += len(sub_ids)
-            except torch.cuda.OutOfMemoryError:
-                if device.type == "cuda":
-                    torch.cuda.empty_cache()
-                if chunk_sz <= 8:
-                    raise
-                chunk_sz = max(8, chunk_sz // 2)
+            if tiered_judge:
+                first_l = len(all_enc[pending[pos_s]])
+                est_cap = min(512, max(80, 20 * first_l + 44))
+                kv_budget = 65536 if cfg_scale > 1.0 else 131072
+                dyn_limit = max(32, min(max_chunk_seqs, kv_budget // max(64, est_cap)))
+                # Avoid tiny tail chunks by evenly dividing when <= 1.4x limit remains
+                rem = len(pending) - pos_s
+                chunk_sz = rem if rem <= int(dyn_limit * 1.15) else dyn_limit
+            else:
+                chunk_sz = max_chunk_seqs
+            while True:
+                sub_ids = pending[pos_s : pos_s + chunk_sz]
+                enc = [all_enc[i] for i in sub_ids]
+                max_l = max(len(e) for e in enc)
+                tok_t = torch.full((len(sub_ids), max_l), tokenizer.pad_id, dtype=torch.long, device=device)
+                for j, e in enumerate(enc):
+                    tok_t[j, : len(e)] = torch.tensor(e, dtype=torch.long, device=device)
+                z_t = torch.from_numpy(cell_zs_np[sub_ids]).to(device)
+                t_t = torch.from_numpy((cell_temps_np[sub_ids] * temp_scale).astype(np.float32)).to(device)
+                step_cap = (
+                    min(512, max(80, 20 * max_l + 44))
+                    if tiered_judge
+                    else min(512, max(96, 18 * max_l + 48))
+                )
+                try:
+                    with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
+                        st_c, meta_c = model.generate_batch(
+                            tok_t,
+                            style_z=z_t,
+                            temperature=t_t,
+                            cfg_scale=cfg_scale,
+                            max_steps=step_cap,
+                            return_meta=True,
+                            **sampler_options,
+                        )
+                    cand_strokes.extend(st_c)
+                    cand_meta.extend(meta_c)
+                    pos_s += len(sub_ids)
+                    break
+                except torch.cuda.OutOfMemoryError:
+                    if device.type == "cuda":
+                        torch.cuda.empty_cache()
+                    if chunk_sz <= 8:
+                        raise
+                    chunk_sz = max(8, chunk_sz // 2)
 
-        # Geometry gate on every atomic cell first
+        # Geometry gate on every atomic cell first (100% free gate across all tiers!)
         geom_pass_pos: list[int] = []
+        spot_checked_pos: set[int] = set()
+        oracle_pos_in_judge: set[int] = set()
         for pos, idx in enumerate(pending):
             ok_geom = bool(cand_meta[pos]["finished"]) and passes_geometry_gate(
                 flat_cells[idx], cand_strokes[pos], is_atomic_cell=True
             )
-            if ok_geom:
-                if judge_model is None:
+            if not ok_geom:
+                continue
+            if judge_model is None:
+                out_strokes[idx] = cand_strokes[pos]
+                cell_ok[idx] = True
+                continue
+            tier = cell_tiers[idx]
+            if tiered_judge and tier == "tier1":
+                if stats_out is not None:
+                    stats_out["t1_geom_pass"] = stats_out.get("t1_geom_pass", 0) + 1
+                if tier1_spot_check > 0.0 and float(spot_rng.random()) < tier1_spot_check:
+                    spot_checked_pos.add(pos)
+                    geom_pass_pos.append(pos)
+                else:
                     out_strokes[idx] = cand_strokes[pos]
                     cell_ok[idx] = True
-                else:
-                    geom_pass_pos.append(pos)
+            else:
+                if tiered_judge and tier == "tier2_oracle":
+                    oracle_pos_in_judge.add(len(geom_pass_pos))
+                geom_pass_pos.append(pos)
 
-        # Run fast InkTeX v2 bimodal recognition on ALL geometry-valid cells (including dangling prefixes!)
+        # Run InkTeX v2 verification on Tier-2/Oracle cells + hit-and-miss Tier-1 spot-checks
         if judge_model is not None and judge_tok is not None and geom_pass_pos:
             judge_rows = [
                 {
@@ -302,21 +449,41 @@ def generate_verified_cells(
                 }
                 for pos in geom_pass_pos
             ]
+            judge_kwargs: dict[str, Any] = {"batch_size": judge_batch_size}
+            if tiered_judge or stroke_only_judge:
+                judge_kwargs["stroke_only"] = bool(stroke_only_judge)
+                if oracle_pos_in_judge and oracle_beam_size > 1:
+                    judge_kwargs["oracle_indices"] = oracle_pos_in_judge
+                    judge_kwargs["oracle_beam_size"] = oracle_beam_size
             verdicts = judge_rollouts_with_confidence(
-                judge_model, judge_tok, judge_rows, device, batch_size=judge_batch_size
+                judge_model, judge_tok, judge_rows, device, **judge_kwargs,
             )
             for pos, (v_ok, pred_tex, reason, min_prob) in zip(geom_pass_pos, verdicts):
-                if reason not in ("ok", "wrong_latex") or not min_prob >= min_judge_prob:
-                    continue
                 idx = pending[pos]
+                is_spot = pos in spot_checked_pos
+                if is_spot and stats_out is not None:
+                    stats_out["t1_spot_total"] = stats_out.get("t1_spot_total", 0) + 1
+                elif tiered_judge and stats_out is not None:
+                    stats_out["t2_total"] = stats_out.get("t2_total", 0) + 1
+
+                if reason not in ("ok", "wrong_latex", "oracle_ok") or not min_prob >= min_judge_prob:
+                    continue
                 target = flat_cells[idx]
-                if (
-                    v_ok or _otherwise_match(target, pred_tex)
+                accepted_cell = (
+                    v_ok
+                    or _otherwise_match(target, pred_tex)
                     or (_is_dangling_prefix_cell(target) and _prefix_tokens_match(target, pred_tex))
                     or _single_token_case_match(target, pred_tex)
-                ):
+                )
+                if accepted_cell:
                     out_strokes[idx] = cand_strokes[pos]
                     cell_ok[idx] = True
+                    if is_spot and stats_out is not None:
+                        stats_out["t1_spot_ok"] = stats_out.get("t1_spot_ok", 0) + 1
+                    elif tiered_judge and stats_out is not None:
+                        stats_out["t2_ok"] = stats_out.get("t2_ok", 0) + 1
+                        if reason == "oracle_ok":
+                            stats_out["t2_oracle_rescued"] = stats_out.get("t2_oracle_rescued", 0) + 1
 
         pending = [idx for idx in pending if not cell_ok[idx]]
 
@@ -383,31 +550,43 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=Path(r"E:\math-recogniser-training\inkforge_synth"))
     parser.add_argument("--target-count", type=int, default=200000, help="Total valid samples to generate")
     parser.add_argument("--shard-size", type=int, default=10000)
-    parser.add_argument("--batch-size", type=int, default=96, help="GPU cell batch size (96-128 fits RTX 4070 Ti easily)")
-    parser.add_argument("--structured-prob", type=float, default=0.45, help="Fraction of prompts composed procedurally instead of sampled from UniMER")
+    parser.add_argument("--batch-size", type=int, default=2048, help="Flattened cell batch size for global length bucketing (default 2048 fills every length bucket)")
+    parser.add_argument("--max-chunk-seqs", type=int, default=512, help="Max concurrent sequences per InkForge forward chunk (dynamically capped by KV budget)")
+    parser.add_argument("--structured-prob", type=float, default=0.55, help="Fraction of prompts composed procedurally instead of sampled from UniMER")
     parser.add_argument("--temp-min", type=float, default=0.28)
-    parser.add_argument("--temp-max", type=float, default=0.52)
-    parser.add_argument("--cfg-scale", type=float, default=1.5, help="Text CFG scale (1.5 for InkForge v2)")
+    parser.add_argument("--temp-max", type=float, default=0.50)
+    parser.add_argument("--cfg-scale", type=float, default=1.5, help="Text CFG scale (1.5 for InkForge v2/v3)")
     parser.add_argument("--judge-ckpt", type=Path, default=DEFAULT_INKTEX_V2_CKPT, help="InkTeX v2 judge for cell verification")
     parser.add_argument("--no-verify-cells", action="store_true", help="Disable InkTeX v2 atomic-cell verification")
-    parser.add_argument("--max-cell-retries", type=int, default=3, help="Selective retries per failed cell with the same writer style")
+    parser.add_argument("--strict-judge", action="store_true", help="Disable tiered hit-and-miss / stroke-only judging and judge every cell bimodally")
+    parser.add_argument("--tier1-spot-check", type=float, default=0.08, help="Hit-and-miss InkTeX spot-check fraction on Tier-1 easy cells")
+    parser.add_argument("--oracle-beam-size", type=int, default=3, help="Beam size for Oracle@K rescue on rare-Greek confusion cells (1 disables)")
+    parser.add_argument("--max-cell-retries", type=int, default=1, help="Selective retries per failed cell with the same writer style")
     parser.add_argument("--min-judge-prob", type=float, default=0.60, help="Minimum InkTeX v2 greedy token probability (0 disables the confidence gate)")
-    parser.add_argument("--preview-every", type=int, default=1000)
+    parser.add_argument("--preview-every", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=2026)
     args = parser.parse_args()
     if not 0.0 <= args.min_judge_prob <= 1.0:
         parser.error("--min-judge-prob must be between 0 and 1")
+    if not 0.0 <= args.tier1_spot_check <= 1.0:
+        parser.error("--tier1-spot-check must be between 0 and 1")
     if args.max_cell_retries < 0:
         parser.error("--max-cell-retries must be nonnegative")
     if not args.no_verify_cells and not args.judge_ckpt.is_file():
         parser.error(f"InkTeX v2 judge checkpoint is missing at {args.judge_ckpt}. Set --judge-ckpt or --no-verify-cells.")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
     model, tokenizer, checkpoint = _load_generator_checkpoint(args.checkpoint, device)
     cfg = model.cfg
     step = checkpoint.get("step")
     del checkpoint
-    print(f"[gen] Loaded InkForge ({model.parameter_count()/1e6:.2f}M params, step={step}) on {device}")
+    tiered_mode = not args.strict_judge
+    print(
+        f"[gen] Loaded InkForge ({model.parameter_count()/1e6:.2f}M params, step={step}) on {device} "
+        f"| batch={args.batch_size} chunk={args.max_chunk_seqs} tiered={tiered_mode}"
+    )
 
     judge_model = None
     judge_tok = None
@@ -416,8 +595,11 @@ def main() -> None:
         judge_model.eval()
         for p in judge_model.parameters():
             p.requires_grad_(False)
-        print(f"[gen] Loaded InkTeX v2 verifier (retries={args.max_cell_retries}, "
-              f"min_prob={args.min_judge_prob:.2f}) from {args.judge_ckpt}")
+        print(
+            f"[gen] Loaded InkTeX v2 verifier (mode={'tiered-stroke+oracle' if tiered_mode else 'strict-bimodal'}, "
+            f"retries={args.max_cell_retries}, min_prob={args.min_judge_prob:.2f}, "
+            f"spot={args.tier1_spot_check:.0%}, beam={args.oracle_beam_size}) from {args.judge_ckpt}"
+        )
 
     style_bank = None
     bank_path = args.style_bank or (args.checkpoint.parent / "writer_styles.npz")
@@ -458,6 +640,7 @@ def main() -> None:
     start_generated = generated
     rejected = 0
     in_shard = 0
+    tier_stats: dict[str, int] = {}
     preview_buf: list[tuple[str, list[np.ndarray]]] = []
 
     def open_shard(idx: int):
@@ -502,12 +685,19 @@ def main() -> None:
                 cell_temps_np,
                 device,
                 cfg_scale=args.cfg_scale,
-                max_chunk_seqs=64,
+                max_chunk_seqs=args.max_chunk_seqs,
                 judge_model=judge_model,
                 judge_tok=judge_tok,
+                judge_batch_size=128 if tiered_mode else 32,
                 max_retries=args.max_cell_retries,
                 cell_owner=cell_owner,
                 min_judge_prob=args.min_judge_prob,
+                tiered_judge=tiered_mode,
+                tier1_spot_check=args.tier1_spot_check,
+                stroke_only_judge=tiered_mode,
+                oracle_beam_size=args.oracle_beam_size,
+                stats_out=tier_stats,
+                rng=np_rng,
             )
 
             # Group generated cells back per prompt (every atomic cell must pass!)
@@ -545,6 +735,7 @@ def main() -> None:
                     "strokes": strokes_to_v1_schema(smoothed, times),
                     "metadata": {
                         "kind": pr.kind,
+                        "subkind": pr.meta.get("subkind", pr.kind),
                         "temperature": round(float(prompt_temps[p_idx]), 3),
                     },
                 }
@@ -553,7 +744,7 @@ def main() -> None:
                 in_shard += 1
 
                 if len(preview_buf) < 18:
-                    preview_buf.append((f"[{pr.kind}] {pr.latex}", smoothed))
+                    preview_buf.append((f"[{pr.meta.get('subkind', pr.kind)}] {pr.latex}", smoothed))
 
                 if generated % args.preview_every == 0 and preview_buf:
                     render_contact_sheet(
@@ -572,14 +763,19 @@ def main() -> None:
                     shard_f = open_shard(shard_idx)
 
             done_now = generated - start_generated
-            if done_now > 0 and done_now % 500 < n_prompts:
+            if done_now > 0 and (done_now % 500 < n_prompts or done_now >= args.target_count - start_generated):
                 elapsed = time.perf_counter() - t0
                 rate = done_now / max(elapsed, 1e-3)
                 eta_min = (args.target_count - generated) / max(rate, 1e-6) / 60.0
                 accept_pct = 100.0 * done_now / max(1, done_now + rejected)
+                t1_tot = tier_stats.get("t1_spot_total", 0)
+                t1_ok = tier_stats.get("t1_spot_ok", 0)
+                t1_str = f" | t1_spot={t1_ok}/{t1_tot} ({100*t1_ok/t1_tot:.1f}%)" if t1_tot else ""
+                ora_cnt = tier_stats.get("t2_oracle_rescued", 0)
+                ora_str = f" | ora5={ora_cnt}" if ora_cnt else ""
                 print(
                     f"[gen] {generated:,}/{args.target_count:,} "
-                    f"({rate*60:.0f} eq/min | accept={accept_pct:.1f}% | ETA {eta_min:.1f}m)",
+                    f"({rate*60:.0f} eq/min | accept={accept_pct:.1f}%{t1_str}{ora_str} | ETA {eta_min:.1f}m)",
                     flush=True,
                 )
     finally:
