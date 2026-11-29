@@ -367,9 +367,9 @@ def generate_verified_cells(
             if tiered_judge:
                 first_l = len(all_enc[pending[pos_s]])
                 est_cap = min(512, max(80, 20 * first_l + 44))
-                kv_budget = 65536 if cfg_scale > 1.0 else 131072
+                kv_budget = 45056 if cfg_scale > 1.0 else 90112
                 dyn_limit = max(32, min(max_chunk_seqs, kv_budget // max(64, est_cap)))
-                # Avoid tiny tail chunks by evenly dividing when <= 1.4x limit remains
+                # Avoid tiny tail chunks by evenly dividing when <= 1.15x limit remains
                 rem = len(pending) - pos_s
                 chunk_sz = rem if rem <= int(dyn_limit * 1.15) else dyn_limit
             else:
@@ -761,6 +761,10 @@ def main() -> None:
                     shard_idx += 1
                     in_shard = 0
                     shard_f = open_shard(shard_idx)
+
+            shard_f.flush()
+            if device.type == "cuda" and torch.cuda.memory_reserved(device) > int(9.2 * (1024**3)):
+                torch.cuda.empty_cache()
 
             done_now = generated - start_generated
             if done_now > 0 and (done_now % 500 < n_prompts or done_now >= args.target_count - start_generated):
