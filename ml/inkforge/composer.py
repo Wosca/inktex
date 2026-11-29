@@ -139,6 +139,9 @@ def passes_geometry_gate(
 
     if is_atomic_cell:
         has_tall_op = any(t in toks for t in (r"\frac", r"\int", r"\sum", r"\prod", r"\begin", r"\sqrt"))
+        has_tall_delim = any(
+            t in toks for t in ("(", ")", "[", "]", "|", r"\underline", r"\overline", r"\phi", r"\varphi")
+        )
         # A couple of horizontal glyphs can set the rollout's scale, making its one letter tall.
         single_scripted_glyph = toks[1:2] in (["_"], ["^"]) and not any(
             tok in ("=", "+", "-", "/", "<", ">") for tok in toks[2:]
@@ -146,11 +149,11 @@ def passes_geometry_gate(
         short_cell = vis_est <= 3 or (
             vis_est <= 6 and (latex.rstrip().endswith("=") or single_scripted_glyph)
         )
-        max_h = 8.5 if has_tall_op or short_cell else 4.8
+        max_h = 8.5 if has_tall_op or short_cell else (5.8 if has_tall_delim else 4.8)
         if h > max_h or (short_cell and w > 15.0):
             return False
         heights = [float(np.ptp(st[:, 1])) for st in pts]
-        stroke_cap = 6.5 if has_tall_op else max_h if short_cell else 3.8
+        stroke_cap = 6.5 if has_tall_op else max_h if short_cell else (4.6 if has_tall_delim else 3.8)
         if max(heights) > stroke_cap:
             return False
         if short_cell and not has_tall_op and "/" not in toks:
@@ -278,6 +281,102 @@ def draw_human_hline(
     return [np.stack([xs, ys], axis=-1)]
 
 
+def _draw_human_sqrt_with_anchor(
+    x_left: float,
+    y_top: float,
+    x_right: float,
+    y_bot: float,
+    rng: np.random.Generator,
+    *,
+    slant: float = 0.0,
+    allow_split: bool = False,
+) -> tuple[list[np.ndarray], tuple[float, float]]:
+    """Generate an organic multi-style hand-drawn radical check + overbar and return `(strokes, index_anchor)`.
+
+    Varies naturally across three common human radical styles:
+      1. Classic single-stroke lead-in hook -> valley -> diagonal -> overbar (+ optional right end-tick).
+      2. Quick V-check (no left lead-in tick) -> valley -> diagonal -> overbar.
+      3. Two-stroke radical (when `allow_split=True`): check stroke followed by separate overbar stroke.
+    """
+    h = max(y_bot - y_top, 1.0)
+    y_roof = y_top - float(rng.uniform(0.16, 0.30))
+    y_valley = y_bot + float(rng.uniform(0.02, 0.15))
+    y_hook = y_top + h * float(rng.uniform(0.44, 0.62))
+
+    check_w = min(1.20, max(0.55, 0.32 * h))
+    x_peak = x_left - float(rng.uniform(0.10, 0.22))
+    x_valley = x_peak - float(rng.uniform(0.24, 0.42))
+    x_hook = x_valley - check_w * float(rng.uniform(0.44, 0.66))
+    x_end = x_right + float(rng.uniform(0.06, 0.22))
+
+    # Randomly skip the tiny left lead-in serif on ~32% of radicals (quick V-check style)
+    has_lead_in = bool(rng.random() >= 0.32)
+    if has_lead_in:
+        lead_dx = float(rng.uniform(0.10, 0.22))
+        lead_dy = float(rng.uniform(0.05, 0.16))
+        check = np.array([
+            (x_hook - lead_dx, y_hook + lead_dy),
+            (x_hook, y_hook),
+            (x_valley, y_valley),
+            (x_peak, y_roof),
+        ])
+        counts = (4, max(6, round(h * 3.0)), max(8, round(h * 4.5)))
+    else:
+        check = np.array([
+            (x_hook, y_hook),
+            (x_valley, y_valley),
+            (x_peak, y_roof),
+        ])
+        counts = (max(6, round(h * 3.0)), max(8, round(h * 4.5)))
+
+    segments = []
+    for start, end, n in zip(check, check[1:], counts):
+        t = _stroke_progress(n, rng)
+        segment = start + t[:, None] * (end - start)
+        segment[:, 0] += rng.normal(0.0, 0.04) * np.sin(t * math.pi)
+        segments.append(segment[:-1])
+    check_pts = np.concatenate([*segments, check[-1:]], axis=0)
+
+    n_roof = max(10, min(64, round((x_end - x_peak) * 5.5)))
+    ts = _stroke_progress(n_roof, rng)
+    roof_x = x_peak + ts * (x_end - x_peak)
+    roof_slope = float(rng.normal(0.20 * slant, 0.014))
+    roof_phase = float(rng.uniform(0.0, 2.0 * math.pi))
+    roof_y = (
+        y_roof
+        + (roof_x - x_peak) * roof_slope
+        + rng.normal(0.0, 0.028) * np.sin(ts * math.pi)
+        + 0.012 * np.sin(ts * math.pi * 2.5 + roof_phase)
+    )
+    roof_pts = np.stack([roof_x, roof_y], axis=-1)
+
+    # Optional short downward right-end serif tick on ~25% of radicals
+    if rng.random() < 0.25:
+        tick_h = float(rng.uniform(0.10, min(0.28, 0.20 * h)))
+        t_tick = _stroke_progress(4, rng)[1:]
+        tick_x = roof_pts[-1, 0] + t_tick * float(rng.normal(0.0, 0.03))
+        tick_y = roof_pts[-1, 1] + t_tick * tick_h
+        roof_pts = np.concatenate([roof_pts, np.stack([tick_x, tick_y], axis=-1)], axis=0)
+
+    def _apply_slant(arr: np.ndarray) -> np.ndarray:
+        out = arr.copy()
+        out[:, 0] += (y_roof - out[:, 1]) * slant
+        return out
+
+    # Pocket anchor for optional nth-root index `\sqrt[n]{...}` (right edge & bottom edge of index)
+    idx_anchor_x = x_valley - 0.08 + (y_roof - (y_hook - 0.06)) * slant
+    idx_anchor_y = y_hook - float(rng.uniform(0.06, 0.14))
+
+    if allow_split and rng.random() < 0.22:
+        roof_split = roof_pts.copy()
+        roof_split[:, 0] += float(rng.normal(0.0, 0.04))
+        roof_split[:, 1] += float(rng.normal(0.0, 0.03))
+        return [_apply_slant(check_pts), _apply_slant(roof_split)], (idx_anchor_x, idx_anchor_y)
+
+    pts = np.concatenate([check_pts[:-1], roof_pts], axis=0)
+    return [_apply_slant(pts)], (idx_anchor_x, idx_anchor_y)
+
+
 def draw_human_sqrt(
     x_left: float,
     y_top: float,
@@ -286,37 +385,13 @@ def draw_human_sqrt(
     rng: np.random.Generator,
     *,
     slant: float = 0.0,
+    allow_split: bool = False,
 ) -> list[np.ndarray]:
     """Generate an organic hand-drawn radical check + overbar wrapping `(x_left..x_right, y_top..y_bot)`."""
-    h = max(y_bot - y_top, 1.0)
-    y_roof = y_top - float(rng.uniform(0.16, 0.30))
-    y_valley = y_bot + float(rng.uniform(0.02, 0.14))
-    y_hook = y_top + h * float(rng.uniform(0.45, 0.62))
-
-    check_w = min(1.15, max(0.55, 0.32 * h))
-    x_valley = x_left - float(rng.uniform(0.24, 0.42))
-    x_hook = x_valley - check_w * float(rng.uniform(0.45, 0.65))
-    x_peak = x_left - float(rng.uniform(0.02, 0.10))
-    x_end = x_right + float(rng.uniform(0.05, 0.12))
-
-    # 1. Small upward/downward hook -> 2. downstroke to valley -> 3. diagonal up to roof -> 4. overbar
-    check = np.array([(x_hook - 0.14, y_hook + 0.10), (x_hook, y_hook),
-                      (x_valley, y_valley), (x_peak, y_roof)])
-    segments = []
-    for start, end, n in zip(check, check[1:], (4, max(6, round(h * 3)), max(8, round(h * 4.5)))):
-        t = _stroke_progress(n, rng)
-        segment = start + t[:, None] * (end - start)
-        segment[:, 0] += rng.normal(0.0, 0.04) * np.sin(t * math.pi)
-        segments.append(segment[:-1])
-
-    n_roof = max(10, min(64, round((x_end - x_peak) * 5.5)))
-    ts = _stroke_progress(n_roof, rng)
-    roof_x = x_peak + ts * (x_end - x_peak)
-    roof_y = y_roof + (roof_x - x_peak) * rng.normal(0.22 * slant, 0.012)
-    roof_y += rng.normal(0.0, 0.025) * np.sin(ts * math.pi)
-    pts = np.concatenate([*segments, np.stack([roof_x, roof_y], axis=-1)])
-    pts[:, 0] += (y_roof - pts[:, 1]) * slant
-    return [pts]
+    strokes, _ = _draw_human_sqrt_with_anchor(
+        x_left, y_top, x_right, y_bot, rng, slant=slant, allow_split=allow_split,
+    )
+    return strokes
 
 
 # ---------------------------------------------------------------------------
@@ -390,13 +465,34 @@ def _find_top_level_split(s: str, ops: tuple[str, ...]) -> tuple[int, str] | Non
     return best[1], best[2]
 
 
+def _extract_balanced_bracket(s: str, open_idx: int) -> tuple[str, int] | None:
+    """Given `s[open_idx] == '['`, return `(inner, close_idx)` or `None` if unbalanced."""
+    if open_idx >= len(s) or s[open_idx] != "[":
+        return None
+    depth = 0
+    i = open_idx
+    while i < len(s):
+        ch = s[i]
+        if ch == "\\" and i + 1 < len(s):
+            i += 2
+            continue
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return s[open_idx + 1 : i], i
+        i += 1
+    return None
+
+
 def _decompose_big_frac_tree(
     latex: str,
     tokenizer: InkForgeTokenizer,
     cells: list[str],
     *,
     depth: int = 0,
-    max_depth: int = 3,
+    max_depth: int = 4,
 ) -> dict[str, Any] | None:
     """Recursively decompose long equations, big `\\frac`, `\\sqrt`, and `\\binom` into an `InkNode` tree.
 
@@ -452,7 +548,7 @@ def _decompose_big_frac_tree(
         bdepth = 0
         i = 0
         found_frac: tuple[int, str, str, int] | None = None
-        found_sqrt: tuple[int, str, int] | None = None
+        found_sqrt: tuple[int, str | None, str, int] | None = None
         found_binom: tuple[int, str, str, int] | None = None
         while i < len(s):
             ch = s[i]
@@ -498,16 +594,27 @@ def _decompose_big_frac_tree(
                     if bot_res is not None:
                         bot_s, bot_end = bot_res
                         found_binom = (i, top_s.strip(), bot_s.strip(), bot_end + 1)
-            elif bdepth == 0 and found_sqrt is None and s.startswith(r"\sqrt", i) and (i + 5 < len(s) and s[i + 5] in ("{", " ")):
+            elif bdepth == 0 and found_sqrt is None and s.startswith(r"\sqrt", i) and (i + 5 < len(s) and s[i + 5] in ("{", "[", " ")):
                 j = i + 5
                 while j < len(s) and s[j] == " ":
                     j += 1
+                idx_s: str | None = None
+                if j < len(s) and s[j] == "[":
+                    idx_res = _extract_balanced_bracket(s, j)
+                    if idx_res is None:
+                        i += 1
+                        continue
+                    idx_s = idx_res[0].strip()
+                    j = idx_res[1] + 1
+                    while j < len(s) and s[j] == " ":
+                        j += 1
                 rad_res = _extract_balanced_brace(s, j)
                 if rad_res is not None:
                     rad_s, rad_end = rad_res
                     rad_t = tokenize_inkforge(rad_s)
-                    if len(rad_t) >= 4 or (i > 0 or rad_end + 1 < len(s)):
-                        found_sqrt = (i, rad_s.strip(), rad_end + 1)
+                    has_nested_2d = r"\frac" in rad_s or r"\sqrt" in rad_s or r"\binom" in rad_s
+                    if idx_s or has_nested_2d or len(rad_t) >= 5 or (len(rad_t) >= 4 and (i > 0 or rad_end + 1 < len(s))):
+                        found_sqrt = (i, idx_s, rad_s.strip(), rad_end + 1)
             i += 1
 
         if found_frac is not None:
@@ -555,7 +662,7 @@ def _decompose_big_frac_tree(
             return items[0] if len(items) == 1 else {"op": "hcat", "items": items}
 
         if found_sqrt is not None:
-            s_start, rad_s, s_end = found_sqrt
+            s_start, idx_s, rad_s, s_end = found_sqrt
             prefix = s[:s_start].strip()
             suffix = s[s_end:].strip()
             items = []
@@ -564,10 +671,18 @@ def _decompose_big_frac_tree(
                 if p_node is None:
                     return None
                 items.append(p_node)
+            idx_node = None
+            if idx_s:
+                idx_node = _decompose_big_frac_tree(idx_s, tokenizer, cells, depth=depth + 1, max_depth=max_depth)
+                if idx_node is None:
+                    return None
             rad_node = _decompose_big_frac_tree(rad_s, tokenizer, cells, depth=depth + 1, max_depth=max_depth)
             if rad_node is None:
                 return None
-            items.append({"op": "sqrt", "body": rad_node})
+            sqrt_node: dict[str, Any] = {"op": "sqrt", "body": rad_node}
+            if idx_node is not None:
+                sqrt_node["index"] = idx_node
+            items.append(sqrt_node)
             if suffix:
                 s_node = _decompose_big_frac_tree(suffix, tokenizer, cells, depth=depth + 1, max_depth=max_depth)
                 if s_node is None:
@@ -916,10 +1031,10 @@ def parse_unimer_prompt(latex: str, tokenizer: InkForgeTokenizer) -> StructuredP
     toks = tokenize_inkforge(s)
     if not (4 <= len(toks) <= 120) or tokenizer.has_unk(s):
         return None
-    if len(toks) >= 18 or r"\binom" in s or (r"\frac" in s and len(toks) >= 16) or (r"\sqrt" in s and len(toks) >= 12):
+    if len(toks) >= 18 or r"\binom" in s or (r"\frac" in s and len(toks) >= 16) or r"\sqrt" in s:
         cells: list[str] = []
-        tree = _decompose_big_frac_tree(s, tokenizer, cells, depth=0, max_depth=3)
-        if tree is not None and len(cells) >= 2:
+        tree = _decompose_big_frac_tree(s, tokenizer, cells, depth=0, max_depth=4)
+        if tree is not None and (len(cells) >= 2 or tree.get("op") != "cell"):
             return StructuredPrompt(kind="tree", latex=s, cells=cells, meta={"tree": tree, "subkind": "long_tree"})
     if len(toks) > 80:
         return None
@@ -948,7 +1063,10 @@ class _MathExpr:
         if self.op == "frac":
             return {"op": "frac", "num": nodes[0], "den": nodes[1]}
         if self.op == "sqrt":
-            return {"op": "sqrt", "body": nodes[0]}
+            node: dict[str, Any] = {"op": "sqrt", "body": nodes[0]}
+            if len(nodes) == 2:
+                node["index"] = nodes[1]
+            return node
         if self.op == "binom":
             return {"op": "delim", "left": "(", "right": ")",
                     "body": {"op": "binom", "top": nodes[0], "bot": nodes[1]}}
@@ -972,7 +1090,9 @@ def _math_frac(num: _MathExpr, den: _MathExpr) -> _MathExpr:
     return _MathExpr(rf"\frac{{{num.latex}}}{{{den.latex}}}", "frac", (num, den))
 
 
-def _math_sqrt(body: _MathExpr) -> _MathExpr:
+def _math_sqrt(body: _MathExpr, index: _MathExpr | None = None) -> _MathExpr:
+    if index is not None:
+        return _MathExpr(rf"\sqrt[{index.latex}]{{{body.latex}}}", "sqrt", (body, index))
     return _MathExpr(rf"\sqrt{{{body.latex}}}", "sqrt", (body,))
 
 
@@ -1145,7 +1265,15 @@ def _sample_expression_tree(rng: random.Random, variables: tuple[str, ...]) -> S
             expr = _math_join(str(rng.randint(1, 9)), "+",
                               _math_frac(_MathExpr(rng.choice(("1", str(a), v))), expr))
     elif mode == "big_sqrt":
-        expr = _math_sqrt(_math_join(f"{v}^2 +", _math_frac(expression, _MathExpr(rf"{w}^2 + {a}"))))
+        variant = rng.randrange(3)
+        if variant == 0:
+            expr = _math_sqrt(_math_join(f"{v}^2 +", _math_frac(expression, _MathExpr(rf"{w}^2 + {a}"))))
+        elif variant == 1:
+            root_idx = _MathExpr(rng.choice(("3", "4", "n", "k")))
+            expr = _math_sqrt(_math_join(expression, "+", f"{a}{v}^2"), index=root_idx)
+        else:
+            inner_sq = _math_sqrt(_MathExpr(rf"{v}^2 + {b}{w}^2"))
+            expr = _math_sqrt(_math_join(str(a), "+", inner_sq))
     elif mode == "tall_delim":
         left, right = rng.choice((("(", ")"), ("[", "]"), ("|", "|")))
         inner = _math_frac(expression, second)
@@ -1496,8 +1624,20 @@ def _assemble_ink_node(
         body_st, (x0, y0, x1, y1), y_ax = _assemble_ink_node(node["body"], cell_strokes, rng, writer_slant)
         if not body_st:
             return [], (0.0, 0.0, 0.5, 1.0), 0.5
-        rad_st = draw_human_sqrt(x0, y0, x1, y1, rng, slant=writer_slant)
+        rad_st, (idx_ax, idx_ay) = _draw_human_sqrt_with_anchor(
+            x0, y0, x1, y1, rng, slant=writer_slant, allow_split=True,
+        )
         out = body_st + rad_st if rng.random() < 0.22 else rad_st + body_st
+        if node.get("index") is not None:
+            idx_st, (ix0, iy0, ix1, iy1), _ = _assemble_ink_node(node["index"], cell_strokes, rng, writer_slant)
+            if idx_st:
+                idx_scale = float(rng.uniform(0.50, 0.62))
+                idx_w = (ix1 - ix0) * idx_scale
+                idx_h = (iy1 - iy0) * idx_scale
+                idx_dx = idx_ax - idx_w - ix0 * idx_scale + float(rng.normal(0.0, 0.04))
+                idx_dy = idx_ay - idx_h - iy0 * idx_scale + float(rng.normal(0.0, 0.04))
+                idx_ink = _shift_scale_strokes(idx_st, dx=idx_dx, dy=idx_dy, scale=idx_scale)
+                out = idx_ink + out if rng.random() < 0.50 else out + idx_ink
         bx0, by0, bx1, by1 = strokes_bbox(out)
         out = _shift_scale_strokes(out, dx=-bx0, dy=-by0)
         return out, (0.0, 0.0, bx1 - bx0, by1 - by0), y_ax - by0

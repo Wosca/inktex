@@ -288,3 +288,33 @@ def test_vlm_folds_mid_and_exact_otherwise_only():
     assert normalize(r"a\midpoint b") != normalize(r"a|point b")
     assert normalize(r"\text{otherwise}") == normalize("Otherwise")
     assert normalize(r"\text{otherwise}") != normalize("Otherrwise")
+
+
+def test_structural_roots_decompose_complex_nested_fractional_and_nth_roots(tokenizer):
+    # Short simple root stays native single-line so InkTeX sees both native and composed radicals
+    short = parse_unimer_prompt(r"\sqrt{x} + 1", tokenizer)
+    assert short is not None and short.kind == "single"
+
+    # Standalone multi-term root, fractional root, nested root, and nth root all decompose cleanly
+    multi = parse_unimer_prompt(r"\sqrt{a^2 + b^2 + c^2}", tokenizer)
+    assert multi is not None and multi.kind == "tree" and multi.meta["tree"]["op"] == "sqrt"
+    assert multi.cells == ["a^2 + b^2 + c^2"]
+
+    frac_rt = parse_unimer_prompt(r"\sqrt{\frac{x+1}{x-1}}", tokenizer)
+    assert frac_rt is not None and frac_rt.kind == "tree" and frac_rt.meta["tree"]["op"] == "sqrt"
+    assert frac_rt.cells == [r"\frac{x+1}{x-1}"]
+
+    nested = parse_unimer_prompt(r"\sqrt{1 + \sqrt{a^2 + b^2}}", tokenizer)
+    assert nested is not None and nested.kind == "tree" and nested.meta["tree"]["op"] == "sqrt"
+    assert "a^2 + b^2" in nested.cells
+
+    nth = parse_unimer_prompt(r"\sqrt[3]{x^2 + 1}", tokenizer)
+    assert nth is not None and nth.kind == "tree" and nth.meta["tree"]["op"] == "sqrt"
+    assert "index" in nth.meta["tree"] and nth.cells == ["3", "x^2 + 1"]
+
+    ink = assemble_structured_strokes(
+        nth, [[_upright(1.0)], [_upright(1.0), _upright(1.0, 0.8)]], np.random.default_rng(7),
+    )
+    assert len(ink) >= 4
+    split_counts = {len(draw_human_sqrt(0.0, 0.0, 4.0, 2.0, np.random.default_rng(s), allow_split=True)) for s in range(60)}
+    assert split_counts == {1, 2}

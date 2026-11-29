@@ -96,6 +96,111 @@ def build_hard_prompt_pool(
     cap_greeks = [r"\Psi", r"\Phi", r"\Omega", r"\Lambda", r"\Gamma", r"\Delta", r"\Sigma"]
     idx_vars = ["i", "j", "k", "m"]
 
+    if prompt_mode == "eos_roots_polish":
+        short_vars = ["x", "y", "z", "q", "u", "s", "p", "r", "t", "n", r"\phi", r"\lambda"]
+        short_caps = ["A", "B", "F", "G", "I", "M", "P", "Q", "R", "S", "MR", "AB"]
+        fns = [r"\ln", r"\log", r"\exp", r"\sin", r"\cos", r"\tan"]
+        rel_ops = ["<", ">", r"\leq", r"\geq", "="]
+        for _ in range(7200):
+            v1, v2, v3 = rng.sample(vars_a, 3)
+            c1, c2 = rng.sample(caps, 2)
+            d1, d2 = rng.choice(digits), rng.choice(digits)
+            op = rng.choice(["+", "-"])
+            g1, g2 = rng.sample(rare_greeks, 2)
+            cg1 = rng.choice(cap_greeks)
+            iv = rng.choice(idx_vars)
+            bucket = rng.random()
+            if bucket < 0.32:
+                # Short trailing-`=` prefixes, matrix/cases cells, and tricky single-char cells (cures Dry60 hit_cap!)
+                sb = rng.randrange(7)
+                if sb == 0:
+                    p = f"{rng.choice(short_caps)} ="
+                elif sb == 1:
+                    p = f"{rng.choice(['f', 'g', 'h', 'p'])}({v1}) ="
+                elif sb == 2:
+                    p = f"\\text{{if }} {v1} {rng.choice(rel_ops)} {rng.choice(['-', ''])}{d1}"
+                elif sb == 3:
+                    lo = rng.randint(-9, 2)
+                    hi = lo + rng.randint(1, 6)
+                    p = f"\\text{{if }} {lo} < {v1} \\leq {hi}"
+                elif sb == 4:
+                    p = r"\text{otherwise}"
+                elif sb == 5:
+                    p = rng.choice(short_vars)
+                else:
+                    p = f"{v1}_{d1} =" if rng.random() < 0.5 else f"({v1} {op} {d1})^{d2}"
+            elif bucket < 0.68:
+                # Native \sqrt and \bar/\overline prompts (cures stalled radical roofs!)
+                rb = rng.randrange(11)
+                if rb == 0:
+                    p = f"\\sqrt{{{v1}^2 {op} {v2}^2}}"
+                elif rb == 1:
+                    p = f"\\sqrt{{{v1}^2 {op} {d1}{v2}{v3}}}"
+                elif rb == 2:
+                    p = f"\\sqrt{{{v1}^2 + {v2}^2 + {v3}^2}}"
+                elif rb == 3:
+                    p = f"\\sqrt{{1 - \\cos^2 {rng.choice(greeks)}}}"
+                elif rb == 4:
+                    p = f"\\sqrt{{\\frac{{{v1}+1}}{{{v1}-1}}}}"
+                elif rb == 5:
+                    p = f"\\sqrt{{{d1}\\pi {v1}}}"
+                elif rb == 6:
+                    p = f"{v1} = \\sqrt{{{d1}{v2} {op} {d2}}}"
+                elif rb == 7:
+                    p = f"\\sqrt{{{v1}}} + \\sqrt{{{v2}}} = {d1}"
+                elif rb == 8:
+                    p = f"\\bar{{{v1}}} + \\bar{{{v2}}} = \\bar{{{v3}}}"
+                elif rb == 9:
+                    p = f"P({c1}|\\bar{{{c2}}}) P(\\bar{{{c2}}})"
+                else:
+                    p = f"\\overline{{{c1}{c2}}} = \\overline{{{v1}{v2}}}"
+            else:
+                # Hard native v3 STEM symbols (preserves 2x Hard12 lead!)
+                hb = rng.randrange(9)
+                if hb == 0:
+                    p = f"{rng.choice(fns)}({v1} {op} {d1}) = {v2}"
+                elif hb == 1:
+                    p = f"\\ln({v1}) + \\ln({v2}) = \\ln({v1}{v2})"
+                elif hb == 2:
+                    p = f"{g1} + {g2} = {rng.choice(rare_greeks)} {v1} {op} {cg1}({v2})"
+                elif hb == 3:
+                    p = f"\\hat{{{v1}}} \\cdot \\bar{{{v2}}} + \\tilde{{{g1}}} \\equiv 0"
+                elif hb == 4:
+                    p = f"\\sum_{{{iv}=0}}^\\infty \\frac{{{v1}^{iv}}}{{{iv}!}}"
+                elif hb == 5:
+                    p = f"\\prod_{{{iv}=1}}^{v1} (1 + {v2}_{iv})"
+                elif hb == 6:
+                    p = f"\\lim_{{{v1} \\rightarrow 0}} \\frac{{e^{v1}-1}}{{{v1}}}"
+                elif hb == 7:
+                    p = f"\\nabla \\times \\vec{{{c1}}} = -\\frac{{\\partial \\vec{{{c2}}}}}{{\\partial {v1}}}"
+                else:
+                    p = f"\\forall {v1} \\in \\mathbb{{R}}, \\exists {v2} \\in \\mathbb{{Z}}"
+            if not tokenizer.has_unk(p) and len(tokenize_inkforge(p)) <= 42:
+                prompts.append(p)
+        if unimer_path.is_file():
+            from inkforge.composer import _clean_unimer_latex
+            unimer_mix: list[str] = []
+            with unimer_path.open("r", encoding="utf-8") as f:
+                for line in f:
+                    if len(unimer_mix) >= 8000:
+                        break
+                    try:
+                        rec = json.loads(line)
+                    except Exception:
+                        continue
+                    tex = _clean_unimer_latex((rec.get("normalized_latex") or rec.get("latex") or rec.get("text") or "").strip())
+                    if not tex or len(tex) > 80 or r"\begin{" in tex or r"\\" in tex or tokenizer.has_unk(tex):
+                        continue
+                    toks = tokenize_inkforge(tex)
+                    if 3 <= len(toks) <= 36:
+                        unimer_mix.append(tex)
+            rng.shuffle(unimer_mix)
+            prompts.extend(unimer_mix[:2400])
+        seen_e: set[str] = set()
+        uniq_e = [p for p in prompts if not (p in seen_e or seen_e.add(p))]
+        rng.shuffle(uniq_e)
+        return uniq_e
+
     if prompt_mode == "weak_symbols":
         for _ in range(8000):
             v1, v2, v3 = rng.sample(vars_a, 3)
@@ -774,6 +879,20 @@ def run_star_dpo(args: argparse.Namespace) -> None:
     eval_count = min(128, max(16, len(prompt_pool) // 20))
     if args.prompt_mode == "weak_symbols":
         fixed_eval_prompts = list(prompt_pool[:eval_count])
+    elif args.prompt_mode == "eos_roots_polish":
+        try:
+            from inkforge.v3.train_v3 import HARD_PREVIEW_PROMPTS
+        except Exception:
+            HARD_PREVIEW_PROMPTS = ()
+        anchor_eval = [p for p in (*PREVIEW_PROMPTS, *HARD_PREVIEW_PROMPTS) if not tokenizer.has_unk(p)]
+        seen_ev: set[str] = set()
+        fixed_eval_prompts = []
+        for p in (*anchor_eval, *prompt_pool[:eval_count]):
+            if p not in seen_ev:
+                seen_ev.add(p)
+                fixed_eval_prompts.append(p)
+            if len(fixed_eval_prompts) >= eval_count:
+                break
     else:
         fixed_eval_prompts = list(PREVIEW_PROMPTS) + [p for p in prompt_pool[:eval_count] if p not in PREVIEW_PROMPTS]
         fixed_eval_prompts = fixed_eval_prompts[:eval_count]
@@ -927,12 +1046,17 @@ def run_star_dpo(args: argparse.Namespace) -> None:
             if not ws:
                 continue
             prompts_with_win += 1
+            ls_cap = [l for l in ls if not l["finished"]]
+            ls_wrong = [l for l in ls if l["finished"]]
             for w in ws[:2]:
                 item_w = raw_trace_to_inkforge_item(w["raw_trace"], w["token_ids"], w["style_z"])
                 if item_w is not None:
                     star_winners.append(item_w)
                     if ls:
-                        l_cand = rng.choice(ls)
+                        if ls_cap and (not ls_wrong or rng.random() < 0.60):
+                            l_cand = rng.choice(ls_cap)
+                        else:
+                            l_cand = rng.choice(ls_wrong or ls)
                         raw_l = l_cand["raw_trace"]
                         # Trim runaway hit_cap loser length to at most winner_len + 96 steps for balanced DPO margins
                         if raw_l is not None and not l_cand["finished"]:
@@ -987,16 +1111,17 @@ def run_star_dpo(args: argparse.Namespace) -> None:
 
             # 3a. DPO preference loss (model.eval() -> dropout OFF, exact 0.0 margin vs ref at init!)
             model.eval()
+            dpo_pen_w = float(getattr(args, "dpo_pen_weight", 1.0))
             if dpo_pairs:
                 sub_pairs = [dpo_pairs[(bi * bs + j) % len(dpo_pairs)] for j in range(min(bs, len(dpo_pairs)))]
                 bw = {k: v.to(device, non_blocking=True) for k, v in collate_rollout_items([p[0] for p in sub_pairs], cfg.pad_id).items()}
                 bl = {k: v.to(device, non_blocking=True) for k, v in collate_rollout_items([p[1] for p in sub_pairs], cfg.pad_id).items()}
                 with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
-                    lp_w = model.sequence_log_prob(**bw, pen_weight=1.0, length_normalize=False, mask_illegal_eos=True)
-                    lp_l = model.sequence_log_prob(**bl, pen_weight=1.0, length_normalize=False, mask_illegal_eos=True)
+                    lp_w = model.sequence_log_prob(**bw, pen_weight=dpo_pen_w, length_normalize=False, mask_illegal_eos=True)
+                    lp_l = model.sequence_log_prob(**bl, pen_weight=dpo_pen_w, length_normalize=False, mask_illegal_eos=True)
                     with torch.no_grad():
-                        ref_w = ref_model.sequence_log_prob(**bw, pen_weight=1.0, length_normalize=False, mask_illegal_eos=True)
-                        ref_l = ref_model.sequence_log_prob(**bl, pen_weight=1.0, length_normalize=False, mask_illegal_eos=True)
+                        ref_w = ref_model.sequence_log_prob(**bw, pen_weight=dpo_pen_w, length_normalize=False, mask_illegal_eos=True)
+                        ref_l = ref_model.sequence_log_prob(**bl, pen_weight=dpo_pen_w, length_normalize=False, mask_illegal_eos=True)
                 raw_margin = (lp_w - ref_w) - (lp_l - ref_l)
                 logits_dpo = args.dpo_beta * raw_margin
                 dpo_loss = -F.logsigmoid(logits_dpo).mean()
@@ -1048,9 +1173,10 @@ def run_star_dpo(args: argparse.Namespace) -> None:
             optimizer.step()
             global_step += 1
             # Update CPU-resident ema_model directly without holding a 3rd model copy on GPU
+            ema_decay = float(getattr(args, "ema_decay", 0.995))
             with torch.no_grad():
                 for p_ema, p in zip(ema_model.parameters(), model.parameters()):
-                    p_ema.data.mul_(0.995).add_(p.data.detach().cpu(), alpha=0.005)
+                    p_ema.data.mul_(ema_decay).add_(p.data.detach().cpu(), alpha=1.0 - ema_decay)
                 for b_ema, b_src in zip(ema_model.buffers(), model.buffers()):
                     b_ema.copy_(b_src.detach().cpu())
             n_updates += 1
@@ -1201,10 +1327,12 @@ def main() -> None:
     parser.add_argument("--rollout-temp", type=float, default=0.45)
     parser.add_argument("--cfg-scale", type=float, default=1.5)
     parser.add_argument("--dpo-beta", type=float, default=0.003)
+    parser.add_argument("--dpo-pen-weight", type=float, default=1.0, help="Pen/EOS log-prob multiplier inside DPO")
+    parser.add_argument("--ema-decay", type=float, default=0.995)
     parser.add_argument("--sft-weight", type=float, default=0.25)
     parser.add_argument("--replay-weight", type=float, default=0.35)
     parser.add_argument("--lr", type=float, default=1.0e-5)
-    parser.add_argument("--prompt-mode", choices=("mixed", "weak_symbols"), default="mixed")
+    parser.add_argument("--prompt-mode", choices=("mixed", "weak_symbols", "eos_roots_polish"), default="mixed")
     parser.add_argument("--grad-checkpoint", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
