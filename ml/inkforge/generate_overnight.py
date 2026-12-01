@@ -314,6 +314,7 @@ def generate_verified_cells(
     oracle_beam_size: int = 5,
     stats_out: dict[str, int] | None = None,
     rng: np.random.Generator | None = None,
+    step_cap: int | None = None,
 ) -> tuple[list[list[np.ndarray]], list[bool]]:
     """Generate flattened cells in length-bucketed OOM-safe chunks with InkTeX v2 verification + selective retry!
 
@@ -383,7 +384,7 @@ def generate_verified_cells(
                     tok_t[j, : len(e)] = torch.tensor(e, dtype=torch.long, device=device)
                 z_t = torch.from_numpy(cell_zs_np[sub_ids]).to(device)
                 t_t = torch.from_numpy((cell_temps_np[sub_ids] * temp_scale).astype(np.float32)).to(device)
-                step_cap = (
+                chunk_cap = step_cap or (
                     min(512, max(80, 20 * max_l + 44))
                     if tiered_judge
                     else min(512, max(96, 18 * max_l + 48))
@@ -395,7 +396,7 @@ def generate_verified_cells(
                             style_z=z_t,
                             temperature=t_t,
                             cfg_scale=cfg_scale,
-                            max_steps=step_cap,
+                            max_steps=chunk_cap,
                             return_meta=True,
                             **sampler_options,
                         )
