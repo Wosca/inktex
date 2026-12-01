@@ -153,6 +153,38 @@ The same composer also handles `bmatrix` / `pmatrix` / `vmatrix` (including augm
 
 During the final STaR + DPO polish, the share of a fixed set of 128 held-out hard prompts that InkTeX v2 read back exactly rose from **52.3% to 57.8%**.
 
+### Pen timing
+
+InkForge only generates the *shape* of the strokes. A separate 1.9M-parameter timing model ([`ml/inkforge/timing.py`](ml/inkforge/timing.py)) adds realistic timestamps, so playback looks like someone actually writing. The pen speeds up on straight lines, slows into curves and corners, and pauses between strokes according to how far it has to travel.
+
+It was trained on 120k MathWriting samples that were recorded with real millisecond timestamps. The ink is normalized the same way InkForge sees it and resampled at even spacing along each stroke, so the time between two points directly measures pen speed. A small bidirectional transformer reads the whole drawing and predicts a log-normal duration for every pen step and every pen lift. When sampling, it picks one overall speed per drawing (real writers vary by about ±25%) and adds correlated per-point variation. Both are calibrated on held-out writers.
+
+Compared with the previous heuristic timer, which used a constant speed, on held-out MathWriting samples:
+
+| | Learned | Old heuristic |
+|---|---|---|
+| Pen speed at each point, ignoring overall speed | **~30% off** | ~74% off |
+| Length of each pause between strokes | **~1.7x off** | ~1.9x off |
+| Total writing time | **~32% off** | ~54% off |
+
+Pauses remain the hardest part: real people sometimes stop to think, and nothing in the ink predicts that.
+
+```bash
+python download_checkpoints.py --model inkforge-timing        # -> ../checkpoints/inkforge_timing.pt
+
+# Generate formulas with learned timing
+python -m inkforge.write "\frac{d}{dx}\sin(x^2)" --checkpoint ../checkpoints/inkforge_v3_release.pt \
+  --style-bank ../checkpoints/inkforge_v3_writer_styles.npz \
+  --timing-model ../checkpoints/inkforge_timing.pt --jsonl out.jsonl
+
+# Re-time any existing stroke-latex-v1 JSONL (use --speed 1.5 for a fixed faster pace, --noise 0.4 for smoother playback)
+python -m inkforge.timing retime in.jsonl out.jsonl --model ../checkpoints/inkforge_timing.pt
+
+# Retrain (about 10 minutes on an RTX 4070 Ti)
+python -m inkforge.timing build --out ./inkforge_timing
+python -m inkforge.timing train --data ./inkforge_timing
+```
+
 ### Known limitations
 
 - **Spelled function names take many pen steps.** `\sin` is one token but six or more strokes, so the bulk generator's step budget (~18 points per token) can cut them off. Those samples are discarded there. `inkforge.write` uses the full 512-step budget instead.
