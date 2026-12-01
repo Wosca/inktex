@@ -46,6 +46,12 @@ ARTIFACTS: dict[str, dict[str, str]] = {
         "sha256": "e838340bf9d65ab7e71ecfa42d722bcbf14b2f34502737d66ba68fbea4b096c9",
         "description": "InkForge v3 658-writer real-human style latent bank (39 KB)",
     },
+    "inkforge-timing": {
+        "tag": "v0.5.0-inkforge-timing",
+        "filename": "inkforge_timing.pt",
+        "sha256": "76d1f917bc5bcb56f09b792b533d29e498480022525ecfaa182d53902d9aef87",
+        "description": "InkForge learned pen-timing model (1.9M params, trained on MathWriting timestamps) (7.3 MB)",
+    },
     "v1": {
         "tag": "v0.1.0-models",
         "filename": "inktex-75m-stage26-best.pt",
