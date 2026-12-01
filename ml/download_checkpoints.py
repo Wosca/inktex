@@ -34,6 +34,18 @@ ARTIFACTS: dict[str, dict[str, str]] = {
         "sha256": "d1615c7e7719085dcbe06074f05238827105dc89c83c9cc7e4620c25c9a1c331",
         "description": "InkForge v2 658-writer real-human style latent bank (52 KB)",
     },
+    "inkforge-v3": {
+        "tag": "v0.4.0-inkforge",
+        "filename": "inkforge_v3_release.pt",
+        "sha256": "95cdec929638a22157b2a57a607178a462c1682370ebe64dcd19e6c6e322d8ee",
+        "description": "InkForge v3 (75.3M split-2D attention, STaR+DPO polished) handwritten math stroke generator checkpoint (287.4 MB)",
+    },
+    "inkforge-v3-styles": {
+        "tag": "v0.4.0-inkforge",
+        "filename": "inkforge_v3_writer_styles.npz",
+        "sha256": "e838340bf9d65ab7e71ecfa42d722bcbf14b2f34502737d66ba68fbea4b096c9",
+        "description": "InkForge v3 658-writer real-human style latent bank (39 KB)",
+    },
     "v1": {
         "tag": "v0.1.0-models",
         "filename": "inktex-75m-stage26-best.pt",
@@ -114,7 +126,7 @@ def main() -> None:
         "--model",
         choices=tuple(ARTIFACTS.keys()),
         default="v2",
-        help="Artifact to download: v2, ipad-v2, inkforge-v2, inkforge-v2-styles, or v1",
+        help="Artifact to download: " + ", ".join(ARTIFACTS),
     )
     parser.add_argument(
         "--output-dir",
