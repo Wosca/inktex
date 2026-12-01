@@ -68,6 +68,11 @@ def main() -> None:
         help="Pen steps allowed per cell. Spelled names such as \\sin need far more steps than their token count suggests",
     )
     parser.add_argument("--judge-ckpt", type=Path, help="Optional InkTeX v2 checkpoint to verify every cell")
+    parser.add_argument(
+        "--timing-model", type=Path,
+        help="inkforge_timing.pt for timestamps learned from human pen data (default: arc-length heuristic)",
+    )
+    parser.add_argument("--speed", type=float, help="With --timing-model: fixed speed factor (>1 is faster)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=Path("inkforge_write.png"), help="Contact sheet PNG")
     parser.add_argument("--jsonl", type=Path, help="Optional stroke-latex-v1 JSONL output")
@@ -82,6 +87,11 @@ def main() -> None:
     model, tokenizer, checkpoint = _load_generator_checkpoint(args.checkpoint, device)
     del checkpoint
     bank = np.load(args.style_bank)["mu_bank"] if args.style_bank else None
+    timing_model = None
+    if args.timing_model:
+        from inkforge.timing import load_timing_model, predict_times
+
+        timing_model = load_timing_model(args.timing_model, device)
 
     judge_model = judge_tok = None
     if args.judge_ckpt:
@@ -150,7 +160,12 @@ def main() -> None:
             "id": f"inkforge-write:{p_idx}:{s_idx}",
             "latex": prompt.latex,
             "synthetic": True,
-            "strokes": strokes_to_v1_schema(smoothed, synthesize_realistic_times(smoothed, rng)),
+            "strokes": strokes_to_v1_schema(
+                smoothed,
+                predict_times(timing_model, smoothed, rng, speed=args.speed)
+                if timing_model is not None
+                else synthesize_realistic_times(smoothed, rng),
+            ),
             "metadata": {"kind": prompt.kind, "cells": prompt.cells},
         })
 
