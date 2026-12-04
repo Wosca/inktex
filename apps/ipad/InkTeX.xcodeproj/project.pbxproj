@@ -26,6 +26,22 @@
 		B10000120000000000000012 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000120000000000000012 /* Assets.xcassets */; };
 		B10000130000000000000013 /* katex in Resources */ = {isa = PBXBuildFile; fileRef = F10000130000000000000013 /* katex */; };
 		B10000140000000000000014 /* onnxruntime in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* onnxruntime */; };
+		B10000200000000000000020 /* TutorGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000200000000000000020 /* TutorGeometry.swift */; };
+		B10000210000000000000021 /* TutorTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000210000000000000021 /* TutorTypes.swift */; };
+		B10000220000000000000022 /* LineSegmenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000220000000000000022 /* LineSegmenter.swift */; };
+		B10000230000000000000023 /* InkForgeTokenizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000230000000000000023 /* InkForgeTokenizer.swift */; };
+		B10000240000000000000024 /* InkForgeSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000240000000000000024 /* InkForgeSampler.swift */; };
+		B10000250000000000000025 /* InkTimingFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000250000000000000025 /* InkTimingFeatures.swift */; };
+		B10000260000000000000026 /* FeedbackComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000260000000000000026 /* FeedbackComposer.swift */; };
+		B10000270000000000000027 /* InkForgeGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000270000000000000027 /* InkForgeGenerator.swift */; };
+		B10000280000000000000028 /* InkForgeManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000280000000000000028 /* InkForgeManifest.swift */; };
+		B10000290000000000000029 /* GeminiTutorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000290000000000000029 /* GeminiTutorClient.swift */; };
+		B10000300000000000000030 /* InkForgeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000300000000000000030 /* InkForgeEngine.swift */; };
+		B10000310000000000000031 /* TutorCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000310000000000000031 /* TutorCoordinator.swift */; };
+		B10000320000000000000032 /* TutorKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000320000000000000032 /* TutorKeychain.swift */; };
+		B10000330000000000000033 /* TutorOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000330000000000000033 /* TutorOverlayView.swift */; };
+		B10000340000000000000034 /* TutorSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000340000000000000034 /* TutorSettingsSheet.swift */; };
+		B10000350000000000000035 /* tutor_word_ink.json in Resources */ = {isa = PBXBuildFile; fileRef = F10000350000000000000035 /* tutor_word_ink.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +65,22 @@
 		F10000170000000000000017 /* PersonalizationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationSheet.swift; sourceTree = "<group>"; };
 		F10000180000000000000018 /* OnboardingCurriculum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCurriculum.swift; sourceTree = "<group>"; };
 		F10000190000000000000019 /* PersonalizationOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationOnboardingView.swift; sourceTree = "<group>"; };
+		F10000200000000000000020 /* TutorGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorGeometry.swift; sourceTree = "<group>"; };
+		F10000210000000000000021 /* TutorTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorTypes.swift; sourceTree = "<group>"; };
+		F10000220000000000000022 /* LineSegmenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineSegmenter.swift; sourceTree = "<group>"; };
+		F10000230000000000000023 /* InkForgeTokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkForgeTokenizer.swift; sourceTree = "<group>"; };
+		F10000240000000000000024 /* InkForgeSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkForgeSampler.swift; sourceTree = "<group>"; };
+		F10000250000000000000025 /* InkTimingFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTimingFeatures.swift; sourceTree = "<group>"; };
+		F10000260000000000000026 /* FeedbackComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackComposer.swift; sourceTree = "<group>"; };
+		F10000270000000000000027 /* InkForgeGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkForgeGenerator.swift; sourceTree = "<group>"; };
+		F10000280000000000000028 /* InkForgeManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkForgeManifest.swift; sourceTree = "<group>"; };
+		F10000290000000000000029 /* GeminiTutorClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiTutorClient.swift; sourceTree = "<group>"; };
+		F10000300000000000000030 /* InkForgeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkForgeEngine.swift; sourceTree = "<group>"; };
+		F10000310000000000000031 /* TutorCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorCoordinator.swift; sourceTree = "<group>"; };
+		F10000320000000000000032 /* TutorKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorKeychain.swift; sourceTree = "<group>"; };
+		F10000330000000000000033 /* TutorOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorOverlayView.swift; sourceTree = "<group>"; };
+		F10000340000000000000034 /* TutorSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TutorSettingsSheet.swift; sourceTree = "<group>"; };
+		F10000350000000000000035 /* tutor_word_ink.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tutor_word_ink.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,6 +112,7 @@
 				010000090000000000000009 /* Personalization */,
 				010000060000000000000006 /* Inference */,
 				010000070000000000000007 /* UI */,
+				010000100000000000000010 /* Tutor */,
 				010000080000000000000008 /* Resources */,
 				F10000120000000000000012 /* Assets.xcassets */,
 				F10000140000000000000014 /* Info.plist */,
@@ -149,8 +182,31 @@
 			isa = PBXGroup;
 			children = (
 				F10000130000000000000013 /* katex */,
+				F10000350000000000000035 /* tutor_word_ink.json */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		010000100000000000000010 /* Tutor */ = {
+			isa = PBXGroup;
+			children = (
+				F10000200000000000000020 /* TutorGeometry.swift */,
+				F10000210000000000000021 /* TutorTypes.swift */,
+				F10000220000000000000022 /* LineSegmenter.swift */,
+				F10000230000000000000023 /* InkForgeTokenizer.swift */,
+				F10000240000000000000024 /* InkForgeSampler.swift */,
+				F10000250000000000000025 /* InkTimingFeatures.swift */,
+				F10000260000000000000026 /* FeedbackComposer.swift */,
+				F10000270000000000000027 /* InkForgeGenerator.swift */,
+				F10000280000000000000028 /* InkForgeManifest.swift */,
+				F10000290000000000000029 /* GeminiTutorClient.swift */,
+				F10000300000000000000030 /* InkForgeEngine.swift */,
+				F10000310000000000000031 /* TutorCoordinator.swift */,
+				F10000320000000000000032 /* TutorKeychain.swift */,
+				F10000330000000000000033 /* TutorOverlayView.swift */,
+				F10000340000000000000034 /* TutorSettingsSheet.swift */,
+			);
+			path = Tutor;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -219,6 +275,7 @@
 			files = (
 				B10000120000000000000012 /* Assets.xcassets in Resources */,
 				B10000130000000000000013 /* katex in Resources */,
+				B10000350000000000000035 /* tutor_word_ink.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -245,6 +302,21 @@
 				B10000170000000000000017 /* PersonalizationSheet.swift in Sources */,
 				B10000190000000000000019 /* PersonalizationOnboardingView.swift in Sources */,
 				B10000110000000000000011 /* ContentView.swift in Sources */,
+				B10000200000000000000020 /* TutorGeometry.swift in Sources */,
+				B10000210000000000000021 /* TutorTypes.swift in Sources */,
+				B10000220000000000000022 /* LineSegmenter.swift in Sources */,
+				B10000230000000000000023 /* InkForgeTokenizer.swift in Sources */,
+				B10000240000000000000024 /* InkForgeSampler.swift in Sources */,
+				B10000250000000000000025 /* InkTimingFeatures.swift in Sources */,
+				B10000260000000000000026 /* FeedbackComposer.swift in Sources */,
+				B10000270000000000000027 /* InkForgeGenerator.swift in Sources */,
+				B10000280000000000000028 /* InkForgeManifest.swift in Sources */,
+				B10000290000000000000029 /* GeminiTutorClient.swift in Sources */,
+				B10000300000000000000030 /* InkForgeEngine.swift in Sources */,
+				B10000310000000000000031 /* TutorCoordinator.swift in Sources */,
+				B10000320000000000000032 /* TutorKeychain.swift in Sources */,
+				B10000330000000000000033 /* TutorOverlayView.swift in Sources */,
+				B10000340000000000000034 /* TutorSettingsSheet.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
