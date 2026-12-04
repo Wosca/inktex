@@ -5,6 +5,7 @@ struct ContentView: View {
     @StateObject private var engine = InkTeXEngine()
     @StateObject private var personalization = PersonalizationStore()
     @StateObject private var canvasController = PencilCanvasController()
+    @StateObject private var tutor = TutorCoordinator()
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var modality: ModalityMode = .bimodal
@@ -27,6 +28,12 @@ struct ContentView: View {
     @State private var copiedFeedback: Bool = false
     @State private var recognitionTask: Task<Void, Never>?
     @State private var requestGeneration: Int = 0
+
+    // AI tutor (Gemini check + InkForge handwriting feedback)
+    @AppStorage("tutor.autoCheck") private var tutorAutoCheck: Bool = false
+    @State private var showTutorSheet: Bool = false
+    @State private var tutorAutoCheckTask: Task<Void, Never>?
+    @State private var canvasSize: CGSize = .zero
 
     var body: some View {
         NavigationStack {
@@ -60,9 +67,20 @@ struct ContentView: View {
                         controller: canvasController,
                         pencilOnly: pencilOnly,
                         isDark: colorScheme == .dark,
-                        onDrawingChanged: handleDrawingChanged
+                        onDrawingChanged: handleDrawingChanged,
+                        onBeginStroke: handleBeginStroke
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(
+                        GeometryReader { geo in
+                            Color.clear
+                                .onAppear { canvasSize = geo.size }
+                                .onChange(of: geo.size) { _, new in canvasSize = new }
+                        }
+                    )
+
+                    TutorOverlayView(tutor: tutor)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                     if canvasController.strokeCount == 0 {
                         VStack(spacing: 8) {
@@ -111,6 +129,13 @@ struct ContentView: View {
                         .foregroundStyle(personalization.isAnyPersonalizationActive ? Color.accentColor : Color.primary)
                     }
                     .help("Handwriting Personalization")
+
+                    Button {
+                        showTutorSheet = true
+                    } label: {
+                        Image(systemName: "graduationcap")
+                    }
+                    .help("Tutor settings")
                 }
 
                 ToolbarItem(placement: .principal) {
@@ -155,6 +180,9 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showModelSheet) {
                 ModelSetupSheet(engine: engine)
+            }
+            .sheet(isPresented: $showTutorSheet) {
+                TutorSettingsSheet(tutor: tutor)
             }
             .sheet(isPresented: $showPersonalizationSheet) {
                 PersonalizationSheet(store: personalization, engine: engine)
@@ -201,6 +229,7 @@ struct ContentView: View {
                     }
                 }
                 engine.applyPersonalization(personalization.currentState())
+                tutor.prepare()
             }
         }
     }
@@ -306,6 +335,18 @@ struct ContentView: View {
 
             Spacer()
 
+            tutorStatusChip
+
+            Button {
+                runTutorCheck()
+            } label: {
+                Label("Check", systemImage: "checkmark.bubble")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(Color(red: 0.722, green: 0.353, blue: 0.204))
+            .disabled(canvasController.strokeCount == 0 || engine.status != .ready || tutor.phase.isBusy)
+
             if !autoRecognize {
                 Button {
                     triggerRecognition(canvasController.extractRawStrokes(), immediate: true)
@@ -355,6 +396,69 @@ struct ContentView: View {
         engine.clearCaches()
         latestResult = nil
         errorMessage = nil
+        tutorAutoCheckTask?.cancel()
+        tutor.reset()
+    }
+
+    @ViewBuilder
+    private var tutorStatusChip: some View {
+        switch tutor.phase {
+        case .reading, .asking, .writing:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.mini)
+                Text(tutor.phase.label).font(.caption).foregroundStyle(.secondary)
+            }
+        case .failed(let message):
+            Button {
+                showTutorSheet = true
+            } label: {
+                Text(message)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: 260)
+            }
+            .buttonStyle(.plain)
+        case .showing:
+            if let v = tutor.verdict, v.status != .error {
+                Text(v.status == .correct ? "Looks right" : "Keep going")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(red: 0.369, green: 0.604, blue: 0.471))
+            }
+        case .idle:
+            EmptyView()
+        }
+    }
+
+    private func handleBeginStroke() {
+        tutorAutoCheckTask?.cancel()
+        if tutor.phase.isBusy {
+            tutor.reset()
+        } else {
+            tutor.dismiss()
+        }
+    }
+
+    private func runTutorCheck() {
+        tutorAutoCheckTask?.cancel()
+        let strokes = canvasController.extractRawStrokes()
+        guard !strokes.isEmpty, engine.status == .ready else { return }
+        let selectedModality = modality
+        let selectedDecoding = decodingMode == .greedy ? DecodingMode.beam : decodingMode
+        tutor.check(page: strokes, canvasSize: canvasSize, apiKey: TutorKeychain.read()) { lineStrokes in
+            try await engine.recognize(strokes: lineStrokes, modality: selectedModality,
+                                       decodingMode: selectedDecoding).latex
+        }
+    }
+
+    private func scheduleTutorAutoCheck() {
+        tutorAutoCheckTask?.cancel()
+        guard tutorAutoCheck else { return }
+        tutorAutoCheckTask = Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled, !tutor.phase.isBusy, !tutor.hasInk else { return }
+            runTutorCheck()
+        }
     }
 
     private var previewPanel: some View {
@@ -513,8 +617,11 @@ struct ContentView: View {
             engine.clearCaches()
             latestResult = nil
             errorMessage = nil
+            tutorAutoCheckTask?.cancel()
+            tutor.reset()
             return
         }
+        scheduleTutorAutoCheck()
         guard autoRecognize else { return }
         triggerRecognition(strokes, immediate: false)
     }

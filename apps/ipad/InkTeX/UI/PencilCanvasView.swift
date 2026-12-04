@@ -76,9 +76,10 @@ public struct PencilCanvasView: UIViewRepresentable {
     var pencilOnly: Bool
     var isDark: Bool
     var onDrawingChanged: ([RawStroke]) -> Void
+    var onBeginStroke: (() -> Void)? = nil
 
     public func makeCoordinator() -> Coordinator {
-        Coordinator(controller: controller, onDrawingChanged: onDrawingChanged)
+        Coordinator(controller: controller, onDrawingChanged: onDrawingChanged, onBeginStroke: onBeginStroke)
     }
 
     public func makeUIView(context: Context) -> PKCanvasView {
@@ -104,15 +105,23 @@ public struct PencilCanvasView: UIViewRepresentable {
         }
         uiView.drawingPolicy = pencilOnly ? .pencilOnly : .anyInput
         context.coordinator.onDrawingChanged = onDrawingChanged
+        context.coordinator.onBeginStroke = onBeginStroke
     }
 
     public final class Coordinator: NSObject, PKCanvasViewDelegate {
         let controller: PencilCanvasController
         var onDrawingChanged: ([RawStroke]) -> Void
+        var onBeginStroke: (() -> Void)?
 
-        init(controller: PencilCanvasController, onDrawingChanged: @escaping ([RawStroke]) -> Void) {
+        init(controller: PencilCanvasController, onDrawingChanged: @escaping ([RawStroke]) -> Void,
+             onBeginStroke: (() -> Void)?) {
             self.controller = controller
             self.onDrawingChanged = onDrawingChanged
+            self.onBeginStroke = onBeginStroke
+        }
+
+        public func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
+            onBeginStroke?()
         }
 
         public func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
