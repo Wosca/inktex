@@ -1,0 +1,88 @@
+# InkTeX v3 Base (ConvNeXt-V2-Base, ~190M) — Stage B: Joint High-Res Bimodal Fusion (RTX 4070 Ti 12 GB)
+# Initialized from Base Stage B0 best.pt. Independent visual backbone + distinct trajectory/seed for maximal
+# ensemble & union-oracle complementarity with InkTeX v3 Tiny (soup_top3.pt).
+
+seed: 5059
+stage: stage_b_bimodal
+
+model:
+  preset: inktex_v3_base_170m
+  vision_pretrained: false
+
+train:
+  train_splits:
+    - split: train_online_human
+      weight: 0.50
+    - split: train_online_mw_synth
+      weight: 0.10
+    - split: train_realink
+      weight: 0.10
+    - split: train_offline
+      weight: 0.30
+  modality_mode: auto
+  static_buckets: true
+  grad_checkpointing: true
+  total_steps: 8000            # batch 4 x accum 16 = 64 -> 512k bimodal draws
+  batch_size: 4
+  grad_accum: 16
+  lr: 2.0e-4                   # fusion blocks / default
+  stroke_lr: 5.0e-5
+  vision_lr: 1.2e-4
+  vision_backbone_lr: 6.0e-5
+  decoder_lr: 5.0e-5
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 400
+  min_lr_ratio: 0.05
+  r2l_weight: 0.5
+  vision_drop_prob: 0.30
+  stroke_drop_prob: 0.10
+  mutual_kd_weight: 0.20
+  mutual_kd_vision_weight: 0.10
+  mutual_kd_temperature: 1.0
+  label_smoothing: 0.03
+  ema_decay: 0.999
+  grad_clip: 1.0
+  max_seq_tokens: 256
+  num_workers: 6
+  shuffle_buffer: 16384
+  eval_every_steps: 1000
+  save_every_steps: 500
+  log_every_steps: 100
+  val_batch_size: 16
+  val_max_samples: 0
+  extra_eval_modes: [stroke, vision]
+  source_upsample:
+    crohme_train: 5.0
+    mathwriting_train: 1.0
+    hwrt_train: 0.25
+    iamondo_train: 1.0
+    mathwriting_synthetic: 1.0
+    crohme_artificial: 0.5
+    hme100k_train: 1.5
+    unimer_printed: 0.5
+    realink: 1.0
+  augment:
+    enabled: true
+    rotation_degrees: 4.0
+    slant_degrees: 6.0
+    aspect_jitter: [0.88, 1.12]
+    stroke_shift: 0.02
+    elastic_prob: 0.5
+    elastic_alpha: 0.035
+    elastic_waves: 3
+    elastic_wavelength: [1.5, 5.0]
+    post_resample_jitter: 0.004
+    timing_dropout: 0.5
+    stroke_order_swap_prob: 0.10
+    stroke_reverse_prob: 0.03
+    scale_jitter: [0.85, 1.15]
+    stroke_width_range: [1.6, 3.4]
+    blur_prob: 0.20
+    blur_radius: [0.3, 1.0]
+    morphology_prob: 0.30
+    intensity_jitter: 0.12
+    vision_band_mask_prob: 0.35
+    vision_band_mask_count: [1, 2]
+    vision_band_mask_width: [16, 48]
+    vision_band_mask_max_fraction: 0.25

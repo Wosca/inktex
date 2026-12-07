@@ -10,6 +10,12 @@ import zipfile
 REPO = "Wosca/inktex"
 
 ARTIFACTS: dict[str, dict[str, str]] = {
+    "v3": {
+        "tag": "v0.6.0-inktex-v3",
+        "filename": "inktex_v3_release.pt",
+        "sha256": "0ca2fbd8ff586e84a95548c57a9b9e04330ebf12f07a72a73f2b98e1f0f1b5a5",
+        "description": "InkTeX v3 (130M) Stage C Top-3 Soup bimodal PyTorch checkpoint (497.9 MB)",
+    },
     "v2": {
         "tag": "v0.2.0-models",
         "filename": "inktex_v2_release.pt",
@@ -131,7 +137,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         choices=tuple(ARTIFACTS.keys()),
-        default="v2",
+        default="v3",
         help="Artifact to download: " + ", ".join(ARTIFACTS),
     )
     parser.add_argument(

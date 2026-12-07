@@ -1,0 +1,72 @@
+# InkTeX v3 — Stage A: Stroke Foundation (RTX 4070 Ti 12 GB)
+# Stroke-only memory (vision + fusion frozen), shared L2R + R2L decoder co-trained from step 0.
+# Human ink (MathWriting + CROHME + HWRT [+ IAMonDo]) mixed with ALL MathWriting synthetic.
+#
+# Run:
+#   $env:PYTHONPATH='C:\Users\oscar\Home\Github\inktex\ml'
+#   python -m v3.train_v3 --config configs/v3_stage_a.yaml `
+#       --shards E:/math-recogniser-training/v3-shards `
+#       --output E:/math-recogniser-training/inktex_v3/stage_a
+
+seed: 1337
+stage: stage_a_stroke
+
+model:
+  preset: inktex_v3_125m
+  vision_pretrained: false     # vision is frozen & unused in Stage A; Stage B0 rebuilds FCMAE ConvNeXt-V2
+
+train:
+  train_splits:
+    - split: train_online_human
+      weight: 0.70
+    - split: train_online_mw_synth
+      weight: 0.20
+    - split: train_realink
+      weight: 0.10
+  modality_mode: stroke
+  static_buckets: false
+  grad_checkpointing: true
+  total_steps: 30000           # batch 16 x accum 8 = 128 -> ~3.8M draws
+  batch_size: 16
+  grad_accum: 8
+  lr: 3.0e-4
+  stroke_lr: 3.0e-4
+  decoder_lr: 3.0e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 1500
+  min_lr_ratio: 0.05
+  r2l_weight: 0.5              # R2L co-training from step 0 (beam R2L rescoring at eval)
+  label_smoothing: 0.02
+  token_corrupt_prob: 0.0
+  ema_decay: 0.999
+  grad_clip: 1.0
+  max_seq_tokens: 256
+  num_workers: 6
+  shuffle_buffer: 16384
+  eval_every_steps: 2000
+  save_every_steps: 500
+  log_every_steps: 100
+  val_batch_size: 32
+  val_max_samples: 0           # 0 = FULL locked val_crohme & val_mw
+  source_upsample:
+    crohme_train: 5.0
+    mathwriting_train: 1.0
+    hwrt_train: 0.35
+    iamondo_train: 1.0
+    mathwriting_synthetic: 1.0
+    crohme_artificial: 0.5
+  augment:
+    enabled: true
+    rotation_degrees: 4.0
+    slant_degrees: 6.0
+    aspect_jitter: [0.88, 1.12]
+    stroke_shift: 0.02
+    elastic_prob: 0.5
+    elastic_alpha: 0.035
+    elastic_waves: 3
+    elastic_wavelength: [1.5, 5.0]
+    post_resample_jitter: 0.004
+    timing_dropout: 0.5
+    stroke_order_swap_prob: 0.10
+    stroke_reverse_prob: 0.03
