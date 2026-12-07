@@ -1,0 +1,82 @@
+# InkTeX v3 Base (ConvNeXt-V2-Base, ~190M) — Stage C: Human-Only Cooldown + EMA Snapshots (RTX 4070 Ti 12 GB)
+
+seed: 6069
+stage: stage_c_human
+
+model:
+  preset: inktex_v3_base_170m
+  vision_pretrained: false
+
+train:
+  train_splits:
+    - split: train_online_human
+      weight: 0.85
+    - split: train_offline
+      weight: 0.15
+  allowed_sources:
+    - crohme_train
+    - mathwriting_train
+    - hwrt_train
+    - iamondo_train
+    - hme100k_train
+  clean_human_only: true
+  modality_mode: auto
+  static_buckets: true
+  grad_checkpointing: true
+  total_steps: 2500            # batch 4 x accum 16 = 64 -> 160k pure human draws
+  batch_size: 4
+  grad_accum: 16
+  lr: 3.0e-5
+  stroke_lr: 2.0e-5
+  vision_lr: 2.0e-5
+  vision_backbone_lr: 1.0e-5
+  decoder_lr: 2.0e-5
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 150
+  min_lr_ratio: 0.05
+  r2l_weight: 0.5
+  vision_drop_prob: 0.25
+  stroke_drop_prob: 0.05
+  mutual_kd_weight: 0.20
+  mutual_kd_vision_weight: 0.10
+  label_smoothing: 0.02
+  ema_decay: 0.9995
+  grad_clip: 1.0
+  max_seq_tokens: 256
+  num_workers: 6
+  shuffle_buffer: 16384
+  eval_every_steps: 500
+  save_every_steps: 500
+  snapshot_every_steps: 500
+  log_every_steps: 100
+  val_batch_size: 16
+  val_max_samples: 0
+  extra_eval_modes: [stroke, vision]
+  source_upsample:
+    crohme_train: 6.0
+    mathwriting_train: 1.0
+    hwrt_train: 0.15
+    iamondo_train: 1.0
+    hme100k_train: 1.0
+  augment:
+    enabled: true
+    rotation_degrees: 2.5
+    slant_degrees: 4.0
+    aspect_jitter: [0.92, 1.08]
+    stroke_shift: 0.015
+    elastic_prob: 0.3
+    elastic_alpha: 0.025
+    post_resample_jitter: 0.002
+    timing_dropout: 0.4
+    stroke_order_swap_prob: 0.05
+    stroke_reverse_prob: 0.02
+    scale_jitter: [0.90, 1.10]
+    stroke_width_range: [1.8, 2.8]
+    blur_prob: 0.10
+    morphology_prob: 0.15
+    intensity_jitter: 0.08
+    vision_band_mask_prob: 0.15
+    vision_band_mask_count: [1, 2]
+    vision_band_mask_width: [16, 36]
+    vision_band_mask_max_fraction: 0.18

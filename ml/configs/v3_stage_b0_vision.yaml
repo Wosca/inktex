@@ -1,0 +1,76 @@
+# InkTeX v3 — Stage B0: High-Res Vision Alignment (RTX 4070 Ti 12 GB)
+# Vision-only memory at W <= 1536 (24 rows x W/16 cols + 2 global 2D-RoPE layers) on offline strips
+# (HME100K + UniMER) and rendered online ink. --init-from Stage A best.pt loads stroke + decoder and
+# SKIPS vision_encoder.* / fusion.blocks.* so the FCMAE ConvNeXt-V2 init is preserved. Stroke branch frozen.
+#
+#   python -m v3.train_v3 --config configs/v3_stage_b0_vision.yaml `
+#       --shards E:/math-recogniser-training/v3-shards `
+#       --init-from E:/math-recogniser-training/inktex_v3/stage_a/best.pt `
+#       --output E:/math-recogniser-training/inktex_v3/stage_b0
+
+seed: 2027
+stage: stage_b0_vision
+
+model:
+  preset: inktex_v3_125m
+  vision_pretrained: true      # FCMAE convnextv2_tiny.fcmae_ft_in22k_in1k_384 (2-ch stem: RGB-sum + zero)
+
+train:
+  init_skip_prefixes: ["vision_encoder.", "fusion.blocks."]
+  train_splits:
+    - split: train_offline
+      weight: 0.50
+    - split: train_online_human
+      weight: 0.35
+    - split: train_online_mw_synth
+      weight: 0.05
+    - split: train_realink
+      weight: 0.10
+  modality_mode: vision
+  static_buckets: true         # exact width buckets (256/512/768/1024/1536) for ConvNeXt-V2 GRN parity
+  grad_checkpointing: true
+  total_steps: 10000           # batch 8 x accum 16 = 128
+  batch_size: 8
+  grad_accum: 16
+  lr: 3.0e-4                   # fusion projections / default
+  vision_lr: 3.0e-4            # new FPN + anisotropic + global RoPE layers
+  vision_backbone_lr: 1.0e-4   # pretrained ConvNeXt-V2
+  decoder_lr: 5.0e-5           # decoder already trained in Stage A: adapt gently
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 800
+  min_lr_ratio: 0.05
+  r2l_weight: 0.5
+  label_smoothing: 0.02
+  ema_decay: 0.999
+  grad_clip: 1.0
+  max_seq_tokens: 256
+  num_workers: 6
+  shuffle_buffer: 8192
+  eval_every_steps: 1000
+  save_every_steps: 500
+  log_every_steps: 100
+  val_batch_size: 32
+  val_max_samples: 0
+  source_upsample:
+    hme100k_train: 1.0
+    unimer_printed: 0.6
+    crohme_train: 4.0
+    mathwriting_train: 1.0
+    hwrt_train: 0.2
+    mathwriting_synthetic: 1.0
+  augment:
+    enabled: true
+    rotation_degrees: 3.0
+    slant_degrees: 5.0
+    aspect_jitter: [0.9, 1.1]
+    stroke_shift: 0.015
+    elastic_prob: 0.4
+    elastic_alpha: 0.03
+    scale_jitter: [0.80, 1.20]
+    stroke_width_range: [1.6, 3.8]
+    blur_prob: 0.25
+    blur_radius: [0.3, 1.0]
+    morphology_prob: 0.30
+    intensity_jitter: 0.12
+    vision_band_mask_prob: 0.0   # off in vision-only Stage B0 (no stroke branch to compensate for masked glyphs)
