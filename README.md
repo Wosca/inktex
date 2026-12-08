@@ -193,3 +193,7 @@ python -m inkforge.timing train --data ./inkforge_timing
 - Each leaf is capped at 512 points, which is why long formulas are always split.
 
 Release assets: [`v0.4.0-inkforge`](https://github.com/Wosca/inktex/releases/tag/v0.4.0-inkforge). The checkpoint is FP32 EMA weights only, with no optimizer state. Load it with `inkforge.v3.load_inkforge_checkpoint`, which also loads v2 checkpoints.
+
+## License
+
+Both the code in this repository and the released model weights (InkTeX, InkForge, writer style banks, and the pen timing model) are licensed under the [MIT License](LICENSE).
