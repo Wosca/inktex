@@ -14,6 +14,9 @@ The LM fusion weights are fitted on the candidates of ONE checkpoint and must be
   2. python -m v4.eval_latex_prior_oof --val-cache <val_cache.pt> --lm-ckpt <lm.pt> --out-json <oof.json> --weights-json <weights.json>
   3. python -m v4.eval_test_b5c_lm --checkpoint <v4.pt> --lm-ckpt <lm.pt> --weights-json <weights.json> --output-dir <dir>
 Weights fitted on another checkpoint or LM are refused unless `--allow-checkpoint-mismatch` is given.
+
+`--crohme-rules` adds a second file per mode, `<tag>_<mode>_crohme_rules.json`, with the frozen `v4.crohme_rules` applied to the same
+candidates. It holds the CROHME datasets only; the normal files do not change.
 """
 from __future__ import annotations
 
@@ -54,6 +57,7 @@ from v3.rerank_2backbone_v3 import RERANK_CACHE_FORMAT, _collect_dataset_2backbo
 from v3.rerank_v3 import _extract_body, is_braces_balanced  # noqa: E402
 from v3.tokenizer_v3 import MAX_SEQ_TOKENS_V3, LatexTokenizerV3, safe_standardize_v3  # noqa: E402
 from v3.vision_raster_v3 import select_width_bucket_v3  # noqa: E402
+from v4.crohme_rules import CROHME_DATASETS, RULES_SUFFIX, apply_rules_to_predictions, rules_record  # noqa: E402
 from v4.eval_latex_prior_oof import (  # noqa: E402
     BASE_MODES,
     DECISIONS,
@@ -406,6 +410,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--output-dir", type=Path, required=True)
     p.add_argument("--tag", type=str, default="inktex_v4")
     p.add_argument("--datasets", nargs="+", default=["crohme2019", "crohme2023", "mathwriting"], choices=DATASET_CHOICES)
+    p.add_argument("--crohme-rules", action="store_true", help="also write each mode with the frozen CROHME output rules (CROHME sets only)")
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--save-cache", action="store_true", help="write <tag>_rerank_cache.pt in the format eval_latex_prior_oof.py reads")
     p.add_argument("--crohme-dir", type=Path, default=DEFAULT_CROHME)
@@ -415,6 +420,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--device", default=None)
     args = p.parse_args(argv)
 
+    if args.crohme_rules and not any("crohme" in name for name in args.datasets):
+        p.error("--crohme-rules needs a CROHME dataset")
     try:
         fusion, fitted_on, weights_source = resolve_fusion(args)
         if fusion is not None and not args.lm_ckpt.is_file():
@@ -476,6 +483,12 @@ def main(argv: Sequence[str] | None = None) -> None:
             "datasets": {},
         }
 
+    if args.crohme_rules:
+        for mname in mode_names:
+            payloads[mname + RULES_SUFFIX] = {
+                **payloads[mname], "rerank_preset": mname + RULES_SUFFIX, "crohme_rules": rules_record(), "datasets": {},
+            }
+
     all_cache: dict[str, Any] = {}
     for name in args.datasets:
         is_mw = name in ("mathwriting", "val_mw")
@@ -511,6 +524,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         dt = time.perf_counter() - t0
         if args.save_cache and cache_rows is not None:
             all_cache[key] = cache_rows
+        if args.crohme_rules and key in CROHME_DATASETS:
+            ruled = {m + RULES_SUFFIX: apply_rules_to_predictions(res["predictions"], key) for m, res in res_map.items()}
+            res_map = {**res_map, **_score_modes(ruled, is_mw)}
         for mname, res in res_map.items():
             payloads[mname]["datasets"][key] = res
             m = res["metrics"]
