@@ -1,0 +1,242 @@
+"""Train the ~30M bimodal page coordinator on real pages plus generated pages. Resumes from `last.pt` automatically.
+
+Real pages teach class and grouping; relations are only labelled on generated pages. Model selection uses the real
+validation pages, never the IAMonDo test split.
+
+    python -m v4.coordinator.train_bimodal_page --data DIR --out DIR
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch.utils.data import DataLoader, Dataset
+
+ML_ROOT = Path(__file__).resolve().parents[2]
+if str(ML_ROOT) not in sys.path:
+    sys.path.insert(0, str(ML_ROOT))
+
+from v4.coordinator.bimodal import BimodalConfig, BimodalCoordinator  # noqa: E402
+from v4.coordinator.grouping import Score, average_linkage, smooth_classes  # noqa: E402
+from v4.coordinator.pagegen import RELATIONS, InkBank, make_page  # noqa: E402
+from v4.coordinator.pages import N_INK, augment, collate, featurize, load_pages  # noqa: E402
+from v4.coordinator.schema import CLASSES, UNLABELLED  # noqa: E402
+
+
+def collate_page(items: list[dict]) -> dict:
+    """Adds batch-wide group ids and one relation label per ordered pair of groups on pages that have relations."""
+    out = collate(items)
+    groups, pairs, rel, base = [], [], [], 0
+    for x in items:
+        ids, inv = np.unique(x["group"], return_inverse=True)
+        first = np.full(len(ids), len(inv))
+        np.minimum.at(first, inv, np.arange(len(inv)))
+        rank = np.argsort(np.argsort(first))  # number groups in writing order
+        g, n = rank[inv], len(ids)
+        groups.append(torch.from_numpy(g + base))
+        if x["relations"] is not None and n > 1:
+            label = np.zeros((n, n), dtype=np.int64)
+            at = {int(v): int(r) for v, r in zip(ids, rank)}
+            for a, b, r in x["relations"].tolist():
+                if a in at and b in at:  # augmentation may have removed one side
+                    label[at[a], at[b]] = r + 1
+            i, j = np.nonzero(~np.eye(n, dtype=bool))
+            pairs.append(torch.from_numpy(np.stack([i, j], 1) + base))
+            rel.append(torch.from_numpy(label[i, j]))
+        base += n
+    out["groups"], out["n_groups"] = torch.cat(groups), base
+    out["pairs"] = torch.cat(pairs) if pairs else torch.zeros((0, 2), dtype=torch.long)
+    out["rel"] = torch.cat(rel) if rel else torch.zeros(0, dtype=torch.long)
+    return out
+
+
+class Pages(Dataset):
+    def __init__(self, real: list[dict], bank: Path, share: float, start: int, length: int, seed: int) -> None:
+        self.real, self.bank_path, self.share, self.start, self.length, self.seed, self.bank = real, bank, share, start, length, seed, None
+        w = np.array([2.0 if (p["meta"][:, 0] == 1).any() else 1.0 for p in real])
+        self.p = w / w.sum()
+
+    def __len__(self) -> int:
+        return self.length
+
+    def __getitem__(self, i: int) -> dict:
+        i += self.start
+        rng = np.random.default_rng((self.seed, i))
+        if rng.random() < self.share:
+            self.bank = self.bank or InkBank(self.bank_path)
+            page = make_page(self.bank, (self.seed, i), N_INK)
+        else:
+            page = self.real[rng.choice(len(self.real), p=self.p)]
+        return featurize(augment(page, rng))
+
+
+def to_device(b, device):
+    return {k: v.to(device, non_blocking=True) if isinstance(v, torch.Tensor) else v for k, v in b.items()}
+
+
+@torch.inference_mode()
+def evaluate(model, items, device, amp, vision: bool, thresholds, batch=8) -> dict:
+    model.eval()
+    scores = {t: Score() for t in thresholds}
+    tp, fp, fn = (np.zeros(len(RELATIONS) + 1, dtype=np.int64) for _ in range(3))
+    order = sorted(range(len(items)), key=lambda i: len(items[i]["cls"]))
+    for s in range(0, len(order), batch):
+        sub = [items[i] for i in order[s:s + batch]]
+        b = to_device(collate_page(sub), device)
+        with torch.autocast("cuda", amp):
+            c, link, x = model(b, vision)
+            rel = model.relate(x[b["mask"]], b["box"][b["mask"]], b["groups"], b["n_groups"], b["pairs"]).argmax(-1).cpu().numpy() if len(b["pairs"]) else []
+        true = b["rel"].cpu().numpy()
+        for r in range(1, len(tp)):
+            p, t = np.asarray(rel) == r, true == r
+            tp[r] += (p & t).sum()
+            fp[r] += (p & ~t).sum()
+            fn[r] += (~p & t).sum()
+        logp, prob, at = c.float().log_softmax(-1).cpu().numpy(), link.float().sigmoid().cpu().numpy(), 0
+        for i, it in enumerate(sub):
+            e, n = len(it["links"]), len(it["cls"])
+            for t, sc in scores.items():
+                g = average_linkage(n, it["links"], prob[at:at + e], t)
+                sc.add(it["cls"], it["group"], smooth_classes(g, logp[i, :n]), g, it["links"])
+            at += e
+    res = {t: s.result() for t, s in scores.items()}
+    if tp.sum() + fn.sum():
+        f1 = {name: round(200 * tp[i] / max(1, 2 * tp[i] + fp[i] + fn[i]), 1) for i, name in enumerate(RELATIONS, 1) if tp[i] + fn[i]}
+        for r in res.values():
+            r["relation_f1"] = f1
+    return res
+
+
+def select(r: dict) -> float:
+    """Same rule as the stroke-only runs: half equations, half the mean over all group types."""
+    rec = {k: v["group_recall"] for k, v in r["classes"].items()}
+    return 0.5 * rec["math"] + 0.5 * float(np.mean(list(rec.values())))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", type=Path, default=Path(r"E:\math-recogniser-training\inktex_v4\phase6_coordinator\data"))
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--steps", type=int, default=20000)
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--backbone-lr", type=float, default=1e-4)
+    ap.add_argument("--synth-share", type=float, default=0.6)
+    ap.add_argument("--vision-drop", type=float, default=0.2)
+    ap.add_argument("--no-vision", action="store_true", help="stroke-only control at the same size")
+    ap.add_argument("--eval-every", type=int, default=1000)
+    ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 2))
+    ap.add_argument("--vram-gb", type=float, default=0.0, help="hard cap; use about 9 on the 12 GB Windows card")
+    ap.add_argument("--seed", type=int, default=0)
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    torch.manual_seed(args.seed)
+    device = torch.device("cuda")
+    if args.vram_gb:
+        torch.cuda.set_per_process_memory_fraction(args.vram_gb * 2**30 / torch.cuda.get_device_properties(0).total_memory)
+    amp = torch.bfloat16 if torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16
+    scaler = torch.amp.GradScaler("cuda", enabled=amp == torch.float16)
+
+    real = load_pages(args.data / "iamondo/train.npz", N_INK)
+    val = [featurize(p) for p in load_pages(args.data / "iamondo/val.npz", N_INK)]
+    bank = args.data / "ink_bank_v1.npz"
+    held = InkBank(bank, held_out=True)
+    synth_val = [featurize(make_page(held, (10**6, i), N_INK)) for i in range(150)]
+    count = lambda pages: np.bincount(np.concatenate([p["meta"][:, 0] for p in pages]).clip(0), minlength=len(CLASSES)) / len(pages)  # noqa: E731
+    sample = InkBank(bank)
+    counts = (1 - args.synth_share) * count(real) + args.synth_share * count([make_page(sample, (10**6 + 1, i)) for i in range(200)])
+    del sample, held
+    weight = torch.tensor((counts.sum() / np.maximum(counts, 0.1)) ** 0.35, dtype=torch.float32, device=device)
+    weight = weight / weight[0]
+    rel_weight = torch.ones(len(RELATIONS) + 1, device=device)
+    rel_weight[0] = 0.1  # almost every pair of groups is unrelated
+
+    cfg = BimodalConfig()
+    last = args.out / "last.pt"
+    state = torch.load(last, map_location="cpu", weights_only=False) if last.is_file() else None
+    model = BimodalCoordinator(cfg, pretrained=state is None).to(device, memory_format=torch.channels_last)
+    ema = copy.deepcopy(model).eval().requires_grad_(False)
+    vis = {id(p) for p in model.backbone.parameters()}
+    parts = [([p for p in model.parameters() if (id(p) in vis) == v and (p.ndim > 1) == d], lr, 0.05 if d else 0.0)
+             for v, lr in ((True, args.backbone_lr), (False, args.lr)) for d in (True, False)]
+    opt = torch.optim.AdamW([{"params": p, "lr": lr, "weight_decay": wd} for p, lr, wd in parts], betas=(0.9, 0.98))
+    warm = min(500, args.steps // 10)
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: min(1.0, (s + 1) / max(1, warm)) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / args.steps)))))
+    done, best = 0, -1.0
+    if state:
+        model.load_state_dict(state["model"])
+        ema.load_state_dict(state["ema"])
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        scaler.load_state_dict(state["scaler"])
+        done, best = state["step"], state["best"]
+    print(f"[page] {sum(p.numel() for p in model.parameters()) / 1e6:.1f}M params (vision {sum(p.numel() for p in model.backbone.parameters()) / 1e6:.1f}M) "
+          f"real={len(real)} val={len(val)} from step {done} amp={amp} class_weight={[round(x, 2) for x in weight.tolist()]}", flush=True)
+    if done >= args.steps:
+        return
+    data = Pages(real, bank, args.synth_share, done * args.batch, (args.steps - done) * args.batch, args.seed)
+    dl = DataLoader(data, args.batch, num_workers=args.workers, collate_fn=collate_page, pin_memory=True, persistent_workers=args.workers > 0)
+    t0, run = time.perf_counter(), torch.zeros(3, device=device)
+    for step, b in enumerate(dl, done + 1):
+        model.train()
+        b = to_device(b, device)
+        vision = False if args.no_vision else torch.rand(len(b["mask"]), device=device) >= args.vision_drop
+        with torch.autocast("cuda", amp):
+            c, link, x = model(b, vision)
+            rel = model.relate(x[b["mask"]], b["box"][b["mask"]], b["groups"], b["n_groups"], b["pairs"]) if len(b["pairs"]) else None
+        l_cls = F.cross_entropy(c.float().flatten(0, 1), b["cls"].flatten(), weight=weight, ignore_index=UNLABELLED, label_smoothing=0.02)
+        l_link = F.binary_cross_entropy_with_logits(link.float(), b["same"])
+        l_rel = F.cross_entropy(rel.float(), b["rel"], weight=rel_weight) if rel is not None else l_cls.new_zeros(())
+        opt.zero_grad(set_to_none=True)
+        scaler.scale(l_cls + 2.0 * l_link + 0.5 * l_rel).backward()
+        scaler.unscale_(opt)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        scaler.step(opt)
+        scaler.update()
+        sched.step()
+        with torch.no_grad():
+            torch._foreach_lerp_(list(ema.parameters()), list(model.parameters()), 1 - min(0.999, step / (step + 20)))
+        run += torch.stack([l_cls.detach(), l_link.detach(), l_rel.detach()])
+        if step % 200 == 0:
+            m = (run / 200).tolist()
+            if not all(map(math.isfinite, m)):
+                raise FloatingPointError(f"loss is not finite at step {step}: {m}")
+            print(f"[page] {step}/{args.steps} cls={m[0]:.4f} link={m[1]:.4f} rel={m[2]:.4f} {(step - done) / (time.perf_counter() - t0):.1f} it/s "
+                  f"peak={torch.cuda.max_memory_allocated() / 2**30:.1f}GB", flush=True)
+            run.zero_()
+        if step % args.eval_every == 0 or step == args.steps:
+            full = not args.no_vision
+            res = evaluate(ema, val, device, amp, full, (0.4, 0.5, 0.6))
+            t = max(res, key=lambda k: select(res[k]))
+            r = {"step": step, "threshold": t, "select": round(select(res[t]), 2), "real": res[t], "synth": evaluate(ema, synth_val, device, amp, full, (t,))[t]}
+            if full:
+                r["real_stroke_only"] = evaluate(ema, val, device, amp, False, (t,))[t]
+            with (args.out / "metrics.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(r) + "\n")
+            m, s = r["real"]["classes"], r["synth"]
+            print(f"[page EVAL] step={step} thr={t} select={r['select']} acc={r['real']['stroke_acc']} math={m['math']['group_recall']}/{m['math']['group_precision']} "
+                  f"prose={m['prose']['group_recall']}/{m['prose']['group_precision']} drawing={m['drawing']['group_recall']} connector={m['connector']['group_recall']}"
+                  + (f" | stroke-only math={r['real_stroke_only']['classes']['math']['group_recall']}" if full else "")
+                  + f" | synth math={s['classes']['math']['group_recall']} label={s['classes']['math_label']['group_recall']} rel={s['relation_f1']}", flush=True)
+            if r["select"] > best:
+                best = r["select"]
+                torch.save({"format": "inktex-page-coordinator-v1", "config": cfg.to_dict(), "threshold": t, "model_state_dict": ema.state_dict(), "metrics": r}, args.out / "best.pt")
+            tmp = args.out / "last.tmp"
+            torch.save({"model": model.state_dict(), "ema": ema.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                        "scaler": scaler.state_dict(), "step": step, "best": best}, tmp)
+            tmp.replace(last)
+    print(f"[page] done best={best} {time.perf_counter() - t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
