@@ -76,3 +76,22 @@ def test_transcribed_formulas_compare_by_what_is_on_paper():
     assert same_ink(r"$A\geB$") == same_ink(r"A \geq B") == same_ink("A>=B")
     assert same_ink(r"$i<n$") == same_ink(r"i \lt n") and same_ink(r"\left(a\right)") == same_ink("(a)")
     assert same_ink("a>b") != same_ink(r"a\ge b")
+
+
+def test_a_composed_page_without_an_equation_gives_no_records():
+    """Its diagram labels have no transcription, so they must not be sent to the reader."""
+    from v4.coordinator.eval_end_to_end import EQUATION, plan, read_all, summarise
+    strokes = [np.array([[x, 0.0], [x + 0.5, 1.0]]) for x in (0, 1, 8)]
+    meta = np.array([[EQUATION[1], 0, -1, -1], [EQUATION[1], 0, -1, -1], [EQUATION[0], 1, -1, -1]])
+
+    class Perfect:
+        def segment(self, strokes):
+            return meta[:, 1], meta[:, 0], {}
+
+    page = {"id": "composed:0", "strokes": strokes, "meta": meta, "target": {}, "original": {}, "split": {}}
+    records, spurious, _, _ = plan([page], Perfect())
+    assert (records, spurious) == ([], 0)
+    read_all(records, lambda ink: [""] * len(ink))
+    assert summarise(records, spurious, 1)["equations"] == 0
+    real = {k: page[k] for k in ("id", "strokes", "meta", "target")}  # an untranscribed real page still counts every equation
+    assert [r["target"] for r in plan([real], Perfect())[0]] == [None, None]

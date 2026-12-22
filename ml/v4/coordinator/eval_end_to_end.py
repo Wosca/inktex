@@ -179,7 +179,8 @@ def plan(pages: list[dict], coord: Coordinator) -> tuple[list[dict], int, list[d
         for q, real in crossings_out(page["strokes"], m).items():
             i = m[:, 1] == q
             scratch[real].append(bool(np.array_equal(g == g[i][0], i) and cls[i][0] == CLASS_ID["scratch"]))
-        wanted = page["target"] if page.get("transcribed") else page["target"] or {int(q): None for q in np.unique(m[np.isin(m[:, 0], EQUATION), 1])}
+        known = page.get("transcribed") or "original" in page  # then an empty target means no equation to read, not a missing transcription
+        wanted = page["target"] if known else {int(q): None for q in np.unique(m[np.isin(m[:, 0], EQUATION), 1])}
         true = {q: frozenset(np.flatnonzero(m[:, 1] == q).tolist()) for q in wanted}
         pred = [frozenset(np.flatnonzero(g == q).tolist()) for q in np.unique(g[np.isin(cls, EQUATION)])]
         every = frozenset(np.flatnonzero(np.isin(m[:, 0], EQUATION)).tolist())
