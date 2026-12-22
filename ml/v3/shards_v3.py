@@ -231,6 +231,8 @@ def resolve_v3_shards(root: str | Path, split: str) -> list[Path]:
         if not files:
             raise FileNotFoundError(f"Manifest split {split!r} has 0 shards")
         return files
+    if (p / f"{MANIFEST_V3}.stale").is_file():  # an interrupted v4 rebuild: globbing would train on half-written splits
+        raise FileNotFoundError(f"{p}: shard rebuild did not finish ({MANIFEST_V3}.stale present, no {MANIFEST_V3})")
     target = p / split if (p / split).is_dir() else p
     files = sorted(target.glob("shard-*.tar"))
     if not files:
@@ -334,6 +336,13 @@ def _load_tokenizer(tokenizer: LatexTokenizerV3 | str | Path) -> LatexTokenizerV
     return tokenizer if isinstance(tokenizer, LatexTokenizerV3) else LatexTokenizerV3.load(tokenizer)
 
 
+def _aug_seed(seed: int, epoch: int, meta: dict[str, Any], rep_idx: int) -> list[int]:
+    """Per-sample augmentation seed. The extra word exists only for the second copy of a 2x hard-clean row, which
+    carries the same id as the first in already packed shards; every other row keeps its historical seed."""
+    key = [seed, epoch, zlib.crc32(meta["id"].encode("utf-8")) & 0xFFFFFFFF, rep_idx]
+    return [*key, 1] if meta.get("hard_clean_dup") else key
+
+
 class InkTeXV3ShardDataset(IterableDataset):
     """Streaming v3 tar-shard dataset (stroke-only, vision-only or bimodal) with per-sample deterministic
     augmentation seeds keyed by ``(seed, epoch, crc32(sample_id), rep_idx)``."""
@@ -434,8 +443,7 @@ class InkTeXV3ShardDataset(IterableDataset):
         for rec, rep_idx in records:
             aug_rng = None
             if self.train:
-                sid = json.loads(rec["json"])["id"]
-                aug_rng = np.random.default_rng([self.seed, self.epoch, zlib.crc32(sid.encode("utf-8")) & 0xFFFFFFFF, rep_idx])
+                aug_rng = np.random.default_rng(_aug_seed(self.seed, self.epoch, json.loads(rec["json"]), rep_idx))
             sample = _decode_v3_record(
                 rec, self.tokenizer, self.ink_cfg,
                 need_vision=self.need_vision, need_strokes=self.need_strokes,

@@ -53,6 +53,8 @@ from v3.tokenizer_v3 import MAX_SEQ_TOKENS_V3, LatexTokenizerV3, safe_standardiz
 from v3.vision_raster_v3 import select_width_bucket_v3
 
 
+RERANK_CACHE_FORMAT = "inktex-rerank-cache-v2"  # t_/b_-prefixed head scores; caches without the tag but with t_ scores are equivalent
+
 FEATURE_NAMES_2BACKBONE: tuple[str, ...] = (
     # Tiny 6-head + quality signals
     "t_b5c_score",
@@ -632,8 +634,11 @@ def cmd_build_val_cache(args: argparse.Namespace) -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
         {
+            "format": RERANK_CACHE_FORMAT,
             "tiny_checkpoint": str(args.tiny_checkpoint),
             "base_checkpoint": str(args.base_checkpoint),
+            "tiny_sha256": sha256_file(args.tiny_checkpoint),
+            "base_sha256": sha256_file(args.base_checkpoint),
             "val_crohme": cache["val_crohme"],
             "val_mw": cache["val_mw"],
         },

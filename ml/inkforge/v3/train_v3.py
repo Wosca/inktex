@@ -4,6 +4,8 @@ From the repository root, run this script with --help or use
 python -m inkforge.v3.train_v3 from ml/. The overnight defaults target one
 RTX 4070 Ti. Use --smoke-steps 10 --cache-dir <v2 cache> to measure this
 machine before starting a long run. --init-from-v2 accepts the v2 release.
+--init-ckpt fine-tunes from a v3 checkpoint's weights with a fresh optimizer,
+step count and schedule; --resume continues an interrupted run.
 """
 
 from __future__ import annotations
@@ -103,6 +105,15 @@ def init_from_v2(model: InkForgeV3Model, tokenizer: InkForgeTokenizer, path: Pat
     if not transferred:
         raise ValueError(f"No compatible parameters in {path}")
     return transferred
+
+
+def _load_v3_payload(path: Path, tokenizer: InkForgeTokenizer, flag: str) -> tuple[dict, InkForgeV3Config]:
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    if payload.get("format") != CHECKPOINT_FORMAT:
+        raise ValueError(f"{flag} requires a v3 training checkpoint")
+    if payload["tokenizer"].get("tokens") != tokenizer.tokens:
+        raise ValueError(f"{flag} checkpoint and cache tokenizers differ")
+    return payload, InkForgeV3Config.from_dict(payload["config"])
 
 
 @torch.inference_mode()
@@ -212,13 +223,20 @@ def train(args: argparse.Namespace) -> None:
         raise RuntimeError("InkForge v3 training requires CUDA bf16 support")
 
     tokenizer = InkForgeTokenizer.load(args.cache_dir / "tokenizer.json")
-    resume = torch.load(args.resume, map_location="cpu", weights_only=True) if args.resume else None
-    if resume is not None:
-        if resume.get("format") != CHECKPOINT_FORMAT:
-            raise ValueError("--resume requires a v3 training checkpoint")
-        if resume["tokenizer"] != tokenizer.to_dict():
-            raise ValueError("Resume checkpoint and cache tokenizers differ")
-        cfg = InkForgeV3Config.from_dict(resume["config"])
+    init_ckpt = getattr(args, "init_ckpt", None)
+    out = args.out_dir or (args.resume.parent if args.resume else DEFAULT_OUT_DIR)
+    if init_ckpt and not args.smoke_steps:
+        existing = [name for name in ("latest.pt", "best.pt") if (out / name).exists()]
+        if existing:
+            raise FileExistsError(f"{out} already holds {', '.join(existing)}; pick a new --out-dir for --init-ckpt, or continue it with --resume")
+    resume = init_state = None
+    if args.resume:
+        resume, cfg = _load_v3_payload(args.resume, tokenizer, "--resume")
+    elif init_ckpt:
+        payload, cfg = _load_v3_payload(init_ckpt, tokenizer, "--init-ckpt")
+        init_key = "ema_state_dict" if payload.get("ema_state_dict") is not None else "model_state_dict"
+        init_state, init_step = payload[init_key], payload.get("step")
+        del payload
     else:
         cfg = InkForgeV3Config(
             vocab_size=len(tokenizer),
@@ -231,6 +249,10 @@ def train(args: argparse.Namespace) -> None:
     if args.init_from_v2:
         copied = init_from_v2(model, tokenizer, args.init_from_v2)
         print(f"[TRAIN] Warm-started {copied:,} parameters from {args.init_from_v2}", flush=True)
+    if init_state is not None:
+        model.load_state_dict(init_state)
+        del init_state
+        print(f"[TRAIN] Fine-tuning from {init_key} of {init_ckpt} (its step {init_step}); fresh optimizer, schedule and best score", flush=True)
     if resume is not None:
         model.load_state_dict(resume["model_state_dict"])
     ema = copy.deepcopy(model).requires_grad_(False).eval()
@@ -278,7 +300,6 @@ def train(args: argparse.Namespace) -> None:
     train_iter = iter(batches)
 
     val_loader = None
-    out = args.out_dir or (args.resume.parent if args.resume else DEFAULT_OUT_DIR)
     if not args.smoke_steps:
         out.mkdir(parents=True, exist_ok=True)
         val = InkForgeDataset(args.cache_dir, split="val", cfg=cfg, augment=False, input_noise_std=0)
@@ -419,6 +440,7 @@ def main() -> None:
     load = parser.add_mutually_exclusive_group()
     load.add_argument("--resume", type=Path)
     load.add_argument("--init-from-v2", type=Path)
+    load.add_argument("--init-ckpt", type=Path, help="Fine-tune from a v3 checkpoint's weights (EMA if present), starting at step 0")
     parser.add_argument("--smoke-steps", type=int, default=0)
     parser.add_argument("--batch-size", type=int, default=24)
     parser.add_argument("--grad-accum", type=int, default=1)
@@ -451,7 +473,7 @@ def main() -> None:
     if args.smoke_steps < 0 or args.num_workers < 0 or args.val_max_batches < 0:
         parser.error("Smoke steps, workers, and validation batch limit must be nonnegative")
     if args.resume and args.smoke_steps:
-        parser.error("Use a fresh model or --init-from-v2 for a smoke benchmark")
+        parser.error("Use a fresh model, --init-from-v2 or --init-ckpt for a smoke benchmark")
     train(args)
 
 

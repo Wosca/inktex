@@ -315,6 +315,7 @@ def generate_verified_cells(
     stats_out: dict[str, int] | None = None,
     rng: np.random.Generator | None = None,
     step_cap: int | None = None,
+    raw_traces_out: dict[int, dict[str, Any]] | None = None,
 ) -> tuple[list[list[np.ndarray]], list[bool]]:
     """Generate flattened cells in length-bucketed OOM-safe chunks with InkTeX v2 verification + selective retry!
 
@@ -322,6 +323,7 @@ def generate_verified_cells(
     When `tiered_judge=True`, proven Tier-1 easy cells pass 100% free geometry/EOS gates with
     hit-and-miss InkTeX spot-checking (`tier1_spot_check`), while Tier-2/Oracle cells are verified
     with fast stroke-only InkTeX + Beam-5 Oracle@5 rescue on rare-Greek / confusion-pair cells.
+    `raw_traces_out` receives `{cell index: {"token_ids", **raw_trace}}` for every accepted cell (DPO training actions).
     """
     n = len(flat_cells)
     out_strokes: list[list[np.ndarray]] = [[] for _ in range(n)]
@@ -344,6 +346,8 @@ def generate_verified_cells(
         sampler_options = {"pen_temperature": 1.0, "jump_temp_scale": 0.55}
     if tiered_judge and "early_stop_frac" in gen_params:
         sampler_options["early_stop_frac"] = 0.96
+    if raw_traces_out is not None:
+        sampler_options["return_actions"] = True
 
     total_passes = max_retries + 2
     for attempt in range(total_passes):
@@ -486,6 +490,10 @@ def generate_verified_cells(
                         if reason == "oracle_ok":
                             stats_out["t2_oracle_rescued"] = stats_out.get("t2_oracle_rescued", 0) + 1
 
+        if raw_traces_out is not None:
+            for pos, idx in enumerate(pending):
+                if cell_ok[idx]:
+                    raw_traces_out[idx] = {"token_ids": all_enc[idx], **cand_meta[pos]["raw_trace"]}
         pending = [idx for idx in pending if not cell_ok[idx]]
 
     return out_strokes, cell_ok

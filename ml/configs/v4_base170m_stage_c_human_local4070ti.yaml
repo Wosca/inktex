@@ -1,0 +1,98 @@
+# InkTeX v4 Base (ConvNeXt-V2-Base, ~190M) — Stage C: 100% Clean Human Cooldown + EMA Soup (Local RTX 4070 Ti 12 GB)
+# Zero synthetic/printed rows, zero `true_defect` HME100K (-28,572 removed), zero consensus-quarantined human rows (-555),
+# 2x confirmed hard clean human rows. Snapshots every 400 steps (6 snapshots) for Top-3 EMA soup.
+#
+# VRAM (12 GB card): the step-400 crash was an EVAL spike. val_batch_size 16 grew the reserved pool by 2.9 GB and it never
+# shrank, so training spilled into shared memory afterwards; hence val_batch_size 4. Nothing here is proven OOM-proof.
+# Training batches are bucketed: batch_size_by_width sets the micro-batch per strip width, and the optimizer steps once
+# samples_per_step samples are accumulated (gradient = per-sample mean over the window).
+#   Fallback: delete batch_size_by_width and samples_per_step -> plain batch_size 4 x grad_accum 32 = 128.
+#   The bucketed mode has NOT run on the GPU yet. Check it for 30 steps first (writes no checkpoint, runs no eval):
+#     python -m v3.train_v3 --config <this file> --shards <v4-shards> --resume <stage_c>/recovery.pt --bench-steps 430 --output <new folder>
+#   For this check only, use a temporary copy of this file with vision_drop_prob: 0 and stroke_drop_prob: 0. Rows that drop a
+#   modality are no longer encoded, so with dropout on, 30 steps can miss the worst case. Want peak_reserved <= ~10.5 GB; else fall back.
+#   Bench LRs are not the real schedule. Then resume with THIS file, without --bench-steps.
+
+seed: 7003
+stage: stage_c_human
+
+model:
+  preset: inktex_v3_base_170m
+  vision_pretrained: false
+
+train:
+  train_splits:
+    - split: train_online_human
+      weight: 0.85
+    - split: train_offline
+      weight: 0.15
+  allowed_sources:
+    - crohme_train
+    - mathwriting_train
+    - hwrt_train
+    - iamondo_train
+    - hme100k_train
+  clean_human_only: true
+  modality_mode: auto
+  static_buckets: true
+  bucket_train_batches: true
+  grad_checkpointing: true
+  total_steps: 2400            # x ~128 samples per step -> ~307k clean human draws
+  batch_size: 4                # with grad_accum: the fallback, used only without the two bucketing keys below
+  grad_accum: 32
+  batch_size_by_width: {256: 32, 512: 24, 768: 16, 1024: 12, 1536: 8}
+  samples_per_step: 120        # a threshold: the last micro-batch overshoots it, averaging ~129 on the real width mix
+  lr: 5.0e-5
+  stroke_lr: 2.5e-5
+  vision_lr: 2.5e-5
+  vision_backbone_lr: 1.5e-5
+  decoder_lr: 3.0e-5
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 150
+  min_lr_ratio: 0.05
+  r2l_weight: 0.5
+  vision_drop_prob: 0.25
+  stroke_drop_prob: 0.05
+  mutual_kd_weight: 0.20
+  mutual_kd_vision_weight: 0.10
+  label_smoothing: 0.02
+  ema_decay: 0.9995
+  grad_clip: 1.0
+  max_seq_tokens: 256
+  num_workers: 8
+  shuffle_buffer: 2048
+  eval_every_steps: 400
+  save_every_steps: 100
+  snapshot_every_steps: 400
+  log_every_steps: 25
+  val_batch_size: 4            # 16 caused the step-400 VRAM spike
+  val_max_samples: 0
+  extra_eval_modes: [stroke, vision]
+  source_upsample:
+    crohme_train: 6.0
+    mathwriting_train: 1.0
+    hwrt_train: 0.15
+    iamondo_train: 1.0
+    hme100k_train: 1.0
+  augment:
+    enabled: true
+    rotation_degrees: 2.5
+    slant_degrees: 4.0
+    aspect_jitter: [0.92, 1.08]
+    stroke_shift: 0.015
+    elastic_prob: 0.3
+    elastic_alpha: 0.025
+    post_resample_jitter: 0.002
+    timing_dropout: 0.4
+    stroke_order_swap_prob: 0.05
+    stroke_reverse_prob: 0.02
+    scale_jitter: [0.90, 1.10]
+    stroke_width_range: [1.8, 2.8]
+    blur_prob: 0.10
+    morphology_prob: 0.15
+    intensity_jitter: 0.08
+    vision_band_mask_prob: 0.15
+    vision_band_mask_count: [1, 2]
+    vision_band_mask_width: [16, 36]
+    vision_band_mask_max_fraction: 0.18

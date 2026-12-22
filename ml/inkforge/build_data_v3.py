@@ -24,11 +24,13 @@ if str(ML_ROOT) not in sys.path:
 from inkforge.dataset import (  # noqa: E402
     DEFAULT_V2_CACHE_DIR,
     DEFAULT_V3_CACHE_DIR,
+    SMALL_MARKS,
     SOURCE_NAMES,
     V3_ALIAS_SOURCE_ID,
     V3_COMPOSED_SOURCE_ID,
     V3_SOURCE_NAMES,
     _normalize_donor_glyph,
+    _usable_donor,
     expand_single_token_braces,
     unpack_points_to_strokes,
 )
@@ -69,7 +71,7 @@ _LIMIT_OPERATORS = {r"\sum", r"\prod", r"\lim"}
 _INLINE_TEXT = {r"\text", r"\mathrm", r"\mathbf", r"\mathbb", r"\mathcal"}
 _DESCENDERS = frozenset("gjpqy")
 _SHORT_LETTERS = frozenset("aceimnorsuvwxz")
-_SMALL_OPERATORS = {"+", "-", "=", "<", ">", r"\cdot", r"\equiv", r"\in", r"\notin", r"\subset", r"\neq", r"\pm",
+_SMALL_OPERATORS = {"+", "-", "=", "<", ">", r"\equiv", r"\in", r"\notin", r"\subset", r"\neq", r"\pm",
                     r"\rightarrow", r"\Rightarrow", r"\Leftrightarrow", r"\sim"}
 _GLYPH_ALIASES = {"#": r"\#", "%": r"\%", r"\widehat": r"\hat", r"\widetilde": r"\tilde"}
 _ARRAY_FIELDS = ("points_xy", "points_pen", "pt_offsets", "tokens", "tok_offsets", "source_ids", "writer_ids")
@@ -278,12 +280,16 @@ def _load_donors(
 ) -> dict[str, Donors]:
     rows = np.flatnonzero((np.diff(split.token_offsets) == 3) & (split.sources <= 5))
     by_token: dict[int, list[int]] = defaultdict(list)
+    spare: dict[int, list[int]] = defaultdict(list)
     for row in rng.permutation(rows):
         tok = int(split.tokens[split.token_offsets[row] + 1])
         if tok > tokenizer.space_id and len(by_token[tok]) < 48:
             if val_ink and _ink_digest(*split.ink(row)) in val_ink:
                 continue
-            by_token[tok].append(int(row))
+            target = by_token if _usable_donor(tokenizer.tokens[tok], split.ink(row)[1]) else spare
+            target[tok].append(int(row))
+    for tok, spare_rows in spare.items():
+        by_token[tok] = by_token[tok] or spare_rows[:48]  # better an odd dot than a formula left out
     bank = {}
     for tok, glyph_rows in by_token.items():
         normal = []
@@ -329,15 +335,19 @@ class Layout:
             return Box((*inner.place(0.28, -0.10, 0.68), Glyph("ring", 0, -0.93, 1.15, 1.14)), 1.25)
         sym = _GLYPH_ALIASES.get(tok, tok)
         aspect = self.bank[sym].aspect
+        if tok in SMALL_MARKS:
+            width, height, centre = SMALL_MARKS[tok]
+            lead = 0.2 if tok == r"\ldots" else 0.0  # else the first dot touches the letter before it
+            return Box((Glyph(sym, lead, centre - 1.0 - height / 2, width, height),), lead + width + 0.13)
         height = 1.0
         bottom = 0.0
         if tok in _SHORT_LETTERS:
             height = 0.73
         elif tok in _DESCENDERS:
             height, bottom = 1.0, 0.22
-        elif tok in _SMALL_OPERATORS or tok in (".", ","):
-            height = 0.14 if tok in (".", r"\cdot") else float(np.clip(0.76 / aspect, 0.16, 0.79))
-            bottom = 0.12 if tok == "," else 0.0 if tok == "." else -0.44 + height / 2
+        elif tok in _SMALL_OPERATORS:
+            height = float(np.clip(0.76 / aspect, 0.16, 0.79))
+            bottom = -0.44 + height / 2
         elif tok in (r"\sum", r"\prod", r"\int", "(", ")", "|"):
             height, bottom = 1.2, 0.12
         width = float(np.clip(aspect * height, 0.09, 1.65))

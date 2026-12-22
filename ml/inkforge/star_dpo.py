@@ -18,7 +18,9 @@ import argparse
 from collections import Counter
 import copy
 from functools import partial
+import hashlib
 import json
+import math
 from pathlib import Path
 import random
 import re
@@ -49,6 +51,7 @@ from inkforge.dataset import (  # noqa: E402
     collate_inkforge_batch,
     normalize_and_resample_for_inkforge,
 )
+from inkforge.ink_prep import InkPrepPool, precomputed_sample, prepare_judge_row, timing_draws  # noqa: E402
 from inkforge.model import InkForgeConfig, InkForgeModel  # noqa: E402
 from inkforge.tokenizer import InkForgeTokenizer, tokenize_inkforge  # noqa: E402
 from inkforge.train_inkforge import (  # noqa: E402
@@ -67,6 +70,7 @@ from v2.eval_v2 import (  # noqa: E402
 from v2.vision_raster import WIDTH_BUCKETS_V2, select_width_bucket  # noqa: E402
 
 DEFAULT_INKTEX_V2_CKPT = Path(r"E:\math-recogniser-training\inktex_v2\release_v2\inktex_v2_release.pt")
+V2_FALLBACK_STYLE_BANK = Path(r"E:\math-recogniser-training\inkforge_v2_model\writer_styles.npz")
 
 
 def build_hard_prompt_pool(
@@ -349,6 +353,92 @@ def build_hard_prompt_pool(
     return uniq
 
 
+def load_prompt_bank_jsonl(
+    path: Path,
+    tokenizer: InkForgeTokenizer,
+    *,
+    max_tokens: int = 44,
+    seed: int = 42,
+) -> list[str]:
+    """Load single-line zero-UNK prompts from a curated JSONL prompt bank (e.g. targeted_stem_prompts_75k.jsonl)."""
+    rng = random.Random(seed)
+    prompts: list[str] = []
+    seen: set[str] = set()
+    with path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            tex = str(rec.get("latex") or rec.get("normalized_latex") or rec.get("text") or "").strip()
+            if not tex or tex in seen or len(tex) > 120 or r"\begin{" in tex or r"\\" in tex:
+                continue
+            if tokenizer.has_unk(tex):
+                continue
+            toks = tokenize_inkforge(tex)
+            if 2 <= len(toks) <= max_tokens:
+                seen.add(tex)
+                prompts.append(tex)
+    rng.shuffle(prompts)
+    return prompts
+
+
+def _load_judge_checkpoint(path: Path) -> tuple[torch.nn.Module, Any, bool]:
+    """Load either an InkTeX v3 (`inktex-v3-checkpoint-v1`) or InkTeX v2 judge on CPU."""
+    peek = torch.load(path, map_location="cpu", weights_only=False)
+    is_v3 = peek.get("format") == "inktex-v3-checkpoint-v1"
+    del peek
+    if is_v3:
+        from v3.model_v3 import load_v3_checkpoint
+
+        model, tok, _ = load_v3_checkpoint(path, torch.device("cpu"), use_ema=True)
+        return model, tok, True
+    model, tok, _ = load_v2_checkpoint(path, None, torch.device("cpu"), use_ema=True)
+    return model, tok, False
+
+
+def apply_critic_v4_gating(
+    verdicts: Sequence[tuple[bool, str, str]],
+    critic_scores: dict[int, tuple[float, float]],
+    *,
+    defect_thresh: float = 0.30,  # gates are on raw p_defect; the 2x defect class weight makes 0.30 a true ~0.18, 0.12 a true ~0.06
+    clean_min: float = 0.45,
+    adv_gold_clean_min: float = 0.72,
+    adv_gold_defect_max: float = 0.12,
+) -> list[tuple[bool, str, str]]:
+    """Fuse InkTeX verdicts with InkForgeCriticV4 `(p_clean, p_true_defect)` to break the echo chamber.
+
+    - InkTeX `ok` + Critic defect (`p_defect >= defect_thresh` or `p_clean < clean_min`) -> `(False, pred, "critic_echo_defect")`.
+    - InkTeX `wrong_latex` + Critic crisp (`p_clean >= adv_gold_clean_min` and `p_defect <= adv_gold_defect_max`) -> `(False, pred, "adv_gold")`
+      so crisp handwriting that merely tripped the recognizer is harvested as Adversarial Gold instead of penalized!
+    - Either verdict without a finite critic score -> `(False, pred, "critic_unscored")`: neither winner, loser nor gold.
+    """
+    fused: list[tuple[bool, str, str]] = []
+    for i, (ok, pred, reason) in enumerate(verdicts):
+        sc = critic_scores.get(i)
+        if sc is None or not all(math.isfinite(p) for p in sc):
+            unscored = reason in ("ok", "wrong_latex")
+            fused.append((False, pred, "critic_unscored") if unscored else (ok, pred, reason))
+            continue
+        p_clean, p_defect = sc
+        if ok and reason == "ok":
+            if p_defect >= defect_thresh or p_clean < clean_min:
+                fused.append((False, pred, "critic_echo_defect"))
+            else:
+                fused.append((True, pred, "ok"))
+        elif (not ok) and reason == "wrong_latex":
+            if p_clean >= adv_gold_clean_min and p_defect <= adv_gold_defect_max:
+                fused.append((False, pred, "adv_gold"))
+            else:
+                fused.append((False, pred, "wrong_latex"))
+        else:
+            fused.append((ok, pred, reason))
+    return fused
+
+
 def raw_trace_to_inkforge_item(
     raw_trace: dict[str, np.ndarray] | None,
     token_ids: Sequence[int],
@@ -507,11 +597,14 @@ def judge_rollouts_with_inktex(
     *,
     batch_size: int = 32,
     min_token_prob: float = 0.0,
+    judge_v3: bool = False,
+    prep_pool: InkPrepPool | None = None,
 ) -> list[tuple[bool, str, str]]:
-    """Run InkTeX v2 bimodal greedy recognition on rollouts and return `(exact_ok, pred_latex, reason)`.
+    """Run InkTeX v2 or v3 bimodal greedy recognition on rollouts and return `(exact_ok, pred_latex, reason)`.
 
     Low-confidence exact matches return `"low_conf"`. Confidence includes EOS and
     excludes padding after EOS. A threshold of zero uses the original decode path.
+    `prep_pool` moves smoothing, raster and chunking to worker processes with identical results.
     """
     if not 0.0 <= min_token_prob <= 1.0:
         raise ValueError("min_token_prob must be in [0, 1]")
@@ -521,9 +614,18 @@ def judge_rollouts_with_inktex(
     if n == 0:
         return out
 
+    if judge_v3:
+        from v3.eval_v3 import featurize_eval_rows as _featurize_v3
+        from v3.tokenizer_v3 import safe_standardize_v3 as _std_v3
+        from v3.vision_raster_v3 import render_strokes_to_strip_v3, select_width_bucket_v3, strip_to_array
+
     rng = np.random.default_rng(12345)
     bucket_groups: dict[int, list[int]] = {}
     prepared_rows: list[dict[str, Any] | None] = [None] * n
+    pool_rows: list[int] = []
+    pool_tasks: list[tuple[Sequence[np.ndarray], int, bool]] = []
+    times_offset = 0
+    use_pool = prep_pool is not None and prep_pool.use_for(n)
     for i, r in enumerate(rollout_rows):
         strokes = r["strokes"]
         if not r["finished"]:
@@ -532,19 +634,40 @@ def judge_rollouts_with_inktex(
         if not passes_geometry_gate(r["latex"], strokes):
             out[i] = (False, "", "geom_fail")
             continue
+        if use_pool:
+            pool_rows.append(i)
+            pool_tasks.append((strokes, times_offset, judge_v3))
+            times_offset += timing_draws(strokes)
+            continue
         smoothed = smooth_strokes_catmull_rom(strokes, subdivisions=2)
         times = synthesize_realistic_times(smoothed, rng)
         row_obj = {"id": f"r{i}", "strokes": smoothed, "times": times, "target": r["latex"]}
         try:
-            img_t, w = _prepare_row_vision(row_obj)
+            if judge_v3:
+                strip = render_strokes_to_strip_v3(smoothed)
+                img_t = torch.from_numpy(strip_to_array(strip))
+                w = int(strip.image_width)
+                bk = select_width_bucket_v3(w)
+            else:
+                img_t, w = _prepare_row_vision(row_obj)
+                bk = select_width_bucket(w, WIDTH_BUCKETS_V2)
             row_obj["_cached_image"] = img_t
             row_obj["_cached_width"] = w
             prepared_rows[i] = row_obj
-            bk = select_width_bucket(w, WIDTH_BUCKETS_V2)
             bucket_groups.setdefault(bk, []).append(i)
         except Exception:
             out[i] = (False, "", "raster_fail")
             continue
+
+    if use_pool:
+        for i, prepared in zip(pool_rows, prep_pool.map(prepare_judge_row, pool_tasks)):
+            if prepared is None:
+                out[i] = (False, "", "raster_fail")
+                continue
+            w = prepared["image_width"]
+            bk = select_width_bucket_v3(w) if judge_v3 else select_width_bucket(w, WIDTH_BUCKETS_V2)
+            prepared_rows[i] = {"precomputed": precomputed_sample(f"r{i}", rollout_rows[i]["latex"], prepared)}
+            bucket_groups.setdefault(bk, []).append(i)
 
     amp_dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
     max_dec_tokens = 96
@@ -553,7 +676,10 @@ def judge_rollouts_with_inktex(
         for start in range(0, len(idxs), batch_size):
             sub_idxs = idxs[start : start + batch_size]
             sub_rows = [prepared_rows[i] for i in sub_idxs]
-            batch = _featurize_eval_batch(sub_rows, use_vision=True, use_strokes=True, pad_id=judge_tok.pad_id)
+            if judge_v3:
+                batch = _featurize_v3(sub_rows, use_vision=True, use_strokes=True, pad_id=judge_tok.pad_id)
+            else:
+                batch = _featurize_eval_batch(sub_rows, use_vision=True, use_strokes=True, pad_id=judge_tok.pad_id)
             cp = batch["chunk_points"].to(device, non_blocking=True)
             cpm = batch["chunk_point_mask"].to(device, non_blocking=True)
             cm = batch["chunk_meta"].to(device, non_blocking=True)
@@ -610,8 +736,9 @@ def judge_rollouts_with_inktex(
                 if len(pred_ids) >= max_dec_tokens - 1 and judge_tok.eos_id not in pred_ids:
                     out[idx] = (False, pred_tex, "decode_cap")
                     continue
-                t_toks = tokenize_latex(_safe_std_v2(_canonicalize_judge_latex(rollout_rows[idx]["latex"])))
-                p_toks = tokenize_latex(_safe_std_v2(_canonicalize_judge_latex(pred_tex)))
+                std_fn = _std_v3 if judge_v3 else _safe_std_v2
+                t_toks = tokenize_latex(std_fn(_canonicalize_judge_latex(rollout_rows[idx]["latex"])))
+                p_toks = tokenize_latex(std_fn(_canonicalize_judge_latex(pred_tex)))
                 if bool(t_toks) and p_toks == t_toks:
                     out[idx] = (high_confidence, pred_tex, "ok" if high_confidence else "low_conf")
                 else:
@@ -629,22 +756,37 @@ def _generate_rollouts_chunked(
     *,
     temperature: float,
     cfg_scale: float,
-    max_seqs_per_chunk: int = 32,
+    max_seqs_per_chunk: int = 256,
 ) -> tuple[list[list[np.ndarray]], list[dict[str, Any]]]:
-    """Generate rollouts in OOM-safe chunks with automatic halving backoff on CUDA OOM."""
+    """Generate rollouts in length-sorted chunks sized by the KV-cache budget, halving on CUDA OOM.
+
+    Results come back in the caller's order. A chunk runs until its slowest row ends, so rows are
+    grouped by prompt length. The budget (sequences x steps) is the one `generate_overnight` uses.
+    """
     n = len(exp_enc)
-    all_strokes: list[list[np.ndarray]] = []
-    all_meta: list[dict[str, Any]] = []
+    order = sorted(range(n), key=lambda i: len(exp_enc[i]))
+    full_cap = int(ema_model.cfg.max_stroke_points)
+    kv_budget = 45056 if abs(float(cfg_scale) - 1.0) > 1e-4 else 90112
+    all_strokes: list[list[np.ndarray]] = [[] for _ in range(n)]
+    all_meta: list[dict[str, Any]] = [{} for _ in range(n)]
     chunk_sz = max(4, min(max_seqs_per_chunk, n))
     pos = 0
+
+    def step_cap(rank: int) -> int:
+        return min(full_cap, 30 * len(exp_enc[order[rank]]) + 96)
+
     while pos < n:
-        end = min(pos + chunk_sz, n)
-        sub_enc = exp_enc[pos:end]
+        size = min(chunk_sz, n - pos)
+        while size > 4 and size * step_cap(pos + size - 1) > kv_budget:
+            size -= 1
+        end = pos + size
+        ids = order[pos:end]
+        sub_enc = [exp_enc[i] for i in ids]
         max_l = max(len(e) for e in sub_enc)
         tok_t = torch.full((len(sub_enc), max_l), tokenizer.pad_id, dtype=torch.long, device=device)
         for i, e in enumerate(sub_enc):
             tok_t[i, : len(e)] = torch.tensor(e, dtype=torch.long, device=device)
-        z_t = torch.from_numpy(z_np[pos:end]).to(device)
+        z_t = torch.from_numpy(z_np[ids]).to(device)
         try:
             with torch.amp.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=(device.type == "cuda")):
                 st_chunk, meta_chunk = ema_model.generate_batch(
@@ -653,19 +795,19 @@ def _generate_rollouts_chunked(
                     temperature=temperature,
                     pen_temperature=1.0,
                     cfg_scale=cfg_scale,
-                    max_steps=ema_model.cfg.max_stroke_points,
+                    max_steps=step_cap(end - 1),
                     return_meta=True,
                     return_actions=True,
                 )
-            all_strokes.extend(st_chunk)
-            all_meta.extend(meta_chunk)
+            for i, st, meta in zip(ids, st_chunk, meta_chunk):
+                all_strokes[i], all_meta[i] = st, meta
             pos = end
         except torch.cuda.OutOfMemoryError:
             if device.type == "cuda":
                 torch.cuda.empty_cache()
-            if chunk_sz <= 4:
+            if size <= 4:
                 raise
-            chunk_sz = max(4, chunk_sz // 2)
+            chunk_sz = max(4, size // 2)
             print(f"[star-dpo] CUDA OOM during rollout; backing off chunk size to {chunk_sz}", flush=True)
     return all_strokes, all_meta
 
@@ -685,7 +827,16 @@ def _evaluate_fixed_prompts(
     judge_batch_size: int,
     min_token_prob: float = 0.0,
     v3: bool = False,
+    judge_v3: bool = False,
+    critic_model: Any = None,
+    v3_tok: Any = None,
+    critic_batch_size: int = 24,
+    critic_defect_thresh: float = 0.30,
+    critic_clean_min: float = 0.45,
+    adv_gold_clean_min: float = 0.72,
+    adv_gold_defect_max: float = 0.12,
     seed: int = 202601,
+    prep_pool: InkPrepPool | None = None,
 ) -> tuple[float, dict[str, int]]:
     """Deterministic post-update evaluation on a fixed prompt + style subset."""
     ema_model.to(device)
@@ -704,7 +855,6 @@ def _evaluate_fixed_prompts(
             device,
             temperature=temperature,
             cfg_scale=cfg_scale,
-            max_seqs_per_chunk=32,
         )
     ema_model.to("cpu")
     if device.type == "cuda":
@@ -716,11 +866,32 @@ def _evaluate_fixed_prompts(
     ]
     judge_model.to(device)
     verdicts = judge_rollouts_with_inktex(
-        judge_model, judge_tok, rows, device, batch_size=judge_batch_size, min_token_prob=min_token_prob,
+        judge_model, judge_tok, rows, device,
+        batch_size=judge_batch_size, min_token_prob=min_token_prob, judge_v3=judge_v3, prep_pool=prep_pool,
     )
     judge_model.to("cpu")
     if device.type == "cuda":
         torch.cuda.empty_cache()
+
+    if critic_model is not None and v3_tok is not None:
+        from v4.critic_v4 import score_rollouts_with_critic_v4
+
+        critic_idxs = [i for i, (_ok, _pred, rsn) in enumerate(verdicts) if rsn in ("ok", "low_conf", "wrong_latex")]
+        critic_model.to(device)
+        c_scores = score_rollouts_with_critic_v4(
+            critic_model, v3_tok, rows, critic_idxs, device, batch_size=critic_batch_size
+        )
+        critic_model.to("cpu")
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+        verdicts = apply_critic_v4_gating(
+            verdicts,
+            c_scores,
+            defect_thresh=critic_defect_thresh,
+            clean_min=critic_clean_min,
+            adv_gold_clean_min=adv_gold_clean_min,
+            adv_gold_defect_max=adv_gold_defect_max,
+        )
 
     reasons = Counter(reason for _ok, _pred, reason in verdicts)
     pass_rate = reasons["ok"] / max(1, len(rows))
@@ -783,7 +954,33 @@ def _save_policy(
     tmp.replace(path)
 
 
+def _load_style_bank(init_ckpt: Path, style_dim: int, *, v3: bool, explicit: Path | None = None) -> np.ndarray:
+    """Load writer styles; a v3 policy (or an explicit bank) must match, only v2 may fall back to the v2 bank or z=0."""
+    path = explicit or init_ckpt.parent / "writer_styles.npz"
+    strict = v3 or explicit is not None
+    if not path.is_file():
+        if strict:
+            raise FileNotFoundError(f"Writer style bank not found: {path}. Pass --style-bank with a style_dim={style_dim} bank.")
+        path = V2_FALLBACK_STYLE_BANK
+    if path.is_file():
+        with np.load(path) as bank:
+            z_bank = bank["mu_bank"].astype(np.float32)
+        if z_bank.ndim == 2 and len(z_bank) and z_bank.shape[1] == style_dim:
+            print(f"[star-dpo] Loaded {len(z_bank)} writer styles from {path}", flush=True)
+            return z_bank
+        message = f"Writer style bank {path} has shape {z_bank.shape}, which does not match style_dim={style_dim}"
+        if strict:
+            raise ValueError(f"{message}. Pass a matching bank with --style-bank.")
+        print(f"[star-dpo] {message}", flush=True)
+    return np.zeros((1, style_dim), dtype=np.float32)
+
+
 def run_star_dpo(args: argparse.Namespace) -> None:
+    with InkPrepPool(getattr(args, "prep_workers", 0)) as prep_pool:
+        _run_star_dpo(args, prep_pool)
+
+
+def _run_star_dpo(args: argparse.Namespace, prep_pool: InkPrepPool) -> None:
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -796,6 +993,7 @@ def run_star_dpo(args: argparse.Namespace) -> None:
     # 1. Load InkForge checkpoint
     model, tokenizer, v3 = _load_policy(args.init_ckpt, grad_checkpoint=args.grad_checkpoint)
     cfg = model.cfg
+    z_bank = _load_style_bank(args.init_ckpt, cfg.style_dim, v3=v3, explicit=getattr(args, "style_bank", None))
     min_judge_prob = getattr(args, "min_judge_prob", 0.60)
     if not 0.0 <= min_judge_prob <= 1.0:
         raise ValueError("--min-judge-prob must be in [0, 1]")
@@ -818,31 +1016,37 @@ def run_star_dpo(args: argparse.Namespace) -> None:
         flush=True,
     )
 
-    # Load writer style bank if available (with fallback to base Stage 1 bank so rollouts never collapse to z=0 only)
-    style_bank_path = args.init_ckpt.parent / "writer_styles.npz"
-    if not style_bank_path.is_file():
-        fallback_bank = Path(r"E:\math-recogniser-training\inkforge_v2_model\writer_styles.npz")
-        if fallback_bank.is_file():
-            style_bank_path = fallback_bank
-    if style_bank_path.is_file():
-        with np.load(style_bank_path) as bank:
-            z_bank = bank["mu_bank"].astype(np.float32)
-        if z_bank.ndim == 2 and z_bank.shape[1] == cfg.style_dim:
-            print(f"[star-dpo] Loaded {len(z_bank)} writer styles from {style_bank_path}", flush=True)
-        else:
-            print(f"[star-dpo] Writer style bank does not match style_dim={cfg.style_dim}: {style_bank_path}", flush=True)
-            z_bank = np.zeros((1, cfg.style_dim), dtype=np.float32)
-    else:
-        z_bank = np.zeros((1, cfg.style_dim), dtype=np.float32)
-
-    # 2. Load frozen InkTeX v2 judge on CPU (swapped to GPU strictly during judging phase!)
-    judge_model, judge_tok, _ = load_v2_checkpoint(
-        args.judge_ckpt, None, torch.device("cpu"), use_ema=True
-    )
+    # 2. Load frozen InkTeX judge (v2 or v3) on CPU (swapped to GPU strictly during judging phase!)
+    judge_model, judge_tok, judge_v3 = _load_judge_checkpoint(args.judge_ckpt)
     judge_model.eval()
     for p in judge_model.parameters():
         p.requires_grad_(False)
-    print(f"[star-dpo] Loaded frozen InkTeX v2 judge from {args.judge_ckpt}", flush=True)
+    print(
+        f"[star-dpo] Loaded frozen InkTeX {'v3' if judge_v3 else 'v2'} judge from {args.judge_ckpt}",
+        flush=True,
+    )
+
+    # 2b. Optional InkForgeCriticV4 (breaks recognizer-generator echo chamber on GPU after judge parks on CPU!)
+    critic_model = None
+    v3_tok = None
+    if getattr(args, "critic_v4_ckpt", None):
+        from v4.critic_v4 import load_critic_v4
+
+        critic_model, _ = load_critic_v4(args.critic_v4_ckpt, torch.device("cpu"))
+        for p in critic_model.parameters():
+            p.requires_grad_(False)
+        if judge_v3:
+            v3_tok = judge_tok
+        else:
+            from v3.tokenizer_v3 import LatexTokenizerV3
+
+            v3_tok = LatexTokenizerV3.load(args.v3_tok)
+        print(
+            f"[star-dpo] Loaded InkForgeCriticV4 from {args.critic_v4_ckpt} "
+            f"(defect>={args.critic_defect_thresh}, clean<{args.critic_clean_min}, "
+            f"adv_gold>={args.adv_gold_clean_min}/{args.adv_gold_defect_max})",
+            flush=True,
+        )
 
     # 3. Replay dataset: STRICTLY real human samples (source_ids <= 5) with Stage-1 source weights!
     cache_dir = args.cache_dir or (DEFAULT_V3_CACHE_DIR if v3 else DEFAULT_V2_CACHE_DIR)
@@ -876,8 +1080,26 @@ def run_star_dpo(args: argparse.Namespace) -> None:
         flush=True,
     )
 
-    # 4. Build hard prompt pool + held-out fixed eval prompts for post-update best.pt selection
+    # 4. Build hard prompt pool (+ optional external 75k STEM prompt bank) + held-out fixed eval prompts
     prompt_pool = build_hard_prompt_pool(tokenizer, prompt_mode=args.prompt_mode, seed=args.seed)
+    if getattr(args, "prompt_bank_jsonl", None) and args.prompt_bank_jsonl.is_file():
+        bank_prompts = load_prompt_bank_jsonl(args.prompt_bank_jsonl, tokenizer, max_tokens=44, seed=args.seed + 17)
+        # Mix ~75% targeted STEM prompt bank + ~25% curated hard structures
+        mix_rng = random.Random(args.seed + 31)
+        seen_mix: set[str] = set()
+        merged_pool: list[str] = []
+        n_curated_keep = max(len(bank_prompts) // 3, min(len(prompt_pool), 12000))
+        for p in (*bank_prompts, *prompt_pool[:n_curated_keep]):
+            if p not in seen_mix:
+                seen_mix.add(p)
+                merged_pool.append(p)
+        mix_rng.shuffle(merged_pool)
+        print(
+            f"[star-dpo] Loaded {len(bank_prompts):,} single-line prompts from {args.prompt_bank_jsonl} "
+            f"-> merged pool={len(merged_pool):,}",
+            flush=True,
+        )
+        prompt_pool = merged_pool
     eval_count = min(128, max(16, len(prompt_pool) // 20))
     if args.prompt_mode == "weak_symbols":
         fixed_eval_prompts = list(prompt_pool[:eval_count])
@@ -936,6 +1158,10 @@ def run_star_dpo(args: argparse.Namespace) -> None:
         if "optimizer_state_dict" in lckpt:
             optimizer.load_state_dict(lckpt["optimizer_state_dict"])
         start_round = int(st_data.get("next_round", 1))
+        # A fresh Random(seed) would replay round 1's prompts, styles and pair picks
+        rng = random.Random(args.seed + 1_000_003 * start_round)
+        torch.manual_seed(args.seed + 1_000_003 * start_round)
+        np.random.seed((args.seed + 1_000_003 * start_round) % 2**32)
         global_step = int(st_data.get("global_step", 0))
         best_eval_pass = float(st_data.get("best_eval_pass", -1.0))
         total_pref_or_star_updates = int(st_data.get("total_pref_or_star_updates", 0))
@@ -959,6 +1185,15 @@ def run_star_dpo(args: argparse.Namespace) -> None:
             judge_batch_size=args.judge_batch_size,
             min_token_prob=min_judge_prob,
             v3=v3,
+            judge_v3=judge_v3,
+            critic_model=critic_model,
+            v3_tok=v3_tok,
+            critic_batch_size=args.critic_batch_size,
+            prep_pool=prep_pool,
+            critic_defect_thresh=args.critic_defect_thresh,
+            critic_clean_min=args.critic_clean_min,
+            adv_gold_clean_min=args.adv_gold_clean_min,
+            adv_gold_defect_max=args.adv_gold_defect_max,
         )
         print(
             f"[star-dpo baseline eval] fixed_pass={base_pass*100:.1f}% | reasons={json.dumps(base_reasons)}",
@@ -966,6 +1201,12 @@ def run_star_dpo(args: argparse.Namespace) -> None:
         )
         with log_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"round": 0, "global_step": 0, "eval_pass_rate": round(base_pass, 4), "eval_reasons": base_reasons}) + "\n")
+        # The starting policy is the one to beat: best.pt must never be worse than --init-ckpt
+        best_eval_pass, wrote_best = base_pass, True
+        _save_policy(
+            out_dir / "best.pt", v3=v3, step=0, cfg=cfg, tokenizer=tokenizer, model=model,
+            ema_model=ema_model, optimizer=optimizer, best_val=-best_eval_pass,
+        )
 
     for rd in range(start_round, args.rounds + 1):
         t_rd = time.perf_counter()
@@ -1000,7 +1241,6 @@ def run_star_dpo(args: argparse.Namespace) -> None:
                 device,
                 temperature=args.rollout_temp,
                 cfg_scale=args.cfg_scale,
-                max_seqs_per_chunk=32,
             )
             for i in range(len(exp_enc)):
                 rollout_rows.append({
@@ -1018,28 +1258,80 @@ def run_star_dpo(args: argparse.Namespace) -> None:
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
-        # ---- Phase 2: InkTeX v2 Automated Reward Judging ----
+        # ---- Phase 2: InkTeX Automated Reward Judging ----
         judge_model.to(device)
         verdicts = judge_rollouts_with_inktex(
             judge_model, judge_tok, rollout_rows, device,
-            batch_size=args.judge_batch_size, min_token_prob=min_judge_prob,
+            batch_size=args.judge_batch_size, min_token_prob=min_judge_prob, judge_v3=judge_v3, prep_pool=prep_pool,
         )
         judge_model.to("cpu")
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
-        # Group winners (`reason=="ok"`) & losers (`wrong_latex` + runaway `hit_cap` capped cleanly) by prompt
+        # ---- Phase 2B: Optional InkForgeCriticV4 Echo-Chamber Gating & Adversarial Gold ----
+        critic_scores: dict[int, tuple[float, float]] = {}
+        if critic_model is not None and v3_tok is not None:
+            from v4.critic_v4 import CRITIC_FORMAT, score_rollouts_with_critic_v4
+
+            critic_idxs = [i for i, (_ok, _pred, rsn) in enumerate(verdicts) if rsn in ("ok", "low_conf", "wrong_latex")]
+            critic_model.to(device)
+            critic_scores = score_rollouts_with_critic_v4(
+                critic_model, v3_tok, rollout_rows, critic_idxs, device, batch_size=args.critic_batch_size
+            )
+            critic_model.to("cpu")
+            if device.type == "cuda":
+                torch.cuda.empty_cache()
+            verdicts = apply_critic_v4_gating(
+                verdicts,
+                critic_scores,
+                defect_thresh=args.critic_defect_thresh,
+                clean_min=args.critic_clean_min,
+                adv_gold_clean_min=args.adv_gold_clean_min,
+                adv_gold_defect_max=args.adv_gold_defect_max,
+            )
+
+        # Group winners (`reason=="ok"`) & losers (`wrong_latex`, `critic_echo_defect`, `hit_cap`) by prompt
         by_prompt: dict[int, tuple[list[dict[str, Any]], list[dict[str, Any]]]] = {}
         reason_counts: Counter[str] = Counter()
-        for row, (ok, _pred, reason) in zip(rollout_rows, verdicts):
+        adv_gold_batch: list[dict[str, Any]] = []
+        for idx_r, (row, (ok, pred_tex, reason)) in enumerate(zip(rollout_rows, verdicts)):
             reason_counts[reason] += 1
+            sc = critic_scores.get(idx_r)
+            if sc is not None:
+                row["critic_p_clean"] = sc[0]
+                row["critic_p_defect"] = sc[1]
+            row["judge_reason"] = reason
             w_list, l_list = by_prompt.setdefault(row["prompt_idx"], ([], []))
             if ok:
                 w_list.append(row)
-            elif reason in ("wrong_latex", "hit_cap"):
-                # Include definite recognition mismatches AND runaway hit_cap traces (no fabricated EOS!)
-                # so Stage 2 explicitly penalizes stalled radical/overbar roofs against clean finished winners.
+            elif reason == "adv_gold":
+                # Crisp handwriting that tripped InkTeX -> harvest for InkTeX v4 instead of penalizing InkForge!
+                if getattr(args, "adv_gold_out", None):
+                    strokes = [np.asarray(s, dtype=np.float32).round(3).tolist() for s in row["strokes"]]
+                    adv_gold_batch.append({
+                        # The shard packer and the VLM auditor both look rows up by id. The ink hash keeps ids
+                        # apart when a round interrupted after harvesting is run again with other rollouts.
+                        "id": f"star_dpo:{out_dir.name}:r{rd}:{idx_r}:{hashlib.sha1(json.dumps(strokes).encode()).hexdigest()[:10]}",
+                        "round": rd,
+                        "latex": row["latex"],
+                        "inktex_pred": pred_tex,
+                        "p_clean": round(sc[0], 4) if sc else None,
+                        "p_defect": round(sc[1], 4) if sc else None,
+                        # Only the local critic vouches for this row, so it needs a VLM audit before use as gold.
+                        # Rows without `critic_format` were harvested by a critic trained before the padding-mask fix
+                        # (4,159 in inkforge_v4_star_dpo/harvested_adv_gold.jsonl) and need the same re-audit.
+                        "vlm_verified": False,
+                        "critic_format": CRITIC_FORMAT,
+                        "strokes": strokes,
+                    })
+            elif reason in ("wrong_latex", "critic_echo_defect", "hit_cap"):
                 l_list.append(row)
+
+        if adv_gold_batch and getattr(args, "adv_gold_out", None):
+            args.adv_gold_out.parent.mkdir(parents=True, exist_ok=True)
+            with args.adv_gold_out.open("a", encoding="utf-8") as af:
+                for rec_ag in adv_gold_batch:
+                    af.write(json.dumps(rec_ag, ensure_ascii=False) + "\n")
 
         star_winners: list[dict[str, Any]] = []
         dpo_pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
@@ -1048,14 +1340,21 @@ def run_star_dpo(args: argparse.Namespace) -> None:
             if not ws:
                 continue
             prompts_with_win += 1
+            # Prefer cleanest human-like winners when Critic v4 scores are available
+            if critic_model is not None:
+                ws.sort(key=lambda r: float(r.get("critic_p_clean", 0.5)) - float(r.get("critic_p_defect", 0.0)), reverse=True)
+            ls_echo = [l for l in ls if l.get("judge_reason") == "critic_echo_defect"]
             ls_cap = [l for l in ls if not l["finished"]]
-            ls_wrong = [l for l in ls if l["finished"]]
+            ls_wrong = [l for l in ls if l["finished"] and l.get("judge_reason") != "critic_echo_defect"]
             for w in ws[:2]:
                 item_w = raw_trace_to_inkforge_item(w["raw_trace"], w["token_ids"], w["style_z"])
                 if item_w is not None:
                     star_winners.append(item_w)
                     if ls:
-                        if ls_cap and (not ls_wrong or rng.random() < 0.60):
+                        u = rng.random()
+                        if ls_echo and (u < 0.50 or (not ls_cap and not ls_wrong)):
+                            l_cand = rng.choice(ls_echo)
+                        elif ls_cap and (not ls_wrong or u < 0.75):
                             l_cand = rng.choice(ls_cap)
                         else:
                             l_cand = rng.choice(ls_wrong or ls)
@@ -1218,6 +1517,15 @@ def run_star_dpo(args: argparse.Namespace) -> None:
             judge_batch_size=args.judge_batch_size,
             min_token_prob=min_judge_prob,
             v3=v3,
+            judge_v3=judge_v3,
+            critic_model=critic_model,
+            v3_tok=v3_tok,
+            critic_batch_size=args.critic_batch_size,
+            prep_pool=prep_pool,
+            critic_defect_thresh=args.critic_defect_thresh,
+            critic_clean_min=args.critic_clean_min,
+            adv_gold_clean_min=args.adv_gold_clean_min,
+            adv_gold_defect_max=args.adv_gold_defect_max,
         )
 
         # Render previews from updated EMA on GPU, then save checkpoints
@@ -1316,13 +1624,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="InkTeX-guided STaR + DPO post-training for InkForge")
     parser.add_argument("--init-ckpt", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--style-bank", type=Path, default=None, help="Writer styles .npz (default: writer_styles.npz beside --init-ckpt)")
     parser.add_argument("--cache-dir", type=Path, help="Replay cache (defaults to the checkpoint's version)")
     parser.add_argument("--judge-ckpt", type=Path, default=DEFAULT_INKTEX_V2_CKPT)
+    parser.add_argument("--critic-v4-ckpt", type=Path, default=None, help="Optional InkForgeCriticV4 checkpoint for echo-chamber gating")
+    parser.add_argument("--v3-tok", type=Path, default=Path(r"E:\math-recogniser-training\v4-shards\tokenizer_v3.json"), help="v3 tokenizer path when using critic-v4 with a v2 judge")
+    parser.add_argument("--critic-batch-size", type=int, default=24)
+    parser.add_argument("--critic-defect-thresh", type=float, default=0.30, help="Demote InkTeX-ok rollout to echo_defect if raw p_defect >= thresh (raw scale: 2x defect class weight, 0.30 is a true ~0.18)")
+    parser.add_argument("--critic-clean-min", type=float, default=0.45, help="Demote InkTeX-ok rollout to echo_defect if P(clean) < min")
+    parser.add_argument("--adv-gold-clean-min", type=float, default=0.72, help="Harvest InkTeX-wrong rollout as adv_gold if P(clean) >= min")
+    parser.add_argument("--adv-gold-defect-max", type=float, default=0.12, help="Harvest InkTeX-wrong rollout as adv_gold if raw p_defect <= max (raw scale: 0.12 is a true ~0.06)")
+    parser.add_argument("--adv-gold-out", type=Path, default=None, help="Optional JSONL path to append harvested Adversarial Gold rollouts")
+    parser.add_argument("--prompt-bank-jsonl", type=Path, default=None, help="Optional curated JSONL prompt bank (e.g. targeted_stem_prompts_75k.jsonl)")
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--prompts-per-round", type=int, default=1200)
     parser.add_argument("--rollouts-per-prompt", type=int, default=6)
-    parser.add_argument("--gen-batch-size", type=int, default=12)
+    parser.add_argument("--gen-batch-size", type=int, default=1200, help="Prompts whose rollouts are length-sorted together")
     parser.add_argument("--judge-batch-size", type=int, default=32)
+    parser.add_argument("--prep-workers", type=int, default=4, help="CPU processes for judge raster + stroke chunks (0 = in-process)")
     parser.add_argument("--min-judge-prob", type=float, default=0.60, help="Minimum decoded token probability for an exact match")
     parser.add_argument("--train-batch-size", type=int, default=12)
     parser.add_argument("--max-updates-per-round", type=int, default=200)

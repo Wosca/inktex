@@ -87,7 +87,8 @@ LOCKED_WEIGHTS_B5A_SINGLE_BEAM: dict[str, float] = {
     "len_rel": -1.9223,
 }
 
-# Locked strictly from val_crohme + val_mw (5-fold grouped OOF: 83.73%/79.98%, XFER: 82.40%/80.18%)
+# Locked from val_crohme + val_mw. 83.73%/79.98% (1137/1358, 819/1024) is the IN-SAMPLE replay of these full-data weights
+# (what eval_verifier_oof_v3 reproduces exactly), not a 5-fold OOF estimate. XFER: 82.40%/80.18%
 LOCKED_WEIGHTS_B5C_UNION: dict[str, float] = {
     "c3_bi_l2r_sum": 0.0399,
     "c3_bi_r2l_sum": 0.1328,

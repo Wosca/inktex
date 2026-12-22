@@ -2,7 +2,8 @@
 
 Guarantees:
   - Uses ONLY locked `val_crohme` (n=1,358) and `val_mw` (n=1,024) + `val_rerank_cache.pt` (zero test access).
-  - Exact reproduction of locked `B5c_union` baseline (1,137/1,358 = 83.73%, 819/1,024 = 79.98%).
+  - Exact reproduction of locked `B5c_union` baseline (1,137/1,358 = 83.73%, 819/1,024 = 79.98%; in-sample: its weights were fitted on
+    these same rows).
   - Evaluates BOTH:
       (A) Ultra-low-DoF bounded residual stacker (`s_b5c_locked + w_ver * ver_score_z` + switch threshold),
           fit strictly inside 5-fold grouped nested CV AND zero-shot `CROHME <-> MW` transfer;

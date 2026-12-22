@@ -693,6 +693,18 @@ def prepare_inkforge_cache(
 # Targeted Weak-Structure 2D Composed Math Synthesizer (Strictly from Train Donors)
 # ---------------------------------------------------------------------------
 
+# Marks far smaller than a letter: (width, height, centre y) on a line where letters span 0 (top) to 1 (baseline).
+# Donors are stored at letter height, so without this a dot is drawn as a letter-sized line and a comma as a slash.
+# Many dot donors are flat strokes: above about 0.05 they read as a minus.
+SMALL_MARKS = {r"\cdot": (0.05, 0.05, 0.55), ".": (0.05, 0.05, 0.95), ",": (0.11, 0.32, 1.0), r"\ldots": (1.0, 0.08, 0.95)}
+_SMALL_MARK_STROKES = {r"\cdot": 1, ".": 1, ",": 1, r"\ldots": 3}
+
+
+def _usable_donor(tok: str, pen: np.ndarray) -> bool:
+    """A small mark written with another number of strokes (two taps for one `\\cdot`) shows something else once it is scaled down."""
+    return tok not in _SMALL_MARK_STROKES or int(np.count_nonzero(pen == 1)) == _SMALL_MARK_STROKES[tok]
+
+
 def _normalize_donor_glyph(strokes: Sequence[np.ndarray]) -> tuple[list[np.ndarray], float, float]:
     """Shift a symbol donor so its bbox starts at (0, 0) and scale height to ~1.0 (preserving width ratio)."""
     pts = [np.asarray(s, dtype=np.float64)[:, :2] for s in strokes if len(s) > 0]
@@ -809,13 +821,12 @@ def _layout_linear_tokens(
         if not cands:
             return None
         g_st, gw, gh = cands[int(rng.integers(0, len(cands)))]
-        # Vertically center short operators (+, -, =, \cdot, \rightarrow, comma)
-        if tok in ("-", "=", "+", r"\cdot", r"\rightarrow", r"\leq", r"\geq", r"\in", r"\cap", r"\cup", ","):
-            y_off = (0.5 * (1.0 - gh) + (0.28 if tok == "," else 0.0)) * scale
-        else:
-            y_off = (1.0 - gh) * 0.5 * scale
-        strokes.extend(_place_glyph(g_st, cursor_x, y_off, scale, rng))
-        cursor_x += gw * scale + float(rng.uniform(0.14, 0.24)) * scale
+        g_scale, centre = scale, 0.5
+        if tok in SMALL_MARKS:
+            mark_w, mark_h, centre = SMALL_MARKS[tok]
+            g_scale = scale * max(mark_w, mark_h) / max(gw, gh)
+        strokes.extend(_place_glyph(g_st, cursor_x, centre * scale - 0.5 * gh * g_scale, g_scale, rng))
+        cursor_x += gw * g_scale + float(rng.uniform(0.14, 0.24)) * scale
         i += 1
     if not strokes:
         return None
@@ -1108,7 +1119,7 @@ def prepare_inkforge_v2_cache(
         if sid not in sym_sids or len(ids) != 3:  # [BOS, tok, EOS]
             continue
         tok_str = tokenizer.tokens[ids[1]]
-        if len(symbol_bank[tok_str]) >= 80:
+        if len(symbol_bank[tok_str]) >= 80 or not _usable_donor(tok_str, pen):
             continue
         sts = unpack_points_to_strokes(xy16.astype(np.float64), pen)
         if sts:
@@ -1316,6 +1327,17 @@ class InkForgeDataset(Dataset):
         self.sample_weights = np.ones(self.n_samples, dtype=np.float64)
         mapped = (self.source_ids >= 0) & (self.source_ids < len(w_table))
         self.sample_weights[mapped] = w_table[self.source_ids[mapped]]
+
+    _MMAP_ARRAYS = ("points_xy", "points_pen", "tokens")
+
+    def __getstate__(self) -> dict[str, Any]:
+        # Pickling a memmap writes out all of its data, once per DataLoader worker on Windows
+        return {k: v for k, v in self.__dict__.items() if k not in self._MMAP_ARRAYS}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        for name in self._MMAP_ARRAYS:
+            setattr(self, name, np.load(self.split_dir / f"{name}.npy", mmap_mode="r"))
 
     def __len__(self) -> int:
         return self.n_samples

@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, replace
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Sequence
 
 import torch
 from torch import nn
@@ -381,7 +381,12 @@ class VisionFPNEncoderV3(VisionFPNEncoder):
 
     def set_grad_checkpointing(self, enabled: bool) -> None:
         self.grad_checkpointing = bool(enabled)
-        if hasattr(self.backbone, "set_grad_checkpointing"):
+        # timm's features_only wrapper checkpoints each whole stage as ONE segment (stages_2 = 27 blocks), so the
+        # recompute holds every activation of that stage at once. Checkpoint per block instead: same maths.
+        stages = [m for n, m in self.backbone.named_children() if n.startswith("stages_") and hasattr(m, "grad_checkpointing")]
+        for m in stages:
+            m.grad_checkpointing = bool(enabled)
+        if not stages and hasattr(self.backbone, "set_grad_checkpointing"):
             self.backbone.set_grad_checkpointing(bool(enabled))
 
     def valid_column_mask(self, image_widths: torch.Tensor | None, bsz: int, h_f: int, w_f: int, device: torch.device) -> torch.Tensor:
@@ -596,18 +601,19 @@ class DecoderBlockV3(nn.Module):
         past_k: torch.Tensor | None,      # [N, H, t, Dh]
         past_v: torch.Tensor | None,
         self_bias: torch.Tensor,          # [1, H, 1, t+1]
-        mem_k: torch.Tensor,
+        mem_k: torch.Tensor,              # [B, H, M, Dh]; N = B * beams, beams of one memory row contiguous
         mem_v: torch.Tensor,
-        mem_bias: torch.Tensor,
+        mem_bias: torch.Tensor,           # [B, 1, 1, M]
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        n = x.shape[0]
+        n, b = x.shape[0], mem_k.shape[0]
         qkv = self.self_qkv(self.norm1(x)).reshape(n, 1, 3, self.num_heads, self.head_dim)
         q, k, v = (qkv[:, :, i].transpose(1, 2) for i in range(3))
         full_k = k if past_k is None else torch.cat([past_k, k], dim=2)
         full_v = v if past_v is None else torch.cat([past_v, v], dim=2)
         s_attn = F.scaled_dot_product_attention(q, full_k, full_v, attn_mask=self_bias.to(q.dtype))
         x = x + self.self_out(s_attn.transpose(1, 2).reshape(n, 1, self.d_model))
-        cq = self.cross_q(self.norm2(x)).reshape(n, 1, self.num_heads, self.head_dim).transpose(1, 2)
+        # Beams are the query sequence of one attention call, so the memory K/V is never copied per beam.
+        cq = self.cross_q(self.norm2(x)).reshape(b, n // b, self.num_heads, self.head_dim).transpose(1, 2)
         c_attn = F.scaled_dot_product_attention(cq, mem_k, mem_v, attn_mask=mem_bias.to(cq.dtype))
         x = x + self.cross_out(c_attn.transpose(1, 2).reshape(n, 1, self.d_model))
         x = x + self.ffn(self.norm3(x))
@@ -883,8 +889,6 @@ class SharedBidiDecoderV3(nn.Module):
         beam_tokens = top_tok.unsqueeze(-1)
         beam_lens = torch.ones((bsz, k_beam), dtype=torch.long, device=device)
         finished = top_tok.eq(eos)
-        mem_kv_rep = [(mk.repeat_interleave(k_beam, 0), mv.repeat_interleave(k_beam, 0)) for mk, mv in mem_kv]
-        mem_bias_rep = mem_bias.repeat_interleave(k_beam, 0)
         past_k: list[torch.Tensor | None] = [t.repeat_interleave(k_beam, 0) for t in pk0]
         past_v: list[torch.Tensor | None] = [t.repeat_interleave(k_beam, 0) for t in pv0]
         offsets = (torch.arange(bsz, device=device) * k_beam)[:, None]
@@ -893,7 +897,7 @@ class SharedBidiDecoderV3(nn.Module):
             if bool(finished.all()):
                 break
             cur = beam_tokens[:, :, -1].reshape(bsz * k_beam, 1).masked_fill(finished.reshape(-1, 1), pad)
-            logits, full_k, full_v = self._step(cur, step, past_k, past_v, mem_kv_rep, mem_bias_rep)
+            logits, full_k, full_v = self._step(cur, step, past_k, past_v, mem_kv, mem_bias)
             logp = F.log_softmax(logits.float(), dim=-1).reshape(bsz, k_beam, vocab)
             if k_beam > 1:
                 logp[:, :, list(banned)] = -1e9
@@ -1019,6 +1023,28 @@ class InkTeXV3Model(nn.Module):
 
     # ------------------------------------------------------------------ forward
 
+    @staticmethod
+    def _encode_kept(
+        drop: torch.Tensor | None,
+        encode_fn: Callable[..., tuple[torch.Tensor, torch.Tensor]],
+        *inputs: torch.Tensor | None,
+    ) -> tuple[torch.Tensor, ...]:
+        """``encode_fn(*inputs)`` on the rows not in ``drop``, scattered back to the full batch (float outputs 0,
+        bool masks True on skipped rows). Inputs keep their padded length/width, so kept rows see the same maths."""
+        if drop is None or not bool(drop.any()):
+            return encode_fn(*inputs)
+        bsz = drop.shape[0]
+        idx = (~drop).nonzero().squeeze(1)
+        if idx.numel() == 0:
+            # Keep one (masked) row: the encoder then gets zero grads, not None, which AdamW would skip entirely.
+            idx = idx.new_zeros(1)
+        # A [1, ...] input (shared writer style) broadcasts over rows and is passed through.
+        outs = encode_fn(*(t if t is None or t.shape[0] != bsz else t.index_select(0, idx) for t in inputs))
+        return tuple(
+            torch.full((bsz, *o.shape[1:]), o.dtype == torch.bool, dtype=o.dtype, device=o.device).index_copy(0, idx, o)
+            for o in outs
+        )
+
     def encode(
         self,
         *,
@@ -1036,7 +1062,8 @@ class InkTeXV3Model(nn.Module):
         """Return ``(memory, memory_mask, aux)``.
 
         ``modality_mode``: ``stroke`` (ignore images), ``vision`` (ignore ink), ``bimodal`` (both required),
-        ``auto`` (whatever is supplied). Modality dropout only ever drops one side of rows that have both.
+        ``auto`` (whatever is supplied). Modality dropout only ever drops one side of rows that have both; the
+        dropped side is not encoded and is fully masked in ``memory`` and ``aux``.
         """
         if modality_mode not in MODALITY_MODES_V3:
             raise ValueError(f"Unknown modality_mode: {modality_mode}")
@@ -1051,35 +1078,51 @@ class InkTeXV3Model(nn.Module):
             "stroke_raw": None, "stroke_mem": None, "stroke_mask": None,
             "vision_mem": None, "vision_mask": None, "undropped_both": None,
         }
+        if chunk_points is not None and (chunk_meta is None or chunk_mask is None):
+            raise ValueError("chunk_meta and chunk_mask are required with chunk_points")
+        if images is None and chunk_points is None:
+            raise ValueError("Must supply images, ink chunks, or both")
+
+        # Draw modality dropout before encoding so that a dropped side is never encoded.
+        undropped_both = drop_v = drop_s = None
+        if images is not None and chunk_points is not None:
+            undropped_both = (~chunk_mask).any(dim=1)
+            if image_widths is not None:  # same rule as valid_column_mask: a row has an image iff its width > 0
+                undropped_both = undropped_both & image_widths.to(device=chunk_mask.device, dtype=torch.long).gt(0)
+            if self.training and (vision_drop_prob > 0.0 or stroke_drop_prob > 0.0):
+                draw = torch.rand(undropped_both.shape, device=chunk_points.device)
+                drop_v = undropped_both & draw.lt(vision_drop_prob)
+                drop_s = undropped_both & draw.ge(vision_drop_prob) & draw.lt(vision_drop_prob + stroke_drop_prob)
+                undropped_both = undropped_both & ~drop_v & ~drop_s
+
         s_mem = s_mask = v_mem = v_mask = None
         if chunk_points is not None:
-            if chunk_meta is None or chunk_mask is None:
-                raise ValueError("chunk_meta and chunk_mask are required with chunk_points")
-            stroke_raw = self.stroke_encoder(
-                chunk_points, chunk_meta, chunk_mask, writer_style=writer_style, chunk_point_mask=chunk_point_mask,
+            def encode_stroke(points, meta, mask, style, point_mask):
+                raw = self.stroke_encoder(points, meta, mask, writer_style=style, chunk_point_mask=point_mask)
+                return raw, self.fusion.project_stroke(raw)
+
+            # The symbol head reads stroke_raw of every row, dropped or not, so it needs them all encoded.
+            stroke_raw, s_mem = self._encode_kept(
+                drop_s if self.stroke_encoder.symbol_head is None else None,
+                encode_stroke, chunk_points, chunk_meta, chunk_mask, writer_style, chunk_point_mask,
             )
-            s_mem, s_mask = self.fusion.project_stroke(stroke_raw), chunk_mask
-            aux.update(stroke_raw=stroke_raw, stroke_mem=s_mem, stroke_mask=chunk_mask)
+            s_mask = chunk_mask if drop_s is None else chunk_mask | drop_s[:, None]
+            aux.update(stroke_raw=stroke_raw, stroke_mem=s_mem, stroke_mask=s_mask)
         if images is not None:
-            v_tok, v_mask = self.vision_encoder(images, image_widths)
-            v_mem = self.fusion.project_vision(v_tok)
+            def encode_vision(imgs, widths):
+                tok, mask = self.vision_encoder(imgs, widths)
+                return self.fusion.project_vision(tok), mask
+
+            v_mem, v_mask = self._encode_kept(drop_v, encode_vision, images, image_widths)
+            if drop_v is not None:
+                v_mask = v_mask | drop_v[:, None]
             aux.update(vision_mem=v_mem, vision_mask=v_mask)
 
-        if s_mem is None and v_mem is None:
-            raise ValueError("Must supply images, ink chunks, or both")
         if v_mem is None:
             return s_mem, s_mask, aux
         if s_mem is None:
             return v_mem, v_mask, aux
 
-        undropped_both = (~s_mask).any(dim=1) & (~v_mask).any(dim=1)
-        if self.training and (vision_drop_prob > 0.0 or stroke_drop_prob > 0.0):
-            draw = torch.rand(undropped_both.shape, device=s_mem.device)
-            drop_v = undropped_both & draw.lt(vision_drop_prob)
-            drop_s = undropped_both & draw.ge(vision_drop_prob) & draw.lt(vision_drop_prob + stroke_drop_prob)
-            v_mask = v_mask | drop_v[:, None]
-            s_mask = s_mask | drop_s[:, None]
-            undropped_both = undropped_both & ~drop_v & ~drop_s
         aux["undropped_both"] = undropped_both
         mem, mask = self.fusion.fuse(s_mem, s_mask, v_mem, v_mask)
         return mem, mask, aux

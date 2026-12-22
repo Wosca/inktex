@@ -33,7 +33,7 @@ from typing import Any, Sequence
 import torch
 from torch import nn
 from torch.nn import functional as F
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, IterableDataset
 import yaml
 
 from tokenizer.latex_tokenizer import tokenize_latex
@@ -56,6 +56,7 @@ from .shards_v3 import (
     collate_v3_batch,
 )
 from .tokenizer_v3 import MAX_SEQ_TOKENS_V3, LatexTokenizerV3
+from .vision_raster_v3 import WIDTH_BUCKETS_V3
 
 STAGES_V3 = ("stage_a_stroke", "stage_b0_vision", "stage_b_bimodal", "stage_c_human", "lora")
 SOUP_FORMAT_V3 = "inktex-v3-soup-v1"
@@ -101,6 +102,38 @@ def build_optimizer_groups_v3(
                     or "gate" in name or "mod_emb" in name or "film_scale" in name)
         buckets.setdefault((float(p_lr), 0.0 if no_decay else float(weight_decay)), []).append(param)
     return [{"params": ps, "lr": l, "base_lr": l, "weight_decay": wd} for (l, wd), ps in buckets.items()]
+
+
+def load_optimizer_config_wins(optimizer: torch.optim.Optimizer, state: dict[str, Any]) -> list[str]:
+    """Restore moments + step counts, but keep the group hyperparameters of the CURRENT config.
+
+    ``load_state_dict`` replaces the whole param group, so a plain resume silently discards an edited
+    lr / weight_decay / betas. Returns one line per overridden value (empty when nothing was edited).
+    """
+    want = [{k: g[k] for k in ("base_lr", "weight_decay", "betas")} for g in optimizer.param_groups]
+    have = state["param_groups"]
+    sizes = [len(g["params"]) for g in optimizer.param_groups]
+    if [len(g["params"]) for g in have] != sizes:
+        raise ValueError(f"--resume optimizer groups differ: checkpoint sizes {[len(g['params']) for g in have]} != config sizes "
+                         f"{sizes} (groups are keyed by lr, so an lr edit that makes two groups equal or splits one cannot be resumed)")
+    for i, (w, h) in enumerate(zip(want, have)):
+        if (float(w["weight_decay"]) == 0.0) != (float(h["weight_decay"]) == 0.0):
+            raise ValueError(f"--resume optimizer group {i}: decay/no-decay order differs from the checkpoint")
+    optimizer.load_state_dict(state)
+    notes: list[str] = []
+    for i, (g, w) in enumerate(zip(optimizer.param_groups, want)):
+        for p in g["params"]:
+            m = optimizer.state.get(p, {}).get("exp_avg")
+            if m is not None and m.shape != p.shape:
+                raise ValueError(f"--resume optimizer group {i}: moment shape {tuple(m.shape)} != param {tuple(p.shape)} (group order differs)")
+        for k, new in w.items():
+            old = g.get(k)
+            if (tuple(old) if k == "betas" and old is not None else old) != (tuple(new) if k == "betas" else new):
+                notes.append(f"group {i} ({len(g['params'])} tensors) {k}: checkpoint {old} -> config {new}")
+                g[k] = new
+                if k == "base_lr":
+                    g["lr"] = new  # the schedule rescales it before the next optimizer step
+    return notes
 
 
 def apply_stage_freezing(model: InkTeXV3Model, stage: str) -> None:
@@ -178,6 +211,15 @@ def _batch_inputs(batch: dict[str, Any], device: torch.device, *, use_vision: bo
 def _amp(device: torch.device) -> tuple[bool, torch.dtype]:
     use_amp = device.type == "cuda"
     return use_amp, (torch.bfloat16 if (use_amp and torch.cuda.is_bf16_supported()) else torch.float16)
+
+
+def _vram_report(device: torch.device) -> str:
+    """``max_memory_allocated`` hides the caching allocator's pool, which is what actually overflows a 12 GB card."""
+    if device.type != "cuda":
+        return "vram=n/a"
+    gb = 1024**3
+    return (f"peak_alloc={torch.cuda.max_memory_allocated() / gb:.2f}GB peak_reserved={torch.cuda.max_memory_reserved() / gb:.2f}GB "
+            f"reserved_now={torch.cuda.memory_reserved() / gb:.2f}GB")
 
 
 @torch.inference_mode()
@@ -481,6 +523,40 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return p
 
 
+class WidthBucketBatchIterable(IterableDataset):
+    """Per-worker width-bucket batching so ConvNeXt-V2 never pads 256px strips to 1536px."""
+
+    def __init__(self, base_ds: MixedSplitV2Dataset, batch_size: int, collate_fn: Any,
+                 by_width: dict[int, int] | None = None) -> None:
+        super().__init__()
+        self.base_ds = base_ds
+        self.batch_size = int(batch_size)
+        self.by_width = {int(k): int(v) for k, v in (by_width or {}).items()}
+        if any(k not in WIDTH_BUCKETS_V3 or v < 1 for k, v in self.by_width.items()):
+            raise ValueError(f"batch_size_by_width needs sizes >= 1 for buckets in {WIDTH_BUCKETS_V3}, got {self.by_width}")
+        self.collate_fn = collate_fn
+
+    def set_epoch(self, epoch: int) -> None:
+        self.base_ds.set_epoch(epoch)
+
+    def __iter__(self):
+        from .vision_raster_v3 import select_width_bucket_v3
+
+        bins: dict[int, list[dict[str, Any]]] = {}
+        for sample in self.base_ds:
+            img = sample.get("image")
+            w = int(img.shape[2]) if img is not None else int(sample.get("image_width") or 256)
+            bk = select_width_bucket_v3(w)
+            buf = bins.setdefault(bk, [])
+            buf.append(sample)
+            if len(buf) >= self.by_width.get(bk, self.batch_size):
+                yield self.collate_fn(buf)
+                bins[bk] = []
+        for buf in bins.values():
+            if buf:
+                yield self.collate_fn(buf)
+
+
 def train(args: argparse.Namespace) -> dict[str, Any]:
     for name in ("config", "shards", "output"):
         if getattr(args, name) is None:
@@ -492,8 +568,10 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     tr_cfg: dict[str, Any] = dict(cfg_yaml["train"])
     if args.batch_size > 0:
         tr_cfg["batch_size"] = int(args.batch_size)
+        tr_cfg.pop("batch_size_by_width", None)  # an explicit CLI size must not be silently overruled per bucket
     if args.grad_accum > 0:
         tr_cfg["grad_accum"] = int(args.grad_accum)
+        tr_cfg.pop("samples_per_step", None)
     model_overrides = dict(cfg_yaml.get("model", {}))
     seed = int(cfg_yaml.get("seed", 1337))
     torch.manual_seed(seed)
@@ -538,8 +616,18 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     tr_ds = MixedSplitV2Dataset(sub, [float(s.get("weight", 1.0)) for s in split_specs], seed=seed)
     collate_fn = partial(collate_v3_batch, pad_id=tokenizer.pad_id, static_buckets=static_buckets)
     n_workers = int(tr_cfg.get("num_workers", 4))
-    tr_loader = DataLoader(tr_ds, batch_size=int(tr_cfg["batch_size"]), num_workers=n_workers, collate_fn=collate_fn,
-                           pin_memory=(device.type == "cuda"), persistent_workers=False)
+    bucket_train = bool(tr_cfg.get("bucket_train_batches", False)) and need_vision
+    if bucket_train:
+        tr_ds = WidthBucketBatchIterable(tr_ds, int(tr_cfg["batch_size"]), collate_fn,
+                                         tr_cfg.get("batch_size_by_width"))
+        dl_kwargs: dict[str, Any] = {"batch_size": None, "num_workers": n_workers,
+                                     "pin_memory": (device.type == "cuda"), "persistent_workers": False}
+        if n_workers > 0:
+            dl_kwargs["prefetch_factor"] = 2
+        tr_loader = DataLoader(tr_ds, **dl_kwargs)
+    else:
+        tr_loader = DataLoader(tr_ds, batch_size=int(tr_cfg["batch_size"]), num_workers=n_workers, collate_fn=collate_fn,
+                               pin_memory=(device.type == "cuda"), persistent_workers=False)
 
     eval_mode = "stroke" if modality_mode == "stroke" else ("vision" if modality_mode == "vision" else "auto")
     val_bs = int(tr_cfg.get("val_batch_size", 32))
@@ -570,6 +658,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     cfg_total = int(args.total_steps) if args.total_steps > 0 else int(tr_cfg["total_steps"])
     total_steps = int(args.bench_steps) if args.bench_steps > 0 else cfg_total
     grad_accum = int(tr_cfg.get("grad_accum", 1))
+    samples_per_step = int(tr_cfg.get("samples_per_step", 0))  # > 0: step once this many samples are accumulated
     warmup = int(tr_cfg.get("warmup_steps", max(1, int(0.04 * total_steps))))
     min_lr_ratio = float(tr_cfg.get("min_lr_ratio", 0.05))
     r2l_weight = float(tr_cfg.get("r2l_weight", 0.5))
@@ -612,12 +701,15 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
         if ema is not None:
             ema.shadow.load_state_dict(ck["model_state_dict"], strict=True)
             ema.updates = int(ck["ema_updates"])
-        optimizer.load_state_dict(ck["optimizer_state_dict"])
+        overrides = load_optimizer_config_wins(optimizer, ck["optimizer_state_dict"])
         if "scaler_state_dict" in ck and scaler.is_enabled():
             scaler.load_state_dict(ck["scaler_state_dict"])
         step, epoch = int(ck["global_step"]), int(ck.get("epoch", 0))
         best = float(ck.get("best_score") if ck.get("best_score") is not None else -1.0)
         print(f"[resume] {args.resume} at step={step} epoch={epoch} best={best:.4f}", flush=True)
+        for note in overrides:
+            print(f"[resume] override {note}", flush=True)
+        del ck  # ~2.9 GB of host RAM
 
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad) / 1e6
     total_params = model.parameter_summary()["total"] / 1e6
@@ -626,7 +718,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
 
     metrics_file = args.output / "metrics.jsonl"
     t_wall = t_log = time.perf_counter()
-    seen_log = micro = micro_log = skipped = 0
+    seen_log = micro = skipped = acc = micro_log = kd_log = 0
     loss_acc = torch.zeros((), device=device)
     grad_norm = torch.zeros(())
     result: dict[str, Any] = {"stage": stage, "start_step": step}
@@ -666,6 +758,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
                 aux = out["aux"]
                 rows = aux.get("undropped_both")
                 if (kd_s > 0 or kd_v > 0) and rows is not None and bool(rows.any()):
+                    kd_log += 1
                     valid = l2r[rows, 1:].ne(tokenizer.pad_id)
                     p_t = F.softmax(out["logits"][rows].detach().float() / kd_temp, dim=-1)
                     for w_kd, mem_key, mask_key in ((kd_s, "stroke_mem", "stroke_mask"), (kd_v, "vision_mem", "vision_mask")):
@@ -674,15 +767,20 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
                         st = model.decoder(l2r_in[rows], aux[mem_key][rows], aux[mask_key][rows], l2r_m[rows, :-1])
                         kl = F.kl_div(F.log_softmax(st.float() / kd_temp, dim=-1), p_t, reduction="none").sum(-1)
                         loss = loss + w_kd * (kd_temp ** 2) * (kl * valid).sum() / valid.sum().clamp_min(1)
-            scaler.scale(loss / grad_accum).backward()
-            loss_acc += loss.detach().float()
-            seen_log += len(batch["normalized_latex"])
+            n = len(batch["normalized_latex"])
+            scaler.scale(loss * n if samples_per_step else loss / grad_accum).backward()
+            loss_acc += loss.detach().float() * n
+            seen_log += n
+            acc += n
             micro += 1
             micro_log += 1
-            if micro % grad_accum:
+            if (acc < samples_per_step) if samples_per_step else (micro % grad_accum):
                 continue
 
             scaler.unscale_(optimizer)
+            if samples_per_step:  # per-sample mean over the window, whatever the micro-batch sizes were
+                torch._foreach_mul_([p.grad for p in model.parameters() if p.grad is not None], 1.0 / acc)
+            acc = 0
             grad_norm = torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], grad_clip)
             if not bool(torch.isfinite(grad_norm)):
                 skipped += 1
@@ -705,12 +803,15 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
 
             if step % log_every == 0 or step == total_steps:
                 dt = max(time.perf_counter() - t_log, 1e-3)
-                vram = torch.cuda.max_memory_allocated() / 1024**3 if device.type == "cuda" else 0.0
-                print(f"[{stage}] step {step}/{total_steps} ep={epoch} loss={float(loss_acc) / max(micro_log, 1):.4f} "
+                kd_cov = f"kd={kd_log / max(micro_log, 1):.1%} of {micro_log} micro " if (kd_s > 0 or kd_v > 0) else ""
+                print(f"[{stage}] step {step}/{total_steps} ep={epoch} loss={float(loss_acc) / max(seen_log, 1):.4f} "
                       f"gnorm={float(grad_norm):.2f} lr={optimizer.param_groups[0]['lr']:.2e} "
-                      f"rate={seen_log / dt:.1f} ex/s peak_vram={vram:.2f}GB skip={skipped}", flush=True)
-                t_log, seen_log, micro_log = time.perf_counter(), 0, 0
+                      f"rate={seen_log / dt:.1f} ex/s {kd_cov}{_vram_report(device)} skip={skipped}", flush=True)
+                t_log = time.perf_counter()
+                seen_log = micro_log = kd_log = 0
                 loss_acc.zero_()
+                if device.type == "cuda":
+                    torch.cuda.reset_peak_memory_stats()  # peaks are per log window, not since launch
 
             bench = args.bench_steps > 0
             if not bench and (step % save_every == 0 or step % eval_every == 0 or step == total_steps):
@@ -718,6 +819,9 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
             if not bench and snapshot_every > 0 and step % snapshot_every == 0:
                 ckpt(args.output / f"snapshot_step{step:07d}.pt", {"step": step}, live=False)
             if not bench and (step % eval_every == 0 or step == total_steps):
+                if device.type == "cuda":
+                    torch.cuda.empty_cache()  # eval needs far larger blocks than training; never stack both pools
+                    torch.cuda.reset_peak_memory_stats()
                 eval_model = ema.shadow if ema is not None else model
                 rec: dict[str, Any] = {"step": step, "epoch": epoch, "skipped_steps": skipped}
                 for split, loader in val_loaders.items():
@@ -728,6 +832,7 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
                 rec["score"] = score
                 with metrics_file.open("a", encoding="utf-8") as mf:
                     mf.write(json.dumps(rec) + "\n")
+                print(f"[{stage}:eval@{step}] eval-only {_vram_report(device)}", flush=True)
                 vc, vm = rec["val_crohme"], rec["val_mw"]
                 print(f"[{stage}:eval@{step}] CROHME={vc['exact']:.2%} (cer={vc['token_cer']:.2%}, n={vc['samples']}) "
                       f"| MW={vm['exact']:.2%} (cer={vm['token_cer']:.2%}, n={vm['samples']}) | avg={score:.2%}", flush=True)
@@ -738,11 +843,15 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
                 ckpt(args.output / "recovery.pt", rec, live=True)
                 result["last_eval"] = rec
                 set_stage_train_modes(model, stage)
+                if device.type == "cuda":
+                    torch.cuda.empty_cache()
+                    torch.cuda.reset_peak_memory_stats()
                 t_log = time.perf_counter()
 
             if args.max_wall_minutes > 0 and (time.perf_counter() - t_wall) / 60.0 >= args.max_wall_minutes:
-                print(f"[{stage}] wall-clock limit reached at step {step}; saving recovery.pt", flush=True)
-                ckpt(args.output / "recovery.pt", {"paused": True, "step": step}, live=True)
+                print(f"[{stage}] wall-clock limit reached at step {step}{'' if bench else '; saving recovery.pt'}", flush=True)
+                if not bench:  # a bench honours the limit but never writes checkpoints
+                    ckpt(args.output / "recovery.pt", {"paused": True, "step": step}, live=True)
                 result.update(step=step, paused=True, best=best, skipped=skipped)
                 return result
             if step >= total_steps:

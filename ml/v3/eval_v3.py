@@ -58,8 +58,10 @@ def load_locked_val_v3(
     shards_dir: Path, split: str, tok: LatexTokenizerV3, *, need_vision: bool, need_strokes: bool,
 ) -> list[dict[str, Any]]:
     ds = InkTeXV3EvalDataset(shards_dir, split, tok, need_vision=need_vision, need_strokes=need_strokes)
-    return [{"id": s["id"], "target": str(s.get("latex") or s["normalized_latex"]), "precomputed": s}
-            for s in (ds[i] for i in range(len(ds)))]
+    # writer_id / ink_hash feed build_grouped_folds: without them grouped CV leaks writers across folds.
+    return [{"id": s["id"], "target": str(s.get("latex") or s["normalized_latex"]), "precomputed": s,
+             "writer_id": m.get("writer_id"), "ink_hash": m.get("ink_hash")}
+            for s, m in ((ds[i], ds.metas[i]) for i in range(len(ds)))]
 
 
 def build_seen_train_labels_v3(
