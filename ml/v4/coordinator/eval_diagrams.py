@@ -6,8 +6,8 @@ groups     exact = predicted strokes equal the annotated ones, whatever the clas
 relations  given_groups: the relation head is handed the annotated groups, as in training.
            end_to_end: it gets the coordinator's own groups; a relation counts only if both groups are exact and the type is right.
 
-An arrow from a state back to itself has points_from AND points_to for the same pair, but the head gives one relation per
-ordered pair, so either answer is accepted there and the number of such arrows is reported.
+Every relation is one (group, group, type) triple. An arrow from a state back to itself has points_from AND points_to for the same
+pair; the first checkpoint gives one relation per pair and can get at most one of them. `self_loops` reports how many are complete.
 
     python -m v4.coordinator.eval_diagrams --data .../data/diagrams/fa_val.npz --device cpu --out fa_val.json
 """
@@ -51,16 +51,16 @@ def predict(coord: Coordinator, page: dict, vision: bool = True) -> dict:
         c, link, h = coord.model(b, vision)
     g = average_linkage(len(x["cls"]), x["links"], link.float().sigmoid().cpu().numpy(), coord.threshold)
 
-    def relate(groups: np.ndarray) -> dict[tuple[int, int], int]:
-        """{(group id, group id): relation id} for every pair the head calls related."""
+    def relate(groups: np.ndarray) -> set[tuple[int, int, int]]:
+        """All (group id, group id, relation id) the head predicts."""
         at, ids = numbered(groups)
         i, j = np.nonzero(~np.eye(len(ids), dtype=bool))
         if not len(i):
-            return {}
+            return set()
         with torch.autocast(coord.device.type, torch.bfloat16, enabled=coord.device.type == "cuda"):
             r = coord.model.relate(h[0], b["box"][0], torch.from_numpy(at).to(coord.device), len(ids),
-                                   torch.from_numpy(np.stack([i, j], 1)).to(coord.device)).argmax(-1).cpu().numpy()
-        return {(int(ids[p]), int(ids[q])): int(k) - 1 for p, q, k in zip(i, j, r) if k}
+                                   torch.from_numpy(np.stack([i, j], 1)).to(coord.device), b["ink"][0])
+        return {(int(ids[i[p]]), int(ids[j[p]]), int(k)) for p, k in coord.model.related(r, coord.rel_threshold).nonzero().tolist()}
 
     return {"group": g, "cls": smooth_classes(g, c[0].float().log_softmax(-1).cpu().numpy()), "relate": relate}
 
@@ -81,20 +81,10 @@ def score_groups(page: dict, group: np.ndarray, cls: np.ndarray) -> list[dict]:
     return rows
 
 
-def score_relations(true: list[tuple[int, int, int]], pred: dict[tuple[int, int], int], same: dict[int, int]) -> dict[str, Counter]:
+def score_relations(true: set[tuple[int, int, int]], pred: set[tuple[int, int, int]], same: dict[int, int]) -> dict[str, Counter]:
     """`same` maps an annotated group to the predicted group with identical strokes; annotated groups without one are missing."""
-    want: dict[tuple, set] = defaultdict(set)
-    for a, b, r in true:
-        want[(same.get(a, ("lost", a)), same.get(b, ("lost", b)))].add(r)
-    n = {k: Counter() for k in ("true", "pred", "hit")}
-    for pair, rs in want.items():
-        got = pred.get(pair)
-        name = got if got in rs else min(rs)
-        n["true"][name] += 1
-        n["hit"][name] += got in rs
-    for r in pred.values():
-        n["pred"][r] += 1
-    return n
+    want = {(same.get(a, ("lost", a)), same.get(b, ("lost", b)), r) for a, b, r in true}
+    return {k: Counter(r for *_, r in x) for k, x in (("true", want), ("pred", pred), ("hit", want & pred))}
 
 
 def f1_table(n: dict[str, Counter]) -> dict:
@@ -112,7 +102,7 @@ def evaluate(coord: Coordinator, pages: list[dict], vision: bool = True) -> dict
     strict, rows = Score(), []
     rel = {k: {m: Counter() for m in ("true", "pred", "hit")} for k in ("given_groups", "end_to_end")}
     recall: dict[str, list[int]] = defaultdict(list)
-    loops = 0
+    loops = []
     for page in pages:
         out, meta = predict(coord, page, vision), page["meta"]
         g, cls = out["group"], out["cls"]
@@ -120,8 +110,7 @@ def evaluate(coord: Coordinator, pages: list[dict], vision: bool = True) -> dict
         if "info" not in page:
             continue
         rows += [{**r, "page": page["doc"], "writer": page["writer"]} for r in score_groups(page, g, cls)]
-        true, kinds = [tuple(r) for r in page["relations"].tolist()], page["info"]["kinds"]
-        loops += len({(a, b) for a, b, r in true if r == REL_ID["points_from"]} & {(a, b) for a, b, r in true if r == REL_ID["points_to"]})
+        true, kinds = {tuple(r) for r in page["relations"].tolist()}, page["info"]["kinds"]
         ids = np.unique(meta[:, 1]).tolist()
         same = {}
         for q in ids:
@@ -132,10 +121,12 @@ def evaluate(coord: Coordinator, pages: list[dict], vision: bool = True) -> dict
         for mode, pred, m in (("given_groups", given, {q: q for q in ids}), ("end_to_end", out["relate"](g), same)):
             for k, v in score_relations(true, pred, m).items():
                 rel[mode][k] += v
-        for a, b, r in true:  # the generator only ever draws maths symbols as labels, so words on arrows are worth seeing apart
+        frm, to = REL_ID["points_from"], REL_ID["points_to"]
+        loops += [{(a, b, frm), (a, b, to)} <= given for a, b, r in true if r == frm and (a, b, to) in true]
+        for a, b, r in true:  # v1 only ever saw maths symbols as labels, so words on arrows are worth seeing apart
             if r == REL_ID["labels"]:
                 kind = ("word" if kinds[str(a)] != "math" else "symbol") + (" on arrow" if kinds[str(b)] == "arrow" else " in box")
-                recall[kind].append(given.get((a, b)) == r)
+                recall[kind].append((a, b, r) in given)
     res = {"pages": len(pages), "by_class": strict.result()["classes"]}
     for v in res["by_class"].values():
         v.pop("link_ceiling")
@@ -154,7 +145,7 @@ def evaluate(coord: Coordinator, pages: list[dict], vision: bool = True) -> dict
                                "whole": pct([r["whole"] for r in sub]), "called": dict(Counter(r["called"] for r in sub).most_common())}
     res["relations"] = {k: f1_table(v) for k, v in rel.items()}
     res["label_recall_given_groups"] = {k: {"annotated": len(v), "recall": pct(v)} for k, v in recall.items()}
-    res["self_loops"] = loops
+    res["self_loops"] = {"annotated": len(loops), "complete_given_groups": pct(loops) if loops else None}
     return res
 
 

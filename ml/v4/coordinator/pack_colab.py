@@ -33,14 +33,15 @@ print(torch.cuda.get_device_name(0), 'CPU cores:', os.cpu_count())
 if not os.path.isdir('/content/page/data'):
     zipfile.ZipFile(f'{{ROOT}}/{BUNDLE}').extractall('/content/page')
 !pip -q install "timm==1.0.31\"""",
-    """RUN = f'{ROOT}/bimodal_30m_v1'
+    """RUN = f'{ROOT}/bimodal_30m_v2'
 !cd /content/page && python -m v4.coordinator.train_bimodal_page --data data --out "{RUN}" --steps STEPS --batch 8""",
     """import json
 rows = [json.loads(l) for l in open(f'{RUN}/metrics.jsonl')]
 best = max(rows, key=lambda r: r['select'])
 print('best step', best['step'])
-for name in ('real', 'real_stroke_only', 'synth'):
-    print(name, {k: (v['group_recall'], v['group_precision']) for k, v in best[name]['classes'].items()})""",
+for name in ('real', 'real_stroke_only', 'didi', 'synth'):
+    print(name, {k: (v['group_recall'], v['group_precision']) for k, v in best[name]['classes'].items()})
+print('relations on real diagrams', best['didi']['relation_f1'])""",
 ]
 
 
@@ -54,7 +55,7 @@ def main() -> None:
         z.write(ML_ROOT / "v4/__init__.py", "v4/__init__.py")
         for m in CODE:
             z.write(ML_ROOT / f"v4/coordinator/{m}.py", f"v4/coordinator/{m}.py")
-        for f in ("ink_bank_v1.npz", "iamondo/train.npz", "iamondo/val.npz"):
+        for f in ("ink_bank_v1.npz", "iamondo/train.npz", "iamondo/val.npz", "didi/didi_train.npz", "didi/didi_val.npz"):
             z.write(DATA / f, f"data/{f}")
     lines = lambda s: s.splitlines(keepends=True)  # noqa: E731
     cells = [{"cell_type": "markdown", "metadata": {}, "source": lines(INTRO)}]

@@ -16,7 +16,7 @@ import numpy as np
 
 from v4.coordinator.ink_bank import Q
 from v4.coordinator.pages import N_POINTS, resample
-from v4.coordinator.schema import CLASS_ID
+from v4.coordinator.schema import CLASS_ID, CLASSES
 
 RELATIONS = ("next_step", "labels", "points_from", "points_to", "encloses", "underlines", "strikes", "side_scratch_of")
 REL_ID = {r: i for i, r in enumerate(RELATIONS)}
@@ -128,8 +128,9 @@ def fit(strokes, box):
 
 
 class PageGen:
-    def __init__(self, bank: InkBank, rng: np.random.Generator) -> None:
-        self.b, self.r = bank, rng
+    def __init__(self, bank: InkBank, rng: np.random.Generator, diagrams: list[dict] | None = None) -> None:
+        """`diagrams`: pages with annotated relations (DiDi), used as figures."""
+        self.b, self.r, self.diagrams = bank, rng, diagrams
         self.strokes, self.meta, self.key, self.rel = [], [], [], []
         self.box: dict[int, np.ndarray] = {}
         self.next_id, self.clock = 0, 0.0
@@ -207,14 +208,42 @@ class PageGen:
     def shape(self, name, box):
         return fit(self.pick(self.b.by_kind[f"shape:{name}"]), box)
 
+    def outline(self, name, box):
+        """Box of a diagram. QuickDraw's "diamond" is a gemstone and some of its circles are doodles, so those are checked or drawn from lines."""
+        r = self.r
+        if name == "circle":
+            for _ in range(6):
+                st = self.pick(self.b.by_kind["shape:circle"])
+                p = st[0]
+                size = np.ptp(p, axis=0)
+                if len(st) == 1 and size.min() > 0.6 * size.max() and np.hypot(*(p[0] - p[-1])) < 0.35 * size.max():
+                    return fit(st, box)
+            t = r.uniform(0, 6.28) + np.linspace(0, 6.28 + r.uniform(-0.2, 0.4), 50)
+            return fit([self.wobble(np.stack([np.cos(t), np.sin(t)], 1), 0.02)], box)
+        if name != "diamond":
+            return self.shape(name, box)
+        x0, y0, x1, y1 = box
+        slip = (np.array([x1 - x0, y1 - y0]) * 0.03 + 0.05)
+        c = np.array([((x0 + x1) / 2, y0), (x1, (y0 + y1) / 2), ((x0 + x1) / 2, y1), (x0, (y0 + y1) / 2)])
+        c = np.roll(c, -int(r.integers(4)), 0)[::int(r.choice([-1, 1]))]
+        legs = [self.line(c[i] + r.normal(0, slip), c[(i + 1) % 4] + r.normal(0, slip)) for i in range(4)]
+        k = int(r.choice([1, 2, 4], p=[0.55, 0.25, 0.2]))  # pen lifts
+        return [np.concatenate(legs[i:i + 4 // k]) for i in range(0, 4, 4 // k)]
+
     def arrow(self, a, b, bow=0.0):
         a, b = np.asarray(a, float), np.asarray(b, float)
         if self.r.random() < 0.3 and self.b.arrows:
             return self.real_arrow(a, b)
-        shaft = self.line(a, b, bow)
-        d = shaft[-1] - shaft[max(0, int(len(shaft) * 0.8)) - 1]
+        return self.tipped([self.line(a, b, bow)])
+
+    def tipped(self, shafts):
+        """Adds an arrowhead at the end of the last stroke."""
+        shaft = shafts[-1]
+        b = shaft[-1]
+        run = np.r_[0, np.cumsum(np.hypot(*np.diff(shaft, axis=0).T))]
+        d = b - shaft[min(np.searchsorted(run, run[-1] - max(0.2 * run[-1], 0.3)), len(shaft) - 2)]
         d = d / max(np.hypot(*d), 1e-6)
-        h = np.clip(0.18 * np.hypot(*(b - a)), 0.45, 1.3) * self.r.uniform(0.8, 1.3)
+        h = np.clip(0.18 * run[-1], 0.45, 1.3) * self.r.uniform(0.8, 1.3)
         tips = []
         for s in (1, -1):
             t = s * self.r.uniform(0.4, 0.75)
@@ -223,15 +252,39 @@ class PageGen:
         if u < 0.12:  # closed head, sometimes filled in
             tri = np.concatenate([self.line(tips[0], b), self.line(b, tips[1]), self.line(tips[1], tips[0])])
             fill = [self.line(tips[0] + (b - tips[0]) * t, tips[1] + (b - tips[1]) * t) for t in (0.25, 0.5, 0.75)] if self.r.random() < 0.5 else []
-            return [shaft, np.concatenate([tri, *fill])]
+            return [*shafts, np.concatenate([tri, *fill])]
         if u < 0.45:
-            return [shaft, np.concatenate([self.line(tips[0], b), self.line(b, tips[1])])]
+            return [*shafts, np.concatenate([self.line(tips[0], b), self.line(b, tips[1])])]
         if u < 0.75:
-            return [shaft, self.line(b, tips[0]), self.line(b, tips[1])]
-        return [np.concatenate([shaft, self.line(b, tips[0]), self.line(tips[0], b), self.line(b, tips[1])])]
+            return [*shafts, self.line(b, tips[0]), self.line(b, tips[1])]
+        return [*shafts[:-1], np.concatenate([shaft, self.line(b, tips[0]), self.line(tips[0], b), self.line(b, tips[1])])]
+
+    def elbow(self, *points):
+        """Right-angle arrow through the given corners, usually one stroke."""
+        legs = [self.line(p, q) for p, q in zip(points, points[1:]) if np.hypot(*(np.asarray(q, float) - p)) > 0.3]
+        if self.r.random() < 0.8:
+            legs = [np.concatenate(legs)]
+        if self.r.random() < 0.05:  # some people draw it from the head backwards
+            legs = [s[::-1] for s in legs[::-1]]
+            head = self.tipped([legs[0][::-1]])
+            return legs + head[1:] if len(head) > 1 else self.tipped([s[::-1] for s in legs[::-1]])
+        return self.tipped(legs)
+
+    def loop(self, c, rad, angle):
+        """Arrow leaving a circle and coming back to it, centred on `angle`. Returns strokes and the loop's outermost point."""
+        r = self.r
+        half, reach = r.uniform(0.25, 0.6), rad * r.uniform(0.9, 1.9)
+        a, b = angle + half * np.array([-1, 1]) * r.choice([-1, 1])
+        u = np.array([np.cos(angle), np.sin(angle)])
+        p, q = c + rad * r.uniform(0.95, 1.15) * np.array([np.cos(a), np.sin(a)]), c + rad * r.uniform(0.98, 1.2) * np.array([np.cos(b), np.sin(b)])
+        side = (q - p) * r.uniform(0.3, 1.1)
+        t = np.linspace(0, 1, 40)[:, None]
+        k1, k2 = p + u * reach * 1.33 - side, q + u * reach * 1.33 + side
+        path = (1 - t) ** 3 * p + 3 * t * (1 - t) ** 2 * k1 + 3 * t * t * (1 - t) * k2 + t ** 3 * q
+        return self.tipped([self.wobble(path, 0.012)]), c + u * (rad + reach)
 
     def real_arrow(self, a, b):
-        """An arrow or plain connector by an IAMonDo training writer, moved onto a-b with its head at b."""
+        """An arrow by an IAMonDo training writer, moved onto a-b with its head at b. A plain line gets a head, or its direction would be made up."""
         st = self.pick(self.b.arrows)
         k = int(np.argmax([np.ptp(s, axis=0).max() for s in st]))
         z = [s[:, 0] + 1j * s[:, 1] for s in st]
@@ -243,7 +296,8 @@ class PageGen:
         # Keep the head near its own size when the shaft is stretched a lot.
         head = turn / abs(turn) * np.clip(abs(turn), 0.6, 1.4)
         out = [(s - p) * turn + complex(*a) if i == k else (s - q) * head + complex(*b) for i, s in enumerate(z)]
-        return [np.stack([s.real, s.imag], 1) for s in out]
+        out = [np.stack([s.real, s.imag], 1) for s in out]
+        return out if rest else self.tipped(out)
 
     # ---- writing
     def word(self, text, x=0.0):
@@ -519,22 +573,25 @@ class PageGen:
                                  self.shape("zigzag", (x - s, y - s, x + s, y + s)))]
         self.relate("strikes", self.put(st, "scratch", late=r.random() < 0.2), g)
 
-    def link(self, a, b) -> None:
-        """Arrow from the edge of one group to the edge of another."""
+    def link(self, a, b, bow=0.0, parent=-1, round_nodes=False) -> int | None:
+        """Arrow from the edge of one group to the edge of another. Real ones stop short, touch, or run a little inside."""
         A, B = self.box[a], self.box[b]
         ca, cb = (A[:2] + A[2:]) / 2, (B[:2] + B[2:]) / 2
+        gap = self.r.uniform(-0.1, 0.5)
 
         def edge(box, c, to):
             d = to - c
-            half = (box[2:] - box[:2]) / 2 + 0.35
-            return c + d / max(np.abs(d / half).max(), 1e-6)
+            half = (box[2:] - box[:2]) / 2 + gap + self.r.normal(0, 0.08)
+            return c + d / max(np.hypot(*(d / half)) if round_nodes else np.abs(d / half).max(), 1e-6)
 
-        p, q = edge(A, ca, cb), edge(B, cb, ca)
-        if np.hypot(*(q - p)) < 1.5:
-            return
-        c = self.put(self.arrow(p, q, self.r.normal(0, 0.15)), "connector")
+        side = np.array([-(cb - ca)[1], (cb - ca)[0]]) * bow * 1.2  # a curved arrow leaves and arrives off the centre line
+        p, q = edge(A, ca, cb + side), edge(B, cb, ca + side)
+        if np.hypot(*(q - p)) < 1.0:
+            return None
+        c = self.put(self.arrow(p, q, bow + self.r.normal(0, 0.05 if round_nodes else 0.15)), "connector", parent=parent)
         self.relate("points_from", c, a)
         self.relate("points_to", c, b)
+        return c
 
     # ---- figures
     def label(self, at, parent, target, *names, clear=True):
@@ -544,8 +601,10 @@ class PageGen:
         return g
 
     def figure(self, x, y, w, h):
-        kind = self.r.choice(["axes", "polygon", "circle", "forces", "numberline", "graph", "object", "real", "flow", "schematic"],
-                             p=[0.19, 0.14, 0.07, 0.13, 0.04, 0.07, 0.04, 0.16, 0.04, 0.12])
+        kinds = {"axes": 0.16, "polygon": 0.11, "circle": 0.06, "forces": 0.10, "numberline": 0.03, "graph": 0.11, "object": 0.03, "real": 0.14,
+                 "flow": 0.11, "schematic": 0.10, "traced": 0.12 if self.diagrams else 0.0}
+        p = np.array(list(kinds.values()))
+        kind = self.r.choice(list(kinds), p=p / p.sum())
         d = self.new_id()
         n0 = self.next_id
         getattr(self, f"fig_{kind}")(np.array([x, y, x + w, y + h], float), d)
@@ -707,40 +766,220 @@ class PageGen:
         return c + np.stack([np.cos(a), np.sin(a)], 1) * half
 
     def fig_graph(self, b, d):
+        """Graph or automaton: loops, double circles for final states, arrows both ways, an entry arrow."""
         r = self.r
-        V = self.nodes(b, int(r.integers(3, 7)))
-        ids = []
+        V = self.nodes(b, int(r.integers(2, 7)))
+        auto = r.random() < 0.6  # automaton style: q0, q1, ... and letters on every arrow
+        size = r.uniform(1.0, 1.9)
+        room = min(np.hypot(*(V[i] - V[j])) for i in range(len(V)) for j in range(i)) / 2 - 0.9
+        size = max(0.8, min(size, room))
+        ids, rads = [], []
+
+        def tag(at, target, *names):
+            if auto and r.random() < 0.5:
+                st = self.text(str(r.choice(["0", "1", "a", "b", "c", "01", "ab", "abc"])))
+                if st:
+                    q = bounds(st)
+                    g = self.put(shift(st, *(np.asarray(at) - (q[:2] + q[2:]) / 2)), "math_label", parent=d, late=r.random() < 0.3)
+                    self.relate("labels", g, target)
+                    return
+            self.label(at, d, target, *names)
+
         for i, v in enumerate(V):
-            rad = r.uniform(1.0, 1.5)
-            g = self.put(self.shape("circle", np.r_[v - rad, v + rad]), "container", parent=d)
-            self.relate("encloses", g, self.label(v, d, g, "ABCDEFG"[i], str(i + 1), "q", "s"))
+            rad = size * r.uniform(0.85, 1.15)
+            ring = self.outline("circle", np.r_[v - rad, v + rad])
+            if r.random() < (0.35 if auto else 0.05):
+                ring += self.outline("circle", np.r_[v - rad * r.uniform(0.7, 0.88), v + rad * r.uniform(0.7, 0.88)])
+            g = self.put(ring, "container", parent=d)
+            inside = self.label(v, d, g, *(("q", "S", str(i)) if auto else ("ABCDEFG"[i], str(i + 1), "q", "s")))
+            self.relate("encloses", g, inside)
             ids.append(g)
+            rads.append(rad)
+        letters = ("0", "1", "a", "b", "c") if auto else ("2", "5", "a", "b", "7")
+        centre = V.mean(0)
         for i in range(len(V)):
             for j in range(i + 1, len(V)):
                 if r.random() < (0.85 if j == i + 1 else 0.3):
-                    n0 = self.next_id
-                    self.link(ids[i], ids[j])
-                    if self.next_id > n0:
-                        self.meta[-1] = (*self.meta[-1][:3], d)
-                        g = self.next_id
-                        self.meta = [(*m[:3], d) if m[1] == g else m for m in self.meta]
-                        if r.random() < 0.4:
-                            self.label((V[i] + V[j]) / 2 + r.normal(0, 0.6, 2), d, g, "2", "5", "a", "b", "7")
+                    both = r.random() < 0.25
+                    bow = r.uniform(0.08, 0.25) * r.choice([-1, 1]) if both or r.random() < 0.35 else 0.0
+                    ways = [(i, j), (j, i)] if both else [(i, j) if r.random() < 0.6 else (j, i)]
+                    for p, q in ways:  # the same bow seen from the other end curves to the other side
+                        c = self.link(ids[p], ids[q], bow, d, round_nodes=True)
+                        if c is not None and r.random() < (0.9 if auto else 0.4):
+                            t = V[q] - V[p]
+                            n = np.array([-t[1], t[0]]) / max(np.hypot(*t), 1e-6)
+                            away = np.sign(bow) or r.choice([-1, 1])
+                            tag((V[p] + V[q]) / 2 + n * (bow * np.hypot(*t) + away * r.uniform(0.7, 1.1)), c, *letters)
+        for i, v in enumerate(V):
+            out = np.arctan2(*(v - centre)[::-1]) if len(V) > 1 else r.uniform(0, 6.28)
+            if r.random() < (0.35 if auto else 0.08):
+                st, far = self.loop(v, rads[i], out + r.normal(0, 0.3))
+                c = self.put(st, "connector", parent=d)
+                self.relate("points_from", c, ids[i])
+                self.relate("points_to", c, ids[i])
+                u = (far - v) / max(np.hypot(*(far - v)), 1e-6)
+                tag(far + u * r.uniform(0.6, 1.0), c, *letters)
+        if auto and r.random() < 0.8:  # entry arrow: comes from nowhere
+            i = int(r.integers(len(V)))
+            tip = V[i] - [rads[i] * r.uniform(1.0, 1.2), 0]
+            start = tip - [r.uniform(1.8, 4), r.normal(0, 0.6)]
+            c = self.put(self.arrow(start, tip), "connector", parent=d)
+            self.relate("points_to", c, ids[i])
+            if r.random() < 0.25:
+                st = self.text("start")
+                w = self.put(shift(st, *(start - [bounds(st)[2] * 0.5, 0.9])), "prose", parent=d)
+                self.relate("labels", w, c)
+
+    def content(self, width) -> list[tuple[list[np.ndarray], str, int | None]]:
+        """What people write inside a box, centred on 0: words, a formula, two formulas, or a word followed by a formula."""
+        r, u = self.r, self.r.random()
+        words = self.text(str(r.choice(["start", "stop", "add 1", "check", "print", "output", "loop", "find root", "read file", "done", "sort", "return"])))
+
+        def maths(w):
+            st = self.formula(w) if r.random() < 0.8 else self.symbol()
+            q = bounds(st)
+            k = min(1.0, w / max(q[2] - q[0], 1e-3), 3.2 / max(q[3] - q[1], 1e-3))
+            return shift(scaled(st, k), *(-(q[:2] + q[2:]) / 2 * k)), "math_label", self.picked
+
+        q = bounds(words)
+        words = shift(words, *(-(q[:2] + q[2:]) / 2))
+        if u < 0.35:
+            return [(words, "prose", None)]
+        if u < 0.72:
+            return [maths(width)]
+        if u < 0.85:
+            a, b = maths(width), maths(width)
+            dy = (np.ptp(np.concatenate(a[0])[:, 1]) + np.ptp(np.concatenate(b[0])[:, 1])) / 4 + r.uniform(0.2, 0.5)
+            return [(shift(a[0], 0, -dy), *a[1:]), (shift(b[0], 0, dy), *b[1:])]
+        m = maths(max(2.5, width * 0.5))
+        w, v = bounds(words), bounds(m[0])
+        gap = r.uniform(0.6, 1.1)
+        half = (w[2] - w[0] + v[2] - v[0] + gap) / 2
+        return [(shift(words, -half - w[0]), "prose", None), (shift(m[0], half - v[2]), *m[1:])]
 
     def fig_flow(self, b, d):
+        """Flowchart: boxes with words or formulas, straight and right-angle arrows, yes/no beside decisions."""
         r = self.r
-        n, prev = int(r.integers(2, 5)), None
+        n, gap = int(r.integers(2, 6)), r.uniform(1.8, 3.5)
+        x, y = (b[0] + b[2]) / 2, b[1]
+        ids = []
+
+        def node(cx, top):
+            parts = self.content(r.uniform(4, 9))
+            q = bounds([s for st, *_ in parts for s in st])
+            kind = str(r.choice(["square", "circle", "diamond", "slant"], p=[0.45, 0.15, 0.2, 0.2]))
+            pad = np.array([0.7, 0.45]) + (q[2:] - q[:2]) * {"square": 0.05, "circle": 0.2, "diamond": 0.42, "slant": 0.12}[kind] + r.uniform(0, 0.6, 2)
+            at = np.array([cx - (q[0] + q[2]) / 2, top + pad[1] - q[1]])
+            box = np.r_[q[:2] - pad, q[2:] + pad] + np.r_[at, at]
+            late = r.random() < 0.4  # box first or contents first
+            inner = []
+
+            def write():
+                for st, cls, item in parts:
+                    self.picked = item
+                    inner.append((self.put(shift(st, *at), cls, parent=d), cls))
+
+            if late:
+                write()
+            shape = self.outline("square" if kind == "slant" else kind, box)
+            if kind == "slant":
+                lean = r.uniform(0.15, 0.3) * (box[2] - box[0])
+                shape = [np.stack([s[:, 0] + lean * ((box[1] + box[3]) / 2 - s[:, 1]) / max(box[3] - box[1], 1e-3), s[:, 1]], 1) for s in shape]
+            c = self.put(shape, "container", parent=d)
+            if not late:
+                write()
+            for g, cls in inner:
+                self.relate("encloses", c, g)
+                if cls == "math_label":
+                    self.relate("labels", g, c)
+            return c, kind
+
+        def edge(path, a, z, word=None):
+            c = self.put(self.elbow(*path) if len(path) > 2 else self.arrow(*path, r.normal(0, 0.03)), "connector", parent=d)
+            self.relate("points_from", c, a)
+            self.relate("points_to", c, z)
+            if word:
+                st = self.text(word)
+                if st:
+                    q, p = bounds(st), np.asarray(path[0], float)
+                    way = np.sign(np.asarray(path[1], float) - p)
+                    at = p + ([way[0] * 0.6 - (q[2] if way[0] < 0 else q[0]), -0.5 - q[3]] if abs(path[1][0] - p[0]) > abs(path[1][1] - p[1]) else [0.6 - q[0], 0.3 - q[1]])
+                    self.relate("labels", self.put(shift(st, *at), "prose", parent=d), c)
+
+        off = lambda: r.uniform(-0.12, 0.35)  # noqa: E731  arrows stop short, touch, or cross the outline
         for k in range(n):
-            y0 = b[1] + (b[3] - b[1]) * k / n
-            st = self.text(str(r.choice(["start", "input x", "add 1", "stop", "check", "yes", "no", "output", "loop", "find root"])))
-            st = shift(st, (b[0] + b[2]) / 2 - bounds(st)[2] / 2, y0 + 1.6)
-            t = self.put(st, "prose", parent=d)
-            q = self.box[t] + np.array([-0.7, -0.5, 0.7, 0.5])
-            c = self.put(self.shape(str(r.choice(["square", "circle", "diamond"], p=[0.6, 0.3, 0.1])), q), "container", parent=d)
-            self.relate("encloses", c, t)
-            if prev is not None:
-                self.link(prev, c)
-            prev = c
+            c, kind = node(x + r.normal(0, 0.3), y)
+            B = self.box[c]
+            if ids:
+                A = self.box[ids[-1][0]]
+                mid = (A[0] + A[2]) / 2
+                edge([(mid, A[3] + off()), (np.clip(mid, B[0] + 0.3, B[2] - 0.3), B[1] - off())], ids[-1][0], c, str(r.choice(["yes", "no", "true"])) if ids[-1][1] == "diamond" and r.random() < 0.7 else None)
+            ids.append((c, kind))
+            y = B[3] + gap * r.uniform(0.8, 1.2)
+        right, left = max(self.box[c][2] for c, _ in ids), min(self.box[c][0] for c, _ in ids)
+        mid_y = lambda c: (self.box[c][1] + self.box[c][3]) / 2  # noqa: E731
+        if n >= 3 and r.random() < 0.7:  # back to an earlier box, or skipping some, along the right or left side
+            i, j = sorted(r.choice(n, 2, replace=False))
+            if r.random() < 0.6:
+                i, j = j, i
+            if abs(i - j) > 1 or r.random() < 0.5:
+                a, z, east = ids[i][0], ids[j][0], r.random() < 0.6
+                lane = right + r.uniform(1.0, 3.0) if east else left - r.uniform(1.0, 3.0)
+                s, e = (2, 1) if east else (0, -1)
+                edge([(self.box[a][s] + e * off(), mid_y(a)), (lane, mid_y(a)), (lane, mid_y(z)), (self.box[z][s] + e * off(), mid_y(z))], a, z,
+                     "no" if ids[i][1] == "diamond" and r.random() < 0.7 else None)
+                right, left = max(right, lane), min(left, lane)
+        if r.random() < 0.6 and n >= 2:  # a side box reached by one right-angle turn or straight across
+            a = ids[int(r.integers(n - 1))][0]
+            low = r.random() < 0.6
+            c, _ = node(right + r.uniform(5.5, 8), mid_y(a) + (r.uniform(1.5, 4) if low else -1.0))
+            B = self.box[c]
+            cx = (B[0] + B[2]) / 2
+            if low and B[1] - mid_y(a) > 0.8:
+                edge([(self.box[a][2] + off(), mid_y(a)), (cx, mid_y(a)), (cx, B[1] - off())], a, c, "no" if r.random() < 0.4 else None)
+            elif B[0] - self.box[a][2] > 1.2:
+                edge([(self.box[a][2] + off(), mid_y(a)), (B[0] - off(), np.clip(mid_y(a), B[1] + 0.2, B[3] - 0.2))], a, c)
+
+    def fig_traced(self, b, d):
+        """A real DiDi diagram. Some of its words become formulas, since DiDi itself never has maths in a box."""
+        r = self.r
+        for _ in range(8):
+            p = self.diagrams[int(r.integers(len(self.diagrams)))]
+            if len(p["pts"]) <= 120:
+                break
+        ids, meta, kinds = np.unique(p["meta"][:, 1]).tolist(), p["meta"], p["info"]["kinds"]
+        strokes = {q: list(p["pts"][meta[:, 1] == q].astype(np.float64)) for q in ids}
+        words = [q for q in ids if kinds[str(q)] == "plain"]
+        tall = np.median([np.ptp(np.concatenate(strokes[q])[:, 1]) for q in words]) if words else 14.0
+        k = 1.15 * self.text_k / tall * r.uniform(0.85, 1.2)
+        strokes = {q: scaled(st, k) for q, st in strokes.items()}
+        at = b[:2] - bounds([s for st in strokes.values() for s in st])[:2]
+        rel = [tuple(x) for x in p["relations"].tolist()]
+        holder = {t: c for c, t, x in rel if x == REL_ID["encloses"]}
+        share = r.choice([0.0, 0.5, 1.0], p=[0.3, 0.4, 0.3])
+        cls, item = {q: CLASSES[meta[meta[:, 1] == q][0, 0]] for q in ids}, {}
+        for q in words:
+            if q in holder and r.random() < share:
+                q0, B = bounds(strokes[q]), bounds(strokes[holder[q]])
+                room = np.array([max(q0[2] - q0[0], 0.62 * (B[2] - B[0])), max(1.3 * (q0[3] - q0[1]), 0.6 * (B[3] - B[1]))])
+                st = self.formula(max(2.0, room[0])) if r.random() < 0.8 else self.symbol()
+                item[q], v = self.picked, bounds(st)
+                s = min(1.0, *(room / np.maximum(v[2:] - v[:2], 1e-3)))
+                strokes[q] = shift(scaled(st, s), *((q0[:2] + q0[2:]) / 2 - (v[:2] + v[2:]) / 2 * s))
+                cls[q] = "math_label"
+                rel.append((q, holder[q], REL_ID["labels"]))
+        self.picked = None
+        # Writing order of the original drawing; a group may have been written in several goes.
+        new, seen = {q: self.new_id() for q in ids}, dict.fromkeys(ids, 0)
+        for q in meta[:, 1].tolist():
+            if q in item or cls[q] == "math_label":
+                part, seen[q] = (strokes[q] if not seen[q] else []), 1
+            else:
+                part, seen[q] = [strokes[q][seen[q]]], seen[q] + 1
+            if part:
+                self.picked = item.get(q)
+                self.put(shift(part, *at), cls[q], group=new[q], parent=d)
+        self.rel += [(new[x], new[y], z) for x, y, z in rel]
 
     def fig_object(self, b, d):
         c, half = (b[:2] + b[2:]) / 2, min(b[2:] - b[:2]) / 2
@@ -917,6 +1156,6 @@ class PageGen:
                 "pts": np.stack([resample(s, n_points) for s in strokes]).astype(np.float32)}
 
 
-def make_page(bank: InkBank, seed, n_points: int = N_POINTS) -> dict:
-    page = PageGen(bank, np.random.default_rng(seed)).build(n_points)
+def make_page(bank: InkBank, seed, n_points: int = N_POINTS, diagrams: list[dict] | None = None) -> dict:
+    page = PageGen(bank, np.random.default_rng(seed), diagrams).build(n_points)
     return {**page, "doc": f"synth-{seed}", "writer": "synth"}

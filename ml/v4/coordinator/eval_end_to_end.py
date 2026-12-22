@@ -51,7 +51,7 @@ class Coordinator:
         self.model = BimodalCoordinator(BimodalConfig(**k["config"]), pretrained=False)
         self.model.load_state_dict(k["model_state_dict"])
         self.model.to(device).eval()
-        self.device, self.threshold = device, k["threshold"]
+        self.device, self.threshold, self.rel_threshold = device, k["threshold"], k.get("rel_threshold", 0.5)
 
     def sync(self) -> float:
         if self.device.type == "cuda":

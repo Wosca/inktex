@@ -98,17 +98,40 @@ def test_didi_strokes_go_to_the_element_they_trace():
     assert align(box + lime + diamond + arrow, items)[0] is None  # arrow text missing
 
 
-def test_relation_scoring_counts_lost_groups_and_accepts_either_answer_on_loops():
+def test_relation_scoring_counts_lost_groups_and_both_halves_of_a_loop():
     from v4.coordinator.eval_diagrams import f1_table, score_relations
 
-    true = [(3, 0, R["points_from"]), (3, 1, R["points_to"]), (4, 1, R["points_from"]), (4, 1, R["points_to"]), (2, 0, R["labels"])]
-    pred = {(13, 10): R["points_from"], (13, 11): R["points_from"], (14, 11): R["points_to"], (12, 13): R["labels"]}
-    t = f1_table(score_relations(true, pred, {0: 10, 1: 11, 2: 12, 3: 13, 4: 14}))
-    assert t["points_from"] == {"annotated": 1, "recall": 100.0, "precision": 50.0, "f1": 66.7}
-    assert t["points_to"]["annotated"] == 2 and t["points_to"]["recall"] == 50.0 and t["points_to"]["precision"] == 100.0
+    F, T, L = R["points_from"], R["points_to"], R["labels"]
+    true = {(3, 0, F), (3, 1, T), (4, 1, F), (4, 1, T), (2, 0, L)}
+    pred = {(13, 10, F), (13, 11, F), (14, 11, F), (14, 11, T), (12, 13, L)}
+    same = {0: 10, 1: 11, 2: 12, 3: 13, 4: 14}
+    t = f1_table(score_relations(true, pred, same))
+    assert t["points_from"] == {"annotated": 2, "recall": 100.0, "precision": 66.7, "f1": 80.0}
+    assert t["points_to"] == {"annotated": 2, "recall": 50.0, "precision": 100.0, "f1": 66.7}
     assert t["labels"]["recall"] == 0 and t["labels"]["precision"] == 0
-    lost = f1_table(score_relations(true, pred, {0: 10, 1: 11, 2: 12, 4: 14}))  # the arrow 3 was grouped wrongly
-    assert lost["points_from"]["recall"] == 0 and lost["points_to"]["recall"] == 50.0
+    del same[3]  # the arrow 3 was grouped wrongly
+    lost = f1_table(score_relations(true, pred, same))
+    assert lost["points_from"]["recall"] == 50.0 and lost["points_to"]["recall"] == 50.0
+
+
+def test_arrow_ends_see_the_head_and_the_nearest_box():
+    import torch
+    from v4.coordinator.bimodal import N_ENDS, arrow_ends, end_features
+    from v4.coordinator.pages import N_INK, resample
+
+    shaft, head = np.array([[17, 0], [3, 0.0]]), np.array([[16, 1], [17, 0], [16, -1.0]])  # drawn from the head backwards
+    ink = torch.tensor(np.stack([resample(s, N_INK) for s in (ring((0, 0), 3), ring((20, 0), 3), shaft, head)]), dtype=torch.float32)
+    groups = torch.tensor([0, 1, 2, 2])
+    ends, _, cue = arrow_ends(ink, groups, 3)
+    assert ends[2].tolist() == [[17, 0], [3, 0]] and cue[2, 0] > cue[2, 1] + 0.3
+    pairs = torch.tensor([(a, b) for a in range(3) for b in range(3) if a != b])
+    f = end_features(ink, groups, 3, pairs)
+    row = {tuple(p): x for p, x in zip(pairs.tolist(), f)}
+    assert f.shape == (6, N_ENDS)
+    assert row[(2, 1)][2] == 0 and row[(2, 0)][3] == 0  # end 0 is nearest to box 1, end 1 to box 0
+    assert row[(2, 0)][2] > 1 and row[(2, 1)][3] > 1
+    moved = end_features(ink + torch.tensor([5.0, -2.0]), groups, 3, pairs)
+    assert torch.allclose(f, moved, atol=1e-3)
 
 
 def test_group_scoring_and_the_test_split_lock(monkeypatch):
@@ -145,8 +168,12 @@ def test_loaded_relations_and_evaluation_run_on_a_small_model(tmp_path):
     pages = load_pages(f, N_INK)
     assert np.array_equal(pages[1]["relations"], rel) and pages[1]["info"]["texts"]["2"] == "q0"
     c = Coordinator.__new__(Coordinator)
-    c.model = BimodalCoordinator(BimodalConfig(d=64, layers=2, heads=4, backbone="convnext_atto", canvases=((320, 320),)), pretrained=False).eval()
-    c.device, c.threshold = torch.device("cpu"), 0.5
+    small = dict(d=64, layers=2, heads=4, backbone="convnext_atto", canvases=((320, 320),))
+    c.model = BimodalCoordinator(BimodalConfig(**small), pretrained=False).eval()
+    c.device, c.threshold, c.rel_threshold = torch.device("cpu"), 0.5, 0.5
     r = evaluate(c, pages)
     assert r["groups"]["box"]["groups"] == 4 and r["groups"]["arrow"]["groups"] == 2
+    c.model = BimodalCoordinator(BimodalConfig(**small, relations="many"), pretrained=False).eval()
+    many = evaluate(c, pages)
+    assert many["relations"]["given_groups"]["encloses"]["annotated"] == 2 and many["self_loops"]["annotated"] == 0
     assert r["relations"]["given_groups"]["encloses"]["annotated"] == 2 and r["label_recall_given_groups"]["symbol in box"]["annotated"] == 2

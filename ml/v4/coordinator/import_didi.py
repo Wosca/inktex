@@ -26,7 +26,7 @@ if str(ML_ROOT) not in sys.path:
     sys.path.insert(0, str(ML_ROOT))
 
 from v4.coordinator.pagegen import REL_ID  # noqa: E402
-from v4.coordinator.pages import resample  # noqa: E402
+from v4.coordinator.pages import N_INK, resample  # noqa: E402
 from v4.coordinator.schema import CLASS_ID, CLASSES, STROKE_COLUMNS  # noqa: E402
 
 RAW = Path(r"E:\math-recogniser-datasets\external\didi")
@@ -126,8 +126,9 @@ def convert(line: str, max_strokes: int = 400) -> dict | str:
     at, why = align(flip, items)
     if at is None:
         return why
+    flip = [resample(s, N_INK) for s in flip]  # DiDi records very densely; this is all the coordinator uses
     pts = np.concatenate(flip) * [1, -1]
-    pts -= pts.min(0)
+    pts = np.round((pts - pts.min(0)) * 32) / 32
     cls = [CLASS_ID["prose" if "at" in e else "connector" if "tip" in e else "container"] for e in items]
     rel = []
     for i, e in enumerate(items):
@@ -135,7 +136,7 @@ def convert(line: str, max_strokes: int = 400) -> dict | str:
             rel += [(i, e["from"], "points_from"), (i, e["to"], "points_to")]
         elif "at" in e:
             rel.append((i, e["of"], "labels") if "tip" in items[e["of"]] else (e["of"], i, "encloses"))
-    return {"split": split, "doc": f"didi-{d['key']}", "prompt": d["label_id"], "points": np.c_[pts, np.zeros(len(pts))].astype(np.float32),
+    return {"split": split, "doc": f"didi-{d['key']}", "prompt": d["label_id"], "points": pts.astype(np.float32),
             "lens": [len(s) for s in flip], "meta": np.array([(cls[i], i, -1, len(items)) for i in at], dtype=np.int32),
             "relations": np.array([(a, b, REL_ID[r]) for a, b, r in rel], dtype=np.int32).reshape(-1, 3),
             "info": json.dumps({"kinds": {i: e["kind"] for i, e in enumerate(items)}, "texts": {i: e["text"] for i, e in enumerate(items) if "at" in e}})}
