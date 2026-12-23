@@ -124,6 +124,25 @@ def get_v3_config(preset: str = "inktex_v3_125m", vocab_size: int = 448, **overr
             vision_backbone="convnextv2_base.fcmae_ft_in22k_in1k_384",
             vision_fpn_dim=320,
         )
+    elif preset == "v4_mini":
+        # ~60M (~119 MB FP16) KD student (v4/distill_mini.py). Same widths, token grid and vocab as both teachers, so depth is
+        # the only thing cut and teacher layers can be copied in. Apache-2.0 swap: vision_backbone="convnext_nano.in12k_ft_in1k".
+        cfg = InkTeXV3Config(
+            preset=preset,
+            vocab_size=vocab_size,
+            stroke_layers=4,
+            stroke_dropout=0.05,
+            stroke_drop_path=0.0,
+            film_layers=(2, 3),
+            lora_layers=(2, 3),
+            vision_backbone="convnextv2_nano.fcmae_ft_in22k_in1k_384",
+            vision_global_layers=1,
+            vision_drop_path=0.0,
+            fusion_layers=1,
+            fusion_dropout=0.05,
+            decoder_layers=4,
+            decoder_dropout=0.05,
+        )
     elif preset == "inktex_v3_tiny":
         # Fast CPU unit-test preset (random-init convnext_atto, no network access).
         cfg = InkTeXV3Config(

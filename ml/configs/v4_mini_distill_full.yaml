@@ -1,0 +1,57 @@
+# InkTeX v4-Mini full run: 2-teacher KD on a local RTX 4070 Ti (12 GB), about 1.4M samples. Evaluates on locked val_crohme / val_mw only.
+# Same recipe as v4_mini_distill_pilot.yaml with a longer schedule, bigger optimizer steps, slower EMA and a bigger shuffle buffer.
+seed: 8002
+shards: E:/math-recogniser-training/v4-shards
+teachers:                      # [0] v4 Base (also the warm-start source), [1] v3 Tiny
+  - E:/math-recogniser-training/inktex_v4/phase4_base170m/soups/soup_bc_top3.pt
+  - E:/math-recogniser-training/inktex_v3/stage_c/soup_top3.pt
+
+model:
+  preset: v4_mini
+
+train:
+  teacher_mode: alternating
+  alpha: 0.7
+  temperature: 2.0
+  warm_start: true
+  r2l_weight: 0.5
+  label_smoothing: 0.0         # the teachers already soften the targets
+  vision_drop_prob: 0.25
+  stroke_drop_prob: 0.15       # more vision-only rows than v4 Stage B: the vision tower is the only cold part
+  total_steps: 14000
+  samples_per_step: 96         # a threshold: the last micro-batch overshoots it (about 101 on the real width mix)
+  batch_size: 8
+  batch_size_by_width: {256: 24, 512: 12, 768: 8, 1024: 6, 1536: 4}  # throughput is flat above these sizes
+  vram_cap_gb: 8.5
+  lr: 3.0e-4
+  stroke_lr: 2.0e-4
+  vision_lr: 4.0e-4
+  vision_backbone_lr: 2.0e-4
+  decoder_lr: 2.0e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 500
+  min_lr_ratio: 0.05
+  grad_clip: 1.0
+  ema_decay: 0.999
+  max_seq_tokens: 256
+  num_workers: 8
+  shuffle_buffer: 2048
+  eval_every_steps: 1000
+  save_every_steps: 500
+  log_every_steps: 50
+  val_batch_size: 16
+  final_eval_modes: [stroke, vision]
+  train_splits:
+    - {split: train_online_human, weight: 0.52}
+    - {split: train_offline, weight: 0.28}
+    - {split: train_b0_gold_v4, weight: 0.11}
+    - {split: train_adv_gold_v4, weight: 0.09}
+  source_upsample:
+    crohme_train: 5.0
+    hwrt_train: 0.25
+    hme100k_train: 1.5
+    unimer_printed: 0.5
+  augment:
+    scale_jitter: [0.85, 1.15]
+    stroke_width_range: [1.6, 3.4]
