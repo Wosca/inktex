@@ -125,20 +125,21 @@ def get_v3_config(preset: str = "inktex_v3_125m", vocab_size: int = 448, **overr
             vision_fpn_dim=320,
         )
     elif preset == "v4_mini":
-        # ~60M (~119 MB FP16) KD student (v4/distill_mini.py). Same widths, token grid and vocab as both teachers, so depth is
-        # the only thing cut and teacher layers can be copied in. Apache-2.0 swap: vision_backbone="convnext_nano.in12k_ft_in1k".
+        # 84.4M (~169 MB FP16) KD student (v4/distill_mini.py). Same widths, token grid and vocab as both teachers, so depth and
+        # the ConvNeXt size are the only things cut and teacher layers can be copied in. The encoder runs once per expression, so
+        # it keeps the depth; the decoder runs once per token. Apache-2.0 swap: vision_backbone="convnext_nano.in12k_ft_in1k".
         cfg = InkTeXV3Config(
             preset=preset,
             vocab_size=vocab_size,
-            stroke_layers=4,
+            stroke_layers=8,
             stroke_dropout=0.05,
             stroke_drop_path=0.0,
-            film_layers=(2, 3),
-            lora_layers=(2, 3),
+            film_layers=(4, 7),
+            lora_layers=(4, 5, 6, 7),
             vision_backbone="convnextv2_nano.fcmae_ft_in22k_in1k_384",
-            vision_global_layers=1,
+            vision_global_layers=2,
             vision_drop_path=0.0,
-            fusion_layers=1,
+            fusion_layers=2,
             fusion_dropout=0.05,
             decoder_layers=4,
             decoder_dropout=0.05,
@@ -1077,12 +1078,16 @@ class InkTeXV3Model(nn.Module):
         modality_mode: str = "auto",
         vision_drop_prob: float = 0.0,
         stroke_drop_prob: float = 0.0,
+        return_features: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor, dict[str, Any]]:
         """Return ``(memory, memory_mask, aux)``.
 
         ``modality_mode``: ``stroke`` (ignore images), ``vision`` (ignore ink), ``bimodal`` (both required),
         ``auto`` (whatever is supplied). Modality dropout only ever drops one side of rows that have both; the
         dropped side is not encoded and is fully masked in ``memory`` and ``aux``.
+
+        ``return_features`` adds ``aux["features"]`` for feature distillation: ``vision_mem`` (raw ``vision_encoder`` tokens, before
+        the fusion projection) and ``fused_mem`` (the returned memory), with their padding masks.
         """
         if modality_mode not in MODALITY_MODES_V3:
             raise ValueError(f"Unknown modality_mode: {modality_mode}")
@@ -1130,20 +1135,23 @@ class InkTeXV3Model(nn.Module):
         if images is not None:
             def encode_vision(imgs, widths):
                 tok, mask = self.vision_encoder(imgs, widths)
-                return self.fusion.project_vision(tok), mask
+                return (self.fusion.project_vision(tok), mask, *((tok,) if return_features else ()))
 
-            v_mem, v_mask = self._encode_kept(drop_v, encode_vision, images, image_widths)
+            v_mem, v_mask, *v_tok = self._encode_kept(drop_v, encode_vision, images, image_widths)
             if drop_v is not None:
                 v_mask = v_mask | drop_v[:, None]
             aux.update(vision_mem=v_mem, vision_mask=v_mask)
 
         if v_mem is None:
-            return s_mem, s_mask, aux
-        if s_mem is None:
-            return v_mem, v_mask, aux
-
-        aux["undropped_both"] = undropped_both
-        mem, mask = self.fusion.fuse(s_mem, s_mask, v_mem, v_mask)
+            mem, mask = s_mem, s_mask
+        elif s_mem is None:
+            mem, mask = v_mem, v_mask
+        else:
+            aux["undropped_both"] = undropped_both
+            mem, mask = self.fusion.fuse(s_mem, s_mask, v_mem, v_mask)
+        if return_features:
+            aux["features"] = {"vision_mem": v_tok[0] if v_mem is not None else None, "vision_mask": v_mask,
+                               "fused_mem": mem, "fused_mask": mask}
         return mem, mask, aux
 
     def forward(

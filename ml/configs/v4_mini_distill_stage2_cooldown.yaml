@@ -1,0 +1,84 @@
+# InkTeX v4-Mini stage 2: clean-human cooldown on a local RTX 4070 Ti (12 GB). Evaluates on locked val_crohme / val_mw only.
+# Data, source weights and augmentation match v4_base170m_stage_c_human_local4070ti.yaml: no synthetic, printed, defective or
+# quarantined rows. Every micro-batch is distilled from the exact mean of both teachers, with feature KD to teacher 0.
+# Then average the best 3 of the 6 snapshots:
+#   python -m v4.distill_mini soup --run <output> --top 3 --output <output>/soup_top3.pt
+seed: 8003
+shards: E:/math-recogniser-training/v4-shards
+teachers:                      # [0] v4 Base (also the feature KD target), [1] v3 Tiny
+  - E:/math-recogniser-training/inktex_v4/phase4_base170m/soups/soup_bc_top3.pt
+  - E:/math-recogniser-training/inktex_v3/stage_c/soup_top3.pt
+init_from: E:/math-recogniser-training/inktex_v4/phase8_distill_mini/stage1/best.pt  # --init-from overrides it
+
+model:
+  preset: v4_mini
+
+train:
+  teacher_mode: ensemble
+  alpha: 0.7
+  temperature: 2.0
+  r2l_weight: 0.5
+  label_smoothing: 0.0         # the teachers already soften the targets
+  vision_feat_weight: 1.0
+  fused_feat_weight: 0.5
+  vision_drop_prob: 0.25
+  stroke_drop_prob: 0.10
+  total_steps: 2400
+  samples_per_step: 120        # a threshold: the last micro-batch overshoots it
+  batch_size: 8
+  batch_size_by_width: {256: 24, 512: 12, 768: 8, 1024: 6, 1536: 4}
+  vram_cap_gb: 9.5
+  stroke_grad_checkpointing: true  # worst batch 7.2 instead of 9.8 GiB, at about the same speed
+  lr: 8.0e-5
+  stroke_lr: 5.0e-5
+  vision_lr: 8.0e-5
+  vision_backbone_lr: 5.0e-5
+  decoder_lr: 5.0e-5
+  weight_decay: 0.05
+  betas: [0.9, 0.98]
+  warmup_steps: 150
+  min_lr_ratio: 0.05
+  grad_clip: 1.0
+  ema_decay: 0.999
+  max_seq_tokens: 256
+  num_workers: 8
+  shuffle_buffer: 2048
+  eval_every_steps: 400
+  save_every_steps: 200
+  snapshot_every_steps: 400
+  log_every_steps: 25
+  val_batch_size: 16
+  eval_at_start: true          # records the stage 1 score, so best.pt is never worse than the starting point
+  final_eval_modes: [stroke, vision]
+  clean_human_only: true
+  train_splits:
+    - {split: train_online_human, weight: 0.85}
+    - {split: train_offline, weight: 0.15}
+  allowed_sources: [crohme_train, mathwriting_train, hwrt_train, iamondo_train, hme100k_train]
+  source_upsample:
+    crohme_train: 6.0
+    mathwriting_train: 1.0
+    hwrt_train: 0.15
+    iamondo_train: 1.0
+    hme100k_train: 1.0
+  augment:
+    enabled: true
+    rotation_degrees: 2.5
+    slant_degrees: 4.0
+    aspect_jitter: [0.92, 1.08]
+    stroke_shift: 0.015
+    elastic_prob: 0.3
+    elastic_alpha: 0.025
+    post_resample_jitter: 0.002
+    timing_dropout: 0.4
+    stroke_order_swap_prob: 0.05
+    stroke_reverse_prob: 0.02
+    scale_jitter: [0.90, 1.10]
+    stroke_width_range: [1.8, 2.8]
+    blur_prob: 0.10
+    morphology_prob: 0.15
+    intensity_jitter: 0.08
+    vision_band_mask_prob: 0.15
+    vision_band_mask_count: [1, 2]
+    vision_band_mask_width: [16, 36]
+    vision_band_mask_max_fraction: 0.18

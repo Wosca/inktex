@@ -1,5 +1,6 @@
-# InkTeX v4-Mini full run: 2-teacher KD on a local RTX 4070 Ti (12 GB), about 1.4M samples. Evaluates on locked val_crohme / val_mw only.
+# InkTeX v4-Mini stage 1: 2-teacher KD on a local RTX 4070 Ti (12 GB), about 1.4M samples. Evaluates on locked val_crohme / val_mw only.
 # Same recipe as v4_mini_distill_pilot.yaml with a longer schedule, bigger optimizer steps, slower EMA and a bigger shuffle buffer.
+# Next: v4_mini_distill_stage2_cooldown.yaml, which starts from this run's best.pt.
 seed: 8002
 shards: E:/math-recogniser-training/v4-shards
 teachers:                      # [0] v4 Base (also the warm-start source), [1] v3 Tiny
@@ -16,13 +17,16 @@ train:
   warm_start: true
   r2l_weight: 0.5
   label_smoothing: 0.0         # the teachers already soften the targets
+  vision_feat_weight: 1.0      # feature KD to teacher 0 only: vision tokens on every row with an image, also when its ink is dropped
+  fused_feat_weight: 0.5       # fused memory, on rows where the student keeps both modalities
   vision_drop_prob: 0.25
-  stroke_drop_prob: 0.15       # more vision-only rows than v4 Stage B: the vision tower is the only cold part
+  stroke_drop_prob: 0.20       # more vision-only rows than v4 Stage B (0.05): the vision tower is the only cold part
   total_steps: 14000
   samples_per_step: 96         # a threshold: the last micro-batch overshoots it (about 101 on the real width mix)
   batch_size: 8
   batch_size_by_width: {256: 24, 512: 12, 768: 8, 1024: 6, 1536: 4}  # throughput is flat above these sizes
-  vram_cap_gb: 8.5
+  vram_cap_gb: 9.5
+  stroke_grad_checkpointing: true  # worst batch 7.2 instead of 9.8 GiB, at about the same speed
   lr: 3.0e-4
   stroke_lr: 2.0e-4
   vision_lr: 4.0e-4

@@ -5,6 +5,9 @@ Runs smoothly on RTX 4070 Ti (12 GB) in bf16 + Flash SDPA:
               -> saves `lm_pretrained_best.pt` (zero synthetic-beam shift + InkTeX v4 decoder prior)
   - Stage 1B: ~15-20 min (listwise cross-candidate reranker over shuffled Top-5 HMER beam bundles)
               -> saves `reranker_best.pt` (permutation-equivariant, zero rank bias)
+
+`--preset mini --teacher-lm lm_pretrained_best.pt --rerank-steps 0` distills Stage 1A into the ~8M parameter LM. Its checkpoint loads with
+`load_latex_prior_v4`, so `v3.export_onnx_v3 --lm-checkpoint` takes it as is. The reranker head stays untrained.
 """
 from __future__ import annotations
 
@@ -27,10 +30,30 @@ if str(ML_ROOT) not in sys.path:
     sys.path.insert(0, str(ML_ROOT))
 
 from v4.latex_prior_v4 import (  # noqa: E402
+    LATEX_PRIOR_PRESETS,
     LatexPriorV4,
     LatexPriorV4Config,
+    load_latex_prior_v4,
     pack_l2r_r2l_batch,
 )
+
+
+def lm_kd_loss(
+    model: LatexPriorV4, teacher: LatexPriorV4, seq_ids: Tensor, sample_weights: Tensor | None, *, alpha: float, temperature: float
+) -> Tensor:
+    """`alpha * T^2 * KL(teacher || student) + (1 - alpha) * CE` per target token, averaged exactly like `compute_lm_loss`."""
+    x, y = seq_ids[:, :-1], seq_ids[:, 1:]
+    with torch.no_grad():
+        t_logp = F.log_softmax(teacher.forward_backbone(x)[1].float() / temperature, dim=-1)
+    logits = model.forward_backbone(x)[1].float()
+    kl = F.kl_div(F.log_softmax(logits / temperature, dim=-1), t_logp, reduction="none", log_target=True).sum(-1) * temperature**2
+    ce = F.cross_entropy(logits.transpose(1, 2), y, reduction="none")
+    valid = (y != model.cfg.pad_id).float()
+    tok_loss = (alpha * kl + (1.0 - alpha) * ce) * valid
+    if sample_weights is None:
+        return tok_loss.sum() / valid.sum().clamp_min(1.0)
+    w = sample_weights.to(tok_loss.dtype)
+    return (tok_loss.sum(1) / valid.sum(1).clamp_min(1.0) * w).sum() / w.sum().clamp_min(1e-6)
 
 
 def rerank_batch_loss(
@@ -232,10 +255,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train Phase 1 Bidirectional LaTeX Math Prior + Listwise Beam Reranker")
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
-    parser.add_argument("--d-model", type=int, default=512)
-    parser.add_argument("--n-layers", type=int, default=8)
-    parser.add_argument("--n-heads", type=int, default=8)
-    parser.add_argument("--d-ff", type=int, default=1536)
+    parser.add_argument("--preset", choices=sorted(LATEX_PRIOR_PRESETS), default="base")
+    for name in ("d-model", "n-layers", "n-heads", "d-ff"):
+        parser.add_argument(f"--{name}", type=int, default=None, help="override the preset")
+    parser.add_argument("--teacher-lm", type=Path, default=None, help="distill Stage 1A from this LatexPriorV4 checkpoint")
+    parser.add_argument("--kd-alpha", type=float, default=0.7)
+    parser.add_argument("--kd-temperature", type=float, default=2.0)
     parser.add_argument("--lm-epochs", type=int, default=2)
     parser.add_argument("--lm-max-steps", type=int, default=0, help="Optional cap on Stage 1A steps (0=full epochs)")
     parser.add_argument("--lm-batch-size", type=int, default=128)
@@ -262,18 +287,19 @@ def main() -> None:
     summary = json.loads((args.data_dir / "summary.json").read_text(encoding="utf-8"))
     vocab_size = int(summary["vocab_size"])
 
-    cfg = LatexPriorV4Config(
-        vocab_size=vocab_size,
-        d_model=args.d_model,
-        n_layers=args.n_layers,
-        n_heads=args.n_heads,
-        d_ff=args.d_ff,
-    )
+    sizes = {k: getattr(args, k) for k in ("d_model", "n_layers", "n_heads", "d_ff") if getattr(args, k) is not None}
+    cfg = LatexPriorV4Config(vocab_size=vocab_size, **{**LATEX_PRIOR_PRESETS[args.preset], **sizes})
     model = LatexPriorV4(cfg).to(device)
     if args.init_lm and args.init_lm.is_file():
         ck = torch.load(args.init_lm, map_location="cpu", weights_only=False)
         model.load_state_dict(ck["model_state_dict"], strict=True)
         print(f"[phase1] Loaded initial weights from {args.init_lm}", flush=True)
+
+    teacher = None
+    if args.teacher_lm is not None:
+        teacher = load_latex_prior_v4(args.teacher_lm, device)[0].requires_grad_(False)
+        if teacher.cfg.vocab_size != vocab_size:
+            raise ValueError(f"The teacher LM has {teacher.cfg.vocab_size} tokens, the data {vocab_size}")
 
     ema_model = copy.deepcopy(model).eval()
     for p in ema_model.parameters():
@@ -333,7 +359,10 @@ def main() -> None:
                 model.train()
                 opt.zero_grad(set_to_none=True)
                 with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
-                    loss = model.compute_lm_loss(both, w_t)
+                    if teacher is None:
+                        loss = model.compute_lm_loss(both, w_t)
+                    else:
+                        loss = lm_kd_loss(model, teacher, both, w_t, alpha=args.kd_alpha, temperature=args.kd_temperature)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 opt.step()

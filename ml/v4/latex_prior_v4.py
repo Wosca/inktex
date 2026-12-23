@@ -42,6 +42,13 @@ class LatexPriorV4Config:
         return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
 
 
+LATEX_PRIOR_PRESETS: dict[str, dict[str, int]] = {
+    "base": {},  # 32.5M parameters
+    # 8.1M of LM parameters (17 MB as an FP16 lm.onnx), plus 1.0M in the reranker head, which lm.onnx does not contain
+    "mini": {"d_model": 320, "n_layers": 7, "n_heads": 8, "d_ff": 768, "rerank_layers": 1},
+}
+
+
 class RMSNorm(nn.Module):
     def __init__(self, dim: int, eps: float = 1e-6) -> None:
         super().__init__()
