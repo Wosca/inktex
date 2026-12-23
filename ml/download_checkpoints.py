@@ -10,6 +10,36 @@ import zipfile
 REPO = "Wosca/inktex"
 
 ARTIFACTS: dict[str, dict[str, str]] = {
+    "v4": {
+        "tag": "v0.7.0-inktex-v4",
+        "filename": "inktex_v4_release.pt",
+        "sha256": "6e98e1e5def3d5c90d85e1a8553c1992ecc88e5614fbc7b68886462c91a2da52",
+        "description": "InkTeX v4 (190.6M ConvNeXt-V2 Base) Stage B+C Top-3 Soup bimodal PyTorch checkpoint (727.2 MB, CC BY-NC-SA 4.0)",
+    },
+    "v4-lm": {
+        "tag": "v0.7.0-inktex-v4",
+        "filename": "inktex_v4_latex_prior.pt",
+        "sha256": "89d1c42002299ad6c731b9520888e728d8b499245fb990279fe618c5663bcdfa",
+        "description": "InkTeX v4 Bidirectional LaTeX Prior (32.5M) PyTorch checkpoint (123.0 MB, CC BY-NC-SA 4.0)",
+    },
+    "coordinator-v2": {
+        "tag": "v0.7.0-inktex-v4",
+        "filename": "inktex_v4_page_coordinator.pt",
+        "sha256": "dd8bc472fafb5cee6a161692ca0b754ad15111443a97b29ae741aaf37677f907",
+        "description": "InkTeX Page Coordinator v2 (30.9M bimodal, final EMA step 20k) PyTorch checkpoint (118.1 MB, CC BY-NC-SA 4.0)",
+    },
+    "v4-onnx-fp16": {
+        "tag": "v0.7.0-inktex-v4",
+        "filename": "inktex-v4-onnx-fp16.zip",
+        "sha256": "a5691f929e7a463e61816b5f3f4d777e5fd50cdc328e5d195037eda669b9b5a8",
+        "description": "InkTeX v4 + LaTeX Prior FP16 ONNX bundle (384.5 MB zip / 441 MB unzipped, CC BY-NC-SA 4.0)",
+    },
+    "v4-onnx-int8": {
+        "tag": "v0.7.0-inktex-v4",
+        "filename": "inktex-v4-onnx-int8.zip",
+        "sha256": "3487db35688eb6b412475093e93e393faede7482b8cb37e8987f8a5500e174cd",
+        "description": "InkTeX v4 + LaTeX Prior INT8 ONNX bundle (206.5 MB zip / 241 MB unzipped, CC BY-NC-SA 4.0)",
+    },
     "v3": {
         "tag": "v0.6.0-inktex-v3",
         "filename": "inktex_v3_release.pt",
@@ -125,10 +155,10 @@ def _maybe_extract(path: Path, out_dir: Path, extract_zip: bool) -> Path:
         print(f"Extracting {path} -> {out_dir}")
         with zipfile.ZipFile(path, "r") as zf:
             zf.extractall(out_dir)
-        extracted = out_dir / "ipad-bundle-v2"
-        if extracted.is_dir():
-            print(f"[ready] {extracted}")
-            return extracted
+        for candidate in (out_dir / path.stem, out_dir / "ipad-bundle-v2"):
+            if candidate.is_dir():
+                print(f"[ready] {candidate}")
+                return candidate
     return path
 
 
@@ -137,7 +167,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         choices=tuple(ARTIFACTS.keys()),
-        default="v3",
+        default="v4",
         help="Artifact to download: " + ", ".join(ARTIFACTS),
     )
     parser.add_argument(

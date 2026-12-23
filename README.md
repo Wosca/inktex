@@ -6,10 +6,10 @@
 
 | Model | Parameters | Vision backbone | Weights |
 |---|---:|---|---|
-| **InkTeX v4** (`soup_bc_top3.pt`) | 190.6M (preset `inktex_v3_base_170m`) | ConvNeXt-V2 Base | not published yet |
+| **InkTeX v4** (`soup_bc_top3.pt`) | 190.6M (preset `inktex_v3_base_170m`) | ConvNeXt-V2 Base | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model v4` (ONNX: `--model v4-onnx-fp16` / `v4-onnx-int8`) |
 | **InkTeX v3** (`soup_top3.pt`) | 130.5M | ConvNeXt-V2 Tiny | Release [`v0.6.0-inktex-v3`](https://github.com/Wosca/inktex/releases/tag/v0.6.0-inktex-v3), or `python ml/download_checkpoints.py --model v3` |
-| **LaTeX prior** (`LM` below) | 32.5M | none (text only) | not published yet |
-| **Page Coordinator v2** | 30.9M | ConvNeXt Nano | not published yet |
+| **LaTeX prior** (`LM` below) | 32.5M | none (text only) | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model v4-lm` |
+| **Page Coordinator v2** | 30.9M | ConvNeXt Nano | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model coordinator-v2` |
 | **InkTeX v2** | 98.3M | ConvNeXt-V2 Tiny | Release [`v0.2.0-models`](https://github.com/Wosca/inktex/releases/tag/v0.2.0-models) |
 
 v3 and v4 share one architecture ([`ml/v3/model_v3.py`](ml/v3/model_v3.py)): a stroke encoder over the online ink, a ConvNeXt-V2 encoder over a rendered `192 × W` strip (W up to 1536), two-way gated cross-attention between them, and one decoder that writes left-to-right and right-to-left.
