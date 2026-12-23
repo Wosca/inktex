@@ -7,8 +7,9 @@
 | Model | Parameters | Vision backbone | Weights |
 |---|---:|---|---|
 | **InkTeX v4** (`soup_bc_top3.pt`) | 190.6M (preset `inktex_v3_base_170m`) | ConvNeXt-V2 Base | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model v4` (ONNX: `--model v4-onnx-fp16` / `v4-onnx-int8`) |
+| **InkTeX v4-Mini** (`soup_s1_2way.pt`) | 84.4M (preset `v4_mini`, distilled from v4 + v3) | ConvNeXt-V2 Nano | Release [`v0.8.0-inktex-v4-mini`](https://github.com/Wosca/inktex/releases/tag/v0.8.0-inktex-v4-mini), or `python ml/download_checkpoints.py --model v4-mini` (ONNX: `--model v4-mini-onnx-fp16` / `v4-mini-onnx-int8`) |
 | **InkTeX v3** (`soup_top3.pt`) | 130.5M | ConvNeXt-V2 Tiny | Release [`v0.6.0-inktex-v3`](https://github.com/Wosca/inktex/releases/tag/v0.6.0-inktex-v3), or `python ml/download_checkpoints.py --model v3` |
-| **LaTeX prior** (`LM` below) | 32.5M | none (text only) | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model v4-lm` |
+| **LaTeX prior** (`LM` / `Tiny LM`) | 32.5M / 8.2M (`mini`) | none (text only) | Releases [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4) (`--model v4-lm`) and [`v0.8.0-inktex-v4-mini`](https://github.com/Wosca/inktex/releases/tag/v0.8.0-inktex-v4-mini) (`--model v4-mini-lm`) |
 | **Page Coordinator v2** | 30.9M | ConvNeXt Nano | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model coordinator-v2` |
 | **InkTeX v2** | 98.3M | ConvNeXt-V2 Tiny | Release [`v0.2.0-models`](https://github.com/Wosca/inktex/releases/tag/v0.2.0-models) |
 
@@ -42,8 +43,10 @@ ExpRate is the share of expressions whose symbols and structure are all correct 
 |---|---:|---:|---:|---:|---:|
 | **InkTeX v4 + LM + rules** | **85.91%** (1,975) | **85.52%** (1,966) | 91.47% | 83.13% | 2.92% |
 | InkTeX v3 + LM + rules | 85.78% (1,972) | 85.38% (1,963) | 91.95% | 82.96% | 2.91% |
+| **InkTeX v4-Mini + Tiny LM + rules** | **84.91%** (1,952) | **84.52%** (1,943) | 91.26% | 82.04% | 2.94% |
 | **InkTeX v4 + LM** | 84.25% (1,937) | 83.86% (1,928) | 90.39% | 81.70% | 3.16% |
 | InkTeX v3 + LM | 83.86% (1,928) | 83.47% (1,919) | 90.56% | 81.17% | 3.25% |
+| InkTeX v4-Mini + Tiny LM | 83.30% (1,915) | 82.91% (1,906) | 90.26% | 80.57% | 3.21% |
 | Sunia, Task 3 (ink + image), closed commercial² | – | 84.12% | – | – | – |
 | Sunia, Task 1 (ink), closed commercial² | – | 82.34% | – | – | – |
 | YP_OCR, Task 1 (ink)² | – | 72.55% | – | – | – |
@@ -54,8 +57,10 @@ ExpRate is the share of expressions whose symbols and structure are all correct 
 |---|---:|---:|---:|---:|---:|
 | **InkTeX v3 + LM + rules** | **88.72%** (1,062) | **88.47%** (1,059) | 93.82% | 89.57% | 1.37% |
 | InkTeX v4 + LM + rules | 88.05% (1,054) | 87.89% (1,052) | 93.07% | 88.91% | 1.58% |
+| InkTeX v4-Mini + Tiny LM + rules | 87.72% (1,050) | 87.47% (1,047) | 92.73% | 88.57% | 1.86% |
 | InkTeX v3 + LM | 86.55% (1,036) | 86.30% (1,033) | 91.73% | 87.16% | 1.87% |
 | InkTeX v4 + LM | 85.63% (1,025) | 85.46% (1,023) | 91.06% | 86.32% | 2.08% |
+| InkTeX v4-Mini + Tiny LM | 85.13% (1,019) | 84.88% (1,016) | 90.56% | 85.82% | 2.34% |
 | Sunia, closed commercial² | – | 88.24% | – | – | – |
 
 **MathWriting test** (7,644 expressions, never with rules)
@@ -64,6 +69,7 @@ ExpRate is the share of expressions whose symbols and structure are all correct 
 |---|---|---:|---:|---:|---:|
 | **InkTeX v3 + LM** | ink | 130.5M + 32.5M LM | **5.34%** | **73.61%** | **3.66%** |
 | InkTeX v4 + LM | ink | 190.6M + 32.5M LM | 5.45% | 73.19% | 3.76% |
+| InkTeX v4-Mini + Tiny LM | ink | 84.4M + 8.2M LM | 5.67% | 71.40% | 3.99% |
 | Google CTC Transformer⁴ | ink | 35M | 5.49% | – | – |
 | Google PaLI⁴ | ink + image | 700M | 5.95% | – | – |
 | Google PaLIGemma⁴ | ink + image | 3B | 5.97% | – | – |
@@ -189,13 +195,16 @@ python -m v3.export_onnx_v3 \
 - `--verify` decodes with PyTorch and ONNX Runtime on the CPU, and fails if FP32 or FP16 gives any different token. Add `--verify-shards <shards folder>` to use real handwriting.
 - `manifest.json` holds the model config, vocabulary, preprocessing settings, SHA-256 checksums and verification results. `OnnxRecognizerV3` in the same file is a small ready-made decoder.
 
-InkTeX v4 (`soup_bc_top3.pt`) with the LaTeX prior, measured on a Ryzen 7 7800X3D CPU. Tokens are compared with PyTorch on 60 validation expressions of up to 107 tokens; time is the median for one of 5 expressions, greedy decoding:
+Measured on a Ryzen 7 7800X3D CPU (greedy decoding; median time over 5 validation expressions; parity checked on 60 validation expressions of up to 107 tokens for v4 Base and 5 validation expressions for v4-Mini):
 
 | Precision | Encoder | Decoder step | LaTeX prior | Same tokens as PyTorch | Largest logit difference | Time per expression |
 |---|---:|---:|---:|---:|---:|---:|
-| FP32 | 669.2 MB | 95.9 MB | 110.8 MB | 60 / 60 | 1.4e-5 | 226 ms |
-| FP16 | 336.9 MB | 48.2 MB | 55.7 MB | 60 / 60 | 4.0e-3 | 241 ms |
-| INT8 | 186.0 MB | 25.3 MB | 29.2 MB | 58 / 60 | 1.9 | 142 ms |
+| **v4 Base** FP32 | 669.2 MB | 95.9 MB | 110.8 MB | 60 / 60 | 1.4e-5 | 226 ms |
+| **v4 Base** FP16 | 336.9 MB | 48.2 MB | 55.7 MB | 60 / 60 | 4.0e-3 | 241 ms |
+| **v4 Base** INT8 | 186.0 MB | 25.3 MB | 29.2 MB | 58 / 60 | 1.9 | 142 ms |
+| **v4-Mini** FP32 | 274.9 MB | 64.3 MB | 33.3 MB | 5 / 5 | 6.7e-6 | 86.5 ms |
+| **v4-Mini** FP16 | 138.7 MB | 32.3 MB | 17.0 MB | 5 / 5 | 3.1e-3 | 105.7 ms |
+| **v4-Mini** INT8 | 117.6 MB | 17.2 MB | 9.4 MB | 5 / 5 | 0.18 | **56.9 ms** |
 
 ONNX Runtime's x64 CPU provider runs most FP16 operations in FP32, so FP16 saves space here, not time, and this check does not replace one on a device with native FP16.
 ## InkForge v3 Handwriting Generator
@@ -324,7 +333,7 @@ Release assets: [`v0.4.0-inkforge`](https://github.com/Wosca/inktex/releases/tag
 
 **Source code:** everything in this repository is under the [MIT License](LICENSE).
 
-**InkTeX v3 and v4 model weights: non-commercial only**, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This also covers exported copies such as ONNX bundles. The MIT License does not apply to them, because of what they are built from:
+**InkTeX v3, v4 and v4-Mini model weights: non-commercial only**, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This also covers exported copies such as ONNX bundles. The MIT License does not apply to them, because of what they are built from:
 
 | Source | License |
 |---|---|

@@ -354,7 +354,10 @@ def soup_v3_checkpoints(
         if p.get("lora_enabled"):
             raise ValueError(f"{s}: LoRA checkpoints are not souped")
         for fld in ("model_config", "tokenizer") + (("global_step",) if require_same_step else ()):
-            d = _first_diff(ref[fld], p[fld])
+            a, b = ref[fld], p[fld]
+            if fld == "model_config":
+                a, b = {**a, "vision_pretrained": None}, {**b, "vision_pretrained": None}
+            d = _first_diff(a, b)
             if d:
                 raise ValueError(f"{srcs[0]} vs {s}: {fld} differs ({d})")
     ref_sd = ref["model_state_dict"]

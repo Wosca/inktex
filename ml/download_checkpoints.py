@@ -16,6 +16,30 @@ ARTIFACTS: dict[str, dict[str, str]] = {
         "sha256": "6e98e1e5def3d5c90d85e1a8553c1992ecc88e5614fbc7b68886462c91a2da52",
         "description": "InkTeX v4 (190.6M ConvNeXt-V2 Base) Stage B+C Top-3 Soup bimodal PyTorch checkpoint (727.2 MB, CC BY-NC-SA 4.0)",
     },
+    "v4-mini": {
+        "tag": "v0.8.0-inktex-v4-mini",
+        "filename": "inktex_v4_mini_release.pt",
+        "sha256": "f8bb7804db665ce5a85552c4746005f2c8f470eaf7821779bbc5ba4f9db72bdc",
+        "description": "InkTeX v4-Mini (84.4M ConvNeXt-V2 Nano) 2-teacher distilled bimodal PyTorch checkpoint (322.8 MB, CC BY-NC-SA 4.0)",
+    },
+    "v4-mini-lm": {
+        "tag": "v0.8.0-inktex-v4-mini",
+        "filename": "inktex_v4_mini_latex_prior.pt",
+        "sha256": "f090c0f66e3ca4f77059f3b2e4ac6b75f19a015cdfe2d21ee3b4529e45338740",
+        "description": "InkTeX v4-Mini Bidirectional LaTeX Prior (8.2M) distilled PyTorch checkpoint (35.1 MB, CC BY-NC-SA 4.0)",
+    },
+    "v4-mini-onnx-fp16": {
+        "tag": "v0.8.0-inktex-v4-mini",
+        "filename": "inktex-v4-mini-onnx-fp16.zip",
+        "sha256": "b406d5fdf986a80c800ba4611093761d445f12b694ffdf5d740edced5d9df545",
+        "description": "InkTeX v4-Mini + Tiny LM FP16 ONNX bundle (163.2 MB zip / 188 MB unzipped, CC BY-NC-SA 4.0)",
+    },
+    "v4-mini-onnx-int8": {
+        "tag": "v0.8.0-inktex-v4-mini",
+        "filename": "inktex-v4-mini-onnx-int8.zip",
+        "sha256": "4d9fed161046c1172922e9904e1ca86c77c1a175cd669b74fd9d4b0b6c774c95",
+        "description": "InkTeX v4-Mini + Tiny LM INT8 ONNX bundle (125.2 MB zip / 144 MB unzipped, CC BY-NC-SA 4.0)",
+    },
     "v4-lm": {
         "tag": "v0.7.0-inktex-v4",
         "filename": "inktex_v4_latex_prior.pt",
