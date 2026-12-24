@@ -178,8 +178,6 @@ def export_graph(model: BimodalCoordinator, graph: str, path: Path) -> None:
     if any(n.op_type == "ScatterND" for n in proto.graph.node):
         raise ValueError(f"{graph}: ScatterND loses updates in onnxruntime when indices repeat (see `ScatterSums`)")
     del proto.graph.value_info[:]  # it uses the exporter's own size names
-    for part in (proto, proto.graph, *proto.graph.node, *proto.graph.initializer, *proto.graph.input, *proto.graph.output):
-        del part.metadata_props[:]  # stack traces with local paths, which also change the hash with every edit of this file
     for side, values in (("inputs", proto.graph.input), ("outputs", proto.graph.output)):
         for (name, dtype, shape), v in zip(spec[side], values, strict=True):
             t = v.type.tensor_type

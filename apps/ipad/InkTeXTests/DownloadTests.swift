@@ -145,8 +145,11 @@ final class DownloadTests: ShellTestCase {
     }
 
     func testModelsWithoutAnAddressCannotBeDownloaded() {
-        let store = store(ModelCatalog.coordinator)
-        store.download(ModelCatalog.coordinator)
-        XCTAssertEqual(store.state(of: ModelCatalog.coordinator), .notInstalled)
+        let model = CatalogModel(
+            id: "import-only", title: "Test", detail: "", kind: .coordinator, precision: .fp16, estimatedRAM: 1,
+            folderName: "test-model", download: nil)
+        let store = store(model)
+        store.download(model)
+        XCTAssertEqual(store.state(of: model), .notInstalled)
     }
 }

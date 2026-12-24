@@ -165,6 +165,7 @@ def test_manifest_and_verification(exported, tmp_path):
         assert set(graphs) == {"encoder", "decoder_step", "lm"}
         for meta in graphs.values():
             blob = (out / meta["file"]).read_bytes()
+            assert b"stack_trace" not in blob and b"export_onnx" not in blob  # no local paths
             assert meta["bytes"] == len(blob) and meta["sha256"] == hashlib.sha256(blob).hexdigest()
     ids = pack_l2r_r2l_batch([[7, 8, 9]], max_seq_len=64)[0]
     report = ex.verify_bundle(model, out, [make_batch(model.config)], max_tokens=6, lm=lm, lm_ids=ids)

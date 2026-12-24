@@ -31,14 +31,14 @@ ARTIFACTS: dict[str, dict[str, str]] = {
     "v4-mini-onnx-fp16": {
         "tag": "v0.8.0-inktex-v4-mini",
         "filename": "inktex-v4-mini-onnx-fp16.zip",
-        "sha256": "b406d5fdf986a80c800ba4611093761d445f12b694ffdf5d740edced5d9df545",
-        "description": "InkTeX v4-Mini + Tiny LM FP16 ONNX bundle (163.2 MB zip / 188 MB unzipped, CC BY-NC-SA 4.0)",
+        "sha256": "275dd25e93d16a8fa573d0849a86d366824f3903f2bf30fed096ae2bdfac6a04",
+        "description": "InkTeX v4-Mini + Tiny LM FP16 ONNX bundle (162.4 MB zip / 185 MB unzipped, CC BY-NC-SA 4.0)",
     },
     "v4-mini-onnx-int8": {
         "tag": "v0.8.0-inktex-v4-mini",
         "filename": "inktex-v4-mini-onnx-int8.zip",
-        "sha256": "4d9fed161046c1172922e9904e1ca86c77c1a175cd669b74fd9d4b0b6c774c95",
-        "description": "InkTeX v4-Mini + Tiny LM INT8 ONNX bundle (125.2 MB zip / 144 MB unzipped, CC BY-NC-SA 4.0)",
+        "sha256": "fc4b95b49ff613b8cc383b80b2db237a8e705ef53eac3c4c307fd781788718a2",
+        "description": "InkTeX v4-Mini + Tiny LM INT8 ONNX bundle (124.7 MB zip / 142 MB unzipped, CC BY-NC-SA 4.0)",
     },
     "v4-lm": {
         "tag": "v0.7.0-inktex-v4",
@@ -52,17 +52,23 @@ ARTIFACTS: dict[str, dict[str, str]] = {
         "sha256": "dd8bc472fafb5cee6a161692ca0b754ad15111443a97b29ae741aaf37677f907",
         "description": "InkTeX Page Coordinator v2 (30.9M bimodal, final EMA step 20k) PyTorch checkpoint (118.1 MB, CC BY-NC-SA 4.0)",
     },
+    "coordinator-v2-onnx-fp16": {
+        "tag": "v0.7.0-inktex-v4",
+        "filename": "inktex-coordinator-v2-onnx-fp16.zip",
+        "sha256": "4d3b4110c60b0917faa3f1ce9ee3549078fe541ca376461079e178d7584ed055",
+        "description": "InkTeX Page Coordinator v2 FP16 ONNX bundle for Full Page mode (55.9 MB zip / 64 MB unzipped, CC BY-NC-SA 4.0)",
+    },
     "v4-onnx-fp16": {
         "tag": "v0.7.0-inktex-v4",
         "filename": "inktex-v4-onnx-fp16.zip",
-        "sha256": "a5691f929e7a463e61816b5f3f4d777e5fd50cdc328e5d195037eda669b9b5a8",
-        "description": "InkTeX v4 + LaTeX Prior FP16 ONNX bundle (384.5 MB zip / 441 MB unzipped, CC BY-NC-SA 4.0)",
+        "sha256": "6fbcbe5afdb1db1ef882b103c9883901e6af2e9980a99f5ee20e3af46f34589c",
+        "description": "InkTeX v4 + LaTeX Prior FP16 ONNX bundle (382.9 MB zip / 436 MB unzipped, CC BY-NC-SA 4.0)",
     },
     "v4-onnx-int8": {
         "tag": "v0.7.0-inktex-v4",
         "filename": "inktex-v4-onnx-int8.zip",
-        "sha256": "3487db35688eb6b412475093e93e393faede7482b8cb37e8987f8a5500e174cd",
-        "description": "InkTeX v4 + LaTeX Prior INT8 ONNX bundle (206.5 MB zip / 241 MB unzipped, CC BY-NC-SA 4.0)",
+        "sha256": "19c179a50f94a5a4a15732f1e12e5197a3c691de5fb846ad39c2d3d46f4c3fdd",
+        "description": "InkTeX v4 + LaTeX Prior INT8 ONNX bundle (205.4 MB zip / 236 MB unzipped, CC BY-NC-SA 4.0)",
     },
     "v3": {
         "tag": "v0.6.0-inktex-v3",

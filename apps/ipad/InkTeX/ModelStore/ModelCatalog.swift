@@ -27,28 +27,29 @@ enum ModelCatalog {
         id: "v4-mini-fp16", title: "InkTeX v4-Mini", detail: "The best choice for most iPads.",
         kind: .recognizer, precision: .fp16, estimatedRAM: 500, folderName: "inktex-v4-mini-onnx-fp16",
         download: release(
-            "v0.8.0-inktex-v4-mini/inktex-v4-mini-onnx-fp16.zip", bytes: 171_098_735,
-            sha256: "b406d5fdf986a80c800ba4611093761d445f12b694ffdf5d740edced5d9df545"))
+            "v0.8.0-inktex-v4-mini/inktex-v4-mini-onnx-fp16.zip", bytes: 170_304_565,
+            sha256: "275dd25e93d16a8fa573d0849a86d366824f3903f2bf30fed096ae2bdfac6a04"))
 
     static let miniINT8 = CatalogModel(
         id: "v4-mini-int8", title: "InkTeX v4-Mini", detail: "The smallest download and the least memory.",
         kind: .recognizer, precision: .int8, estimatedRAM: 200, folderName: "inktex-v4-mini-onnx-int8",
         download: release(
-            "v0.8.0-inktex-v4-mini/inktex-v4-mini-onnx-int8.zip", bytes: 131_317_798,
-            sha256: "4d9fed161046c1172922e9904e1ca86c77c1a175cd669b74fd9d4b0b6c774c95"))
+            "v0.8.0-inktex-v4-mini/inktex-v4-mini-onnx-int8.zip", bytes: 130_775_031,
+            sha256: "fc4b95b49ff613b8cc383b80b2db237a8e705ef53eac3c4c307fd781788718a2"))
 
     static let baseFP16 = CatalogModel(
         id: "v4-base-fp16", title: "InkTeX v4 Base", detail: "The full-size model. Slower, and needs more memory.",
         kind: .recognizer, precision: .fp16, estimatedRAM: 1200, folderName: "inktex-v4-onnx-fp16",
         download: release(
-            "v0.7.0-inktex-v4/inktex-v4-onnx-fp16.zip", bytes: 403_204_708,
-            sha256: "a5691f929e7a463e61816b5f3f4d777e5fd50cdc328e5d195037eda669b9b5a8"))
+            "v0.7.0-inktex-v4/inktex-v4-onnx-fp16.zip", bytes: 401_484_157,
+            sha256: "6fbcbe5afdb1db1ef882b103c9883901e6af2e9980a99f5ee20e3af46f34589c"))
 
-    /// Not published yet. Once it is, replace `nil` with `release(...)`.
     static let coordinator = CatalogModel(
         id: "coordinator-fp16", title: "Page coordinator", detail: "Finds the equations, boxes and arrows on a full page.",
         kind: .coordinator, precision: .fp16, estimatedRAM: 200, folderName: "inktex-coordinator-v2-onnx-fp16",
-        download: nil)
+        download: release(
+            "v0.7.0-inktex-v4/inktex-coordinator-v2-onnx-fp16.zip", bytes: 58_582_109,
+            sha256: "4d3b4110c60b0917faa3f1ce9ee3549078fe541ca376461079e178d7584ed055"))
 
     private static func release(_ path: String, bytes: Int64, sha256: String) -> CatalogModel.Download {
         let url = URL(string: "https://github.com/Wosca/inktex/releases/download/\(path)")!

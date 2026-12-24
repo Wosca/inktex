@@ -10,7 +10,7 @@
 | **InkTeX v4-Mini** (`soup_s1_2way.pt`) | 84.4M (preset `v4_mini`, distilled from v4 + v3) | ConvNeXt-V2 Nano | Release [`v0.8.0-inktex-v4-mini`](https://github.com/Wosca/inktex/releases/tag/v0.8.0-inktex-v4-mini), or `python ml/download_checkpoints.py --model v4-mini` (ONNX: `--model v4-mini-onnx-fp16` / `v4-mini-onnx-int8`) |
 | **InkTeX v3** (`soup_top3.pt`) | 130.5M | ConvNeXt-V2 Tiny | Release [`v0.6.0-inktex-v3`](https://github.com/Wosca/inktex/releases/tag/v0.6.0-inktex-v3), or `python ml/download_checkpoints.py --model v3` |
 | **LaTeX prior** (`LM` / `Tiny LM`) | 32.5M / 8.2M (`mini`) | none (text only) | Releases [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4) (`--model v4-lm`) and [`v0.8.0-inktex-v4-mini`](https://github.com/Wosca/inktex/releases/tag/v0.8.0-inktex-v4-mini) (`--model v4-mini-lm`) |
-| **Page Coordinator v2** | 30.9M | ConvNeXt Nano | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model coordinator-v2` |
+| **Page Coordinator v2** | 30.9M | ConvNeXt Nano | Release [`v0.7.0-inktex-v4`](https://github.com/Wosca/inktex/releases/tag/v0.7.0-inktex-v4), or `python ml/download_checkpoints.py --model coordinator-v2` (ONNX: `--model coordinator-v2-onnx-fp16`) |
 | **InkTeX v2** | 98.3M | ConvNeXt-V2 Tiny | Release [`v0.2.0-models`](https://github.com/Wosca/inktex/releases/tag/v0.2.0-models) |
 
 v3 and v4 share one architecture ([`ml/v3/model_v3.py`](ml/v3/model_v3.py)): a stroke encoder over the online ink, a ConvNeXt-V2 encoder over a rendered `192 × W` strip (W up to 1536), two-way gated cross-attention between them, and one decoder that writes left-to-right and right-to-left.
@@ -160,14 +160,14 @@ inktex/
 1. **Open [`apps/ipad/InkTeX.xcodeproj`](apps/ipad/InkTeX.xcodeproj)** in Xcode on macOS and wait for Swift Package Manager to resolve `onnxruntime`.
 2. Select the **InkTeX** target → **Signing & Capabilities** → choose your Apple ID team.
 3. Set the scheme's Build Configuration to **Release** for full speed, select your iPad, and press **⌘R**.
-4. **Get a model.** On first launch the app offers InkTeX v4-Mini FP16 (171 MB). Every download is checked against its SHA-256. The model manager in Settings has the others, and imports a bundle `.zip` or folder from Files:
+4. **Get a model.** On first launch the app offers InkTeX v4-Mini FP16 (170 MB). Every download is checked against its SHA-256. The model manager in Settings has the others, and imports a bundle `.zip` or folder from Files:
 
    | Model | Download | Use it for |
    |---|---:|---|
-   | v4-Mini FP16 | 171 MB | Most iPads (default) |
+   | v4-Mini FP16 | 170 MB | Most iPads (default) |
    | v4-Mini INT8 | 131 MB | Less memory; reads a few formulas differently from FP16 |
-   | v4 Base FP16 | 403 MB | The full-size model: slower, more memory |
-   | Page Coordinator v2 FP16 | 59 MB | Needed for Full Page mode; import only for now |
+   | v4 Base FP16 | 401 MB | The full-size model: slower, more memory |
+   | Page Coordinator v2 FP16 | 59 MB | Needed for Full Page mode |
 
 **Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays five recorded examples.
 
@@ -208,12 +208,12 @@ Measured on a Ryzen 7 7800X3D CPU (greedy decoding; median time over 5 validatio
 
 | Precision | Encoder | Decoder step | LaTeX prior | Same tokens as PyTorch | Largest logit difference | Time per expression |
 |---|---:|---:|---:|---:|---:|---:|
-| **v4 Base** FP32 | 669.2 MB | 95.9 MB | 110.8 MB | 60 / 60 | 1.4e-5 | 226 ms |
-| **v4 Base** FP16 | 336.9 MB | 48.2 MB | 55.7 MB | 60 / 60 | 4.0e-3 | 241 ms |
-| **v4 Base** INT8 | 186.0 MB | 25.3 MB | 29.2 MB | 58 / 60 | 1.9 | 142 ms |
-| **v4-Mini** FP32 | 274.9 MB | 64.3 MB | 33.3 MB | 5 / 5 | 6.7e-6 | 86.5 ms |
-| **v4-Mini** FP16 | 138.7 MB | 32.3 MB | 17.0 MB | 5 / 5 | 3.1e-3 | 105.7 ms |
-| **v4-Mini** INT8 | 117.6 MB | 17.2 MB | 9.4 MB | 5 / 5 | 0.18 | **56.9 ms** |
+| **v4 Base** FP32 | 665.4 MB | 95.6 MB | 110.1 MB | 60 / 60 | 1.4e-5 | 226 ms |
+| **v4 Base** FP16 | 333.2 MB | 47.9 MB | 55.1 MB | 60 / 60 | 4.0e-3 | 241 ms |
+| **v4 Base** INT8 | 182.8 MB | 25.0 MB | 28.6 MB | 58 / 60 | 1.9 | 142 ms |
+| **v4-Mini** FP32 | 272.9 MB | 64.0 MB | 32.8 MB | 5 / 5 | 6.7e-6 | 86.5 ms |
+| **v4-Mini** FP16 | 136.7 MB | 32.1 MB | 16.5 MB | 5 / 5 | 3.1e-3 | 105.7 ms |
+| **v4-Mini** INT8 | 115.9 MB | 17.0 MB | 8.9 MB | 5 / 5 | 0.18 | **56.9 ms** |
 
 ONNX Runtime's x64 CPU provider runs most FP16 operations in FP32, so FP16 saves space here, not time, and this check does not replace one on a device with native FP16.
 ## InkForge v3 Handwriting Generator

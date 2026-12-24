@@ -118,6 +118,18 @@ def _export(module: nn.Module, args: tuple, path: Path, inputs: Sequence[str], o
     with torch.inference_mode(False), torch.no_grad():
         torch.onnx.export(module.eval(), args, path, input_names=list(inputs), output_names=list(outputs), dynamic_shapes=dynamic,
                           opset_version=OPSET, dynamo=True, external_data=False, verbose=False)
+    _drop_metadata(path)
+
+
+def _drop_metadata(path: Path) -> None:
+    """The exporter notes a stack trace on every node, with the local paths of whoever ran it."""
+    import onnx
+
+    proto = onnx.load(str(path))
+    for part in (proto, proto.graph, *proto.functions, *(n for f in proto.functions for n in f.node), *proto.graph.node, *proto.graph.initializer,
+                 *proto.graph.input, *proto.graph.output, *proto.graph.value_info):
+        del part.metadata_props[:]
+    onnx.save(proto, str(path))
 
 
 def export_encoder(model: InkTeXV3Model, path: Path) -> None:
