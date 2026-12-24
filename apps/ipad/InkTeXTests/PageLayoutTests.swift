@@ -27,6 +27,18 @@ final class PageLayoutTests: XCTestCase {
         }
     }
 
+    func testStaysOffTheRowOfAnotherLine() throws {
+        // The working of the "Spot the mistake" demo: too little room between the lines, and the next line is shorter.
+        let first = PageObject(kind: .equation, strokes: [boxStroke(110, 100, 290, 60)])
+        let wrong = PageObject(kind: .equation, strokes: [boxStroke(114, 232, 290, 60)])
+        let next = PageObject(kind: .equation, strokes: [boxStroke(108, 362, 200, 60)])
+        let objects = [first, wrong, next], chip = CGSize(width: 250, height: 90)
+        let items = objects.map { ChipLayout.Item(id: $0.id, equation: $0.bounds, size: chip) }
+        let frame = try XCTUnwrap(ChipLayout.place(items, around: objects, in: CGSize(width: 1000, height: 1100))[wrong.id])
+        XCTAssertGreaterThan(min(frame.maxY, wrong.bounds.maxY) - max(frame.minY, wrong.bounds.minY), 40)
+        XCTAssertLessThan(frame.minX - wrong.bounds.maxX, 40)
+    }
+
     func testUsesFreeSpaceInsideABox() throws {
         let box = PageObject(kind: .box, strokes: [boxStroke(50, 50, 400, 200)])
         let equation = PageObject(kind: .equation, strokes: [boxStroke(100, 80, 200, 50)])

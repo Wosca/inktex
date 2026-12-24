@@ -155,7 +155,8 @@ struct ChipBoard: UIViewRepresentable {
           .chip.wrong::before { content: '✗'; color: #d72828; }
           .chip.incomplete::before { content: '!'; color: #d97a00; }
           .hint { display: none; white-space: normal; width: max-content; max-width: 300px; margin-top: 5px; font-size: 14px; line-height: 1.45; }
-          .hint .katex { font-size: 1em; }
+          .hint .katex { font-size: 1em; white-space: nowrap; }
+          .hint.long .katex { white-space: normal; }
           .wrong .hint, .incomplete .hint { display: block; }
           .dark .chip {
             background: rgba(28, 32, 42, .96); color: #f3f4f6; border-color: rgba(120, 180, 255, .45); box-shadow: none;
@@ -213,7 +214,10 @@ struct ChipBoard: UIViewRepresentable {
             await document.fonts.ready;
             const sizes = {};
             for (const [id, node] of nodes) {
-              const text = node.firstChild;
+              const text = node.firstChild, hint = node.lastChild;
+              // A formula moves to the next line in one piece, unless it is longer than a line.
+              hint.classList.remove('long');
+              if (hint.scrollWidth > hint.clientWidth) hint.classList.add('long');
               text.style.fontSize = '';
               const room = node.clientWidth - 20 - (/correct|wrong|incomplete/.test(node.className) ? 24 : 0), width = text.getBoundingClientRect().width;
               if (width > room) text.style.fontSize = Math.max(0.6, room / width) + 'em';

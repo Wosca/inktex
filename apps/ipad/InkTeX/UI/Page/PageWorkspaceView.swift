@@ -215,10 +215,10 @@ struct PageWorkspaceView: View {
     @ViewBuilder private func verdict(isCompact: Bool) -> some View {
         let review = review
         if !review.marks.isEmpty {
-            let count = review.mistakes
+            let count = review.mistakes, unfinished = review.warnings
             let (title, icon, color): (String, String, Color) = count > 0
-                ? ("\(count) mistake\(count == 1 ? "" : "s")", "xmark.circle.fill", .red)
-                : review.warnings > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange) : ("All correct", "checkmark.circle.fill", .green)
+                ? ("\(count) mistake\(count == 1 ? "" : "s")" + (unfinished > 0 ? ", \(unfinished) incomplete" : ""), "xmark.circle.fill", .red)
+                : unfinished > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange) : ("All correct", "checkmark.circle.fill", .green)
             Group {
                 if isCompact { Label(title, systemImage: icon).labelStyle(.iconOnly) } else { Label(title, systemImage: icon).labelStyle(.titleAndIcon) }
             }

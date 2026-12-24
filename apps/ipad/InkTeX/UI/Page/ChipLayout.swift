@@ -24,17 +24,19 @@ enum ChipLayout {
             case .equation, .text, .drawing: taken.mark(object.bounds)
             }
         }
+        let equations = objects.filter { $0.kind == .equation }
         var result: [UInt64: CGRect] = [:]
         for item in items {
             taken.update()
-            let frame = best(for: item, taken, page)
+            let others = equations.filter { $0.id != item.id }.map(\.bounds)
+            let frame = best(for: item, others, taken, page)
             taken.mark(frame)
             result[item.id] = frame
         }
         return result
     }
 
-    private static func best(for item: Item, _ taken: Occupancy, _ page: CGSize) -> CGRect {
+    private static func best(for item: Item, _ others: [CGRect], _ taken: Occupancy, _ page: CGSize) -> CGRect {
         let target = item.equation, size = item.size
         let right = max(edge, page.width - size.width - edge), bottom = max(edge, page.height - size.height - edge)
         let columns = [target.minX, target.midX - size.width / 2, target.maxX - size.width]
@@ -53,11 +55,16 @@ enum ChipLayout {
             var cost = frame.gap(to: target) + abs(frame.minX - target.minX) * 0.1
             if frame.maxY <= target.minY { cost += 12 } else if frame.minY < target.maxY { cost += 6 }
             guard cost < lowest else { continue }
+            // Beside another line, the chip would seem to belong to that one, unless it nearly touches its own.
+            let own = sharedHeight(frame, target)
+            if frame.gap(to: target) > gap + 4, others.contains(where: { sharedHeight(frame, $0) > own && frame.gap(to: $0) < 160 }) { cost += 60 }
             cost += CGFloat(taken.count(in: frame.insetBy(dx: -3, dy: -3))) * 1000
             if cost < lowest { (best, lowest) = (frame, cost) }
         }
         return best
     }
+
+    private static func sharedHeight(_ a: CGRect, _ b: CGRect) -> CGFloat { max(0, min(a.maxY, b.maxY) - max(a.minY, b.minY)) }
 }
 
 /// A grid of taken cells with running sums, so that any rectangle is counted in constant time.
