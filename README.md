@@ -333,7 +333,7 @@ Release assets: [`v0.4.0-inkforge`](https://github.com/Wosca/inktex/releases/tag
 
 **Source code:** everything in this repository is under the [MIT License](LICENSE).
 
-**iPad demo ink is the exception:** the handwriting in [`apps/ipad/InkTeX/Resources/Demos`](apps/ipad/InkTeX/Resources/Demos/ATTRIBUTION.md) comes from [MathWriting](https://arxiv.org/abs/2404.10690) (CC BY-NC-SA 4.0) and [DiDi](https://arxiv.org/abs/2002.09303) (CC BY 4.0). It is not covered by the MIT License, and the demos are non-commercial, share alike.
+**iPad demo and test ink is the exception:** the handwriting in [`apps/ipad/InkTeX/Resources/Demos`](apps/ipad/InkTeX/Resources/Demos/ATTRIBUTION.md) and [`apps/ipad/InkTeXTests/Fixtures`](apps/ipad/InkTeXTests/Fixtures/ATTRIBUTION.md) comes from [MathWriting](https://arxiv.org/abs/2404.10690) (CC BY-NC-SA 4.0) and [DiDi](https://arxiv.org/abs/2002.09303) (CC BY 4.0). It is not covered by the MIT License, and may only be used non-commercially and shared alike.
 
 **InkTeX v3, v4 and v4-Mini model weights: non-commercial only**, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This also covers exported copies such as ONNX bundles. The MIT License does not apply to them, because of what they are built from:
 
