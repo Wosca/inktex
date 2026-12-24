@@ -3,53 +3,60 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B10000010000000000000001 /* InkTeXApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* InkTeXApp.swift */; };
-		B10000020000000000000002 /* InkTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000020000000000000002 /* InkTypes.swift */; };
-		B10000030000000000000003 /* StrokePreprocessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000030000000000000003 /* StrokePreprocessor.swift */; };
-		B10000040000000000000004 /* StripRasterizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000040000000000000004 /* StripRasterizer.swift */; };
-		B10000050000000000000005 /* LatexTokenizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000050000000000000005 /* LatexTokenizer.swift */; };
-		B10000060000000000000006 /* ModelBundleLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000060000000000000006 /* ModelBundleLocator.swift */; };
-		B10000070000000000000007 /* InkTeXEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000070000000000000007 /* InkTeXEngine.swift */; };
-		B10000080000000000000008 /* PencilCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000080000000000000008 /* PencilCanvasView.swift */; };
-		B10000090000000000000009 /* KaTeXWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000090000000000000009 /* KaTeXWebView.swift */; };
-		B10000100000000000000010 /* ModelSetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000100000000000000010 /* ModelSetupSheet.swift */; };
-		B10000110000000000000011 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000110000000000000011 /* ContentView.swift */; };
-		B10000150000000000000015 /* InkPreprocessorV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000150000000000000015 /* InkPreprocessorV2.swift */; };
-		B10000160000000000000016 /* PersonalizationStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000160000000000000016 /* PersonalizationStore.swift */; };
-		B10000180000000000000018 /* OnboardingCurriculum.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000180000000000000018 /* OnboardingCurriculum.swift */; };
-		B10000170000000000000017 /* PersonalizationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000170000000000000017 /* PersonalizationSheet.swift */; };
-		B10000190000000000000019 /* PersonalizationOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000190000000000000019 /* PersonalizationOnboardingView.swift */; };
-		B10000120000000000000012 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000120000000000000012 /* Assets.xcassets */; };
-		B10000130000000000000013 /* katex in Resources */ = {isa = PBXBuildFile; fileRef = F10000130000000000000013 /* katex */; };
 		B10000140000000000000014 /* onnxruntime in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* onnxruntime */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		A30000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 110000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 210000010000000000000001;
+			remoteInfo = InkTeX;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		A10000010000000000000001 /* InkTeX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InkTeX.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		F10000010000000000000001 /* InkTeXApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTeXApp.swift; sourceTree = "<group>"; };
-		F10000020000000000000002 /* InkTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTypes.swift; sourceTree = "<group>"; };
-		F10000030000000000000003 /* StrokePreprocessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokePreprocessor.swift; sourceTree = "<group>"; };
-		F10000040000000000000004 /* StripRasterizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StripRasterizer.swift; sourceTree = "<group>"; };
-		F10000050000000000000005 /* LatexTokenizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatexTokenizer.swift; sourceTree = "<group>"; };
-		F10000060000000000000006 /* ModelBundleLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelBundleLocator.swift; sourceTree = "<group>"; };
-		F10000070000000000000007 /* InkTeXEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkTeXEngine.swift; sourceTree = "<group>"; };
-		F10000080000000000000008 /* PencilCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PencilCanvasView.swift; sourceTree = "<group>"; };
-		F10000090000000000000009 /* KaTeXWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaTeXWebView.swift; sourceTree = "<group>"; };
-		F10000100000000000000010 /* ModelSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelSetupSheet.swift; sourceTree = "<group>"; };
-		F10000110000000000000011 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		F10000120000000000000012 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		F10000130000000000000013 /* katex */ = {isa = PBXFileReference; lastKnownFileType = folder; path = katex; sourceTree = "<group>"; };
-		F10000140000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		F10000150000000000000015 /* InkPreprocessorV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkPreprocessorV2.swift; sourceTree = "<group>"; };
-		F10000160000000000000016 /* PersonalizationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationStore.swift; sourceTree = "<group>"; };
-		F10000170000000000000017 /* PersonalizationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationSheet.swift; sourceTree = "<group>"; };
-		F10000180000000000000018 /* OnboardingCurriculum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCurriculum.swift; sourceTree = "<group>"; };
-		F10000190000000000000019 /* PersonalizationOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationOnboardingView.swift; sourceTree = "<group>"; };
+		A10000020000000000000002 /* InkTeXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InkTeXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A40000010000000000000001 /* Exceptions for "InkTeX" folder in "InkTeX" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 210000010000000000000001 /* InkTeX */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		010000020000000000000002 /* InkTeX */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A40000010000000000000001 /* Exceptions for "InkTeX" folder in "InkTeX" target */,
+			);
+			explicitFolders = (
+				Resources/Demos,
+				Resources/katex,
+			);
+			path = InkTeX;
+			sourceTree = "<group>";
+		};
+		010000040000000000000004 /* InkTeXTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (
+				Fixtures,
+			);
+			path = InkTeXTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		D10000010000000000000001 /* Frameworks */ = {
@@ -60,6 +67,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D10000020000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -67,90 +81,18 @@
 			isa = PBXGroup;
 			children = (
 				010000020000000000000002 /* InkTeX */,
+				010000040000000000000004 /* InkTeXTests */,
 				010000030000000000000003 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		010000020000000000000002 /* InkTeX */ = {
-			isa = PBXGroup;
-			children = (
-				F10000010000000000000001 /* InkTeXApp.swift */,
-				010000040000000000000004 /* Models */,
-				010000050000000000000005 /* Preprocessing */,
-				010000090000000000000009 /* Personalization */,
-				010000060000000000000006 /* Inference */,
-				010000070000000000000007 /* UI */,
-				010000080000000000000008 /* Resources */,
-				F10000120000000000000012 /* Assets.xcassets */,
-				F10000140000000000000014 /* Info.plist */,
-			);
-			path = InkTeX;
 			sourceTree = "<group>";
 		};
 		010000030000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				A10000010000000000000001 /* InkTeX.app */,
+				A10000020000000000000002 /* InkTeXTests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		010000040000000000000004 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				F10000020000000000000002 /* InkTypes.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		010000050000000000000005 /* Preprocessing */ = {
-			isa = PBXGroup;
-			children = (
-				F10000030000000000000003 /* StrokePreprocessor.swift */,
-				F10000150000000000000015 /* InkPreprocessorV2.swift */,
-				F10000040000000000000004 /* StripRasterizer.swift */,
-			);
-			path = Preprocessing;
-			sourceTree = "<group>";
-		};
-		010000090000000000000009 /* Personalization */ = {
-			isa = PBXGroup;
-			children = (
-				F10000160000000000000016 /* PersonalizationStore.swift */,
-				F10000180000000000000018 /* OnboardingCurriculum.swift */,
-			);
-			path = Personalization;
-			sourceTree = "<group>";
-		};
-		010000060000000000000006 /* Inference */ = {
-			isa = PBXGroup;
-			children = (
-				F10000050000000000000005 /* LatexTokenizer.swift */,
-				F10000060000000000000006 /* ModelBundleLocator.swift */,
-				F10000070000000000000007 /* InkTeXEngine.swift */,
-			);
-			path = Inference;
-			sourceTree = "<group>";
-		};
-		010000070000000000000007 /* UI */ = {
-			isa = PBXGroup;
-			children = (
-				F10000080000000000000008 /* PencilCanvasView.swift */,
-				F10000090000000000000009 /* KaTeXWebView.swift */,
-				F10000100000000000000010 /* ModelSetupSheet.swift */,
-				F10000170000000000000017 /* PersonalizationSheet.swift */,
-				F10000190000000000000019 /* PersonalizationOnboardingView.swift */,
-				F10000110000000000000011 /* ContentView.swift */,
-			);
-			path = UI;
-			sourceTree = "<group>";
-		};
-		010000080000000000000008 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				F10000130000000000000013 /* katex */,
-			);
-			path = Resources;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -168,6 +110,9 @@
 			);
 			dependencies = (
 			);
+			fileSystemSynchronizedGroups = (
+				010000020000000000000002 /* InkTeX */,
+			);
 			name = InkTeX;
 			packageProductDependencies = (
 				E10000010000000000000001 /* onnxruntime */,
@@ -175,6 +120,27 @@
 			productName = InkTeX;
 			productReference = A10000010000000000000001 /* InkTeX.app */;
 			productType = "com.apple.product-type.application";
+		};
+		210000020000000000000002 /* InkTeXTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000030000000000000003 /* Build configuration list for PBXNativeTarget "InkTeXTests" */;
+			buildPhases = (
+				310000020000000000000002 /* Sources */,
+				D10000020000000000000002 /* Frameworks */,
+				410000020000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A20000010000000000000001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				010000040000000000000004 /* InkTeXTests */,
+			);
+			name = InkTeXTests;
+			productName = InkTeXTests;
+			productReference = A10000020000000000000002 /* InkTeXTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -189,10 +155,13 @@
 					210000010000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 					};
+					210000020000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 210000010000000000000001;
+					};
 				};
 			};
 			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXProject "InkTeX" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -203,11 +172,13 @@
 			packageReferences = (
 				E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */,
 			);
+			preferredProjectObjectVersion = 77;
 			productRefGroup = 010000030000000000000003 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				210000010000000000000001 /* InkTeX */,
+				210000020000000000000002 /* InkTeXTests */,
 			);
 		};
 /* End PBXProject section */
@@ -217,8 +188,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B10000120000000000000012 /* Assets.xcassets in Resources */,
-				B10000130000000000000013 /* katex in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		410000020000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -229,26 +205,25 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B10000010000000000000001 /* InkTeXApp.swift in Sources */,
-				B10000020000000000000002 /* InkTypes.swift in Sources */,
-				B10000030000000000000003 /* StrokePreprocessor.swift in Sources */,
-				B10000150000000000000015 /* InkPreprocessorV2.swift in Sources */,
-				B10000040000000000000004 /* StripRasterizer.swift in Sources */,
-				B10000160000000000000016 /* PersonalizationStore.swift in Sources */,
-				B10000180000000000000018 /* OnboardingCurriculum.swift in Sources */,
-				B10000050000000000000005 /* LatexTokenizer.swift in Sources */,
-				B10000060000000000000006 /* ModelBundleLocator.swift in Sources */,
-				B10000070000000000000007 /* InkTeXEngine.swift in Sources */,
-				B10000080000000000000008 /* PencilCanvasView.swift in Sources */,
-				B10000090000000000000009 /* KaTeXWebView.swift in Sources */,
-				B10000100000000000000010 /* ModelSetupSheet.swift in Sources */,
-				B10000170000000000000017 /* PersonalizationSheet.swift in Sources */,
-				B10000190000000000000019 /* PersonalizationOnboardingView.swift in Sources */,
-				B10000110000000000000011 /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		310000020000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A20000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 210000010000000000000001 /* InkTeX */;
+			targetProxy = A30000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		BC0000010000000000000001 /* Debug */ = {
@@ -312,6 +287,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.wosca.inktex;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "InkTeX/InkTeX-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -339,8 +315,45 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.wosca.inktex;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "InkTeX/InkTeX-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC0000050000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = "*.py";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wosca.inktex.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InkTeX.app/InkTeX";
+			};
+			name = Debug;
+		};
+		BC0000060000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				EXCLUDED_SOURCE_FILE_NAMES = "*.py";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wosca.inktex.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/InkTeX.app/InkTeX";
 			};
 			name = Release;
 		};
@@ -361,6 +374,15 @@
 			buildConfigurations = (
 				BC0000030000000000000003 /* Debug */,
 				BC0000040000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C10000030000000000000003 /* Build configuration list for PBXNativeTarget "InkTeXTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000050000000000000005 /* Debug */,
+				BC0000060000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

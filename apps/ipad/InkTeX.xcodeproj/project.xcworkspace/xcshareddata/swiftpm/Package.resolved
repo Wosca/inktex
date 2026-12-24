@@ -1,0 +1,14 @@
+{
+  "originHash" : "5199778efd69931d7d8fa04fe3d3544ebe09e23579aeb7858b3effa3fb0fe2f1",
+  "pins" : [
+    {
+      "identity" : "onnxruntime-swift-package-manager",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/thesagezm/onnxruntime-swift-package-manager",
+      "state" : {
+        "revision" : "7dbd851c52a6e3889077f69dda8c9f8f438b60ab"
+      }
+    }
+  ],
+  "version" : 3
+}

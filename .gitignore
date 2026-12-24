@@ -28,3 +28,6 @@ build/
 *.dSYM.zip
 *.dSYM
 .swiftpm/
+
+# Tiny hand-made models for the iPad unit tests
+!apps/ipad/InkTeXTests/Fixtures/*.onnx
