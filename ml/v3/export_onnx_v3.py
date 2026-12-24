@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 import sys
 import time
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import numpy as np
 import torch
@@ -187,7 +187,9 @@ def _precise_nodes(graph: Any) -> list[str]:
     return sorted(keep)
 
 
-def convert_fp16(src: Path, dst: Path) -> None:
+def convert_fp16(src: Path, dst: Path, *, float_io: Sequence[str] = (*ENCODER_INPUTS, "logits", *LM_OUTPUTS),
+                 precise: Callable[[Any], list[str]] = _precise_nodes) -> None:
+    """`float_io` names the inputs and outputs that stay FP32, `precise(graph)` the nodes that do (on top of `_FP32_OPS`)."""
     import onnx
     from onnxruntime.transformers import float16
     from onnxruntime.transformers.onnx_model import OnnxModel
@@ -196,9 +198,9 @@ def convert_fp16(src: Path, dst: Path) -> None:
     for i, node in enumerate(model.graph.node):
         node.name = f"n{i}_{node.op_type}"  # the block list works by name
     io = [v.name for v in (*model.graph.input, *model.graph.output)]
-    keep = [n for n in io if n in (*ENCODER_INPUTS, "logits", *LM_OUTPUTS)]
+    keep = [n for n in io if n in float_io]
     model = float16.convert_float_to_float16(
-        model, keep_io_types=keep, op_block_list=[*float16.DEFAULT_OP_BLOCK_LIST, *_FP32_OPS], node_block_list=_precise_nodes(model.graph),
+        model, keep_io_types=keep, op_block_list=[*float16.DEFAULT_OP_BLOCK_LIST, *_FP32_OPS], node_block_list=precise(model.graph),
     )
     _drop_round_trips(model.graph)
     wrapped = OnnxModel(model)
