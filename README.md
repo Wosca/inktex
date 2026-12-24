@@ -157,22 +157,31 @@ inktex/
 
 ## Quick Start (iPad App in Xcode)
 
-1. **Download the pre-exported FP16 iPad bundle** from GitHub Release [`v0.2.0-models`](https://github.com/Wosca/inktex/releases/tag/v0.2.0-models) (`inktex-v2-ipad-bundle-fp16.zip`, or via `python ml/download_checkpoints.py --model ipad-v2`), or export from a PyTorch checkpoint:
-   ```bash
-   cd ml
-   python -m v2.export_onnx_v2 \
-     --checkpoint ../checkpoints/inktex_v2_release.pt \
-     --output ./ipad-bundle-v2 \
-     --name "InkTeX v2 (Stage C)" \
-     --quantize fp16 --stage 3
-   ```
-2. **Open [`apps/ipad/InkTeX.xcodeproj`](apps/ipad/InkTeX.xcodeproj)** in Xcode on macOS and wait for Swift Package Manager to resolve `onnxruntime`.
-3. Select the **InkTeX** target → **Signing & Capabilities** → choose your Apple ID team.
-4. **Add the model bundle:**
-   - **Bundled in app:** Drag `ipad-bundle-v2/` into the `InkTeX` folder in Xcode's sidebar, choosing **Copy files to destination** + **Create folder references** (blue folder icon) and target **InkTeX**.
-   - **Or hot-swappable via Files/AirDrop:** Build without bundling, AirDrop `ipad-bundle-v2/` to your iPad, then tap **Settings → Import `model-bundle` Folder from Files…**.
-5. Set the scheme Build Configuration to **Release** for full M1/M-series speed, select your iPad, and press **⌘R**.
-6. *(Optional)* **Load a Personal LoRA (`.inktexlora`):** AirDrop your `.inktexlora` file to iPad, open the **Profile** sheet (top-left), and tap **Import `.inktexlora` Adapter…** for instant hot-swapping.
+1. **Open [`apps/ipad/InkTeX.xcodeproj`](apps/ipad/InkTeX.xcodeproj)** in Xcode on macOS and wait for Swift Package Manager to resolve `onnxruntime`.
+2. Select the **InkTeX** target → **Signing & Capabilities** → choose your Apple ID team.
+3. Set the scheme's Build Configuration to **Release** for full speed, select your iPad, and press **⌘R**.
+4. **Get a model.** On first launch the app offers InkTeX v4-Mini FP16 (171 MB). Every download is checked against its SHA-256. The model manager in Settings has the others, and imports a bundle `.zip` or folder from Files:
+
+   | Model | Download | Use it for |
+   |---|---:|---|
+   | v4-Mini FP16 | 171 MB | Most iPads (default) |
+   | v4-Mini INT8 | 131 MB | Less memory; reads a few formulas differently from FP16 |
+   | v4 Base FP16 | 403 MB | The full-size model: slower, more memory |
+   | Page Coordinator v2 FP16 | 59 MB | Needed for Full Page mode; import only for now |
+
+**Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays five recorded examples.
+
+To export the page coordinator yourself:
+
+```bash
+cd ml
+python download_checkpoints.py --model coordinator-v2
+python -m v4.coordinator.export_onnx_coordinator \
+  --checkpoint ../checkpoints/inktex_v4_page_coordinator.pt \
+  --output ./coordinator-onnx --fp16 --zip
+```
+
+**InkTeX v2 and personalization.** Style calibration and personal LoRA adapters work with v2 bundles only. Get one from [`v0.2.0-models`](https://github.com/Wosca/inktex/releases/tag/v0.2.0-models) (`inktex-v2-ipad-bundle-fp16.zip`, or `python ml/download_checkpoints.py --model ipad-v2`) and import it in the model manager. Then AirDrop your `.inktexlora` file to the iPad, open the **Profile** sheet (top-left), and tap **Import `.inktexlora` Adapter…**.
 
 ## Quick Start (Python ML & Personal LoRA)
 
