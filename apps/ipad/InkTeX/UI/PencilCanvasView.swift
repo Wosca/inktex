@@ -2,16 +2,61 @@ import PencilKit
 import SwiftUI
 import UIKit
 
+/// PencilKit registers undo with the nearest responder's undo manager, which all canvases in a window would share.
+private final class InkCanvas: PKCanvasView {
+    private let ownUndoManager = UndoManager()
+    override var undoManager: UndoManager? { ownUndoManager }
+
+    private var drawnSize = CGSize.zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != drawnSize else { return }
+        drawnSize = bounds.size
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(redraw), object: nil)
+        perform(#selector(redraw), with: nil, afterDelay: 0.1)
+    }
+
+    /// After a resize PencilKit can leave part of the ink undrawn until the drawing is set again.
+    @objc private func redraw() {
+        guard !drawing.strokes.isEmpty else { return }
+        let listener = delegate, ink = drawing
+        delegate = nil
+        // The same drawing again: undo no longer finds its strokes in a rebuilt one.
+        drawing = PKDrawing()
+        drawing = ink
+        delegate = listener
+    }
+}
+
 public final class PencilCanvasController: ObservableObject {
-    weak var canvasView: PKCanvasView?
+    /// Owned here, so the ink outlives the view that shows it.
+    private(set) var canvasView: PKCanvasView?
     @Published public private(set) var canUndo: Bool = false
     @Published public private(set) var canRedo: Bool = false
     @Published public private(set) var strokeCount: Int = 0
+
+    /// A stroke starts or ends, before the drawing changes.
+    var onPenDown: () -> Void = {}
+    var onPenUp: () -> Void = {}
+
+    /// PencilKit may resample the path of a stroke it did not record itself, so the points of added strokes are kept.
+    private struct AddedStroke {
+        let points: [RawStrokePoint]
+        let pathCount: Int
+    }
+    private var addedStrokes: [Date: AddedStroke] = [:]
+    private var partialLayer: CAShapeLayer?
+
+    static let penWidth: CGFloat = 3.5
 
     public init() {}
 
     public func clear() {
         guard let canvasView else { return }
+        partialLayer?.removeFromSuperlayer()
+        partialLayer = nil
+        addedStrokes = [:]
         canvasView.drawing = PKDrawing()
         canvasView.undoManager?.removeAllActions()
         canvasView.setNeedsDisplay()
@@ -40,6 +85,10 @@ public final class PencilCanvasController: ObservableObject {
             let path = stroke.path
             guard path.count > 0 else { continue }
             let transform = stroke.transform
+            if transform.isIdentity, let added = addedStrokes[path.creationDate], added.pathCount == path.count {
+                result.append(RawStroke(points: added.points))
+                continue
+            }
             let baseMs = path.creationDate.timeIntervalSince1970 * 1000.0
             var pts: [RawStrokePoint] = []
             pts.reserveCapacity(path.count)
@@ -69,6 +118,85 @@ public final class PencilCanvasController: ObservableObject {
             self.strokeCount = canvasView.drawing.strokes.count
         }
     }
+
+    @MainActor
+    func canvas() -> PKCanvasView {
+        if let canvasView { return canvasView }
+        let canvas = InkCanvas()
+        canvas.backgroundColor = .clear
+        canvas.isOpaque = false
+        // Always pass Light Mode .black: PencilKit automatically inverts it to white in Dark Mode.
+        // Passing .label (white in Dark Mode) caused PencilKit to double-invert it back to black!
+        canvas.tool = PKInkingTool(.pen, color: .black, width: Self.penWidth)
+        canvas.alwaysBounceVertical = false
+        canvas.alwaysBounceHorizontal = false
+        canvasView = canvas
+        return canvas
+    }
+
+    // MARK: - Strokes from code
+
+    /// The canvas holds strokes that did not come from `addStrokes`.
+    var hasUserInk: Bool {
+        canvasView?.drawing.strokes.contains { addedStrokes[$0.path.creationDate] == nil } ?? false
+    }
+
+    /// Adds finished strokes as if they had been written. `extractRawStrokes()` returns their points unchanged.
+    /// Every point needs a time, and every stroke its own start time.
+    @MainActor
+    func addStrokes(_ strokes: [RawStroke]) {
+        let added = strokes.compactMap { stroke -> PKStroke? in
+            guard let start = stroke.points.first?.timeMs else { return nil }
+            let points = stroke.points.map { point in
+                PKStrokePoint(
+                    location: CGPoint(x: point.x, y: point.y), timeOffset: ((point.timeMs ?? start) - start) / 1000,
+                    size: CGSize(width: Self.penWidth, height: Self.penWidth), opacity: 1, force: 1, azimuth: 0,
+                    altitude: .pi / 2)
+            }
+            let path = PKStrokePath(controlPoints: points, creationDate: Date(timeIntervalSince1970: start / 1000))
+            addedStrokes[path.creationDate] = AddedStroke(points: stroke.points, pathCount: path.count)
+            return PKStroke(ink: PKInk(.pen, color: .black), path: path)
+        }
+        let canvas = canvas()
+        canvas.drawing = PKDrawing(strokes: canvas.drawing.strokes + added)
+        syncState()
+    }
+
+    /// Shows the stroke being written in a layer over the canvas; PencilKit would redraw the whole drawing for each point.
+    @MainActor
+    func showPartialStroke(_ points: ArraySlice<RawStrokePoint>) {
+        guard let first = points.first else { return }
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: first.x, y: first.y))
+        // A line to the start itself makes a single point show up as a dot.
+        path.addLines(between: (points.prefix(1) + points).map { CGPoint(x: $0.x, y: $0.y) })
+
+        let canvas = canvas()
+        let layer = partialLayer ?? CAShapeLayer()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if partialLayer == nil {
+            layer.fillColor = nil
+            layer.lineWidth = Self.penWidth
+            layer.lineCap = .round
+            layer.lineJoin = .round
+            layer.zPosition = 1
+            layer.strokeColor = UIColor.label.resolvedColor(with: canvas.traitCollection).cgColor
+            canvas.layer.addSublayer(layer)
+            partialLayer = layer
+        }
+        layer.path = path
+        CATransaction.commit()
+    }
+
+    /// Call after `addStrokes` with the finished stroke.
+    @MainActor
+    func removePartialStroke() {
+        guard let layer = partialLayer else { return }
+        partialLayer = nil
+        // PencilKit draws the finished stroke a few frames later; until then the layer stays, or the stroke would blink.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { layer.removeFromSuperlayer() }
+    }
 }
 
 public struct PencilCanvasView: UIViewRepresentable {
@@ -82,18 +210,10 @@ public struct PencilCanvasView: UIViewRepresentable {
     }
 
     public func makeUIView(context: Context) -> PKCanvasView {
-        let canvas = PKCanvasView()
-        canvas.backgroundColor = .clear
-        canvas.isOpaque = false
+        let canvas = controller.canvas()
         canvas.overrideUserInterfaceStyle = isDark ? .dark : .light
         canvas.drawingPolicy = pencilOnly ? .pencilOnly : .anyInput
-        // Always pass Light Mode .black: PencilKit automatically inverts it to white in Dark Mode.
-        // Passing .label (white in Dark Mode) caused PencilKit to double-invert it back to black!
-        canvas.tool = PKInkingTool(.pen, color: .black, width: 3.5)
         canvas.delegate = context.coordinator
-        canvas.alwaysBounceVertical = false
-        canvas.alwaysBounceHorizontal = false
-        controller.canvasView = canvas
         return canvas
     }
 
@@ -119,5 +239,8 @@ public struct PencilCanvasView: UIViewRepresentable {
             controller.syncState()
             onDrawingChanged(controller.extractRawStrokes())
         }
+
+        public func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) { controller.onPenDown() }
+        public func canvasViewDidEndUsingTool(_ canvasView: PKCanvasView) { controller.onPenUp() }
     }
 }

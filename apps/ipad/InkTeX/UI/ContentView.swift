@@ -2,10 +2,28 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
-    @StateObject private var engine = InkTeXEngine()
+    private enum Mode: String, CaseIterable, Identifiable {
+        case equation = "Single equation"
+        case page = "Full page"
+        var id: String { rawValue }
+    }
+
+    @StateObject private var engine: InkTeXEngine
+    @StateObject private var pageSession: PageSession
     @StateObject private var personalization = PersonalizationStore()
-    @StateObject private var canvasController = PencilCanvasController()
+    @StateObject private var store = ModelStore()
+    @StateObject private var reader = EquationReader()
+    @StateObject private var player = DemoPlayer()
+    @StateObject private var meter = RAMMeter()
+    // One canvas per mode, so switching keeps the ink of both.
+    @StateObject private var equationCanvas = PencilCanvasController()
+    @StateObject private var pageCanvas = PencilCanvasController()
     @Environment(\.colorScheme) private var colorScheme
+
+    @State private var mode = Mode.equation
+    @State private var isPageLoaded = false
+    /// RAM growth while the coordinator loaded.
+    @State private var coordinatorRAM: Double?
 
     @State private var modality: ModalityMode = .bimodal
     @State private var decodingMode: DecodingMode = .beamR2L
@@ -18,143 +36,37 @@ struct ContentView: View {
     @State private var showPersonalizationSheet: Bool = false
     @State private var showOnboardingCover: Bool = false
     @AppStorage("inktex.dismissedOnboardingBanner") private var dismissedOnboardingBanner: Bool = false
+    @State private var dismissedWelcome = false
     @State private var showCorrectionSheet: Bool = false
     @State private var savedCorrectionFeedback: Bool = false
-
-    @State private var latestResult: RecognitionResult?
-    @State private var isRefiningBeam: Bool = false
-    @State private var errorMessage: String?
     @State private var copiedFeedback: Bool = false
-    @State private var recognitionTask: Task<Void, Never>?
-    @State private var requestGeneration: Int = 0
+    @State private var isPerfOpen = false
+
+    @State private var showShowcase = false
+    @State private var chosenDemo: InkDemo?
+    @State private var asksToReplaceInk = false
+
+    init() {
+        let engine = InkTeXEngine()
+        _engine = StateObject(wrappedValue: engine)
+        _pageSession = StateObject(wrappedValue: PageSession(recognizer: { engine.equationRecognizer }))
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                if case .missingModel = engine.status {
-                    missingModelBanner
-                } else if case .failed(let msg) = engine.status {
-                    errorBanner("Model load failed: \(msg)")
-                } else if let errorMessage {
-                    errorBanner(errorMessage)
-                } else if engine.status == .ready && personalization.needsOnboardingSuggestion && !dismissedOnboardingBanner {
-                    onboardingNudgeBanner
+            Group {
+                if showsWelcome {
+                    WelcomeView(store: store, onUse: use, onSkip: { dismissedWelcome = true })
+                } else {
+                    workspace
                 }
-
-                // Scrollable Rendered LaTeX + Raw LaTeX Card
-                previewPanel
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 10)
-
-                // Main Apple Pencil Drawing Canvas
-                ZStack {
-                    DotGridBackground()
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1)
-                        )
-
-                    PencilCanvasView(
-                        controller: canvasController,
-                        pencilOnly: pencilOnly,
-                        isDark: colorScheme == .dark,
-                        onDrawingChanged: handleDrawingChanged
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                    if canvasController.strokeCount == 0 {
-                        VStack(spacing: 8) {
-                            Image(systemName: "pencil.tip.crop.circle")
-                                .font(.system(size: 38))
-                                .foregroundStyle(.tertiary)
-                            Text("Draw an equation with Apple Pencil")
-                                .font(.headline)
-                                .foregroundStyle(.secondary)
-                            Text(pencilOnly ? "Apple Pencil only (palm rejection active)" : "Apple Pencil or finger")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .allowsHitTesting(false)
-                    }
-                }
-                .padding(.horizontal, 16)
-
-                // Dedicated Bottom Action Bar (instant Clear/Undo + Decoding Switcher)
-                canvasActionBar
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // Clean Settings + Personalization icons on top-left
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    Button {
-                        showModelSheet = true
-                    } label: {
-                        Image(systemName: settingsIconName)
-                            .foregroundStyle(settingsIconColor)
-                    }
-                    .help("Model & Settings")
-
-                    Button {
-                        showPersonalizationSheet = true
-                    } label: {
-                        Image(
-                            systemName: personalization.isAnyPersonalizationActive
-                                ? "person.crop.circle.badge.checkmark"
-                                : "person.crop.circle"
-                        )
-                        .foregroundStyle(personalization.isAnyPersonalizationActive ? Color.accentColor : Color.primary)
-                    }
-                    .help("Handwriting Personalization")
-                }
-
-                ToolbarItem(placement: .principal) {
-                    Picker("Modality", selection: $modality) {
-                        ForEach(ModalityMode.allCases) { mode in
-                            Text(mode.title).tag(mode)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 240)
-                    .onChange(of: modality) { _, _ in
-                        let strokes = canvasController.extractRawStrokes()
-                        if !strokes.isEmpty {
-                            triggerRecognition(strokes, immediate: true)
-                        }
-                    }
-                }
-
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button {
-                        pencilOnly.toggle()
-                    } label: {
-                        Image(systemName: pencilOnly ? "applepencil.tip" : "hand.draw")
-                    }
-                    .help(pencilOnly ? "Pencil Only" : "Pencil + Touch")
-
-                    Button {
-                        autoRecognize.toggle()
-                    } label: {
-                        Image(systemName: autoRecognize ? "bolt.fill" : "bolt.slash")
-                    }
-                    .help(autoRecognize ? "Auto-recognize ON" : "Manual recognize")
-
-                    Button {
-                        showInspectorSheet = true
-                    } label: {
-                        Image(systemName: "eye")
-                    }
-                    .disabled(latestResult == nil)
-                    .help("Inspect Vision Strip, Confidence & Beams")
-                }
-            }
+            .toolbar { toolbar }
             .sheet(isPresented: $showModelSheet) {
-                ModelSetupSheet(engine: engine)
+                ModelSetupSheet(
+                    engine: engine, store: store, coordinatorRAM: coordinatorRAM, onUse: use, onRemove: remove)
             }
             .sheet(isPresented: $showPersonalizationSheet) {
                 PersonalizationSheet(store: personalization, engine: engine)
@@ -162,27 +74,18 @@ struct ContentView: View {
             .fullScreenCover(isPresented: $showOnboardingCover) {
                 PersonalizationOnboardingView(store: personalization, engine: engine)
             }
-            .sheet(isPresented: $showCorrectionSheet) {
-                let strokes = canvasController.extractRawStrokes()
-                CorrectionEditorSheet(
-                    strokes: strokes,
-                    predictedLatex: latestResult?.latex ?? "",
-                    isDark: colorScheme == .dark
-                ) { corrected in
-                    personalization.saveCorrection(
-                        strokes: strokes,
-                        predictedLatex: latestResult?.latex ?? "",
-                        correctedLatex: corrected
-                    )
-                    savedCorrectionFeedback = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                        savedCorrectionFeedback = false
-                    }
-                }
-                .presentationDetents([.medium, .large])
+            .sheet(isPresented: $showShowcase, onDismiss: startChosenDemo) {
+                ShowcaseSheet { chosenDemo = $0 }
             }
+            .alert("Replace your ink?", isPresented: $asksToReplaceInk, presenting: chosenDemo) { demo in
+                Button("Replace", role: .destructive) { play(demo) }
+                Button("Cancel", role: .cancel) { chosenDemo = nil }
+            } message: { demo in
+                Text("\u{201C}\(demo.title)\u{201D} clears what you wrote in \(Self.mode(of: demo).rawValue.lowercased()) mode.")
+            }
+            .sheet(isPresented: $showCorrectionSheet) { correctionSheet }
             .sheet(isPresented: $showInspectorSheet) {
-                if let result = latestResult {
+                if let result = reader.result {
                     InspectorSheet(
                         result: result,
                         memorySnapshot: engine.memorySnapshot,
@@ -192,17 +95,131 @@ struct ContentView: View {
                     .presentationDetents([.medium, .large])
                 }
             }
-            .onAppear {
-                personalization.onStateChanged = { state in
-                    engine.applyPersonalization(state)
-                    let strokes = canvasController.extractRawStrokes()
-                    if !strokes.isEmpty && autoRecognize {
-                        triggerRecognition(strokes, immediate: true)
-                    }
-                }
-                engine.applyPersonalization(personalization.currentState())
+            .onAppear(perform: connect)
+            .onChange(of: mode) { _, mode in
+                if let demo = player.demo, Self.mode(of: demo) != mode { player.stop() }
+                if mode == .page { openPage() }
+            }
+            .onChange(of: engine.status) { _, status in
+                // Another model reads differently, so everything on screen is read again.
+                guard status == .ready else { return }
+                pageSession.invalidateReadings()
+                if autoRecognize { readEquation(immediate: true) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+                if mode == .equation { unloadPage() }
             }
         }
+    }
+
+    // MARK: - Layout
+
+    private var showsWelcome: Bool { engine.status == .missingModel && !dismissedWelcome }
+
+    private var workspace: some View {
+        VStack(spacing: 0) {
+            banner
+            if isPerfOpen && engine.showLiveRamInBar {
+                PerfDrawer(snapshot: perf, meter: meter)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+            }
+            switch mode {
+            case .equation:
+                previewPanel
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                equationCanvasView
+                    .padding(.horizontal, 16)
+                playbackBar
+                canvasActionBar
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+            case .page:
+                PageWorkspaceView(session: pageSession, canvas: pageCanvas, pencilOnly: pencilOnly)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                playbackBar
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder private var playbackBar: some View {
+        if player.state != .idle {
+            PlaybackBar(player: player) { demo in play(demo) }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+        }
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarLeading) {
+            Button {
+                showModelSheet = true
+            } label: {
+                Label("Models and settings", systemImage: settingsIconName)
+                    .foregroundStyle(settingsIconColor)
+            }
+
+            Button {
+                showPersonalizationSheet = true
+            } label: {
+                Label(
+                    "Handwriting personalization",
+                    systemImage: personalization.isAnyPersonalizationActive
+                        ? "person.crop.circle.badge.checkmark"
+                        : "person.crop.circle"
+                )
+                .foregroundStyle(personalization.isAnyPersonalizationActive ? Color.accentColor : Color.primary)
+            }
+        }
+
+        if !showsWelcome {
+            ToolbarItem(placement: .principal) {
+                Picker("Mode", selection: $mode) {
+                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 260)
+            }
+        }
+
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if engine.showLiveRamInBar {
+                PerfPill(snapshot: perf, meter: meter, isOpen: $isPerfOpen)
+            }
+            Button {
+                showShowcase = true
+            } label: {
+                Label("Examples", systemImage: "play.rectangle")
+            }
+            optionsMenu
+        }
+    }
+
+    private var optionsMenu: some View {
+        Menu {
+            Toggle("Apple Pencil only", systemImage: "applepencil.tip", isOn: $pencilOnly)
+            if mode == .equation {
+                Toggle("Recognize automatically", systemImage: "bolt", isOn: $autoRecognize)
+                Picker("Model input", selection: $modality) {
+                    ForEach(ModalityMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.menu)
+                Picker("Decoding", selection: $decodingMode) {
+                    Text("Greedy").tag(DecodingMode.greedy)
+                    Text("Beam").tag(DecodingMode.beam)
+                    Text("Beam and R2L").tag(DecodingMode.beamR2L)
+                }
+                .pickerStyle(.menu)
+                Button("Inspect result", systemImage: "eye") { showInspectorSheet = true }
+                    .disabled(reader.result == nil)
+            }
+        } label: {
+            Label("Options", systemImage: "ellipsis.circle")
+        }
+        .onChange(of: modality) { readEquation(immediate: true) }
+        .onChange(of: decodingMode) { readEquation(immediate: true) }
     }
 
     private var settingsIconName: String {
@@ -220,30 +237,72 @@ struct ContentView: View {
         }
     }
 
-    private var canvasActionBar: some View {
-        HStack(spacing: 10) {
-            Picker("Decoding", selection: $decodingMode) {
-                Text("Greedy").tag(DecodingMode.greedy)
-                Text("Beam \(engine.beamWidth)").tag(DecodingMode.beam)
-                Text(engine.hasR2LScorer ? "Beam+R2L" : "Beam+R2L*").tag(DecodingMode.beamR2L)
-            }
-            .pickerStyle(.segmented)
-            .frame(width: 245)
-            .controlSize(.small)
-            .onChange(of: decodingMode) { _, _ in
-                let strokes = canvasController.extractRawStrokes()
-                if !strokes.isEmpty {
-                    triggerRecognition(strokes, immediate: true)
+    @ViewBuilder private var banner: some View {
+        if case .missingModel = engine.status {
+            modelBanner("No model installed yet, so handwriting is not read.")
+        } else if case .failed(let message) = engine.status {
+            errorBanner("Model load failed: \(message)")
+        } else if mode == .page {
+            pageBanner
+        } else if let message = reader.errorMessage {
+            errorBanner(message) { reader.errorMessage = nil }
+        } else if engine.status == .ready && personalization.needsOnboardingSuggestion && !dismissedOnboardingBanner {
+            onboardingNudgeBanner
+        }
+    }
+
+    @ViewBuilder private var pageBanner: some View {
+        switch pageSession.status {
+        case .missingModel: modelBanner("Full page mode needs the page coordinator.")
+        case .failed(let message): errorBanner("The page coordinator did not load: \(message)")
+        case .loading, .ready: EmptyView()
+        }
+    }
+
+    private var equationCanvasView: some View {
+            ZStack {
+                DotGridBackground()
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1)
+                    )
+
+                PencilCanvasView(
+                    controller: equationCanvas,
+                    pencilOnly: pencilOnly,
+                    isDark: colorScheme == .dark,
+                    onDrawingChanged: handleDrawingChanged
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                if equationCanvas.strokeCount == 0 && player.state == .idle {
+                    VStack(spacing: 8) {
+                        Image(systemName: "pencil.tip.crop.circle")
+                            .font(.system(size: 38))
+                            .foregroundStyle(.tertiary)
+                        Text("Draw an equation with Apple Pencil")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                        Text(pencilOnly ? "Apple Pencil only (palm rejection active)" : "Apple Pencil or finger")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
                 }
             }
+    }
 
-            if let result = latestResult {
+    private var canvasActionBar: some View {
+        HStack(spacing: 10) {
+            if let result = reader.result {
                 HStack(spacing: 6) {
-                    Text(String(format: "%.0f%% · %.0f ms", result.overallConfidence * 100, result.totalMs))
+                    Text(String(format: "%.0f%% confident", result.overallConfidence * 100))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
 
-                    if isRefiningBeam {
+                    if reader.isRefining {
                         ProgressView()
                             .controlSize(.mini)
                     } else if result.matchedCorrectionCache {
@@ -288,86 +347,59 @@ struct ContentView: View {
                 }
             }
 
-            if engine.showLiveRamInBar && engine.memorySnapshot.currentFootprintMB > 0 {
-                Button {
-                    engine.refreshMemory()
-                    showModelSheet = true
-                } label: {
-                    Label(String(format: "%.0f MB", engine.memorySnapshot.currentFootprintMB), systemImage: "memorychip")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Color.secondary.opacity(0.12))
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-
             Spacer()
 
             if !autoRecognize {
                 Button {
-                    triggerRecognition(canvasController.extractRawStrokes(), immediate: true)
+                    readEquation(immediate: true)
                 } label: {
                     Label("Recognize", systemImage: "sparkles")
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(canvasController.strokeCount == 0 || engine.status != .ready)
+                .disabled(equationCanvas.strokeCount == 0 || engine.status != .ready)
             }
 
             Button {
-                canvasController.undo()
+                equationCanvas.undo()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
                     .font(.body.weight(.medium))
             }
             .buttonStyle(.bordered)
-            .disabled(!canvasController.canUndo)
+            .disabled(!equationCanvas.canUndo)
 
             Button {
-                canvasController.redo()
+                equationCanvas.redo()
             } label: {
                 Image(systemName: "arrow.uturn.forward")
                     .font(.body.weight(.medium))
             }
             .buttonStyle(.bordered)
-            .disabled(!canvasController.canRedo)
+            .disabled(!equationCanvas.canRedo)
 
             Button(role: .destructive) {
-                clearAll()
+                clearEquation()
             } label: {
                 Label("Clear", systemImage: "trash")
                     .font(.subheadline.weight(.medium))
             }
             .buttonStyle(.bordered)
-            .disabled(canvasController.strokeCount == 0 && latestResult == nil)
+            .disabled(equationCanvas.strokeCount == 0 && reader.result == nil)
         }
-    }
-
-    private func clearAll() {
-        requestGeneration += 1
-        recognitionTask?.cancel()
-        recognitionTask = nil
-        isRefiningBeam = false
-        canvasController.clear()
-        engine.clearCaches()
-        latestResult = nil
-        errorMessage = nil
     }
 
     private var previewPanel: some View {
         VStack(spacing: 8) {
             ZStack(alignment: .topTrailing) {
                 KaTeXWebView(
-                    latex: latestResult?.latex ?? "",
+                    latex: reader.result?.latex ?? "",
                     isDark: colorScheme == .dark
                 )
                 .frame(height: expandPreview ? 240 : 124)
 
                 HStack(spacing: 6) {
-                    if engine.isRecognizing && !isRefiningBeam {
+                    if engine.isRecognizing && !reader.isRefining {
                         ProgressView()
                             .controlSize(.small)
                     }
@@ -387,23 +419,27 @@ struct ContentView: View {
                 .padding(6)
             }
 
+            if let change = reader.change {
+                RefinementRow(change: change)
+            }
+
             Divider()
 
             HStack(alignment: .center, spacing: 10) {
                 if expandPreview {
                     ScrollView(.vertical, showsIndicators: true) {
-                        Text(latestResult?.latex.isEmpty == false ? latestResult!.latex : "LaTeX output appears here")
+                        Text(reader.result?.latex.isEmpty == false ? reader.result!.latex : "LaTeX output appears here")
                             .font(.system(.callout, design: .monospaced))
-                            .foregroundStyle(latestResult?.latex.isEmpty == false ? .primary : .tertiary)
+                            .foregroundStyle(reader.result?.latex.isEmpty == false ? .primary : .tertiary)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(maxHeight: 84)
                 } else {
                     ScrollView(.horizontal, showsIndicators: true) {
-                        Text(latestResult?.latex.isEmpty == false ? latestResult!.latex : "LaTeX output appears here")
+                        Text(reader.result?.latex.isEmpty == false ? reader.result!.latex : "LaTeX output appears here")
                             .font(.system(.callout, design: .monospaced))
-                            .foregroundStyle(latestResult?.latex.isEmpty == false ? .primary : .tertiary)
+                            .foregroundStyle(reader.result?.latex.isEmpty == false ? .primary : .tertiary)
                             .textSelection(.enabled)
                             .lineLimit(1)
                     }
@@ -419,10 +455,10 @@ struct ContentView: View {
                     .font(.caption.weight(.semibold))
                 }
                 .buttonStyle(.bordered)
-                .disabled(canvasController.strokeCount == 0)
+                .disabled(equationCanvas.strokeCount == 0)
 
                 Button {
-                    guard let tex = latestResult?.latex, !tex.isEmpty else { return }
+                    guard let tex = reader.result?.latex, !tex.isEmpty else { return }
                     UIPasteboard.general.string = tex
                     copiedFeedback = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
@@ -433,7 +469,7 @@ struct ContentView: View {
                         .font(.caption.weight(.semibold))
                 }
                 .buttonStyle(.bordered)
-                .disabled(latestResult?.latex.isEmpty != false)
+                .disabled(reader.result?.latex.isEmpty != false)
             }
         }
         .padding(12)
@@ -443,6 +479,21 @@ struct ContentView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.secondary.opacity(0.15), lineWidth: 1)
         )
+    }
+
+    private var correctionSheet: some View {
+        let strokes = equationCanvas.extractRawStrokes()
+        let predicted = reader.result?.latex ?? ""
+        return CorrectionEditorSheet(
+            strokes: strokes, predictedLatex: predicted, isDark: colorScheme == .dark
+        ) { corrected in
+            personalization.saveCorrection(strokes: strokes, predictedLatex: predicted, correctedLatex: corrected)
+            savedCorrectionFeedback = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                savedCorrectionFeedback = false
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 
     private var onboardingNudgeBanner: some View {
@@ -471,25 +522,23 @@ struct ContentView: View {
         .background(Color.accentColor.opacity(0.11))
     }
 
-    private var missingModelBanner: some View {
+    private func modelBanner(_ message: String) -> some View {
         HStack {
             Image(systemName: "tray.and.arrow.down.fill")
                 .foregroundStyle(.orange)
-            Text("No model bundle found. Tap to import your exported `model-bundle` folder from Files / AirDrop.")
+            Text(message)
                 .font(.subheadline)
             Spacer()
-            Button("Import…") {
-                showModelSheet = true
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            Button("Open models") { showModelSheet = true }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Color.orange.opacity(0.14))
     }
 
-    private func errorBanner(_ message: String) -> some View {
+    private func errorBanner(_ message: String, onDismiss: (() -> Void)? = nil) -> some View {
         HStack {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.red)
@@ -497,38 +546,135 @@ struct ContentView: View {
                 .font(.caption)
                 .lineLimit(2)
             Spacer()
-            Button("Dismiss") { errorMessage = nil }
-                .font(.caption.weight(.semibold))
+            if let onDismiss {
+                Button("Dismiss", action: onDismiss)
+                    .font(.caption.weight(.semibold))
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(Color.red.opacity(0.14))
     }
 
-    private func handleDrawingChanged(_ strokes: [RawStroke]) {
-        if strokes.isEmpty {
-            requestGeneration += 1
-            recognitionTask?.cancel()
-            isRefiningBeam = false
-            engine.clearCaches()
-            latestResult = nil
-            errorMessage = nil
-            return
+    // MARK: - Models
+
+    private func connect() {
+        reader.recognize = { [weak engine] strokes, modality, decoding in
+            guard let engine else { throw CancellationError() }
+            return try await engine.recognize(strokes: strokes, modality: modality, decodingMode: decoding)
         }
-        guard autoRecognize else { return }
-        triggerRecognition(strokes, immediate: false)
+        equationCanvas.onPenDown = { [weak reader] in reader?.penDown() }
+        equationCanvas.onPenUp = { [weak reader] in reader?.penUp() }
+        personalization.onStateChanged = { state in
+            engine.applyPersonalization(state)
+            if autoRecognize { readEquation(immediate: true) }
+        }
+        engine.applyPersonalization(personalization.currentState())
+        store.onInstalled = { installed, wasImported in
+            switch installed.kind {
+            case .recognizer:
+                // A finished download must not swap the model someone is working with.
+                let loaded = engine.loadedBundle?.directory.standardizedFileURL
+                if wasImported || loaded == nil || loaded == installed.directory.standardizedFileURL {
+                    use(installed.directory)
+                }
+            case .coordinator:
+                unloadPage()
+                if mode == .page { openPage() }
+            }
+        }
     }
 
-    private func triggerRecognition(_ strokes: [RawStroke], immediate: Bool) {
-        requestGeneration += 1
-        let myGen = requestGeneration
-        recognitionTask?.cancel()
-        isRefiningBeam = false
-        guard engine.status == .ready else { return }
+    private func use(_ folder: URL) {
+        let source = "Imported (\(folder.lastPathComponent))"
+        if let bundle = ModelBundleLocator.validateBundle(at: folder, sourceDescription: source) {
+            engine.selectBundle(bundle)
+        } else {
+            store.message = "This model is installed, but this version of the app cannot open it."
+        }
+    }
 
-        let selectedModality = modality
-        let selectedDecoding = decodingMode
-        let useTwoPhase = !immediate && engine.liveTwoPhase && selectedDecoding != .greedy
+    private func remove(_ folder: URL) {
+        let isLoaded = engine.loadedBundle?.directory.standardizedFileURL == folder.standardizedFileURL
+        let isCoordinator = CoordinatorBundle.locate()?.standardizedFileURL == folder.standardizedFileURL
+        if isLoaded { engine.unloadModel() }
+        if isCoordinator { unloadPage() }
+        store.remove(folder)
+        if isLoaded { engine.reloadModel() }
+        if isCoordinator && mode == .page { openPage() }
+    }
+
+    private func openPage() {
+        guard !isPageLoaded else { return }
+        isPageLoaded = true
+        Task {
+            // Meaningless while the recogniser loads at the same time.
+            let before = engine.status == .loading ? nil : MemoryMonitor.physicalFootprintMB()
+            await pageSession.load()
+            if let before, pageSession.status == .ready, engine.status != .loading {
+                coordinatorRAM = max(0, MemoryMonitor.physicalFootprintMB() - before)
+            }
+        }
+    }
+
+    /// The next switch to page mode loads it again.
+    private func unloadPage() {
+        pageSession.unload()
+        isPageLoaded = false
+        coordinatorRAM = nil
+    }
+
+    private var perf: PerfSnapshot {
+        switch mode {
+        case .equation: return PerfSnapshot(result: reader.result, change: reader.change, recognizer: engine.recognizerInfo)
+        case .page: return pageSession.perf
+        }
+    }
+
+    // MARK: - Demos
+
+    private static func mode(of demo: InkDemo) -> Mode { demo.mode == .page ? .page : .equation }
+
+    private func startChosenDemo() {
+        guard let demo = chosenDemo else { return }
+        if canvas(for: demo).hasUserInk { asksToReplaceInk = true } else { play(demo) }
+    }
+
+    private func canvas(for demo: InkDemo) -> PencilCanvasController {
+        Self.mode(of: demo) == .page ? pageCanvas : equationCanvas
+    }
+
+    private func play(_ demo: InkDemo) {
+        chosenDemo = nil
+        dismissedWelcome = true
+        mode = Self.mode(of: demo)
+        if mode == .equation { clearEquation() }
+        player.play(demo, on: canvas(for: demo))
+    }
+
+    // MARK: - Reading one equation
+
+    private func clearEquation() {
+        if let demo = player.demo, Self.mode(of: demo) == .equation { player.stop() }
+        equationCanvas.clear()
+        engine.clearCaches()
+        reader.clear()
+    }
+
+    private func handleDrawingChanged(_ strokes: [RawStroke]) {
+        if strokes.isEmpty {
+            engine.clearCaches()
+            reader.clear()
+        } else if autoRecognize {
+            readEquation(strokes)
+        } else {
+            reader.stop()
+        }
+    }
+
+    private func readEquation(_ newStrokes: [RawStroke]? = nil, immediate: Bool = false) {
+        let strokes = newStrokes ?? equationCanvas.extractRawStrokes()
+        guard !strokes.isEmpty, engine.status == .ready else { return reader.stop() }
 
         // Optional Tier 3a: instant exact-geometry personal correction cache (<0.1 ms, opt-in)
         if let bundle = engine.loadedBundle,
@@ -536,7 +682,7 @@ struct ContentView: View {
             let strip = engine.isV2Model
                 ? StripRasterizer.renderV2(strokes: strokes, config: bundle.manifest.vision)
                 : StripRasterizer.render(strokes: strokes, config: bundle.manifest.vision)
-            latestResult = RecognitionResult(
+            reader.show(RecognitionResult(
                 latex: cached.correctedLatex,
                 decodedTokens: [],
                 overallConfidence: 1.0,
@@ -552,8 +698,8 @@ struct ContentView: View {
                 visionGridH: 0,
                 stripLumBytes: strip.lumBytes,
                 stripOrderBytes: strip.orderBytes,
-                modality: selectedModality,
-                decodingMode: selectedDecoding,
+                modality: modality,
+                decodingMode: decodingMode,
                 r2lUsed: false,
                 r2lChangedWinner: false,
                 prefixVerifiedCount: 0,
@@ -566,79 +712,47 @@ struct ContentView: View {
                 usedWriterStyle: false,
                 usedLoRAAdapter: false,
                 matchedCorrectionCache: true
-            )
-            errorMessage = nil
+            ))
             return
         }
 
-        recognitionTask = Task {
-            if !immediate {
-                try? await Task.sleep(nanoseconds: 240_000_000)
+        let isV3 = engine.equationRecognizer != nil
+        reader.read(EquationReader.Request(
+            strokes: strokes, modality: modality, decoding: decodingMode, timing: isV3 ? .v3 : .legacy,
+            twoPhase: engine.liveTwoPhase && decodingMode != .greedy && (isV3 || !immediate), immediate: immediate))
+    }
+}
+
+/// Greedy and refined text side by side, highlighted for a moment when they start to differ.
+private struct RefinementRow: View {
+    let change: EquationReader.TextChange
+    @State private var isHighlighted = true
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Label("Refined", systemImage: "sparkles").foregroundStyle(.purple)
+                reading(change.greedy, change.greedyConfidence).foregroundStyle(.secondary)
+                Image(systemName: "arrow.right").foregroundStyle(.secondary)
+                reading(change.refined, change.refinedConfidence)
             }
-            if Task.isCancelled || myGen != requestGeneration { return }
+            .font(.caption)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+        }
+        .background(Color.purple.opacity(isHighlighted ? 0.25 : 0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .task(id: change) {
+            isHighlighted = true
+            try? await Task.sleep(for: .seconds(1))
+            withAnimation(.easeOut(duration: 0.6)) { isHighlighted = false }
+        }
+    }
 
-            if useTwoPhase {
-                // Phase 1: Instant Prefix-Verified Greedy preview (~100-180ms!)
-                do {
-                    let fastResult = try await engine.recognize(
-                        strokes: strokes,
-                        modality: selectedModality,
-                        decodingMode: .greedy
-                    )
-                    if !Task.isCancelled && myGen == requestGeneration {
-                        latestResult = fastResult
-                        errorMessage = nil
-                    }
-                } catch {
-                    if !Task.isCancelled && myGen == requestGeneration {
-                        errorMessage = error.localizedDescription
-                    }
-                    return
-                }
-
-                // Wait briefly for user to finish writing before running Beam + R2L polish
-                try? await Task.sleep(nanoseconds: 550_000_000)
-                if Task.isCancelled || myGen != requestGeneration { return }
-
-                // Phase 2: Batched Beam + R2L polish (reuses cached encoder memory = 0ms encode!)
-                isRefiningBeam = true
-                defer {
-                    if myGen == requestGeneration {
-                        isRefiningBeam = false
-                    }
-                }
-                do {
-                    let refined = try await engine.recognize(
-                        strokes: strokes,
-                        modality: selectedModality,
-                        decodingMode: selectedDecoding
-                    )
-                    if !Task.isCancelled && myGen == requestGeneration {
-                        latestResult = refined
-                        errorMessage = nil
-                    }
-                } catch {
-                    if !Task.isCancelled && myGen == requestGeneration {
-                        errorMessage = error.localizedDescription
-                    }
-                }
-            } else {
-                do {
-                    let result = try await engine.recognize(
-                        strokes: strokes,
-                        modality: selectedModality,
-                        decodingMode: selectedDecoding
-                    )
-                    if !Task.isCancelled && myGen == requestGeneration {
-                        latestResult = result
-                        errorMessage = nil
-                    }
-                } catch {
-                    if !Task.isCancelled && myGen == requestGeneration {
-                        errorMessage = error.localizedDescription
-                    }
-                }
-            }
+    private func reading(_ latex: String, _ confidence: Float?) -> some View {
+        HStack(spacing: 4) {
+            Text(latex).font(.caption.monospaced())
+            if let confidence { Text(String(format: "%.0f%%", confidence * 100)).monospacedDigit().bold() }
         }
     }
 }

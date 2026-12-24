@@ -1,30 +1,56 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct ModelSetupSheet: View {
     @ObservedObject var engine: InkTeXEngine
+    @ObservedObject var store: ModelStore
+    var coordinatorRAM: Double?
+    var onUse: (URL) -> Void
+    var onRemove: (URL) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var showingFolderPicker = false
-    @State private var importError: String?
+    /// Bundles that are not in the catalogue: older versions and the user's own exports.
+    @State private var otherBundles: [LocatedModelBundle] = []
 
     var body: some View {
         NavigationStack {
             List {
-                // 1. Live Hardware RAM Breakdown (exact Darwin phys_footprint per component!)
+                // 1. Model manager
+                Section {
+                    ForEach(store.models) { model in
+                        ModelCard(
+                            store: store, model: model, isInUse: isInUse(model), measuredRAM: measuredRAM(model),
+                            onUse: onUse, onRemove: remove)
+                    }
+                    if let message = store.message {
+                        Text(message).font(.caption).foregroundStyle(.red)
+                    }
+                    ImportModelButton(store: store)
+                } header: {
+                    Text("Models")
+                } footer: {
+                    ModelLicenceNote()
+                }
+
+                if !otherBundles.isEmpty {
+                    Section("Other models on this iPad") {
+                        ForEach(otherBundles) { otherRow($0) }
+                    }
+                }
+
+                // 2. Live Hardware RAM Breakdown (exact Darwin phys_footprint per component!)
                 Section {
                     MemoryBreakdownCard(
                         snapshot: engine.memorySnapshot,
                         onRefresh: { engine.refreshMemory() }
                     )
                     .listRowInsets(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
-                    Toggle("Show Live RAM in Bottom Bar", isOn: $engine.showLiveRamInBar)
+                    Toggle("Show performance in the top bar", isOn: $engine.showLiveRamInBar)
                 } header: {
                     Text("Memory Usage (Live)")
                 }
 
-                // 2. Active Model & Checkpoint Switcher
-                Section("Active Model") {
-                    if let bundle = engine.loadedBundle {
+                // 3. Active Model
+                if let bundle = engine.loadedBundle {
+                    Section("Active Model") {
                         LabeledContent("Model", value: bundle.manifest.modelName)
                         LabeledContent(
                             "Architecture",
@@ -60,43 +86,6 @@ struct ModelSetupSheet: View {
                                 : (engine.supportsV2FastDecode ? "Prefix Verify + Batched Beam" : "Legacy v1")
                         )
                         LabeledContent("Source", value: bundle.sourceDescription)
-                    } else {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Label("No model bundle loaded", systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                                .font(.headline)
-                            Text("Import an exported `model-bundle` folder from Files / AirDrop, or add it in Xcode.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-
-                // 3. Multi-Model Switcher (automatically sorted best/latest first!)
-                if engine.availableBundles.count > 1 {
-                    Section("Available Models (Best First)") {
-                        ForEach(engine.availableBundles) { bundle in
-                            Button {
-                                engine.selectBundle(bundle)
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(bundle.displayTitle)
-                                            .font(.subheadline.weight(.medium))
-                                            .foregroundStyle(.primary)
-                                        Text("\(bundle.sourceDescription) · \((bundle.manifest.quantization ?? "fp32").uppercased())")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    if engine.loadedBundle == bundle {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(Color.accentColor)
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
 
@@ -151,38 +140,11 @@ struct ModelSetupSheet: View {
                     }
                 }
 
-                // 6. Import / Manage Bundles
-                Section("Import / Manage Models") {
-                    Button {
-                        showingFolderPicker = true
-                    } label: {
-                        Label("Import model-bundle Folder from Files…", systemImage: "folder.badge.plus")
-                    }
-
+                Section {
                     Button {
                         engine.reloadModel()
                     } label: {
                         Label("Reload Active Model", systemImage: "arrow.clockwise")
-                    }
-
-                    if let active = engine.loadedBundle,
-                       active.directory.standardizedFileURL.path.hasPrefix(ModelBundleLocator.documentsDirectory.standardizedFileURL.path) {
-                        Button(role: .destructive) {
-                            do {
-                                try ModelBundleLocator.removeImportedBundle(active)
-                                engine.reloadModel()
-                            } catch {
-                                importError = error.localizedDescription
-                            }
-                        } label: {
-                            Label("Delete Active Imported Model", systemImage: "trash")
-                        }
-                    }
-
-                    if let importError {
-                        Text(importError)
-                            .font(.caption)
-                            .foregroundStyle(.red)
                     }
                 }
             }
@@ -195,25 +157,58 @@ struct ModelSetupSheet: View {
             }
             .onAppear {
                 engine.refreshMemory()
+                refresh()
             }
-            .fileImporter(
-                isPresented: $showingFolderPicker,
-                allowedContentTypes: [.folder],
-                allowsMultipleSelection: false
-            ) { result in
-                importError = nil
-                switch result {
-                case .success(let urls):
-                    guard let folder = urls.first else { return }
-                    do {
-                        let installed = try ModelBundleLocator.importBundle(from: folder)
-                        engine.selectBundle(installed)
-                    } catch {
-                        importError = error.localizedDescription
-                    }
-                case .failure(let error):
-                    importError = error.localizedDescription
-                }
+            .onChange(of: store.states) { refresh() }
+            .onChange(of: store.isImporting) { refresh() }
+        }
+    }
+
+    private func refresh() {
+        let catalogue = store.models.compactMap { model -> URL? in
+            if case .installed(let folder) = store.state(of: model) { return folder.standardizedFileURL }
+            return nil
+        }
+        otherBundles = ModelBundleLocator.locateAll().filter { !catalogue.contains($0.directory.standardizedFileURL) }
+    }
+
+    private func remove(_ folder: URL) {
+        onRemove(folder)
+        refresh()
+    }
+
+    private func isInUse(_ model: CatalogModel) -> Bool {
+        guard case .installed(let folder) = store.state(of: model) else { return false }
+        if model.kind == .coordinator { return coordinatorRAM != nil }
+        return engine.loadedBundle?.directory.standardizedFileURL == folder.standardizedFileURL
+    }
+
+    private func measuredRAM(_ model: CatalogModel) -> Double? {
+        if model.kind == .coordinator { return coordinatorRAM }
+        let loaded = engine.memorySnapshot.currentFootprintMB - engine.memorySnapshot.baselineMB
+        return isInUse(model) && loaded > 0 ? loaded : nil
+    }
+
+    private func otherRow(_ bundle: LocatedModelBundle) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(bundle.displayTitle)
+                    .font(.subheadline.weight(.medium))
+                Text("\(bundle.sourceDescription) · \((bundle.manifest.quantization ?? "fp32").uppercased())")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if engine.loadedBundle == bundle {
+                Label("In use", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green)
+            } else {
+                Button("Use") { engine.selectBundle(bundle) }.buttonStyle(.bordered).controlSize(.small)
+            }
+        }
+        .swipeActions {
+            // Bundles built into the app, or loose in Documents, are not ours to delete.
+            if bundle.directory.standardizedFileURL.path.hasPrefix(ModelBundleLocator.documentsDirectory.standardizedFileURL.path + "/") {
+                Button("Remove", role: .destructive) { remove(bundle.directory) }
             }
         }
     }
