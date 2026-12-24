@@ -8,6 +8,8 @@ public struct LatexTokenizer: Sendable {
     public let bosR2LId: Int?
     public let eosId: Int
     public let unkId: Int
+    /// `LatexTokenizerV3.decode` writes `<UNK>` into the text; the older Swift decoders drop it.
+    private let keepsUnknown: Bool
 
     private static let specialTokens: Set<String> = ["<PAD>", "<BOS>", "<BOS_L2R>", "<BOS_R2L>", "<EOS>", "<UNK>"]
 
@@ -18,12 +20,17 @@ public struct LatexTokenizer: Sendable {
         self.bosR2LId = manifest.resolvedBosR2LId
         self.eosId = manifest.eosId
         self.unkId = manifest.unkId
+        self.keepsUnknown = manifest.format == ModelManifestV3.format
     }
 
     public func idsToTokens(_ ids: [Int]) -> [String] {
         var result: [String] = []
         result.reserveCapacity(ids.count)
         for id in ids {
+            if keepsUnknown && id == unkId {
+                result.append(tokens[id])
+                continue
+            }
             let token = (id >= 0 && id < tokens.count) ? tokens[id] : "<UNK>"
             if token == "<EOS>" {
                 break

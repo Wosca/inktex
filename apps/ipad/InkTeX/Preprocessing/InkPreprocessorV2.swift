@@ -209,13 +209,14 @@ public enum InkPreprocessorV2 {
             let strokeIdxNorm = log1p(Double(sIdx)) / 5.0
             let effSpacingDenom = max(effectiveSpacing, 1e-4)
             let orderDenom = Double(max(totalPoints - 1, 1))
+            let progressStep = 1.0 / Double(max(nPts - 1, 1))
 
             var feat = [Float](repeating: 0, count: nPts * pointFeatureDim)
             for i in 0..<nPts {
                 let base = i * pointFeatureDim
                 let x = st.xs[i]
                 let y = st.ys[i]
-                let prog = nPts > 1 ? Double(i) / Double(nPts - 1) : 0.0
+                let prog = i == 0 ? 0.0 : (i == nPts - 1 ? 1.0 : Double(i) * progressStep)
                 let orderNorm = Double(globalPtCursor + i) / orderDenom
 
                 feat[base + 0] = Float(clamp(x, -coordClip, coordClip))
@@ -335,7 +336,7 @@ public enum InkPreprocessorV2 {
                     if y < cMinY { cMinY = y }
                     if y > cMaxY { cMaxY = y }
                     if idx > a {
-                        cArc += hypot(x - st.xs[idx - 1], y - st.ys[idx - 1])
+                        cArc += norm(x - st.xs[idx - 1], y - st.ys[idx - 1])
                     }
                 }
                 let cx = sumX / Double(validLen)
@@ -663,7 +664,7 @@ public enum InkPreprocessorV2 {
         keep.reserveCapacity(n)
         for i in 1..<(n - 1) {
             let last = keep[keep.count - 1]
-            if hypot(xs[i] - xs[last], ys[i] - ys[last]) >= eps {
+            if norm(xs[i] - xs[last], ys[i] - ys[last]) >= eps {
                 keep.append(i)
             }
         }
@@ -681,7 +682,7 @@ public enum InkPreprocessorV2 {
         }
         var cum = [Double](repeating: 0, count: n)
         for i in 1..<n {
-            cum[i] = cum[i - 1] + hypot(stroke.xs[i] - stroke.xs[i - 1], stroke.ys[i] - stroke.ys[i - 1])
+            cum[i] = cum[i - 1] + norm(stroke.xs[i] - stroke.xs[i - 1], stroke.ys[i] - stroke.ys[i - 1])
         }
         let total = cum[n - 1]
         if total <= 1e-9 {
@@ -735,17 +736,12 @@ public enum InkPreprocessorV2 {
                 out[i] = fp[lastIdx]
                 continue
             }
-            while seg < lastIdx - 1 && xp[seg + 1] < t {
+            while seg < lastIdx - 1 && xp[seg + 1] <= t {
                 seg += 1
             }
-            let x0 = xp[seg], x1 = xp[seg + 1]
-            let denom = x1 - x0
-            if denom <= 1e-12 {
-                out[i] = fp[seg]
-            } else {
-                let alpha = (t - x0) / denom
-                out[i] = fp[seg] + alpha * (fp[seg + 1] - fp[seg])
-            }
+            // Same operation order as `np.interp`; here xp[seg] <= t < xp[seg + 1].
+            let slope = (fp[seg + 1] - fp[seg]) / (xp[seg + 1] - xp[seg])
+            out[i] = slope * (t - xp[seg]) + fp[seg]
         }
         return out
     }
@@ -758,6 +754,12 @@ public enum InkPreprocessorV2 {
             return sorted[mid]
         }
         return 0.5 * (sorted[mid - 1] + sorted[mid])
+    }
+
+    /// `np.linalg.norm`, which rounds differently from `hypot`.
+    @inline(__always)
+    private static func norm(_ dx: Double, _ dy: Double) -> Double {
+        (dx * dx + dy * dy).squareRoot()
     }
 
     @inline(__always)

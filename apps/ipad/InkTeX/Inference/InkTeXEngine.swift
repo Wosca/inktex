@@ -63,6 +63,10 @@ public final class InkTeXEngine: ObservableObject {
     private var latestPersonalization: PersonalizationState = .none
     private let workerQueue = DispatchQueue(label: "com.wosca.inktex.inference", qos: .userInitiated)
     private var runtime: LoadedRuntime?
+    /// Set instead of `runtime` while a v3-format model is loaded.
+    private(set) var readerV3: EquationReaderV3?
+    /// Counts load and unload requests, so that an outdated load stops early and is never published.
+    private let loadGeneration = OSAllocatedUnfairLock(initialState: 0)
 
     private final class EncodedMemoryCache {
         let fingerprint: UInt64
@@ -571,6 +575,7 @@ public final class InkTeXEngine: ObservableObject {
     // MARK: - Cache & Model Lifecycle
 
     public func clearCaches() {
+        readerV3?.clearCache()
         let rt = runtime
         workerQueue.async {
             rt?.lastPrefixBodyIds = []
@@ -594,7 +599,16 @@ public final class InkTeXEngine: ObservableObject {
         peakFootprintMB = max(peakFootprintMB, current)
         let headroom = MemoryMonitor.availableHeadroomMB()
         let delta = lastInferenceDeltaMB ?? memorySnapshot.lastInferenceDeltaMB
-        if let rt = runtime {
+        if let facts = readerV3?.facts {
+            memorySnapshot = MemorySnapshot(
+                baselineMB: facts.baselineMB,
+                components: facts.components,
+                currentFootprintMB: current,
+                peakFootprintMB: peakFootprintMB,
+                lastInferenceDeltaMB: delta,
+                availableHeadroomMB: headroom
+            )
+        } else if let rt = runtime {
             memorySnapshot = MemorySnapshot(
                 baselineMB: rt.baselineMB,
                 components: rt.memoryComponents,
@@ -615,20 +629,47 @@ public final class InkTeXEngine: ObservableObject {
         }
     }
 
+    /// Cancels running work and frees the model. Load one again with `selectBundle` or `reloadModel`.
+    func unloadModel() {
+        startNewGeneration()
+        loadedBundle = nil
+        isV2Model = false
+        hasR2LScorer = false
+        hasSharedR2L = false
+        supportsDynamicLoRA = false
+        activeStyleModelSha = nil
+        supportsV2FastDecode = false
+        staticKvLen = nil
+        status = .missingModel
+        refreshMemory()
+    }
+
+    @discardableResult
+    private func startNewGeneration() -> Int {
+        readerV3?.close()
+        readerV3 = nil
+        runtime = nil
+        return loadGeneration.withLock { $0 += 1; return $0 }
+    }
+
     public func reloadModel() {
         status = .loading
+        let generation = startNewGeneration()
+        let isCurrent: @Sendable () -> Bool = { [loadGeneration] in loadGeneration.withLock { $0 == generation } }
         let profile = coreMLProfile
         let preferred = preferredBundleId
         let currentPersonalization = latestPersonalization
-        runtime = nil
+        let workerQueue = workerQueue
         workerQueue.async { [weak self] in
-            guard let self else { return }
+            // The old model was freed before this block started, because all its work ran on this queue.
+            guard let self, isCurrent() else { return }
             let allBundles = ModelBundleLocator.locateAll()
             let chosen = allBundles.first(where: { $0.id == preferred }) ?? allBundles.first
             guard let bundle = chosen else {
                 let current = MemoryMonitor.physicalFootprintMB()
                 let headroom = MemoryMonitor.availableHeadroomMB()
                 Task { @MainActor in
+                    guard isCurrent() else { return }
                     self.availableBundles = allBundles
                     self.runtime = nil
                     self.loadedBundle = nil
@@ -653,6 +694,27 @@ public final class InkTeXEngine: ObservableObject {
                 return
             }
             do {
+                if let v3 = bundle.v3 {
+                    let reader = try EquationReaderV3(bundle: bundle, v3: v3, queue: workerQueue)
+                    guard isCurrent() else { return }
+                    Task { @MainActor in
+                        guard isCurrent() else { return }
+                        self.availableBundles = allBundles
+                        self.readerV3 = reader
+                        self.loadedBundle = bundle
+                        self.preferredBundleId = bundle.id
+                        self.isV2Model = false
+                        self.hasR2LScorer = true
+                        self.hasSharedR2L = true
+                        self.supportsDynamicLoRA = false
+                        self.activeStyleModelSha = nil
+                        self.supportsV2FastDecode = false
+                        self.staticKvLen = nil
+                        self.refreshMemory(lastInferenceDeltaMB: 0)
+                        self.status = .ready
+                    }
+                    return
+                }
                 let loaded = try LoadedRuntime(bundle: bundle, profile: profile)
                 Self.installPersonalization(currentPersonalization, on: loaded)
                 let isV2 = loaded.isV2
@@ -665,6 +727,7 @@ public final class InkTeXEngine: ObservableObject {
                 let afterLoad = MemoryMonitor.physicalFootprintMB()
                 let headroom = MemoryMonitor.availableHeadroomMB()
                 Task { @MainActor in
+                    guard isCurrent() else { return }
                     self.availableBundles = allBundles
                     self.runtime = loaded
                     self.loadedBundle = bundle
@@ -689,6 +752,7 @@ public final class InkTeXEngine: ObservableObject {
                 }
             } catch {
                 Task { @MainActor in
+                    guard isCurrent() else { return }
                     self.availableBundles = allBundles
                     self.runtime = nil
                     self.loadedBundle = bundle
@@ -711,6 +775,15 @@ public final class InkTeXEngine: ObservableObject {
         decodingMode: DecodingMode = .beamR2L,
         maxTokens: Int = 200
     ) async throws -> RecognitionResult {
+        if let readerV3 {
+            // v3 models use the settings they were evaluated with: 256 tokens, beam 5 and their own rescoring weights.
+            isRecognizing = true
+            defer { isRecognizing = false }
+            let before = MemoryMonitor.physicalFootprintMB()
+            let result = try await readerV3.recognize(strokes, modality: modality, mode: decodingMode)
+            refreshMemory(lastInferenceDeltaMB: max(0, MemoryMonitor.physicalFootprintMB() - before))
+            return result
+        }
         guard let runtime else {
             throw NSError(
                 domain: "InkTeX.Engine",

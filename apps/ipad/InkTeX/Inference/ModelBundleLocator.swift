@@ -5,7 +5,10 @@ public struct LocatedModelBundle: Sendable, Identifiable, Equatable {
     public let directory: URL
     public let sourceDescription: String
     public let manifest: ModelManifest
+    /// Set for `inktex-onnx-v3` bundles. `manifest` then holds the same facts for the shared UI.
+    public var v3: BundleV3? = nil
 
+    public var isV3: Bool { v3 != nil }
     public var isV2: Bool { manifest.isV2Architecture }
 
     public var writerStyleURL: URL? {
@@ -150,8 +153,9 @@ public enum ModelBundleLocator {
             }
         }
 
-        // Sort: InkTeX v2 first, then highest stage, highest normalized_exact, highest epoch, static KV, then FP16 preference
+        // Sort: v3 format first with v4-Mini FP16 at the top; then InkTeX v2, then highest stage, highest normalized_exact, highest epoch, static KV, then FP16 preference
         found.sort { a, b in
+            if a.v3 != nil || b.v3 != nil { return rankV3(a) > rankV3(b) }
             let v2A = a.isV2 ? 1 : 0
             let v2B = b.isV2 ? 1 : 0
             if v2A != v2B { return v2A > v2B }
@@ -174,6 +178,13 @@ public enum ModelBundleLocator {
         return found
     }
 
+    private static func rankV3(_ bundle: LocatedModelBundle) -> Int {
+        guard let v3 = bundle.v3 else { return 0 }
+        let model = ["inktex_v3_125m", "inktex_v3_base_170m", "v4_mini"].firstIndex(of: v3.manifest.modelConfig.preset) ?? -1
+        let precision = [ModelPrecision.fp32, .int8, .fp16].firstIndex(of: v3.precision) ?? 0
+        return 10 * (model + 2) + precision
+    }
+
     public static func locate(preferredPath: String? = nil) -> LocatedModelBundle? {
         let all = locateAll()
         if let preferredPath, let match = all.first(where: { $0.id == preferredPath }) {
@@ -190,10 +201,15 @@ public enum ModelBundleLocator {
         }
         let manifestURL = directory.appendingPathComponent("manifest.json")
         guard fm.fileExists(atPath: manifestURL.path),
-              let data = try? Data(contentsOf: manifestURL),
-              let manifest = try? JSONDecoder().decode(ModelManifest.self, from: data) else {
+              let data = try? Data(contentsOf: manifestURL) else {
             return nil
         }
+        if let manifestV3 = try? ModelManifestV3.decode(data) {
+            guard let v3 = BundleV3(directory: directory, manifest: manifestV3) else { return nil }
+            return LocatedModelBundle(
+                directory: directory, sourceDescription: sourceDescription, manifest: v3.legacyManifest, v3: v3)
+        }
+        guard let manifest = try? JSONDecoder().decode(ModelManifest.self, from: data) else { return nil }
         let bundle = LocatedModelBundle(directory: directory, sourceDescription: sourceDescription, manifest: manifest)
         if bundle.isV2 {
             guard let styleURL = bundle.writerStyleURL, fm.fileExists(atPath: styleURL.path) else {
@@ -232,7 +248,7 @@ public enum ModelBundleLocator {
                 code: 1,
                 userInfo: [
                     NSLocalizedDescriptionKey:
-                        "Selected folder is missing manifest.json or required v1/v2 ONNX files."
+                        "Selected folder is missing manifest.json or required ONNX files."
                 ]
             )
         }
@@ -247,7 +263,9 @@ public enum ModelBundleLocator {
         try fm.createDirectory(at: dest, withIntermediateDirectories: true)
 
         var filesToCopy: [URL] = [validated.directory.appendingPathComponent("manifest.json")]
-        if validated.isV2 {
+        if let v3 = validated.v3 {
+            filesToCopy.append(contentsOf: v3.installedFiles)
+        } else if validated.isV2 {
             if let ws = validated.writerStyleURL { filesToCopy.append(ws) }
             filesToCopy.append(contentsOf: [
                 validated.strokeEncoderURL,
@@ -260,7 +278,7 @@ public enum ModelBundleLocator {
                 filesToCopy.append(validated.directory.appendingPathComponent(filename))
             }
         }
-        if let r2l = validated.r2lScorerURL {
+        if !validated.isV3, let r2l = validated.r2lScorerURL {
             filesToCopy.append(r2l)
         }
 
