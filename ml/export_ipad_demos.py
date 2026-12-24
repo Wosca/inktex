@@ -1,10 +1,14 @@
-"""Showcase demos for the iPad app: five recorded inputs the app can play back, stroke by stroke.
+"""Showcase demos for the iPad app: eight recorded inputs the app can play back, stroke by stroke.
 
+Mistakes    three pages with wrong algebra steps and wrongly labelled graphs, for the app's checker. The equations are written by InkForge v3 (our own
+            model, trained on MathWriting; CC BY-NC-SA 4.0), one writer style per page. The strokes were picked by hand from many samples and are kept in
+            `ipad_demo_ink.json`, so no GPU is needed here. The graphs are drawn by the code below.
 Equations   human ink from the locked validation split of MathWriting (CC BY-NC-SA 4.0), with its recorded pen timing.
 Diagrams    boxes, arrows and words from the validation split of Google's DiDi (CC BY 4.0), rearranged into a new flowchart. The stored
             DiDi arrays have no timing, so a natural pen speed is made up for them.
 
-Nothing else may be used here: this repository is public. `expected` is always the validation label, never a model output.
+Nothing else may be used here: this repository is public. `expected` is always the validation label, or the LaTeX InkForge was asked to write (with its
+mistakes), never a model output.
 Every demo is chosen by hand because it looks good AND both models read it correctly, so the set says nothing about accuracy.
 
     python export_ipad_demos.py --verify --preview E:/math-recogniser-training/inktex_v4/phase6_coordinator/onnx_v2_demo_previews
@@ -29,6 +33,7 @@ from v4.coordinator.ink_bank import typical_side  # noqa: E402
 
 ROOT = Path(r"E:\math-recogniser-training")
 PHASE6 = ROOT / "inktex_v4/phase6_coordinator"
+INK = ML_ROOT / "ipad_demo_ink.json"
 OUT = ML_ROOT.parent / "apps/ipad/InkTeX/Resources/Demos"
 FORMAT = "inktex-demo-v1"
 GAP_MS = (60.0, 400.0)  # pen-up gaps inside one equation: long thinking pauses are cut
@@ -36,10 +41,27 @@ MOVE_MS = 450.0  # from one equation or box to the next
 MAX_MS = {"equation": 11_000.0, "page": 29_000.0}  # longer demos are played faster as a whole
 MW = "Equation ink: MathWriting dataset (Google), validation split, CC BY-NC-SA 4.0. Rescaled and retimed."
 DIDI = "Boxes, arrows and words: DiDi dataset (Google), validation split, CC BY 4.0. Rescaled, rearranged, timing added."
+INKFORGE = "Equation ink: written by InkForge v3, a model trained on the MathWriting dataset (Google), CC BY-NC-SA 4.0."
+GRAPHS = "Graphs: drawn by code."
 
-# One item: id in the source, plus either `at` (left edge, vertical centre) and `unit` (typical stroke size in points), or `box` (centre x, centre y,
-# width, height; outlines are stretched to it, everything else keeps its proportions), or `ends` (tail and tip of an arrow).
+# Height above the origin, in points, as a function of the distance to the right of it.
+CURVES = {"parabola": lambda x: x**2 / 62, "falling-line": lambda x: 72 - 0.95 * x, "sine": lambda x: 78 * np.sin(2 * np.pi * x / 160)}
+
+# One item: id in the source (for `ink` the LaTeX itself, for `graph` the curve), plus either `at` (left edge, vertical centre) and `unit` (typical stroke size in points), or `box` (centre x, centre y,
+# width, height; outlines are stretched to it, everything else keeps its proportions), or `ends` (tail and tip of an arrow). A graph has its `origin`, the
+# reach of both axes and of the curve (`x`, `y`, `span`, in points from the origin, y up) and a `seed` for the unsteady hand. The three graphs are staggered
+# because the page coordinator merges two plots that stand side by side, labels included.
 DEMOS = [
+    {"id": "algebra-mistakes", "title": "Spot the mistake", "subtitle": "Solving an equation, with one slip", "mode": "page", "size": (820, 1060),
+     "items": [{"ink": "2(x+3)=14", "at": (110, 130), "unit": 46}, {"ink": "2x+3=14", "at": (114, 262), "unit": 46}, {"ink": "2x=11", "at": (108, 392), "unit": 46},
+               {"ink": r"x=\frac{11}{2}", "at": (112, 535), "unit": 46}, {"ink": "x^{2}=9", "at": (110, 790), "unit": 46}, {"ink": "x=3", "at": (116, 920), "unit": 46}]},
+    {"id": "calculus-mistakes", "title": "Check my working", "subtitle": "Expanding, simplifying and differentiating", "mode": "page", "size": (860, 1000),
+     "items": [{"ink": "(x+2)^{2}=x^{2}+4", "at": (110, 150), "unit": 46}, {"ink": r"\frac{x^{2}-9}{x-3}=x+3", "at": (112, 350), "unit": 46},
+               {"ink": "f(x)=x^{3}-4x", "at": (108, 620), "unit": 46}, {"ink": r"f^{\prime}(x)=3x^{2}-4x", "at": (114, 785), "unit": 46}]},
+    {"id": "graph-labels", "title": "Label the graphs", "subtitle": "Which label is wrong?", "mode": "page", "size": (1000, 1100),
+     "items": [{"graph": "parabola", "origin": (210, 320), "x": (-140, 150), "y": (-55, 225), "span": (-108, 112), "seed": 1}, {"ink": "y=x^{2}", "at": (345, 165), "unit": 28},
+               {"graph": "falling-line", "origin": (655, 560), "x": (-130, 160), "y": (-90, 200), "span": (-95, 140), "seed": 2}, {"ink": "y=2x+1", "at": (715, 395), "unit": 28},
+               {"graph": "sine", "origin": (190, 910), "x": (-45, 310), "y": (-130, 150), "span": (0, 275), "seed": 3}, {"ink": r"y=\cos x", "at": (520, 815), "unit": 28}]},
     {"id": "nested-fractions", "title": "Nested fractions", "subtitle": "Fractions inside fractions, simplified", "mode": "equation", "size": (900, 420),
      "items": [{"mw": "5ab163930ace66a7", "box": (450, 210, 780, 310)}]},
     {"id": "fourier-integral", "title": "Integral with limits", "subtitle": "Orthogonality of complex exponentials", "mode": "equation", "size": (900, 340),
@@ -90,6 +112,17 @@ def load_mathwriting(shards: Path, ids: set[str]) -> dict[str, dict]:
     return out
 
 
+def load_ink(path: Path) -> dict[str, dict[str, dict]]:
+    """demo -> LaTeX -> strokes and per-stroke times (ms) of the chosen InkForge samples."""
+    pages = json.loads(path.read_text(encoding="utf-8"))["pages"]
+    out: dict[str, dict[str, dict]] = {}
+    for demo, page in pages.items():
+        for latex, strokes in page["equations"].items():
+            ink = [np.asarray(s, dtype=np.float64) for s in strokes]
+            out.setdefault(demo, {})[latex] = {"latex": latex, "strokes": [s[:, :2] for s in ink], "times": [s[:, 2] for s in ink]}
+    return out
+
+
 def load_didi(path: Path, wanted: set[tuple[str, int]]) -> dict[tuple[str, int], dict]:
     """(drawing, element) -> strokes and class of one hand-drawn box, arrow or word."""
     if path.stem != "didi_val":
@@ -137,6 +170,42 @@ def place(strokes: list[np.ndarray], item: dict, stretch: bool) -> list[np.ndarr
     return [(s - (lo + hi) / 2) * (k if stretch else k.min()) + [x, y] for s in strokes]
 
 
+# --------------------------------------------------------------------------- Graphs drawn by code
+
+
+def by_hand(path: np.ndarray, rng: np.random.Generator, wobble: float) -> np.ndarray:
+    """A smooth path as one pen stroke: points about 4 pt apart that wander slowly, at most about `wobble` pt off the path."""
+    ds = np.r_[0.0, np.cumsum(np.hypot(*np.diff(path, axis=0).T))]
+    s = np.linspace(0, ds[-1], max(int(ds[-1] / 4), 6))
+    wave = np.array([260.0, 140.0, 75.0, 38.0])  # pt; the short ones are the small tremor of a real hand
+    drift = sum(a * np.sin(2 * np.pi * s[:, None] / w + rng.uniform(0, 2 * np.pi, 2)) for w, a in zip(wave * rng.uniform(0.85, 1.15, 4), wobble * np.array([0.5, 0.3, 0.13, 0.07])))
+    return np.stack([np.interp(s, ds, path[:, i]) for i in (0, 1)], axis=1) + drift
+
+
+def draw_graph(item: dict) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """x axis, its arrowhead, y axis, its arrowhead, curve: five strokes and their made-up times."""
+    rng, at = np.random.default_rng(item["seed"]), np.asarray(item["origin"], dtype=float)
+    (left, right), (down, up), (a, b) = item["x"], item["y"], item["span"]
+    tilt = rng.uniform(-0.012, 0.012, 2)  # neither axis is quite level or upright
+
+    def axis(p: tuple[float, float], q: tuple[float, float]) -> list[np.ndarray]:
+        shaft = by_hand(np.linspace(p, q, 50), rng, 1.6)
+        tip, along = shaft[-1], (shaft[-1] - shaft[-8]) / np.hypot(*(shaft[-1] - shaft[-8]))
+        side, size = np.array([-along[1], along[0]]), rng.uniform(11, 14, 2)
+        barbs = [tip - along * k + side * k * d for k, d in zip(size, rng.uniform(0.55, 0.8, 2) * [1, -1])]
+        point = tip + along * rng.uniform(0.5, 2.5) + side * rng.uniform(-1, 1)
+        return [shaft, by_hand(np.concatenate([np.linspace(barbs[0], point, 8), np.linspace(point, barbs[1], 8)[1:]]), rng, 0.5)]
+
+    x = np.linspace(a, b, 200)
+    curve = np.stack([x, -CURVES[item["graph"]](x)], axis=1)
+    strokes = [*axis((left, -left * tilt[0]), (right, -right * tilt[0])), *axis((down * tilt[1], -down), (up * tilt[1], -up)), by_hand(curve, rng, 2.2)]
+    times, t = [], 0.0
+    for s, speed in zip(strokes, (0.55, 0.25, 0.55, 0.25, 0.4)):
+        times.append(t + pen_times(s, speed))
+        t = times[-1][-1] + 260.0
+    return [s + at for s in strokes], times
+
+
 # --------------------------------------------------------------------------- Timing
 
 
@@ -179,14 +248,16 @@ def one_clock(items: list[dict], limit: float) -> list[np.ndarray]:
 # --------------------------------------------------------------------------- Demos
 
 
-def build(demo: dict, mw: dict, didi: dict) -> tuple[dict, list[dict]]:
+def build(demo: dict, mw: dict, didi: dict, ink: dict) -> tuple[dict, list[dict]]:
     """The JSON document, and what each item is (class name, stroke range, label)."""
     from v4.coordinator.schema import CLASS_ID, CLASSES
 
     items, truth, n = [], [], 0
     for item in demo["items"]:
-        if "mw" in item:
-            src = mw[item["mw"]]
+        if "graph" in item:
+            (st, times), cls, latex = draw_graph(item), "graph", None
+        elif "mw" in item or "ink" in item:
+            src = mw[item["mw"]] if "mw" in item else ink[demo["id"]][item["ink"]]
             st, times, cls, latex = place(src["strokes"], item, False), src["times"], "math", src["latex"]
         else:
             src = didi[item["didi"], item["group"]]
@@ -199,21 +270,29 @@ def build(demo: dict, mw: dict, didi: dict) -> tuple[dict, list[dict]]:
         items.append({"strokes": st, "times": times})
         truth.append({"cls": cls, "latex": latex, "strokes": range(n, n + len(st))})
         n += len(st)
-    ink = one_clock(items, MAX_MS[demo["mode"]])
-    (w, h), used = demo["size"], {k for item in demo["items"] for k in ("mw", "didi") if k in item}
+    timed = one_clock(items, MAX_MS[demo["mode"]])
+    (w, h), used = demo["size"], {k for item in demo["items"] for k in ("mw", "didi", "ink", "graph") if k in item}
     doc = {"format": FORMAT, "id": demo["id"], "title": demo["title"], "subtitle": demo["subtitle"], "mode": demo["mode"], "width": w, "height": h,
-           "attribution": " ".join(t for k, t in (("mw", MW), ("didi", DIDI)) if k in used), "expected": [t["latex"] for t in truth if t["latex"]],
-           "strokes": [[[round(float(x), 1), round(float(y), 1), int(t)] for x, y, t in s] for s in ink]}
+           "attribution": " ".join(t for k, t in (("mw", MW), ("didi", DIDI), ("ink", INKFORGE), ("graph", GRAPHS)) if k in used), "expected": [t["latex"] for t in truth if t["latex"]],
+           "strokes": [[[round(float(x), 1), round(float(y), 1), int(t)] for x, y, t in s] for s in timed]}
     return doc, truth
 
 
 def attribution_text(demos: list[dict]) -> str:
     rows = [(d["id"], item["mw"]) for d in demos for item in d["items"] if "mw" in item]
+    written = [(d["id"], item["ink"]) for d in demos for item in d["items"] if "ink" in item]
     parts = [(d["id"], item["didi"].removeprefix("didi-"), item["group"]) for d in demos for item in d["items"] if "didi" in item]
     return "\n".join([
         "# Demo ink: sources and licences", "",
-        "The `.json` files in this folder contain real handwriting from two public datasets. They are not covered by this repository's MIT License.",
+        "The `.json` files in this folder contain real handwriting from two public datasets, handwriting written by a model, and graphs drawn by code. "
+        "They are not covered by this repository's MIT License.",
         "The demos were picked by hand among samples the app reads correctly, so they do not measure its accuracy.", "",
+        "## Pages with mistakes: InkForge", "",
+        "- Source: written by InkForge v3, this project's handwriting model, trained on MathWriting (Google). One writer style per page; no real person's page.",
+        "- Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share alike)",
+        "- The mistakes in the working and in the graph labels are there on purpose, for the app's checker to find.",
+        "- Graphs (axes and curves): drawn by code in `ml/export_ipad_demos.py`", "",
+        "| Demo | Equation |", "|---|---|", *(f"| `{a}` | `{b}` |" for a, b in written), "",
         "## Equations: MathWriting", "",
         "- Source: MathWriting, a dataset for handwritten mathematical expression recognition (Philippe Gervais, Asya Fadeeva, Andrii Maksai; Google Research), "
         "https://arxiv.org/abs/2404.10690, validation split",
@@ -228,7 +307,7 @@ def attribution_text(demos: list[dict]) -> str:
         "- Changes: single elements taken from several drawings and arranged into a new flowchart; boxes stretched; arrows scaled and turned; "
         "resampled to 64 points per stroke; pen timing added", "",
         "| Demo | DiDi drawing | Element |", "|---|---|---|", *(f"| `{a}` | `{b}` | {c} |" for a, b, c in parts), "",
-        "Because they contain MathWriting ink, all five demos as a whole, including the flowchart, may only be shared under CC BY-NC-SA 4.0.", ""])
+        "Because they contain MathWriting or InkForge ink, all demos as a whole, including the flowchart, may only be shared under CC BY-NC-SA 4.0.", ""])
 
 
 # --------------------------------------------------------------------------- Checks
@@ -283,6 +362,8 @@ class Checker:
             wrong.append("`segment` and `predict` disagree")
         same = {}
         for i, t in enumerate(truth):
+            if t["cls"] == "graph":  # the model never saw plots, so any grouping of them will do, as long as the equations stay whole
+                continue
             at = np.asarray(t["strokes"])
             if np.array_equal(np.flatnonzero(g == g[at[0]]), at):
                 same[int(g[at[0]])] = i
@@ -290,10 +371,13 @@ class Checker:
                 wrong.append(f"item {i} ({t['cls']}): group is strokes {np.flatnonzero(np.isin(g, g[at])).tolist()}, not {at.tolist()}")
             if self.KIND[CLASSES[cls[at[0]]]] != self.KIND[t["cls"]]:
                 wrong.append(f"item {i}: {t['cls']} seen as {CLASSES[cls[at[0]]]}")
+        print(f"  {demo}: {len(truth)} true groups, {len(np.unique(g))} found")
+        if demo not in RELATIONS:
+            return wrong
         got = {(NAMES[r], same.get(a, "?"), same.get(b, "?")) for a, b, r in out["relate"](out["group"])}
         want = {(name, *p) for name, pairs in RELATIONS[demo].items() for p in pairs}
         wrong += [f"relation missed: {r}" for r in sorted(want - got, key=str)] + [f"relation not expected: {r}" for r in sorted(got - want, key=str)]
-        print(f"  {demo}: {len(truth)} true groups, {len(np.unique(g))} found, {len(want & got)}/{len(want)} relations, {len(got - want)} extra")
+        print(f"  {demo}: {len(want & got)}/{len(want)} relations, {len(got - want)} extra")
         return wrong
 
 
@@ -324,7 +408,8 @@ def main() -> None:
     items = [i for d in DEMOS for i in d["items"]]
     mw = load_mathwriting(args.shards, {i["mw"] for i in items if "mw" in i})
     didi = load_didi(args.didi, {(i["didi"], i["group"]) for i in items if "didi" in i})
-    built = [build(d, mw, didi) for d in DEMOS]
+    ink = load_ink(INK)
+    built = [build(d, mw, didi, ink) for d in DEMOS]
     if args.preview:
         args.preview.mkdir(parents=True, exist_ok=True)
         for doc, _ in built:

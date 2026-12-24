@@ -27,7 +27,8 @@ def doc(request) -> dict:
 
 
 def test_index_lists_every_demo_once_and_the_folder_is_small():
-    assert NAMES == [f"{d['id']}.json" for d in ex.DEMOS] and len(set(NAMES)) == 5
+    assert NAMES == [f"{d['id']}.json" for d in ex.DEMOS] and len(set(NAMES)) == 8
+    assert NAMES[:3] == ["algebra-mistakes.json", "calculus-mistakes.json", "graph-labels.json"]
     assert {p.name for p in ex.OUT.iterdir()} == {*NAMES, "index.json", "ATTRIBUTION.md"}
     assert sum(p.stat().st_size for p in ex.OUT.iterdir()) < 1_000_000
 
@@ -36,7 +37,7 @@ def test_schema(doc):
     demo = next(d for d in ex.DEMOS if d["id"] == doc["id"])
     assert set(doc) == KEYS and doc["format"] == "inktex-demo-v1" and doc["mode"] == demo["mode"]
     assert all(isinstance(doc[k], str) and doc[k] for k in ("title", "subtitle", "attribution"))
-    assert len(doc["expected"]) == sum("mw" in i for i in demo["items"]) and all(isinstance(t, str) and t for t in doc["expected"])
+    assert len(doc["expected"]) == sum("mw" in i or "ink" in i for i in demo["items"]) and all(isinstance(t, str) and t for t in doc["expected"])
     assert (len(doc["expected"]) == 1) == (doc["mode"] == "equation")
     assert doc["strokes"] and all(s and all(len(p) == 3 for p in s) for s in doc["strokes"])
 
@@ -58,12 +59,46 @@ def test_times_start_at_zero_and_always_increase(doc):
 
 def test_only_licensed_sources(doc):
     demo, note = next(d for d in ex.DEMOS if d["id"] == doc["id"]), (ex.OUT / "ATTRIBUTION.md").read_text(encoding="utf-8")
-    assert all(("mw" in i) != ("didi" in i) for i in demo["items"])
-    assert ("CC BY-NC-SA 4.0" in doc["attribution"]) == any("mw" in i for i in demo["items"])
+    assert all(sum(k in i for k in ("mw", "didi", "ink", "graph")) == 1 for i in demo["items"])
+    assert ("CC BY-NC-SA 4.0" in doc["attribution"]) == any("mw" in i or "ink" in i for i in demo["items"])
+    assert ("InkForge v3" in doc["attribution"]) == any("ink" in i for i in demo["items"])
+    assert ("drawn by code" in doc["attribution"]) == any("graph" in i for i in demo["items"])
     assert ("CC BY 4.0" in doc["attribution"]) == any("didi" in i for i in demo["items"])
     assert not re.search(r"iamondo|quickdraw|uji|ink_bank|\btest\b", doc["attribution"] + note, re.I)
     for i in demo["items"]:
-        assert f"`{i['mw'] if 'mw' in i else i['didi'].removeprefix('didi-')}`" in note
+        assert "graph" in i or f"`{i.get('mw') or i.get('ink') or i['didi'].removeprefix('didi-')}`" in note
+
+
+def test_pages_with_mistakes_are_rebuilt_exactly_from_the_stored_ink():
+    ink = ex.load_ink(ex.INK)
+    pages = [d for d in ex.DEMOS if any("ink" in i for i in d["items"])]
+    assert ink.keys() == {d["id"] for d in pages}
+    for d in pages:
+        shipped = json.loads((ex.OUT / f"{d['id']}.json").read_text(encoding="utf-8"))
+        assert ex.build(d, {}, {}, ink)[0] == shipped
+        assert shipped["expected"] == [i["ink"] for i in d["items"] if "ink" in i] and set(shipped["expected"]) == ink[d["id"]].keys()
+
+
+def test_mistakes_are_kept_as_written():
+    want = {"algebra-mistakes": ["2(x+3)=14", "2x+3=14", "2x=11", r"x=\frac{11}{2}", "x^{2}=9", "x=3"],
+            "calculus-mistakes": ["(x+2)^{2}=x^{2}+4", r"\frac{x^{2}-9}{x-3}=x+3", "f(x)=x^{3}-4x", r"f^{\prime}(x)=3x^{2}-4x"],
+            "graph-labels": ["y=x^{2}", "y=2x+1", r"y=\cos x"]}
+    assert {k: json.loads((ex.OUT / f"{k}.json").read_text(encoding="utf-8"))["expected"] for k in want} == want
+
+
+def test_graphs_have_the_shapes_their_labels_are_judged_by():
+    """Axes cross at the origin; the parabola opens upwards through it, the line falls from a positive intercept, the sine starts at it and rises."""
+    for item in (i for i in ex.DEMOS[2]["items"] if "graph" in i):
+        x_axis, _, y_axis, _, curve = [s - item["origin"] for s in ex.draw_graph(item)[0]]
+        assert np.abs(x_axis[:, 1]).max() < 8 and np.abs(y_axis[:, 0]).max() < 8
+        x, up = curve[:, 0], -curve[:, 1]
+        at_zero = up[np.abs(x).argmin()]
+        if item["graph"] == "parabola":
+            assert abs(at_zero) < 8 and up[0] > 100 and up[-1] > 100
+        elif item["graph"] == "falling-line":
+            assert at_zero > 40 and np.polyfit(x, up, 1)[0] < -0.5
+        else:
+            assert np.hypot(*curve[0]) < 8 and up[np.abs(x - 40).argmin()] > 60 and up[np.abs(x - 120).argmin()] < -60
 
 
 def test_attribution_file_is_current():

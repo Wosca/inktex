@@ -11,7 +11,7 @@ struct ShowcaseSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text("Real handwriting, written onto the canvas at its recorded speed and read by the model as if you wrote it.")
+                    Text("Handwriting, written onto the canvas stroke by stroke and read by the model as if you wrote it.")
                         .foregroundStyle(.secondary)
                     if let error { Text(error).foregroundStyle(.red) }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 16, alignment: .top)], spacing: 16) {
@@ -26,7 +26,7 @@ struct ShowcaseSheet: View {
                         }
                     }
                     Text(
-                        "Licences: MathWriting ink is under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), DiDi ink under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples were picked among samples the app reads correctly, so they do not measure its accuracy."
+                        "Licences: MathWriting ink and InkForge ink are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), DiDi ink under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples were picked among samples the app reads correctly, so they do not measure its accuracy."
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)

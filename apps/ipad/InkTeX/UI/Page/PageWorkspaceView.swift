@@ -15,6 +15,7 @@ struct PageWorkspaceView: View {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("inktex.page.showsOutlines") private var showsOutlines = true
     @AppStorage("inktex.page.showsReadings") private var showsReadings = true
+    @AppStorage("inktex.page.showsMistakes") private var showsMistakes = true
     @State private var visibleSize = CGSize.zero
     /// Below 1 if the ink does not fit into the window, for example after a rotation.
     @State private var scale: CGFloat = 1
@@ -49,6 +50,7 @@ struct PageWorkspaceView: View {
             fitInk()
         }
         .onChange(of: session.content) { placeChips() }
+        .sensoryFeedback(trigger: review.mistakes) { old, new in new > old ? .warning : nil }
         .onChange(of: visibleSize) {
             fitInk(again: true)
             placeChips()
@@ -112,7 +114,8 @@ struct PageWorkspaceView: View {
     private var layers: some View {
         ZStack {
             PageBackground()
-            if showsOutlines { PageOverlay(content: session.content).equatable() }
+            PageOverlay(content: session.content, review: review, showsOutlines: showsOutlines).equatable()
+            ForEach(review.ghosts) { GhostCurve(ghost: $0) }
             PencilCanvasView(
                 controller: canvas, pencilOnly: pencilOnly, isDark: colorScheme == .dark,
                 onDrawingChanged: session.strokesChanged)
@@ -130,17 +133,20 @@ struct PageWorkspaceView: View {
     private var emptyHint: some View {
         VStack(spacing: 8) {
             Image(systemName: "doc.text.image").font(.system(size: 38)).foregroundStyle(.tertiary)
-            Text("Write a page of notes").font(.headline).foregroundStyle(.secondary)
-            Text("Equations, boxes and arrows are found as you write").font(.caption).foregroundStyle(.tertiary)
+            Text("Write some working or sketch a graph").font(.headline).foregroundStyle(.secondary)
+            Text("Each step and each graph label is checked when you pause").font(.caption).foregroundStyle(.tertiary)
         }
         .allowsHitTesting(false)
     }
 
+    private var review: PageReview { showsMistakes ? session.review : PageReview() }
+
     private var chips: [EquationChip] {
+        let marks = review.marks
         let isReading = session.isWorking && session.hasRecognizer
         var seen = Set<UInt64>()
         return session.content.equations.filter { seen.insert($0.id).inserted }
-            .compactMap { EquationChip($0, isReading: isReading) }
+            .compactMap { EquationChip($0, isReading: isReading, mark: marks[$0.id]) }
     }
 
     /// VoiceOver cannot look into the web view, so each chip gets an invisible stand-in.
@@ -191,6 +197,8 @@ struct PageWorkspaceView: View {
         HStack(spacing: isCompact ? 4 : 10) {
             Toggle("Outlines", systemImage: "square.dashed", isOn: $showsOutlines)
             Toggle("Readings", systemImage: "function", isOn: $showsReadings)
+            Toggle("Check my work", systemImage: "checkmark.seal", isOn: $showsMistakes)
+            verdict(isCompact: isCompact)
             if showsOutlines, let legendNames { legend(showsNames: legendNames) }
             Spacer(minLength: 0)
             if session.isWorking { ProgressView().controlSize(.small) }
@@ -201,6 +209,23 @@ struct PageWorkspaceView: View {
             exportMenu(isCompact: isCompact)
         }
         .controlSize(isCompact ? .small : .regular)
+    }
+
+    /// The result for the whole page.
+    @ViewBuilder private func verdict(isCompact: Bool) -> some View {
+        let review = review
+        if !review.marks.isEmpty {
+            let count = review.mistakes
+            let (title, icon, color): (String, String, Color) = count > 0
+                ? ("\(count) mistake\(count == 1 ? "" : "s")", "xmark.circle.fill", .red)
+                : review.warnings > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange) : ("All correct", "checkmark.circle.fill", .green)
+            Group {
+                if isCompact { Label(title, systemImage: icon).labelStyle(.iconOnly) } else { Label(title, systemImage: icon).labelStyle(.titleAndIcon) }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(color)
+            .fixedSize()
+        }
     }
 
     private func legend(showsNames: Bool) -> some View {

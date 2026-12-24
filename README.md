@@ -169,7 +169,9 @@ inktex/
    | v4 Base FP16 | 401 MB | The full-size model: slower, more memory |
    | Page Coordinator v2 FP16 | 59 MB | Needed for Full Page mode |
 
-**Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays five recorded examples.
+**Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays eight examples.
+
+**Check my work** (Full page) looks for mistakes on the iPad itself, without a language model or a network connection. It compares each line of working with the one above, using exact polynomials and many test values, and shows what a wrong step should have been, which solutions got lost, and whether derivatives and integrals are right. For a sketched graph it finds the axes and the curve, compares the shape with the equation beside it, and draws the labelled function as a dashed line. It says nothing about steps it cannot decide, so no mark does not mean correct.
 
 To export the page coordinator yourself:
 
@@ -342,7 +344,7 @@ Release assets: [`v0.4.0-inkforge`](https://github.com/Wosca/inktex/releases/tag
 
 **Source code:** everything in this repository is under the [MIT License](LICENSE).
 
-**iPad demo and test ink is the exception:** the handwriting in [`apps/ipad/InkTeX/Resources/Demos`](apps/ipad/InkTeX/Resources/Demos/ATTRIBUTION.md) and [`apps/ipad/InkTeXTests/Fixtures`](apps/ipad/InkTeXTests/Fixtures/ATTRIBUTION.md) comes from [MathWriting](https://arxiv.org/abs/2404.10690) (CC BY-NC-SA 4.0) and [DiDi](https://arxiv.org/abs/2002.09303) (CC BY 4.0). It is not covered by the MIT License, and may only be used non-commercially and shared alike.
+**iPad demo and test ink is the exception:** the handwriting in [`apps/ipad/InkTeX/Resources/Demos`](apps/ipad/InkTeX/Resources/Demos/ATTRIBUTION.md) and [`apps/ipad/InkTeXTests/Fixtures`](apps/ipad/InkTeXTests/Fixtures/ATTRIBUTION.md) comes from [MathWriting](https://arxiv.org/abs/2404.10690) (CC BY-NC-SA 4.0), [DiDi](https://arxiv.org/abs/2002.09303) (CC BY 4.0) and our own InkForge v3 (CC BY-NC-SA 4.0). It is not covered by the MIT License, and may only be used non-commercially and shared alike.
 
 **InkTeX v3, v4 and v4-Mini model weights: non-commercial only**, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This also covers exported copies such as ONNX bundles. The MIT License does not apply to them, because of what they are built from:
 

@@ -1,4 +1,7 @@
 [
+  "algebra-mistakes.json",
+  "calculus-mistakes.json",
+  "graph-labels.json",
   "nested-fractions.json",
   "fourier-integral.json",
   "matrix.json",

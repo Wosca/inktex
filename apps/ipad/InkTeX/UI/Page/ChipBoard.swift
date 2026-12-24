@@ -9,9 +9,17 @@ struct EquationChip: Equatable, Identifiable {
     let id: UInt64
     let latex: String
     let state: State
+    /// What the checker found.
+    let mark: CheckMark?
 
     /// What VoiceOver says.
     var spoken: String {
+        guard let mark else { return reading }
+        let verdict = mark.level == .correct ? "Correct" : mark.level == .wrong ? "Mistake" : "Incomplete"
+        return [reading, verdict, mark.hint?.replacingOccurrences(of: "$", with: "")].compactMap { $0 }.joined(separator: ". ")
+    }
+
+    private var reading: String {
         switch state {
         case .reading: return "Reading"
         case .failed: return "Could not read this"
@@ -20,9 +28,10 @@ struct EquationChip: Equatable, Identifiable {
     }
 
     /// `nil` while there is nothing to show.
-    init?(_ object: PageObject, isReading: Bool) {
+    init?(_ object: PageObject, isReading: Bool, mark: CheckMark? = nil) {
         guard object.kind == .equation else { return nil }
         id = object.id
+        self.mark = mark
         if let edit = object.edit {
             (latex, state) = (edit, .edited)
         } else if let reading = object.reading {
@@ -98,7 +107,10 @@ struct ChipBoard: UIViewRepresentable {
 
         private func render(in webView: WKWebView) {
             let sent = chips
-            let list = sent.map { ["id": String($0.id), "latex": $0.latex, "state": $0.state.rawValue] }
+            let list = sent.map {
+                ["id": String($0.id), "latex": $0.latex, "state": $0.state.rawValue, "mark": $0.mark?.level.rawValue ?? "",
+                 "hint": $0.mark?.hint ?? ""]
+            }
             Task { [weak self, isDark] in
                 let result = try? await webView.callAsyncJavaScript(
                     "return await render(chips, dark)", arguments: ["chips": list, "dark": isDark], contentWorld: .page)
@@ -135,12 +147,28 @@ struct ChipBoard: UIViewRepresentable {
           .chip.reading { border-style: dashed; }
           .chip.greedy { border-style: dashed; }
           .chip.edited { border-color: rgba(120, 80, 200, .7); }
+          .chip.correct { border: 1.5px solid rgba(30, 150, 70, .7); }
+          .chip.wrong { border: 2px solid rgba(215, 40, 40, .85); background: rgba(255, 246, 245, .97); }
+          .chip.incomplete { border: 2px solid rgba(225, 130, 0, .85); background: rgba(255, 250, 240, .97); }
+          .chip.correct::before, .chip.wrong::before, .chip.incomplete::before { font-weight: 700; margin-right: 7px; }
+          .chip.correct::before { content: '✓'; color: #1e9646; }
+          .chip.wrong::before { content: '✗'; color: #d72828; }
+          .chip.incomplete::before { content: '!'; color: #d97a00; }
+          .hint { display: none; white-space: normal; width: max-content; max-width: 300px; margin-top: 5px; font-size: 14px; line-height: 1.45; }
+          .hint .katex { font-size: 1em; }
+          .wrong .hint, .incomplete .hint { display: block; }
           .dark .chip {
             background: rgba(28, 32, 42, .96); color: #f3f4f6; border-color: rgba(120, 180, 255, .45); box-shadow: none;
           }
           .dark .chip.reading, .dark .chip.failed { color: #a1a7b3; }
           .dark .chip .katex-error { color: #ff8a80 !important; }  /* KaTeX sets its own red inline. */
           .dark .chip.edited { border-color: rgba(190, 160, 255, .8); }
+          .dark .chip.correct { border-color: rgba(80, 200, 120, .8); }
+          .dark .chip.wrong { border-color: rgba(255, 105, 97, .9); background: rgba(52, 28, 30, .97); }
+          .dark .chip.incomplete { border-color: rgba(255, 175, 64, .9); background: rgba(50, 40, 24, .97); }
+          .dark .chip.correct::before { color: #5fd38a; }
+          .dark .chip.wrong::before { color: #ff7a72; }
+          .dark .chip.incomplete::before { color: #ffb347; }
         </style>
         <script src="katex.min.js"></script>
         </head>
@@ -148,6 +176,15 @@ struct ChipBoard: UIViewRepresentable {
         <script>
           const nodes = new Map();
           let lastPositions = {};
+          // A sentence with maths between dollar signs.
+          function writeHint(node, hint) {
+            node.replaceChildren(...hint.split('$').map((part, i) => {
+              const span = document.createElement('span');
+              if (i % 2) katex.render(part, span, { throwOnError: false, strict: false });
+              else span.textContent = part;
+              return span;
+            }));
+          }
           async function render(chips, dark) {
             document.body.className = dark ? 'dark' : '';
             const wanted = new Set(chips.map(chip => chip.id));
@@ -157,11 +194,12 @@ struct ChipBoard: UIViewRepresentable {
               if (!node) {
                 node = document.createElement('div');
                 node.appendChild(document.createElement('span'));
+                node.appendChild(document.createElement('div')).className = 'hint';
                 document.body.appendChild(node);
                 nodes.set(chip.id, node);
               }
-              node.className = 'chip ' + chip.state;
-              const key = chip.state + chip.latex;
+              node.className = 'chip ' + chip.state + ' ' + chip.mark;
+              const key = chip.state + chip.latex + '\\n' + chip.mark + chip.hint;
               if (node.dataset.key === key) continue;
               node.dataset.key = key;
               const text = node.firstChild;
@@ -169,6 +207,7 @@ struct ChipBoard: UIViewRepresentable {
               else if (chip.state === 'failed') text.textContent = 'Could not read this';
               else if (!chip.latex.trim()) text.textContent = 'Nothing found';
               else katex.render(chip.latex, text, { throwOnError: false, strict: false });
+              writeHint(node.lastChild, chip.hint);
             }
             document.body.offsetWidth;  // lays out the maths, which starts loading its fonts
             await document.fonts.ready;
@@ -176,7 +215,7 @@ struct ChipBoard: UIViewRepresentable {
             for (const [id, node] of nodes) {
               const text = node.firstChild;
               text.style.fontSize = '';
-              const room = node.clientWidth - 20, width = text.getBoundingClientRect().width;
+              const room = node.clientWidth - 20 - (/correct|wrong|incomplete/.test(node.className) ? 24 : 0), width = text.getBoundingClientRect().width;
               if (width > room) text.style.fontSize = Math.max(0.6, room / width) + 'em';
               const box = node.getBoundingClientRect();
               sizes[id] = [Math.ceil(box.width), Math.ceil(box.height)];

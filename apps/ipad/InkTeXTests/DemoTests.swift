@@ -26,7 +26,10 @@ final class DemoTests: ShellTestCase {
 
     func testBundledDemos() throws {
         let demos = try demos()
-        XCTAssertEqual(demos.map(\.id), ["nested-fractions", "fourier-integral", "matrix", "relativity-notes", "integral-flowchart"])
+        XCTAssertEqual(demos.map(\.id), [
+            "algebra-mistakes", "calculus-mistakes", "graph-labels", "nested-fractions", "fourier-integral", "matrix", "relativity-notes",
+            "integral-flowchart",
+        ])
         for demo in demos {
             XCTAssertFalse(demo.expected.isEmpty, demo.id)
             XCTAssertTrue(demo.attribution.contains("CC BY"), demo.id)

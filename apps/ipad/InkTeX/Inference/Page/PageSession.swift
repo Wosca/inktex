@@ -20,7 +20,9 @@ final class PageSession: ObservableObject {
 
     @Published private(set) var status = Status.missingModel
     @Published private(set) var perf = PerfSnapshot()
-    @Published private(set) var content = PageContent()
+    @Published private(set) var content = PageContent() { didSet { if content != oldValue { updateReview() } } }
+    /// Mistakes found in the working and on graphs. Follows `content` once every equation is refined.
+    @Published private(set) var review = PageReview()
     @Published private(set) var isWorking = false
     /// False once a page needed the equation model and there was none.
     @Published private(set) var hasRecognizer = true
@@ -51,6 +53,7 @@ final class PageSession: ObservableObject {
     private var generation = 0
     private var loadGeneration = 0
     private var pass: Task<Void, Never>?
+    private var checking: Task<Void, Never>?
     private var memoryWarning: AnyCancellable?
 
     /// `recognizer` is asked again for each equation, so swapping the model needs no new session.
@@ -71,7 +74,10 @@ final class PageSession: ObservableObject {
             .sink { [weak self] _ in MainActor.assumeIsolated { self?.dropUnusedReadings() } }
     }
 
-    deinit { pass?.cancel() }
+    deinit {
+        pass?.cancel()
+        checking?.cancel()
+    }
 
     // MARK: Model
 
@@ -267,6 +273,18 @@ final class PageSession: ObservableObject {
             next.objects[i].readingFailed = record?.failed ?? false
         }
         if next != content { content = next }
+    }
+
+    private func updateReview() {
+        checking?.cancel()
+        let page = content, kept = review.kept(on: page)
+        if kept != review { review = kept }
+        guard page.equations.allSatisfy({ $0.edit != nil || $0.refined != nil || $0.readingFailed }) else { return }
+        checking = Task { [weak self] in
+            let new = await Task.detached(priority: .userInitiated) { PageReview(page) }.value
+            guard !Task.isCancelled, let self, review != new else { return }
+            review = new
+        }
     }
 
     private func dropUnusedReadings() {

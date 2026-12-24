@@ -24,20 +24,61 @@ extension PageObjectKind {
     }
 }
 
-/// Outlines around objects, and thin lines between related ones. Sits below the ink.
+extension CheckMark.Level {
+    var color: Color {
+        switch self {
+        case .correct: return .green
+        case .wrong: return .red
+        case .incomplete: return .orange
+        }
+    }
+}
+
+/// Outlines around objects, thin lines between related ones, and what the checker found. Sits below the ink.
 struct PageOverlay: View, Equatable {
     let content: PageContent
+    var review = PageReview()
+    var showsOutlines = true
 
     var body: some View {
         Canvas { context, _ in
-            for object in content.objects { draw(object, in: context) }
-            for relation in content.relations { draw(relation, in: context) }
+            if showsOutlines {
+                for object in content.objects where !isGraphInk(object) { draw(object, in: context) }
+                for relation in content.relations where !isGraphInk(content.objects[relation.from]) && !isGraphInk(content.objects[relation.to]) {
+                    draw(relation, in: context)
+                }
+            }
+            for object in content.objects {
+                if let mark = review.marks[object.id] { draw(mark, on: object, in: context) }
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
+    /// Axes and curves. Outlines would only clutter a graph.
+    private func isGraphInk(_ object: PageObject) -> Bool {
+        object.kind != .equation && object.kind != .text
+            && review.graphs.contains { $0.insetBy(dx: -30, dy: -30).contains(CGPoint(x: object.bounds.midX, y: object.bounds.midY)) }
+    }
+
+    /// Colours the outline, and underlines a mistake like a spelling mistake.
+    private func draw(_ mark: CheckMark, on object: PageObject, in context: GraphicsContext) {
+        let outline = Path(roundedRect: object.outline, cornerRadius: 12, style: .continuous)
+        context.fill(outline, with: .color(mark.level.color.opacity(mark.level == .wrong ? 0.10 : 0.05)))
+        context.stroke(outline, with: .color(mark.level.color.opacity(0.7)), lineWidth: mark.level == .correct ? 1.5 : 2)
+        guard mark.level == .wrong else { return }
+        var wave = Path()
+        let y = object.bounds.maxY + 4
+        wave.move(to: CGPoint(x: object.bounds.minX, y: y))
+        for (i, x) in stride(from: object.bounds.minX + 5, through: object.bounds.maxX + 5, by: 5).enumerated() {
+            wave.addLine(to: CGPoint(x: x, y: i % 2 == 0 ? y - 4 : y))
+        }
+        context.stroke(wave, with: .color(.red), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+    }
+
     private func draw(_ object: PageObject, in context: GraphicsContext) {
+        guard review.marks[object.id] == nil else { return }
         let color = object.kind.color
         switch object.kind {
         case .arrow, .mark:
@@ -53,7 +94,9 @@ struct PageOverlay: View, Equatable {
 
     private func draw(_ relation: PageContent.Relation, in context: GraphicsContext) {
         guard let line = PageLink.line(relation, content.objects) else { return }
-        let color = content.objects[relation.from].kind.color.opacity(0.85)
+        // A step that was checked shows how it went.
+        let mark = relation.kind == .nextStep ? review.marks[content.objects[relation.to].id] : nil
+        let color = (mark?.level.color ?? content.objects[relation.from].kind.color).opacity(0.85)
         var path = Path()
         path.move(to: line.start)
         path.addLine(to: line.end)
@@ -67,6 +110,22 @@ struct PageOverlay: View, Equatable {
             head.addLine(to: CGPoint(x: line.end.x - 8 * cos(angle + side), y: line.end.y - 8 * sin(angle + side)))
         }
         context.stroke(head, with: .color(color), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+    }
+}
+
+/// The curve a wrong label belongs to, drawn by a dashed line that grows along the axes.
+struct GhostCurve: View {
+    let ghost: GraphChecker.Ghost
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @State private var progress = 0.0
+
+    var body: some View {
+        Path { path in ghost.pieces.forEach { path.addLines($0) } }
+            .trim(from: 0, to: progress)
+            .stroke(.green, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round, dash: [9, 8]))
+            .onAppear { withAnimation(reducesMotion ? nil : .easeInOut(duration: 1.1)) { progress = 1 } }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

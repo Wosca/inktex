@@ -1,7 +1,30 @@
 # Demo ink: sources and licences
 
-The `.json` files in this folder contain real handwriting from two public datasets. They are not covered by this repository's MIT License.
+The `.json` files in this folder contain real handwriting from two public datasets, handwriting written by a model, and graphs drawn by code. They are not covered by this repository's MIT License.
 The demos were picked by hand among samples the app reads correctly, so they do not measure its accuracy.
+
+## Pages with mistakes: InkForge
+
+- Source: written by InkForge v3, this project's handwriting model, trained on MathWriting (Google). One writer style per page; no real person's page.
+- Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share alike)
+- The mistakes in the working and in the graph labels are there on purpose, for the app's checker to find.
+- Graphs (axes and curves): drawn by code in `ml/export_ipad_demos.py`
+
+| Demo | Equation |
+|---|---|
+| `algebra-mistakes` | `2(x+3)=14` |
+| `algebra-mistakes` | `2x+3=14` |
+| `algebra-mistakes` | `2x=11` |
+| `algebra-mistakes` | `x=\frac{11}{2}` |
+| `algebra-mistakes` | `x^{2}=9` |
+| `algebra-mistakes` | `x=3` |
+| `calculus-mistakes` | `(x+2)^{2}=x^{2}+4` |
+| `calculus-mistakes` | `\frac{x^{2}-9}{x-3}=x+3` |
+| `calculus-mistakes` | `f(x)=x^{3}-4x` |
+| `calculus-mistakes` | `f^{\prime}(x)=3x^{2}-4x` |
+| `graph-labels` | `y=x^{2}` |
+| `graph-labels` | `y=2x+1` |
+| `graph-labels` | `y=\cos x` |
 
 ## Equations: MathWriting
 
@@ -45,4 +68,4 @@ The demos were picked by hand among samples the app reads correctly, so they do 
 | `integral-flowchart` | `ad3997f39c7a558f` | 17 |
 | `integral-flowchart` | `3b74d84d3a2cb5ce` | 2 |
 
-Because they contain MathWriting ink, all five demos as a whole, including the flowchart, may only be shared under CC BY-NC-SA 4.0.
+Because they contain MathWriting or InkForge ink, all demos as a whole, including the flowchart, may only be shared under CC BY-NC-SA 4.0.
