@@ -1,0 +1,243 @@
+import PencilKit
+import SwiftUI
+import WebKit
+
+/// What one chip shows.
+struct EquationChip: Equatable, Identifiable {
+    enum State: String { case reading, failed, greedy, refined, edited }
+
+    let id: UInt64
+    let latex: String
+    let state: State
+
+    /// `nil` while there is nothing to show.
+    init?(_ object: PageObject, isReading: Bool) {
+        guard object.kind == .equation else { return nil }
+        id = object.id
+        if let edit = object.edit {
+            (latex, state) = (edit, .edited)
+        } else if let reading = object.reading {
+            (latex, state) = (reading.latex, object.refined == nil ? .greedy : .refined)
+        } else if object.readingFailed {
+            (latex, state) = ("", .failed)
+        } else if isReading {
+            (latex, state) = ("", .reading)
+        } else {
+            return nil
+        }
+    }
+}
+
+/// Draws all chips in one web view, because a web view per equation costs too much memory. It never takes touches:
+/// `ChipTapCatcher` handles taps, so the Pencil can write straight through a chip.
+struct ChipBoard: UIViewRepresentable {
+    let chips: [EquationChip]
+    let frames: [UInt64: CGRect]
+    let isDark: Bool
+    /// Called with the size of every chip once its maths is laid out.
+    let onSizes: ([UInt64: CGSize]) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let webView = WKWebView(frame: .zero)
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.isUserInteractionEnabled = false
+        webView.accessibilityElementsHidden = true
+        webView.navigationDelegate = context.coordinator
+        context.coordinator.loadPage(in: webView)
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        context.coordinator.onSizes = onSizes
+        context.coordinator.show(chips, frames, isDark, in: webView)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var onSizes: ([UInt64: CGSize]) -> Void = { _ in }
+        private var chips: [EquationChip] = []
+        private var frames: [UInt64: CGRect] = [:]
+        private var isDark = false
+        private var isLoaded = false
+
+        func loadPage(in webView: WKWebView) {
+            isLoaded = false
+            webView.loadHTMLString(Self.html, baseURL: Bundle.main.url(forResource: "katex", withExtension: nil))
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            isLoaded = true
+            render(in: webView)
+            place(in: webView)
+        }
+
+        /// The system may stop the web process to save memory.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loadPage(in: webView) }
+
+        func show(_ chips: [EquationChip], _ frames: [UInt64: CGRect], _ isDark: Bool, in webView: WKWebView) {
+            let needsRender = chips != self.chips || isDark != self.isDark, needsPlacing = frames != self.frames
+            (self.chips, self.frames, self.isDark) = (chips, frames, isDark)
+            guard isLoaded else { return }
+            if needsRender { render(in: webView) }
+            if needsRender || needsPlacing { place(in: webView) }
+        }
+
+        private func render(in webView: WKWebView) {
+            let sent = chips
+            let list = sent.map { ["id": String($0.id), "latex": $0.latex, "state": $0.state.rawValue] }
+            Task { [weak self, isDark] in
+                let result = try? await webView.callAsyncJavaScript(
+                    "return await render(chips, dark)", arguments: ["chips": list, "dark": isDark], contentWorld: .page)
+                guard let self, self.chips == sent, let sizes = result as? [String: [Double]] else { return }
+                onSizes(Dictionary(sizes.compactMap { id, size in
+                    UInt64(id).map { ($0, CGSize(width: size[0], height: size[1])) }
+                }, uniquingKeysWith: { $1 }))
+            }
+        }
+
+        private func place(in webView: WKWebView) {
+            let positions = Dictionary(uniqueKeysWithValues: frames.map { (String($0.key), [$0.value.minX, $0.value.minY]) })
+            webView.callAsyncJavaScript("place(positions)", arguments: ["positions": positions], in: nil, in: .page)
+        }
+
+        private static let html = """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        <link rel="stylesheet" href="katex.min.css">
+        <style>
+          html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+          .chip {
+            position: absolute; left: 0; top: 0; visibility: hidden; box-sizing: border-box;
+            max-width: min(460px, calc(100vw - 12px)); overflow: hidden; white-space: nowrap;
+            padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(0, 100, 220, .35);
+            background: rgba(248, 251, 255, .96); color: #14213d; font: 16px -apple-system, sans-serif;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+          }
+          .chip .katex { font-size: 1.1em; }
+          .chip.reading, .chip.failed { font-size: 13px; color: #6b7280; }
+          .chip.reading { border-style: dashed; }
+          .chip.greedy { border-style: dashed; }
+          .chip.edited { border-color: rgba(120, 80, 200, .7); }
+          .dark .chip {
+            background: rgba(28, 32, 42, .96); color: #f3f4f6; border-color: rgba(120, 180, 255, .45); box-shadow: none;
+          }
+          .dark .chip.reading, .dark .chip.failed { color: #a1a7b3; }
+          .dark .chip.edited { border-color: rgba(190, 160, 255, .8); }
+        </style>
+        <script src="katex.min.js"></script>
+        </head>
+        <body>
+        <script>
+          const nodes = new Map();
+          async function render(chips, dark) {
+            document.body.className = dark ? 'dark' : '';
+            const wanted = new Set(chips.map(chip => chip.id));
+            for (const [id, node] of nodes) if (!wanted.has(id)) { node.remove(); nodes.delete(id); }
+            for (const chip of chips) {
+              let node = nodes.get(chip.id);
+              if (!node) {
+                node = document.createElement('div');
+                node.appendChild(document.createElement('span'));
+                document.body.appendChild(node);
+                nodes.set(chip.id, node);
+              }
+              node.className = 'chip ' + chip.state;
+              const key = chip.state + chip.latex;
+              if (node.dataset.key === key) continue;
+              node.dataset.key = key;
+              const text = node.firstChild;
+              if (chip.state === 'reading') text.textContent = 'Reading…';
+              else if (chip.state === 'failed') text.textContent = 'Could not read this';
+              else if (!chip.latex.trim()) text.textContent = 'Nothing found';
+              else katex.render(chip.latex, text, { throwOnError: false, strict: false });
+            }
+            document.body.offsetWidth;  // lays out the maths, which starts loading its fonts
+            await document.fonts.ready;
+            const sizes = {};
+            for (const [id, node] of nodes) {
+              const text = node.firstChild;
+              text.style.fontSize = '';
+              const room = node.clientWidth - 20, width = text.getBoundingClientRect().width;
+              if (width > room) text.style.fontSize = Math.max(0.6, room / width) + 'em';
+              const box = node.getBoundingClientRect();
+              sizes[id] = [Math.ceil(box.width), Math.ceil(box.height)];
+            }
+            return sizes;
+          }
+          function place(positions) {
+            for (const [id, node] of nodes) {
+              const at = positions[id];
+              node.style.visibility = at ? 'visible' : 'hidden';
+              if (at) node.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
+            }
+          }
+        </script>
+        </body>
+        </html>
+        """
+    }
+}
+
+/// Finger taps on chips, recognised on the canvas itself. Pencil touches are never looked at, and a finger that
+/// starts on a chip and moves still draws.
+struct ChipTapCatcher: UIViewRepresentable {
+    let canvas: PencilCanvasController
+    let frames: [UInt64: CGRect]
+    let onTap: (UInt64) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.frames = frames
+        context.coordinator.onTap = onTap
+        if let canvasView = canvas.canvasView { context.coordinator.attach(to: canvasView) }
+    }
+
+    static func dismantleUIView(_ uiView: UIView, coordinator: Coordinator) { coordinator.detach() }
+
+    @MainActor
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var frames: [UInt64: CGRect] = [:]
+        var onTap: (UInt64) -> Void = { _ in }
+        private lazy var tap: UITapGestureRecognizer = {
+            let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
+            tap.allowedTouchTypes = [UITouch.TouchType.direct.rawValue as NSNumber]
+            tap.delegate = self
+            return tap
+        }()
+
+        func attach(to canvasView: PKCanvasView) {
+            guard tap.view !== canvasView else { return }
+            detach()
+            canvasView.addGestureRecognizer(tap)
+            // Otherwise the tap would leave a dot.
+            canvasView.drawingGestureRecognizer.require(toFail: tap)
+        }
+
+        func detach() { tap.view?.removeGestureRecognizer(tap) }
+
+        private func chip(at point: CGPoint) -> UInt64? { frames.first { $0.value.contains(point) }?.key }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            chip(at: touch.location(in: recognizer.view)) != nil
+        }
+
+        @objc private func tapped() {
+            if let id = chip(at: tap.location(in: tap.view)) { onTap(id) }
+        }
+    }
+}
