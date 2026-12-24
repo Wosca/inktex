@@ -1,0 +1,143 @@
+import Foundation
+
+// Types shared by the recogniser, the page coordinator and the UI.
+
+public enum ModelPrecision: String, Codable, Sendable, CaseIterable {
+    case fp32, fp16, int8
+
+    public var title: String { rawValue.uppercased() }
+}
+
+public enum ComputeProvider: String, Codable, Sendable {
+    case cpu = "CPU"
+    case coreML = "CoreML"
+    case mixed = "CoreML+CPU"
+}
+
+/// Recognition runs twice per pen-up: a fast greedy reading, then a refined one (beam, R2L rescoring, LM).
+public enum RecognitionPhase: String, Sendable {
+    case greedy, refined
+}
+
+/// Milliseconds spent in each stage of one reading. A stage that did not run is 0.
+public struct RecognitionTimings: Sendable, Equatable {
+    public var preprocessMs = 0.0
+    public var encodeMs = 0.0
+    public var decodeMs = 0.0
+    public var r2lMs = 0.0
+    public var lmMs = 0.0
+    public var totalMs = 0.0
+    /// Runs of the decoder graph, so `decodeMs / decodeSteps` is the time per token.
+    public var decodeSteps = 0
+
+    public init() {}
+
+    public var msPerToken: Double? { decodeSteps > 0 ? decodeMs / Double(decodeSteps) : nil }
+}
+
+/// One equation as read by the recogniser.
+public struct EquationReading: Sendable, Equatable {
+    public var latex: String
+    public var confidence: Float
+    public var phase: RecognitionPhase
+    public var timings: RecognitionTimings
+    /// The refined text differs from the greedy text.
+    public var changedFromGreedy: Bool
+
+    public init(
+        latex: String, confidence: Float, phase: RecognitionPhase, timings: RecognitionTimings, changedFromGreedy: Bool
+    ) {
+        self.latex = latex
+        self.confidence = confidence
+        self.phase = phase
+        self.timings = timings
+        self.changedFromGreedy = changedFromGreedy
+    }
+}
+
+/// Reads one equation at a time. Implementations run off the main thread and queue concurrent calls.
+/// Cancelling the calling task stops the model run and throws `CancellationError`.
+public protocol EquationRecognizing: AnyObject, Sendable {
+    func readGreedy(_ strokes: [RawStroke]) async throws -> EquationReading
+    /// Reuses the encoder output of an earlier `readGreedy` on the same strokes while that is still cached.
+    func readRefined(_ strokes: [RawStroke]) async throws -> EquationReading
+}
+
+/// The loaded recogniser, for display.
+public struct RecognizerInfo: Sendable, Equatable {
+    public var name: String
+    public var precision: ModelPrecision?
+    public var provider: ComputeProvider
+
+    public init(name: String, precision: ModelPrecision?, provider: ComputeProvider) {
+        self.name = name
+        self.precision = precision
+        self.provider = provider
+    }
+}
+
+/// Everything the performance HUD shows. `nil` means not measured.
+public struct PerfSnapshot: Sendable, Equatable {
+    public var coordinatorMs: Double?
+    public var timings: RecognitionTimings?
+    public var cacheHits: Int?
+    public var cacheMisses: Int?
+    public var footprintMB = 0.0
+    public var peakMB = 0.0
+    public var recognizer: RecognizerInfo?
+    public var phase = RecognitionPhase.greedy
+    public var greedyConfidence: Float?
+    public var refinedConfidence: Float?
+    public var changedFromGreedy = false
+
+    public init() {}
+}
+
+/// What a group of strokes on a page is, as shown to the user.
+public enum PageObjectKind: String, CaseIterable, Codable, Sendable {
+    case equation, text, box, arrow, drawing, mark
+}
+
+/// A recorded example that plays back on the canvas. Files live in `Resources/Demos`, listed by `index.json`.
+public struct InkDemo: Decodable, Identifiable, Sendable, Equatable {
+    public enum Mode: String, Decodable, Sendable { case equation, page }
+
+    public let id: String
+    public let title: String
+    public let subtitle: String
+    public let mode: Mode
+    /// Size of the drawing in points.
+    public let width: Double
+    public let height: Double
+    public let attribution: String
+    /// The LaTeX a correct reading gives, one entry per equation.
+    public let expected: [String]
+    /// Strokes of `[x, y, t]`, with `t` in milliseconds from the start of the demo.
+    public let strokes: [[[Double]]]
+
+    public var rawStrokes: [RawStroke] {
+        strokes.map { stroke in
+            RawStroke(points: stroke.map { RawStrokePoint(x: $0[0], y: $0[1], timeMs: $0.count > 2 ? $0[2] : nil) })
+        }
+    }
+}
+
+public enum CoordinatorBundle {
+    public static let manifestName = "coordinator_manifest.json"
+
+    /// First installed coordinator folder: `Documents/models/*`, then `Documents/*`, then the app bundle.
+    public static func locate() -> URL? {
+        let roots = [
+            ModelBundleLocator.importedModelsDirectory, ModelBundleLocator.documentsDirectory, Bundle.main.resourceURL,
+        ]
+        for root in roots.compactMap({ $0 }) {
+            let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
+            if let match = folders.sorted(by: { $0.path < $1.path }).first(where: {
+                FileManager.default.fileExists(atPath: $0.appendingPathComponent(manifestName).path)
+            }) {
+                return match
+            }
+        }
+        return nil
+    }
+}

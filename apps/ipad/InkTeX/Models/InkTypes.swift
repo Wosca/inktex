@@ -506,6 +506,12 @@ public struct RecognitionResult: Sendable {
     public let usedWriterStyle: Bool
     public let usedLoRAAdapter: Bool
     public let matchedCorrectionCache: Bool
+    /// Set by v3-format models only.
+    public var timings: RecognitionTimings? = nil
+    public var phase: RecognitionPhase = .refined
+    /// The greedy reading that this refined result started from.
+    public var greedyLatex: String? = nil
+    public var greedyConfidence: Float? = nil
 
     public var tokens: [String] { decodedTokens.map(\.text) }
 }
