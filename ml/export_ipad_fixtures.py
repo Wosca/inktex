@@ -1,7 +1,7 @@
 """Parity fixtures for the iPad app's unit tests: real inputs with every intermediate result the Swift port has to reproduce.
 
   recognizer_fixtures.json  three equations: strokes -> strip, ink chunks -> greedy, beam, R2L and LM scores -> chosen LaTeX (v4-Mini, FP32 ONNX)
-  raster_cases.json         made-up strokes that are hard to draw the way Pillow does
+  raster_cases.json         made-up strokes that are hard to draw the way Pillow does, or that reach rare steps of the ink chunking (all have both blocks)
   page_fixture.json         one flowchart: strokes -> page features -> coordinator outputs -> groups, classes, relations (FP32 ONNX)
   linkage_cases.json        small merging problems, many with exact ties
 
@@ -54,6 +54,8 @@ EXPRESSIONS = [
 ]
 # A whole DiDi drawing. The words in two of its boxes are replaced by equations: box element -> MathWriting sample.
 PAGE = {"didi": "didi-aa12b87f1c1d3f7a", "equations": {0: "62962a60b5563d0c", 4: "f04a953c756e3578"}, "fill": 0.66}
+
+CAP_DOTS = {"1.8": 732, "2.5": 741, "3.5": 750, "5.0": 753, "7.5": 759}  # coarsening factor: dots in the case `cap-*`
 
 MIN_LEAD = 2e-3  # every decision must be at least this clear (log-probability, logit or handwriting units), 100 times the FP32 rounding differences
 
@@ -216,7 +218,7 @@ def recogniser_source(rec: OnnxRecognizerV3) -> dict[str, Any]:
             "graphs_sha256": {g: m["sha256"] for g, m in rec.manifest["files"]["fp32"].items()}}
 
 
-# --------------------------------------------------------------------------- Drawing cases
+# --------------------------------------------------------------------------- Drawing and chunking cases
 
 
 def raster_inputs() -> dict[str, list[np.ndarray]]:
@@ -245,9 +247,37 @@ def raster_inputs() -> dict[str, list[np.ndarray]]:
     }
 
 
+def ink_inputs() -> dict[str, list[np.ndarray]]:
+    """Stroke sets for steps of `chunk_ink_v2` that the three equations never reach. Strokes with a third column have times.
+
+    `cap-*`: zigzags and as many dots as make exactly 768 chunks (the most allowed) at that coarsening factor, so the factor before it is still too fine."""
+    a = lambda *p: np.array(p, np.float64)  # noqa: E731
+    zigzags = lambda n: [a(*((11 * i + 2.3 * j, 8 * (j % 2) + 0.7 * (i % 3)) for j in range(12))) for i in range(n)]  # noqa: E731
+    dots = lambda n: [a((3 * (i % 40), -6 - 3 * (i // 40))) for i in range(n)]  # noqa: E731
+    bars = [a((4 * i, 0), (4 * i + 1.5, 10)) for i in range(8)]  # they set the glyph height to 10
+    i = np.arange(120)
+    return {
+        "dot-limits": [*bars, a((40, 5), (42.1, 5)), a((44, 5), (46.3, 5)), a((50, 5), (51.4, 5), (50, 5.1)), a((54, 5), (55.6, 5), (54, 5.1))],
+        # Steps below 0.001 glyph heights: a point goes if it is too close to the last one kept. Times also run backwards, between strokes and within one.
+        "close-points": [a((0, 0, 0), (0, 10, 180)), np.stack([5 + 0.004 * i, 3 + 0.004 * (i % 2), 400 + 7.5 * i + 3 * (i % 4)], 1),
+                         a((9, 0, 1200), (9.002, 0.002, 1250), (9.004, 0, 1290), (9.006, 0.002, 1330), (12, 9, 1500)),
+                         a((14, 0, 5200), (14, 4, 5100), (14, 9, 5400))],
+        "tiny-strokes-far-apart": [a((3 * (k % 5), 25 * (k // 5)), (3 * (k % 5) + 1, 25 * (k // 5) + 1)) for k in range(20)],  # smallest glyph height
+        "dots-128": dots(128),  # exactly the first bucket
+        "bucket-512": zigzags(6) + dots(320),
+        "coarsened": zigzags(37),  # by the first factor, 1.35
+        **{f"cap-{f}": zigzags(3) + dots(n) for f, n in CAP_DOTS.items()},
+        "too-many-chunks": zigzags(1) + dots(761) + zigzags(3),  # even the coarsest spacing does not fit: cut inside a stroke, the rest is dropped
+    }
+
+
+def synthetic_case(name: str, strokes: Sequence[np.ndarray]) -> dict[str, Any]:
+    xy, times = [s[:, :2] for s in strokes], [s[:, 2] for s in strokes] if strokes[0].shape[1] == 3 else None
+    return {"id": name, "strokes": stroke_json(xy, times), "raster": raster_block(xy), "ink": ink_block(xy, times)}
+
+
 def raster_cases() -> dict[str, Any]:
-    return {"format": "inktex-raster-cases-v1",
-            "cases": [{"id": k, "strokes": stroke_json(s, None), "raster": raster_block(s)} for k, s in raster_inputs().items()]}
+    return {"format": "inktex-raster-cases-v1", "cases": [synthetic_case(k, s) for k, s in {**raster_inputs(), **ink_inputs()}.items()]}
 
 
 # --------------------------------------------------------------------------- Page

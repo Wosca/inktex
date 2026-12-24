@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import inspect
 import json
 import math
 from pathlib import Path
@@ -18,6 +19,7 @@ if str(ML_ROOT) not in sys.path:
     sys.path.insert(0, str(ML_ROOT))
 
 import export_ipad_fixtures as fx  # noqa: E402
+from v2 import ink_preprocess  # noqa: E402
 from v4.app_rerank import app_rerank, base_score, rule_for  # noqa: E402
 from v4.coordinator.bimodal import BimodalConfig  # noqa: E402
 from v4.coordinator.export_onnx_coordinator import OnnxCoordinator, ordered_pairs, preprocessing  # noqa: E402
@@ -123,6 +125,55 @@ def test_raster_cases():
     r = {c["id"]: c["raster"] for c in RASTER["cases"]}
     assert r["very-wide"]["image_width"] == r["very-wide"]["bucket_width"] == 1536
     assert r["tall"]["image_width"] < 60 and all(fx.decode(x["tensor"])[0].any() for x in r.values())
+
+
+def test_synthetic_ink_reaches_every_chunking_step():
+    ink, dots, spacing = {c["id"]: c["ink"] for c in RASTER["cases"]}, {}, {}
+    for c in RASTER["cases"]:
+        dots[c["id"]] = fx.decode(c["ink"]["chunk_meta"])[:, 9].sum()
+        spacing[c["id"]] = ink_preprocess.resample_and_featurize_strokes(*fx.stroke_arrays(c["strokes"]), max_total_chunks=768).effective_spacing / 0.05
+    assert {x["bucket"] for x in ink.values()} == {128, 256, 512, 768}
+    assert ink["dots-128"]["valid_chunks"] == ink["dots-128"]["bucket"] == 128 and 256 < ink["bucket-512"]["valid_chunks"] <= 512
+    assert dots["single-dot"] == 1 and dots["dots-and-a-bar"] == 3 and dots["dot-limits"] == 2  # two of the four short strokes there are just too long
+    factors = {"coarsened": 1.35, **{f"cap-{f}": float(f) for f in fx.CAP_DOTS}, "too-many-chunks": 7.5}
+    assert {k for k, x in ink.items() if x["coarsened"]} == factors.keys()
+    assert spacing == pytest.approx({k: factors.get(k, 1.0) for k in ink})
+    assert all(x["valid_chunks"] == 768 for k, x in ink.items() if k.startswith(("cap-", "too-many")))
+    assert np.abs(fx.decode(ink["very-wide"]["chunk_points"])[..., 0]).max() == 32  # clipped
+
+
+# Mistakes a port could make: (text in `v2/ink_preprocess.py`, what it becomes).
+MISTAKES = {
+    "no coarsening": ("    if not fits(resampled):\n        coarsened", "    if False:\n        coarsened"),
+    **{f"no factor {f}": (f"{f}, ", "") for f in ("1.35", "1.8", "2.5", "3.5", "5.0")}, "no factor 7.5": (", 7.5)", ")"),
+    "cap is exclusive": ("cfg.chunk_hop) > chunk_cap", "cfg.chunk_hop) >= chunk_cap"),
+    "buckets": ("(128, 256, 512, 768)", "(128, 256, 400, 768)"), "bucket is exclusive": ("if count <= b:", "if count < b:"),
+    "no de-duplication": ("dedupe_eps: float = 1e-3", "dedupe_eps: float = 0.0"),
+    "distance to the previous point": ("xy[i] - xy[keep[-1]]", "xy[i] - xy[i - 1]"),
+    "times not de-duplicated": ("(t[idx] if t is not None", "(t[:len(idx)] if t is not None"),
+    "no clipping": ("coord_clip: float = 32.0", "coord_clip: float = 1e9"), "smallest glyph height": ("lo = 0.08 * expr_h", "lo = 0.0 * expr_h"),
+    "dot width": ("< 0.22", "< 0.25"), "dot length": ("< 0.30)", "< 0.33)"),
+    "negative time steps": ("np.maximum(0.0, np.diff(s_t))", "np.abs(np.diff(s_t))"),
+    "negative pauses": ("max(0.0, float(s_t[0]) - prev_time)", "abs(float(s_t[0]) - prev_time)"),
+    "longest pause": ("np.minimum(dts, cfg.max_delta_ms)", "dts"),
+}
+
+
+@pytest.mark.parametrize("mistake", [None, *MISTAKES])
+def test_synthetic_ink_detects_mistakes(mistake):
+    text, scope = inspect.getsource(ink_preprocess), {"__name__": ink_preprocess.__name__}
+    if mistake:
+        old, new = MISTAKES[mistake]
+        assert text.count(old) == 1
+        text = text.replace(old, new)
+    exec(compile(text, "ink_preprocess", "exec"), scope)
+
+    def differs(c: dict) -> bool:
+        got = scope["chunk_ink_v2"](*fx.stroke_arrays(c["strokes"]))
+        pairs = [(np.asarray(getattr(got, k), np.float64), np.asarray(fx.decode(v) if isinstance(v, dict) else v, np.float64)) for k, v in c["ink"].items()]
+        return not all(a.shape == b.shape and np.abs(a - b).max() <= LIBM for a, b in pairs)
+
+    assert any(map(differs, RASTER["cases"])) == bool(mistake)
 
 
 def test_page_features():
