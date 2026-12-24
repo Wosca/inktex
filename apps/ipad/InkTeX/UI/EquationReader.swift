@@ -16,7 +16,7 @@ final class EquationReader: ObservableObject {
         static let legacy = Timing(greedyDelay: .milliseconds(240), refineDelay: .milliseconds(550), followsPen: false)
     }
 
-    struct Request {
+    struct Request: Equatable {
         var strokes: [RawStroke]
         var modality: ModalityMode
         var decoding: DecodingMode
@@ -47,6 +47,8 @@ final class EquationReader: ObservableObject {
     private var task: Task<Void, Never>?
     /// The latest request until its last phase is done.
     private(set) var pending: Request?
+    /// The request whose final result is on screen.
+    private var done: Request?
 
     init(
         recognize: @escaping Recognize = { _, _, _ in throw CancellationError() },
@@ -57,7 +59,10 @@ final class EquationReader: ObservableObject {
     }
 
     func read(_ request: Request) {
+        // PencilKit reports some changes twice; the same ink needs no second reading.
+        if !request.immediate, request == done || (request == pending && task != nil) { return }
         stop()
+        done = nil
         pending = request
         let mine = generation
         task = Task { await run(request, generation: mine) }
@@ -74,6 +79,7 @@ final class EquationReader: ObservableObject {
 
     func clear() {
         stop()
+        done = nil
         result = nil
         change = nil
         errorMessage = nil
@@ -119,6 +125,7 @@ final class EquationReader: ObservableObject {
             let reading = try await recognize(request.strokes, request.modality, request.decoding)
             guard mine == generation else { return }
             show(reading, after: greedy)
+            done = request
         } catch {
             guard mine == generation else { return }
             if !(error is CancellationError) { errorMessage = error.localizedDescription }

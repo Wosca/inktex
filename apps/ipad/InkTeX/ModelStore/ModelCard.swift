@@ -38,6 +38,8 @@ struct ModelCard: View {
             }
         }
         .multilineTextAlignment(.leading)
+        // Lists align the separator with the last label, here "In use".
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         .confirmationDialog("Remove \(model.title) \(model.precision.title)?", isPresented: $asksToRemove, titleVisibility: .visible) {
             if case .installed(let folder) = state {
                 Button("Remove", role: .destructive) { onRemove?(folder) }

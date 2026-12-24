@@ -33,7 +33,7 @@ enum PageExport {
     static func latexDocument(_ content: PageContent) -> String {
         """
         \\documentclass{article}
-        \\usepackage{amsmath,amssymb}
+        \\usepackage{amsmath,amssymb,mathrsfs}
         \\begin{document}
 
         \(text(content, as: .latex))
@@ -73,7 +73,9 @@ private struct Page {
         order = PageExport.readingOrder(content.objects)
         func area(_ index: Int) -> CGFloat { content.objects[index].bounds.width * content.objects[index].bounds.height }
         // Requiring a larger parent keeps two boxes from containing each other.
-        for relation in content.relations where relation.kind == .encloses && area(relation.from) > area(relation.to) {
+        // Only boxes print what they contain, so no other object may be a parent.
+        for relation in content.relations where relation.kind == .encloses
+            && content.objects[relation.from].kind == .box && area(relation.from) > area(relation.to) {
             if let known = parent[relation.to], area(known) <= area(relation.from) { continue }
             parent[relation.to] = relation.from
         }
@@ -137,7 +139,10 @@ private struct Page {
     private func name(_ index: Int, _ format: PageExport.Format) -> String {
         let object = content.objects[index]
         switch object.kind {
-        case .equation: return tidy(object.latex).map { "$\($0)$" } ?? marker(PageExport.unreadMarker, format)
+        case .equation:
+            // On one line, or it would end the list item.
+            return tidy(object.latex).map { "$\($0.replacingOccurrences(of: "\n", with: " "))$" }
+                ?? marker(PageExport.unreadMarker, format)
         case .text: return marker(PageExport.textMarker, format)
         case .drawing: return names[index] ?? ""
         case .box:

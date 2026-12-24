@@ -37,8 +37,6 @@ final class ModelStore: ObservableObject {
         self.installer = installer
         self.downloader = downloader
         self.locateCoordinator = locateCoordinator
-        // Left over if the app was closed during an install.
-        try? FileManager.default.removeItem(at: installer.stagingRoot)
         if FileManager.default.fileExists(atPath: installer.modelsDirectory.path) {
             try? ModelInstaller.excludeFromBackup(installer.modelsDirectory)
         }
@@ -127,7 +125,10 @@ final class ModelStore: ObservableObject {
 
     private func report(_ fraction: Double, for id: CatalogModel.ID) {
         // Progress hops threads, so a late report may arrive after the download ended.
-        if case .downloading = states[id] { states[id] = .downloading(fraction) }
+        // Whole percents only: each change makes the model sheet look at the disk again.
+        if case .downloading(let shown) = states[id], Int(shown * 100) != Int(fraction * 100) {
+            states[id] = .downloading(fraction)
+        }
     }
 
     // MARK: - Import and remove

@@ -97,6 +97,7 @@ final class PageSession: ObservableObject {
             content = PageContent()
         case .failure(let error):
             status = .failed(error.localizedDescription)
+            content = PageContent()
         }
     }
 

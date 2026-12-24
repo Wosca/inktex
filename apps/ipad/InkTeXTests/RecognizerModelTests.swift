@@ -155,7 +155,10 @@ final class RecognizerModelTests: XCTestCase {
             XCTAssertEqual(engine.status, .ready)
         }
 
-        let engine = InkTeXEngine()
+        let suite = "InkTeXTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let engine = InkTeXEngine(defaults: defaults)
         XCTAssertNil(engine.equationRecognizer)
         try await waitUntilReady(engine)
         XCTAssertEqual(engine.recognizerInfo, RecognizerInfo(name: "InkTeX v4-Mini", precision: .fp16, provider: .cpu))
@@ -183,6 +186,10 @@ final class RecognizerModelTests: XCTestCase {
         XCTAssertNil(engine.equationRecognizer)
         XCTAssertNil(engine.recognizerInfo)
         XCTAssertEqual(engine.status, .missingModel)
+
+        let relaunched = InkTeXEngine(defaults: defaults)
+        try await waitUntilReady(relaunched)
+        XCTAssertEqual(relaunched.recognizerInfo?.precision, .int8, "the chosen model is remembered")
     }
 
     func testMemoryReleaseAndClose() async throws {

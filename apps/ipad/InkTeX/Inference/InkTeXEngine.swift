@@ -59,6 +59,9 @@ public final class InkTeXEngine: ObservableObject {
     @Published public var r2lWeight: Double = 0.5
 
     private var preferredBundleId: String? = nil
+    /// Folder name of the model the user chose. Not the path, which can change with an app update.
+    private static let chosenModelKey = "inktex.chosenModel"
+    private let defaults: UserDefaults
     private var peakFootprintMB: Double = 0
     private var latestPersonalization: PersonalizationState = .none
     private let workerQueue = DispatchQueue(label: "com.wosca.inktex.inference", qos: .userInitiated)
@@ -482,7 +485,8 @@ public final class InkTeXEngine: ObservableObject {
         }
     }
 
-    public init() {
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         reloadModel()
     }
 
@@ -591,6 +595,7 @@ public final class InkTeXEngine: ObservableObject {
 
     public func selectBundle(_ bundle: LocatedModelBundle) {
         preferredBundleId = bundle.id
+        defaults.set(bundle.directory.lastPathComponent, forKey: Self.chosenModelKey)
         reloadModel()
     }
 
@@ -658,13 +663,15 @@ public final class InkTeXEngine: ObservableObject {
         let isCurrent: @Sendable () -> Bool = { [loadGeneration] in loadGeneration.withLock { $0 == generation } }
         let profile = coreMLProfile
         let preferred = preferredBundleId
+        let chosenName = defaults.string(forKey: Self.chosenModelKey)
         let currentPersonalization = latestPersonalization
         let workerQueue = workerQueue
         workerQueue.async { [weak self] in
             // The old model was freed before this block started, because all its work ran on this queue.
             guard let self, isCurrent() else { return }
             let allBundles = ModelBundleLocator.locateAll()
-            let chosen = allBundles.first(where: { $0.id == preferred }) ?? allBundles.first
+            let chosen = allBundles.first(where: { $0.id == preferred })
+                ?? allBundles.first(where: { $0.directory.lastPathComponent == chosenName }) ?? allBundles.first
             guard let bundle = chosen else {
                 let current = MemoryMonitor.physicalFootprintMB()
                 let headroom = MemoryMonitor.availableHeadroomMB()

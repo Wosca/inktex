@@ -125,19 +125,22 @@ public struct InkDemo: Decodable, Identifiable, Sendable, Equatable {
 public enum CoordinatorBundle {
     public static let manifestName = "coordinator_manifest.json"
 
-    /// First installed coordinator folder: `Documents/models/*`, then `Documents/*`, then the app bundle.
+    /// The installed coordinator folder: from `Documents/models/*`, else `Documents/*`, else the app bundle.
     public static func locate() -> URL? {
         let roots = [
             ModelBundleLocator.importedModelsDirectory, ModelBundleLocator.documentsDirectory, Bundle.main.resourceURL,
         ]
-        for root in roots.compactMap({ $0 }) {
-            let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-            if let match = folders.sorted(by: { $0.path < $1.path }).first(where: {
-                FileManager.default.fileExists(atPath: $0.appendingPathComponent(manifestName).path)
-            }) {
-                return match
-            }
+        return roots.lazy.compactMap { $0 }.compactMap(newest).first
+    }
+
+    /// The coordinator folder in `root` that was installed last. Installing creates the folder anew.
+    static func newest(in root: URL) -> URL? {
+        let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        func installed(_ folder: URL) -> Date {
+            (try? folder.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
         }
-        return nil
+        return folders
+            .filter { FileManager.default.fileExists(atPath: $0.appendingPathComponent(manifestName).path) }
+            .max { (installed($0), $1.path) < (installed($1), $0.path) }
     }
 }

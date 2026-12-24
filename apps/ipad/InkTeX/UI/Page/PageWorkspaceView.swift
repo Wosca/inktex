@@ -8,11 +8,16 @@ struct PageWorkspaceView: View {
     @ObservedObject var session: PageSession
     @ObservedObject var canvas: PencilCanvasController
     var pencilOnly: Bool
+    /// Runs before the page is cleared.
+    var onClear: () -> Void = {}
+    var onOpenModels: () -> Void = {}
 
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("inktex.page.showsOutlines") private var showsOutlines = true
     @AppStorage("inktex.page.showsReadings") private var showsReadings = true
-    @State private var pageSize = CGSize.zero
+    @State private var visibleSize = CGSize.zero
+    /// Below 1 if the ink does not fit into the window, for example after a rotation.
+    @State private var scale: CGFloat = 1
     @State private var chipSizes: [UInt64: CGSize] = [:]
     @State private var chipFrames: [UInt64: CGRect] = [:]
     /// A copy, so the sheet survives when the equation changes underneath it.
@@ -23,8 +28,10 @@ struct PageWorkspaceView: View {
     var body: some View {
         VStack(spacing: 10) {
             page
-            // Below the page, so that a notice never moves the paper under the Pencil.
-            if let notice { NoticeBar(notice: notice) }
+                // On top of the page, so that a notice never moves the paper under the Pencil.
+                .overlay(alignment: .bottom) {
+                    if let notice { NoticeBar(notice: notice, onOpenModels: onOpenModels).padding(12) }
+                }
             toolbar
         }
         .padding(.horizontal, 16)
@@ -32,20 +39,77 @@ struct PageWorkspaceView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .sheet(item: $inspected) { equation in
             EquationInspector(equation: session.content.objects.first { $0.id == equation.id } ?? equation) {
-                session.setEdit($0, for: equation.id)
+                session.setEdit($0, for: current(equation).id)
             }
             .presentationDetents([.medium, .large])
         }
         // Clearing the canvas and playing a demo change the drawing without a pen.
-        .onChange(of: canvas.strokeCount) { session.strokesChanged(canvas.extractRawStrokes()) }
+        .onChange(of: canvas.strokeCount) {
+            session.strokesChanged(canvas.extractRawStrokes())
+            fitInk()
+        }
         .onChange(of: session.content) { placeChips() }
-        .onChange(of: pageSize) { placeChips() }
+        .onChange(of: visibleSize) {
+            fitInk(again: true)
+            placeChips()
+        }
+        .onChange(of: scale) { placeChips() }
         .onChange(of: chipSizes) { placeChips() }
+        .alert("Clear the whole page?", isPresented: $confirmsClear) {
+            Button("Clear page", role: .destructive) {
+                onClear()
+                canvas.clear()
+                session.strokesChanged([])
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    /// The equation as it is now: it gets a new id if it was regrouped while its sheet was open.
+    private func current(_ equation: PageObject) -> PageObject {
+        let now = session.content.equations
+        return now.first { $0.id == equation.id }
+            ?? now.first { $0.strokes.contains(where: equation.strokes.contains) } ?? equation
     }
 
     // MARK: Page
 
+    /// The paper covers the window at the current scale. Ink keeps its coordinates whatever the scale is.
+    private var paper: CGSize { CGSize(width: visibleSize.width / scale, height: visibleSize.height / scale) }
+
+    /// Shrinks the paper until all ink is in the window.
+    /// - Parameter again: Also enlarges it again, which would be a surprise while writing.
+    private func fitInk(again: Bool = false) {
+        guard visibleSize.width > 0, visibleSize.height > 0 else { return }
+        guard let ink = canvas.canvasView?.drawing.bounds, !ink.isEmpty else { return scale = 1 }
+        // The pen's width may reach over the edge.
+        func fit(_ size: CGSize) -> Bool { ink.maxX <= size.width + 8 && ink.maxY <= size.height + 8 }
+        if fit(visibleSize) {
+            if again { scale = 1 }
+        } else if again || !fit(paper) {
+            scale = min(1, visibleSize.width / (ink.maxX + 24), visibleSize.height / (ink.maxY + 24))
+        }
+    }
+
     private var page: some View {
+        layers
+            .frame(width: paper.width, height: paper.height)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.secondary.opacity(0.22), lineWidth: 1)
+            }
+            .background {
+                GeometryReader { geometry in
+                    Color.clear
+                        .onAppear { visibleSize = geometry.size }
+                        .onChange(of: geometry.size) { _, size in visibleSize = size }
+                }
+            }
+    }
+
+    private var layers: some View {
         ZStack {
             PageBackground()
             if showsOutlines { PageOverlay(content: session.content).equatable() }
@@ -60,17 +124,6 @@ struct PageWorkspaceView: View {
                 chipLabels
             }
             if canvas.strokeCount == 0 { emptyHint }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.secondary.opacity(0.22), lineWidth: 1)
-        }
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear { pageSize = geometry.size }
-                    .onChange(of: geometry.size) { _, size in pageSize = size }
-            }
         }
     }
 
@@ -98,7 +151,7 @@ struct PageWorkspaceView: View {
                     .frame(width: frame.width, height: frame.height)
                     .accessibilityElement()
                     .accessibilityLabel("Equation")
-                    .accessibilityValue(chip.latex)
+                    .accessibilityValue(chip.spoken)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { inspect(chip.id) }
                     .position(x: frame.midX, y: frame.midY)
@@ -114,29 +167,18 @@ struct PageWorkspaceView: View {
         let items = PageExport.readingOrder(objects).map { objects[$0] }.compactMap { object in
             chipSizes[object.id].map { ChipLayout.Item(id: object.id, equation: object.bounds, size: $0) }
         }
-        chipFrames = ChipLayout.place(items, around: objects, in: pageSize)
+        chipFrames = ChipLayout.place(items, around: objects, in: paper)
     }
 
     // MARK: Tools
 
+    /// The widest version that fits.
     private var toolbar: some View {
-        HStack(spacing: 10) {
-            Toggle("Outlines", systemImage: "square.dashed", isOn: $showsOutlines)
-            Toggle("Readings", systemImage: "function", isOn: $showsReadings)
-            legend
-            Spacer(minLength: 0)
-            if session.isWorking { ProgressView().controlSize(.small) }
-            Button("Undo", systemImage: "arrow.uturn.backward", action: canvas.undo).disabled(!canvas.canUndo)
-            Button("Redo", systemImage: "arrow.uturn.forward", action: canvas.redo).disabled(!canvas.canRedo)
-            Button("Clear page", systemImage: "trash", role: .destructive) { confirmsClear = true }
-                .disabled(canvas.strokeCount == 0)
-                .confirmationDialog("Clear the whole page?", isPresented: $confirmsClear, titleVisibility: .visible) {
-                    Button("Clear page", role: .destructive) {
-                        canvas.clear()
-                        session.strokesChanged([])
-                    }
-                }
-            exportMenu
+        ViewThatFits(in: .horizontal) {
+            tools(legendNames: true)
+            tools(legendNames: false)
+            tools(legendNames: nil)
+            tools(legendNames: nil, isCompact: true)
         }
         .toggleStyle(.button)
         .buttonStyle(.bordered)
@@ -144,20 +186,27 @@ struct PageWorkspaceView: View {
         .frame(minHeight: 36)
     }
 
-    @ViewBuilder private var legend: some View {
-        if showsOutlines {
-            let counts = Dictionary(grouping: session.content.objects, by: \.kind).mapValues(\.count)
-            let kinds = PageObjectKind.allCases.filter { counts[$0] != nil }
-            ViewThatFits(in: .horizontal) {
-                legendRow(kinds, counts, showsNames: true)
-                legendRow(kinds, counts, showsNames: false)
-                EmptyView()
-            }
+    /// - Parameter legendNames: `nil` leaves the legend out.
+    private func tools(legendNames: Bool?, isCompact: Bool = false) -> some View {
+        HStack(spacing: isCompact ? 4 : 10) {
+            Toggle("Outlines", systemImage: "square.dashed", isOn: $showsOutlines)
+            Toggle("Readings", systemImage: "function", isOn: $showsReadings)
+            if showsOutlines, let legendNames { legend(showsNames: legendNames) }
+            Spacer(minLength: 0)
+            if session.isWorking { ProgressView().controlSize(.small) }
+            Button("Undo", systemImage: "arrow.uturn.backward", action: canvas.undo).disabled(!canvas.canUndo)
+            Button("Redo", systemImage: "arrow.uturn.forward", action: canvas.redo).disabled(!canvas.canRedo)
+            Button("Clear page", systemImage: "trash", role: .destructive) { confirmsClear = true }
+                .disabled(canvas.strokeCount == 0)
+            exportMenu(isCompact: isCompact)
         }
+        .controlSize(isCompact ? .small : .regular)
     }
 
-    private func legendRow(_ kinds: [PageObjectKind], _ counts: [PageObjectKind: Int], showsNames: Bool) -> some View {
-        HStack(spacing: 12) {
+    private func legend(showsNames: Bool) -> some View {
+        let counts = Dictionary(grouping: session.content.objects, by: \.kind).mapValues(\.count)
+        let kinds = PageObjectKind.allCases.filter { counts[$0] != nil }
+        return HStack(spacing: 12) {
             ForEach(kinds, id: \.self) { kind in
                 HStack(spacing: 4) {
                     Circle().fill(kind.color).frame(width: 8, height: 8)
@@ -173,7 +222,7 @@ struct PageWorkspaceView: View {
         .fixedSize()
     }
 
-    private var exportMenu: some View {
+    private func exportMenu(isCompact: Bool) -> some View {
         Menu {
             ForEach(PageExport.Format.allCases, id: \.self) { format in
                 Section(format.title) {
@@ -185,9 +234,9 @@ struct PageWorkspaceView: View {
                 }
             }
         } label: {
-            Label(copied.map { "\($0.title) copied" } ?? "Export",
-                  systemImage: copied == nil ? "square.and.arrow.up" : "checkmark")
-                .labelStyle(.titleAndIcon)
+            let label = Label(copied.map { "\($0.title) copied" } ?? "Export",
+                              systemImage: copied == nil ? "square.and.arrow.up" : "checkmark")
+            if isCompact { label.labelStyle(.iconOnly) } else { label.labelStyle(.titleAndIcon) }
         }
         .buttonStyle(.borderedProminent)
         .disabled(session.content.objects.isEmpty)
@@ -206,20 +255,21 @@ struct PageWorkspaceView: View {
 
     private var notice: Notice? {
         switch session.status {
-        case .missingModel:
-            return Notice(icon: "square.stack.3d.up", title: "Page model not installed",
-                          text: "You can write now. Add the page model in the model settings to find equations, boxes and arrows.")
-        case .failed(let message):
-            return Notice(icon: "exclamationmark.triangle", title: "The page model did not load", text: message)
         case .loading:
             return nil
+        case .missingModel:
+            return Notice(icon: "tray.and.arrow.down", title: "No page model installed",
+                          text: "Full page mode needs the page coordinator.", offersModels: true)
+        case .failed(let message):
+            return Notice(icon: "exclamationmark.triangle", title: "The page coordinator did not load",
+                          text: message, offersModels: true)
         case .ready:
             if let problem = session.problem {
                 return Notice(icon: "exclamationmark.triangle", title: "This page could not be analysed", text: problem)
             }
             if !session.hasRecognizer, !session.content.equations.isEmpty {
                 return Notice(icon: "function", title: "No equation model loaded",
-                              text: "Equations are found but not read. Choose a model in the model settings.")
+                              text: "Equations are found but not read.", offersModels: true)
             }
             return nil
         }
@@ -230,23 +280,30 @@ private struct Notice {
     let icon: String
     let title: String
     let text: String
+    var offersModels = false
 }
 
 private struct NoticeBar: View {
     let notice: Notice
+    let onOpenModels: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: notice.icon).font(.title3).foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(notice.title).font(.subheadline.weight(.semibold))
-                Text(notice.text).font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Image(systemName: notice.icon).font(.title3).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(notice.title).font(.subheadline.weight(.semibold))
+                    Text(notice.text).font(.caption).foregroundStyle(.secondary)
+                }
             }
+            .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
+            if notice.offersModels {
+                Button("Open models", action: onOpenModels).buttonStyle(.borderedProminent).controlSize(.small)
+            }
         }
         .padding(12)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

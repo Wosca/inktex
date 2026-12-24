@@ -14,7 +14,8 @@ struct ContentView: View {
     @StateObject private var store = ModelStore()
     @StateObject private var reader = EquationReader()
     @StateObject private var player = DemoPlayer()
-    @StateObject private var meter = RAMMeter()
+    /// Not observed here: each new value would rebuild the toolbar and close an open submenu.
+    @State private var meter = RAMMeter()
     // One canvas per mode, so switching keeps the ink of both.
     @StateObject private var equationCanvas = PencilCanvasController()
     @StateObject private var pageCanvas = PencilCanvasController()
@@ -22,6 +23,8 @@ struct ContentView: View {
 
     @State private var mode = Mode.equation
     @State private var isPageLoaded = false
+    /// The model changed while page mode was open.
+    @State private var isEquationStale = false
     /// RAM growth while the coordinator loaded.
     @State private var coordinatorRAM: Double?
 
@@ -67,6 +70,7 @@ struct ContentView: View {
             .sheet(isPresented: $showModelSheet) {
                 ModelSetupSheet(
                     engine: engine, store: store, coordinatorRAM: coordinatorRAM, onUse: use, onRemove: remove)
+                    .pageSizedSheet()
             }
             .sheet(isPresented: $showPersonalizationSheet) {
                 PersonalizationSheet(store: personalization, engine: engine)
@@ -75,7 +79,7 @@ struct ContentView: View {
                 PersonalizationOnboardingView(store: personalization, engine: engine)
             }
             .sheet(isPresented: $showShowcase, onDismiss: startChosenDemo) {
-                ShowcaseSheet { chosenDemo = $0 }
+                ShowcaseSheet { chosenDemo = $0 }.pageSizedSheet()
             }
             .alert("Replace your ink?", isPresented: $asksToReplaceInk, presenting: chosenDemo) { demo in
                 Button("Replace", role: .destructive) { play(demo) }
@@ -98,13 +102,13 @@ struct ContentView: View {
             .onAppear(perform: connect)
             .onChange(of: mode) { _, mode in
                 if let demo = player.demo, Self.mode(of: demo) != mode { player.stop() }
-                if mode == .page { openPage() }
+                if mode == .page { openPage() } else if isEquationStale { rereadEquation() }
             }
             .onChange(of: engine.status) { _, status in
                 // Another model reads differently, so everything on screen is read again.
                 guard status == .ready else { return }
                 pageSession.invalidateReadings()
-                if autoRecognize { readEquation(immediate: true) }
+                rereadEquation()
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
                 if mode == .equation { unloadPage() }
@@ -118,7 +122,7 @@ struct ContentView: View {
 
     private var workspace: some View {
         VStack(spacing: 0) {
-            banner
+            if mode == .equation { banner }
             if isPerfOpen && engine.showLiveRamInBar {
                 PerfDrawer(snapshot: perf, meter: meter)
                     .padding(.horizontal, 16)
@@ -127,6 +131,14 @@ struct ContentView: View {
             switch mode {
             case .equation:
                 previewPanel
+                    // On top of the preview: a message must not move the canvas while someone writes.
+                    .overlay(alignment: .top) {
+                        if let message = reader.errorMessage {
+                            errorBanner(message) { reader.errorMessage = nil }
+                                .background(.regularMaterial)
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                    }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                 equationCanvasView
@@ -136,7 +148,10 @@ struct ContentView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
             case .page:
-                PageWorkspaceView(session: pageSession, canvas: pageCanvas, pencilOnly: pencilOnly)
+                PageWorkspaceView(
+                    session: pageSession, canvas: pageCanvas, pencilOnly: pencilOnly,
+                    onClear: { if let demo = player.demo, Self.mode(of: demo) == .page { player.stop() } },
+                    onOpenModels: { showModelSheet = true })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 playbackBar
             }
@@ -146,7 +161,10 @@ struct ContentView: View {
 
     @ViewBuilder private var playbackBar: some View {
         if player.state != .idle {
-            PlaybackBar(player: player) { demo in play(demo) }
+            PlaybackBar(player: player) { demo in
+                chosenDemo = demo
+                startChosenDemo()
+            }
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
         }
@@ -242,20 +260,8 @@ struct ContentView: View {
             modelBanner("No model installed yet, so handwriting is not read.")
         } else if case .failed(let message) = engine.status {
             errorBanner("Model load failed: \(message)")
-        } else if mode == .page {
-            pageBanner
-        } else if let message = reader.errorMessage {
-            errorBanner(message) { reader.errorMessage = nil }
-        } else if engine.status == .ready && personalization.needsOnboardingSuggestion && !dismissedOnboardingBanner {
+        } else if engine.isV2Model && personalization.needsOnboardingSuggestion && !dismissedOnboardingBanner {
             onboardingNudgeBanner
-        }
-    }
-
-    @ViewBuilder private var pageBanner: some View {
-        switch pageSession.status {
-        case .missingModel: modelBanner("Full page mode needs the page coordinator.")
-        case .failed(let message): errorBanner("The page coordinator did not load: \(message)")
-        case .loading, .ready: EmptyView()
         }
     }
 
@@ -397,6 +403,9 @@ struct ContentView: View {
                     isDark: colorScheme == .dark
                 )
                 .frame(height: expandPreview ? 240 : 124)
+                .overlay(alignment: .bottomLeading) {
+                    if let change = reader.change { RefinementRow(change: change) }
+                }
 
                 HStack(spacing: 6) {
                     if engine.isRecognizing && !reader.isRefining {
@@ -417,10 +426,6 @@ struct ContentView: View {
                     .help(expandPreview ? "Compact Preview" : "Expand Preview for Multi-line Math")
                 }
                 .padding(6)
-            }
-
-            if let change = reader.change {
-                RefinementRow(change: change)
             }
 
             Divider()
@@ -567,7 +572,7 @@ struct ContentView: View {
         equationCanvas.onPenUp = { [weak reader] in reader?.penUp() }
         personalization.onStateChanged = { state in
             engine.applyPersonalization(state)
-            if autoRecognize { readEquation(immediate: true) }
+            rereadEquation()
         }
         engine.applyPersonalization(personalization.currentState())
         store.onInstalled = { installed, wasImported in
@@ -590,7 +595,7 @@ struct ContentView: View {
         if let bundle = ModelBundleLocator.validateBundle(at: folder, sourceDescription: source) {
             engine.selectBundle(bundle)
         } else {
-            store.message = "This model is installed, but this version of the app cannot open it."
+            store.message = "This model could not be opened. Remove it and install it again."
         }
     }
 
@@ -627,7 +632,10 @@ struct ContentView: View {
     private var perf: PerfSnapshot {
         switch mode {
         case .equation: return PerfSnapshot(result: reader.result, change: reader.change, recognizer: engine.recognizerInfo)
-        case .page: return pageSession.perf
+        case .page:
+            var perf = pageSession.perf
+            perf.recognizer = engine.recognizerInfo
+            return perf
         }
     }
 
@@ -648,7 +656,8 @@ struct ContentView: View {
         chosenDemo = nil
         dismissedWelcome = true
         mode = Self.mode(of: demo)
-        if mode == .equation { clearEquation() }
+        // The page view may not be on screen to notice that its canvas is cleared.
+        if mode == .equation { clearEquation() } else { pageSession.strokesChanged([]) }
         player.play(demo, on: canvas(for: demo))
     }
 
@@ -672,6 +681,24 @@ struct ContentView: View {
         }
     }
 
+    /// The image the loaded model would see.
+    private static func strip(_ strokes: [RawStroke], for bundle: LocatedModelBundle) -> (height: Int, width: Int, lumBytes: [UInt8], orderBytes: [UInt8]) {
+        if let v3 = bundle.v3 {
+            let strip = StripRasterizerV3(config: v3.manifest.vision).render(strokes)
+            return (strip.height, strip.width, Array(strip.ink), Array(strip.order))
+        }
+        let config = bundle.manifest.vision
+        let strip = bundle.isV2
+            ? StripRasterizer.renderV2(strokes: strokes, config: config) : StripRasterizer.render(strokes: strokes, config: config)
+        return (strip.height, strip.width, strip.lumBytes, strip.orderBytes)
+    }
+
+    /// For ink that is already there, after the model or its settings changed.
+    private func rereadEquation() {
+        isEquationStale = mode != .equation
+        if autoRecognize && !isEquationStale { readEquation(immediate: true) }
+    }
+
     private func readEquation(_ newStrokes: [RawStroke]? = nil, immediate: Bool = false) {
         let strokes = newStrokes ?? equationCanvas.extractRawStrokes()
         guard !strokes.isEmpty, engine.status == .ready else { return reader.stop() }
@@ -679,9 +706,7 @@ struct ContentView: View {
         // Optional Tier 3a: instant exact-geometry personal correction cache (<0.1 ms, opt-in)
         if let bundle = engine.loadedBundle,
            let cached = personalization.lookupCachedCorrection(for: strokes) {
-            let strip = engine.isV2Model
-                ? StripRasterizer.renderV2(strokes: strokes, config: bundle.manifest.vision)
-                : StripRasterizer.render(strokes: strokes, config: bundle.manifest.vision)
+            let strip = Self.strip(strokes, for: bundle)
             reader.show(RecognitionResult(
                 latex: cached.correctedLatex,
                 decodedTokens: [],
@@ -723,6 +748,13 @@ struct ContentView: View {
     }
 }
 
+private extension View {
+    /// The usual sheet leaves half of a large iPad's screen unused.
+    @ViewBuilder func pageSizedSheet() -> some View {
+        if #available(iOS 18, *) { presentationSizing(.page) } else { self }
+    }
+}
+
 /// Greedy and refined text side by side, highlighted for a moment when they start to differ.
 private struct RefinementRow: View {
     let change: EquationReader.TextChange
@@ -741,7 +773,9 @@ private struct RefinementRow: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
         }
-        .background(Color.purple.opacity(isHighlighted ? 0.25 : 0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Color.purple.opacity(isHighlighted ? 0.25 : 0.06))
+        .background(.regularMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .task(id: change) {
             isHighlighted = true
             try? await Task.sleep(for: .seconds(1))

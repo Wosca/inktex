@@ -54,9 +54,7 @@ struct ModelSetupSheet: View {
                         LabeledContent("Model", value: bundle.manifest.modelName)
                         LabeledContent(
                             "Architecture",
-                            value: bundle.isV2
-                                ? "InkTeX v2 (\(bundle.manifest.preset))"
-                                : "InkTeX v1 (\(bundle.manifest.preset))"
+                            value: "InkTeX \(bundle.isV3 ? "v3 format" : bundle.isV2 ? "v2" : "v1") (\(bundle.manifest.preset))"
                         )
                         if let stage = bundle.manifest.stage, let epoch = bundle.manifest.epoch {
                             LabeledContent("Checkpoint", value: "Stage \(stage) · Epoch \(epoch)")
@@ -83,7 +81,7 @@ struct ModelSetupSheet: View {
                             "Decoder Engine",
                             value: engine.staticKvLen != nil
                                 ? "Static KV (\(engine.staticKvLen!)) + Prefix Verify"
-                                : (engine.supportsV2FastDecode ? "Prefix Verify + Batched Beam" : "Legacy v1")
+                                : (isV3 ? "KV cache, beam 5, language model" : engine.supportsV2FastDecode ? "Prefix Verify + Batched Beam" : "Legacy v1")
                         )
                         LabeledContent("Source", value: bundle.sourceDescription)
                     }
@@ -92,51 +90,56 @@ struct ModelSetupSheet: View {
                 // 4. Live Decoding & Speed
                 Section("Live Decoding & Speed") {
                     Toggle("Two-Phase Live Preview", isOn: $engine.liveTwoPhase)
-                    Text("Shows instant prefix-verified Greedy while writing, then silently polishes with Batched Beam + R2L after you pause (reusing cached encoder memory).")
+                    Text("Shows a fast greedy reading while you write and refines it once you pause.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    Picker("Beam Width", selection: $engine.beamWidth) {
-                        Text("2").tag(2)
-                        Text("4 (Recommended)").tag(4)
-                        Text("6").tag(6)
-                    }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("R2L Weight (λ)")
-                            Spacer()
-                            Text(String(format: "%.2f", engine.r2lWeight))
-                                .font(.callout.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                    if !isV3 {
+                        Picker("Beam Width", selection: $engine.beamWidth) {
+                            Text("2").tag(2)
+                            Text("4 (Recommended)").tag(4)
+                            Text("6").tag(6)
                         }
-                        Slider(value: $engine.r2lWeight, in: 0.0...1.5, step: 0.05)
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("R2L Weight (λ)")
+                                Spacer()
+                                Text(String(format: "%.2f", engine.r2lWeight))
+                                    .font(.callout.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Slider(value: $engine.r2lWeight, in: 0.0...1.5, step: 0.05)
+                        }
                     }
                 }
 
                 // 5. Runtime Acceleration (CoreML MLProgram + On-Disk Cache)
-                Section("CoreML Acceleration (MLProgram)") {
-                    Picker("CoreML Profile", selection: Binding(
-                        get: { engine.coreMLProfile },
-                        set: { newValue in
-                            engine.coreMLProfile = newValue
+                // v3 models choose their own beam width and weights and run on the CPU, which was faster and exact.
+                if !isV3 {
+                    Section("CoreML Acceleration (MLProgram)") {
+                        Picker("CoreML Profile", selection: Binding(
+                            get: { engine.coreMLProfile },
+                            set: { newValue in
+                                engine.coreMLProfile = newValue
+                                engine.reloadModel()
+                            }
+                        )) {
+                            ForEach(CoreMLProfile.allCases) { profile in
+                                Text(profile.title).tag(profile)
+                            }
+                        }
+
+                        Text(engine.coreMLProfile.description)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        Button {
+                            engine.clearCoreMLDiskCache()
                             engine.reloadModel()
+                        } label: {
+                            Label("Clear CoreML Compiled Cache", systemImage: "arrow.triangle.2.circlepath")
                         }
-                    )) {
-                        ForEach(CoreMLProfile.allCases) { profile in
-                            Text(profile.title).tag(profile)
-                        }
-                    }
-
-                    Text(engine.coreMLProfile.description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    Button {
-                        engine.clearCoreMLDiskCache()
-                        engine.reloadModel()
-                    } label: {
-                        Label("Clear CoreML Compiled Cache", systemImage: "arrow.triangle.2.circlepath")
                     }
                 }
 
@@ -164,6 +167,8 @@ struct ModelSetupSheet: View {
         }
     }
 
+    private var isV3: Bool { engine.loadedBundle?.isV3 == true }
+
     private func refresh() {
         let catalogue = store.models.compactMap { model -> URL? in
             if case .installed(let folder) = store.state(of: model) { return folder.standardizedFileURL }
@@ -185,6 +190,8 @@ struct ModelSetupSheet: View {
 
     private func measuredRAM(_ model: CatalogModel) -> Double? {
         if model.kind == .coordinator { return coordinatorRAM }
+        // Too low before the first refined reading, which loads the language model, and too high with page mode loaded.
+        guard coordinatorRAM == nil, engine.memorySnapshot.components.contains(where: { $0.id == "lm" }) else { return nil }
         let loaded = engine.memorySnapshot.currentFootprintMB - engine.memorySnapshot.baselineMB
         return isInUse(model) && loaded > 0 ? loaded : nil
     }
@@ -226,7 +233,7 @@ struct MemoryBreakdownCard: View {
             rows.append((comp.id, comp.name, comp.ramMB, comp.diskMB, comp.coreMLEnabled, comp.color))
         }
         if snapshot.runtimeOverheadMB >= 0.5 {
-            rows.append(("runtime", "KV-Cache & Runtime Buffers", snapshot.runtimeOverheadMB, nil, false, Color.orange))
+            rows.append(("runtime", "Buffers, page mode and other views", snapshot.runtimeOverheadMB, nil, false, Color.orange))
         }
         return rows
     }

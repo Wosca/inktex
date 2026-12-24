@@ -1,5 +1,6 @@
 import Accelerate
 import Foundation
+import os
 
 /// Runs one `inktex-onnx-v3` bundle. Swift counterpart of `OnnxRecognizerV3` (`ml/v3/export_onnx_v3.py`) and of
 /// `decode_beam_cached` / `score_sequences_cached` (`ml/v3/model_v3.py`).
@@ -43,6 +44,8 @@ final class RecognizerV3 {
     private let encoder: InkOrtSession
     private let decoder: InkOrtSession
     private var languageModel: InkOrtSession?
+    private var didLogLanguageFailure = false
+    private static let logger = Logger(subsystem: "com.wosca.inktex", category: "recognizer")
     private let rule: AppRerank.Rule?
 
     private let encoderOutputs: [String]
@@ -344,7 +347,17 @@ final class RecognizerV3 {
         timings.r2lMs += (CFAbsoluteTimeGetCurrent() - start) * 1000
 
         start = CFAbsoluteTimeGetCurrent()
-        let language = rule == nil ? nil : try languageScores(bodies, options: options)
+        var language: (l2r: AppRerank.LanguageScores, r2l: AppRerank.LanguageScores)?
+        if rule != nil {
+            do {
+                language = try languageScores(bodies, options: options)
+            } catch {
+                if options.isTerminated { throw error }
+                // The beam and R2L scores are enough for a decision.
+                if !didLogLanguageFailure { Self.logger.error("Reading without the language model: \(error.localizedDescription)") }
+                didLogLanguageFailure = true
+            }
+        }
         timings.lmMs += (CFAbsoluteTimeGetCurrent() - start) * 1000
         let decision = AppRerank.decide(l2r: l2r, r2l: r2l, lmL2R: language?.l2r, lmR2L: language?.r2l, rule: rule)
         return Refinement(candidates: candidates, l2r: l2r, r2l: r2l, decision: decision)

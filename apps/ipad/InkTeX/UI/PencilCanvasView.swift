@@ -13,13 +13,24 @@ private final class InkCanvas: PKCanvasView {
         super.layoutSubviews()
         guard bounds.size != drawnSize else { return }
         drawnSize = bounds.size
+        scheduleRedraw()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil { scheduleRedraw() }
+    }
+
+    func scheduleRedraw() {
         NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(redraw), object: nil)
         perform(#selector(redraw), with: nil, afterDelay: 0.1)
     }
 
-    /// After a resize PencilKit can leave part of the ink undrawn until the drawing is set again.
+    /// After a change of size, style or window PencilKit can leave part of the ink undrawn until the drawing is set again.
     @objc private func redraw() {
-        guard !drawing.strokes.isEmpty else { return }
+        guard window != nil, !drawing.strokes.isEmpty else { return }
+        // Setting the drawing now would cut off the stroke under the pen.
+        if [.began, .changed].contains(drawingGestureRecognizer.state) { return scheduleRedraw() }
         let listener = delegate, ink = drawing
         delegate = nil
         // The same drawing again: undo no longer finds its strokes in a rebuilt one.
@@ -130,6 +141,7 @@ public final class PencilCanvasController: ObservableObject {
         canvas.tool = PKInkingTool(.pen, color: .black, width: Self.penWidth)
         canvas.alwaysBounceVertical = false
         canvas.alwaysBounceHorizontal = false
+        canvas.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (canvas: InkCanvas, _) in canvas.scheduleRedraw() }
         canvasView = canvas
         return canvas
     }

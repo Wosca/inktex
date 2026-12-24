@@ -60,6 +60,16 @@ private final class FakeRecognizer: EquationRecognizing, @unchecked Sendable {
 
 private final class LastMade: @unchecked Sendable { weak var coordinator: FakeCoordinator? }
 
+private final class ModelSource: @unchecked Sendable {
+    private let coordinator: FakeCoordinator
+    var isBroken = false
+    init(_ coordinator: FakeCoordinator) { self.coordinator = coordinator }
+    func make() throws -> FakeCoordinator {
+        if isBroken { throw PageCoordinatorError.incompleteBundle("vision") }
+        return coordinator
+    }
+}
+
 @MainActor
 final class PageSessionTests: XCTestCase {
     private var coordinator: FakeCoordinator!
@@ -256,6 +266,27 @@ final class PageSessionTests: XCTestCase {
         let broken = PageSession(recognizer: { nil }, pace: .init()) { throw PageCoordinatorError.incompleteBundle("vision") }
         await broken.load()
         XCTAssertEqual(broken.status, .failed("The page model is incomplete: vision is missing."))
+    }
+
+    func testAFailedReloadClearsTheOldPage() async {
+        let models = ModelSource(coordinator)
+        let session = PageSession(recognizer: { nil }, pace: .init(settle: .milliseconds(1), idle: .milliseconds(1))) {
+            try models.make()
+        }
+        session.strokesChanged([a, b])
+        await session.load()
+        await wait("groups") { session.content.objects.count == 2 }
+        models.isBroken = true
+        await session.load()
+        XCTAssertEqual(session.content.objects.count, 0)
+    }
+
+    func testRelationsStopAtTheGroupLimit() {
+        let limit = PageCoordinatorEngine.maxRelatedGroups
+        XCTAssertTrue(PageCoordinatorEngine.pairs(groupCount: 1).isEmpty)
+        XCTAssertEqual(PageCoordinatorEngine.pairs(groupCount: 3).map { [$0.0, $0.1] }, [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]])
+        XCTAssertEqual(PageCoordinatorEngine.pairs(groupCount: limit).count, limit * (limit - 1))
+        XCTAssertTrue(PageCoordinatorEngine.pairs(groupCount: limit + 1).isEmpty)
     }
 
     func testStrokesWrittenBeforeTheModelLoadedAreAnalysed() async {

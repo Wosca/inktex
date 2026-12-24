@@ -10,6 +10,15 @@ struct EquationChip: Equatable, Identifiable {
     let latex: String
     let state: State
 
+    /// What VoiceOver says.
+    var spoken: String {
+        switch state {
+        case .reading: return "Reading"
+        case .failed: return "Could not read this"
+        case .greedy, .refined, .edited: return latex.isEmpty ? "Nothing found" : latex
+        }
+    }
+
     /// `nil` while there is nothing to show.
     init?(_ object: PageObject, isReading: Bool) {
         guard object.kind == .equation else { return nil }
@@ -130,6 +139,7 @@ struct ChipBoard: UIViewRepresentable {
             background: rgba(28, 32, 42, .96); color: #f3f4f6; border-color: rgba(120, 180, 255, .45); box-shadow: none;
           }
           .dark .chip.reading, .dark .chip.failed { color: #a1a7b3; }
+          .dark .chip .katex-error { color: #ff8a80 !important; }  /* KaTeX sets its own red inline. */
           .dark .chip.edited { border-color: rgba(190, 160, 255, .8); }
         </style>
         <script src="katex.min.js"></script>
@@ -137,6 +147,7 @@ struct ChipBoard: UIViewRepresentable {
         <body>
         <script>
           const nodes = new Map();
+          let lastPositions = {};
           async function render(chips, dark) {
             document.body.className = dark ? 'dark' : '';
             const wanted = new Set(chips.map(chip => chip.id));
@@ -170,9 +181,11 @@ struct ChipBoard: UIViewRepresentable {
               const box = node.getBoundingClientRect();
               sizes[id] = [Math.ceil(box.width), Math.ceil(box.height)];
             }
+            place(lastPositions);  // The positions may have come before the chips existed.
             return sizes;
           }
           function place(positions) {
+            lastPositions = positions;
             for (const [id, node] of nodes) {
               const at = positions[id];
               node.style.visibility = at ? 'visible' : 'hidden';

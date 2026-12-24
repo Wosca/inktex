@@ -109,6 +109,20 @@ final class PageExportTests: XCTestCase {
         XCTAssertEqual(PageExport.text(content, as: .markdown), "**Box 1**\n\n**Box 2**\n")
     }
 
+    func testOnlyABoxHidesWhatItEncloses() {
+        let content = PageContent(
+            objects: [object(.drawing, 0, 0, 100, 100), object(.equation, 10, 10, latex: "x")],
+            relations: [.init(from: 0, to: 1, kind: .encloses)])
+        XCTAssertTrue(PageExport.text(content, as: .markdown).contains("$$\nx\n$$"))
+    }
+
+    func testAnEquationStaysOnOneLineInTheConnections() {
+        let content = PageContent(
+            objects: [object(.equation, 0, 0, latex: "a\n+ b"), object(.equation, 0, 100, latex: "c")],
+            relations: [.init(from: 0, to: 1, kind: .nextStep)])
+        XCTAssertTrue(PageExport.text(content, as: .markdown).hasSuffix("- Next step: $a + b$ -> $c$\n"))
+    }
+
     func testAnEditIsExported() {
         var equation = object(.equation, 0, 0, latex: "a")
         equation.edit = "b"

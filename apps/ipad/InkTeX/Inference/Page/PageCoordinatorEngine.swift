@@ -45,6 +45,14 @@ protocol PageAnalyzing: AnyObject, Sendable {
 actor PageCoordinatorEngine: PageAnalyzing {
     /// Attention memory grows with the square of the stroke count: about 1.1 GB at the peak for 800 strokes.
     static let maxStrokes = 800
+    /// Relation memory grows with the square of the group count: an estimated 0.75 GB for 400 groups.
+    static let maxRelatedGroups = 400
+
+    /// Every ordered pair of groups, or none if there are too many to relate.
+    static func pairs(groupCount: Int) -> [(Int, Int)] {
+        guard groupCount > 1, groupCount <= maxRelatedGroups else { return [] }
+        return (0..<groupCount).flatMap { a in (0..<groupCount).filter { $0 != a }.map { (a, $0) } }
+    }
 
     /// Session settings in one place, to tune on a real iPad.
     private enum Tuning {
@@ -172,9 +180,9 @@ actor PageCoordinatorEngine: PageAnalyzing {
         for (stroke, group) in result.groups.enumerated() { result.analysis.groups[group].strokes.append(stroke) }
         result.analysis.timings.strokesMs = clock.lap()
 
-        guard classes.count > 1 else { return result }
-        // The graph compares each pair with all others, so it needs every ordered pair.
-        let pairs = classes.indices.flatMap { a in classes.indices.filter { $0 != a }.map { (a, $0) } }
+        // The graph compares each pair with all others, so it needs all of them.
+        let pairs = Self.pairs(groupCount: classes.count)
+        guard !pairs.isEmpty else { return result }
         result.relationLogits = try relations.run(
             inputs: [
                 "states": InkOrtValue(floats: result.states, shape: [count, result.states.count / count]),

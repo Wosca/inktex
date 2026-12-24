@@ -115,6 +115,27 @@ final class ShellReaderTests: ShellTestCase {
         XCTAssertNil(reader.change)
     }
 
+    func testTheSameInkIsReadOnce() async throws {
+        reader.read(request())
+        try await advance(100)
+        reader.read(request())
+        try await advance(20)
+        XCTAssertEqual(recognizer.calls.count, 1, "a repeated change does not restart the wait")
+        recognizer.calls[0].answer.resume(returning: result("x", 0.6, .greedy))
+        try await advance(230)
+        recognizer.calls[1].answer.resume(returning: result("x", 0.9, .beamR2L))
+        try await settle()
+        reader.read(request())
+        try await advance(1000)
+        XCTAssertEqual(recognizer.calls.count, 2)
+        reader.clear()
+        reader.read(request())
+        try await advance(120)
+        XCTAssertEqual(recognizer.calls.count, 3, "cleared ink counts as new")
+        recognizer.calls[2].answer.resume(throwing: CancellationError())
+        try await settle()
+    }
+
     func testANewStrokeMakesOlderAnswersStale() async throws {
         reader.read(request(1))
         try await advance(120)

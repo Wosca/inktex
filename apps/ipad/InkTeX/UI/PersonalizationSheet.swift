@@ -42,9 +42,9 @@ struct PersonalizationSheet: View {
                             Image(systemName: "info.circle.fill")
                                 .foregroundStyle(.orange)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("InkTeX v1 Bundle Loaded")
+                                Text(engine.loadedBundle?.isV3 == true ? "Not used by the loaded model" : "InkTeX v1 Bundle Loaded")
                                     .font(.subheadline.weight(.semibold))
-                                Text("You can already enroll calibration strokes and collect personal corrections now. Zero-shot Writer Style (FiLM) and hot-swappable LoRA activate automatically once an InkTeX v2 bundle is loaded.")
+                                Text(engine.loadedBundle?.isV3 == true ? "InkTeX v4 models do not use writer style or LoRA. Saved corrections and their export still work." : "You can already enroll calibration strokes and collect personal corrections now. Zero-shot Writer Style (FiLM) and hot-swappable LoRA activate automatically once an InkTeX v2 bundle is loaded.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
