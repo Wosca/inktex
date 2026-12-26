@@ -2,7 +2,7 @@
 
 `recognizer_fixtures.json` and `page_fixture.json` contain real handwriting from two public datasets, and numbers computed from it. They are not covered
 by this repository's MIT License. The samples were picked by hand among ones the app reads correctly, so they do not measure its accuracy.
-`raster_cases.json`, `linkage_cases.json` and the `.onnx` files are made up and contain nobody's handwriting.
+`raster_cases.json`, `linkage_cases.json`, `coreml_functions.zip` and the `.onnx` files are made up and contain nobody's handwriting.
 
 Written by `ml/export_ipad_fixtures.py`.
 

@@ -14,7 +14,7 @@ struct PerfText {
         return String(format: value < 10 ? "%.1f ms" : "%.0f ms", value)
     }
 
-    private static func mb(_ value: Double) -> String { value > 0 ? String(format: "%.0f MB", value) : none }
+    private static func mb(_ value: Double?) -> String { (value ?? 0) > 0 ? String(format: "%.0f MB", value ?? 0) : none }
 
     private static func percent(_ value: Float?) -> String { value.map { String(format: "%.0f%%", $0 * 100) } ?? none }
 
@@ -53,12 +53,16 @@ struct PerfText {
             ("Cache hits", cache),
             ("RAM now", ram),
             ("RAM peak", Self.mb(snapshot.peakMB)),
+            ("RAM before models", Self.mb(snapshot.memory.baselineMB)),
+            ("RAM models loaded", Self.mb(snapshot.memory.loadedMB)),
+            ("RAM page peak", Self.mb(snapshot.memory.pagePeakMB)),
+            ("RAM after trim", Self.mb(snapshot.memory.trimmedMB)),
             ("Model", snapshot.recognizer?.name ?? Self.none),
             ("Precision", snapshot.recognizer?.precision?.title ?? Self.none),
             ("Runs on", snapshot.recognizer?.provider.rawValue ?? Self.none),
             ("Greedy → refined", confidence),
             ("Text after refining", textDifference),
-        ]
+        ] + snapshot.memory.components.map { ("RAM " + $0.name, String(format: "%.0f MB", $0.megabytes)) }
     }
 }
 
@@ -100,7 +104,7 @@ final class RAMMeter: ObservableObject {
     func run() async {
         while !Task.isCancelled {
             footprintMB = MemoryMonitor.physicalFootprintMB()
-            peakMB = max(peakMB, footprintMB)
+            peakMB = max(peakMB, footprintMB, MemoryMonitor.peakFootprintMB())
             try? await Task.sleep(for: .seconds(2))
         }
     }

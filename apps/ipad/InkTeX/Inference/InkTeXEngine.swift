@@ -7,7 +7,22 @@ public enum MemoryMonitor {
     private static let bytesPerMB: Double = 1024.0 * 1024.0
 
     /// Exact physical memory footprint in MB (matches Xcode's Memory Gauge & iPadOS Jetsam).
-    public static func physicalFootprintMB() -> Double {
+    public static func physicalFootprintMB() -> Double { vmInfo().map { Double($0.phys_footprint) / bytesPerMB } ?? 0 }
+
+    /// The highest footprint since launch. The kernel keeps it, so it includes spikes that no timer sees.
+    public static func peakFootprintMB() -> Double {
+        vmInfo().map { Double($0.ledger_phys_footprint_peak) / bytesPerMB } ?? 0
+    }
+
+    /// Asks the allocator to give freed memory back to the system, and returns the new footprint. The allocator may
+    /// ignore it: on macOS 27 it freed nothing.
+    @discardableResult
+    static func trim() -> Double {
+        malloc_zone_pressure_relief(nil, 0)
+        return physicalFootprintMB()
+    }
+
+    private static func vmInfo() -> task_vm_info_data_t? {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.stride / MemoryLayout<natural_t>.stride)
         let kerr = withUnsafeMutablePointer(to: &info) { ptr in
@@ -15,8 +30,7 @@ public enum MemoryMonitor {
                 task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), intPtr, &count)
             }
         }
-        guard kerr == KERN_SUCCESS else { return 0 }
-        return Double(info.phys_footprint) / bytesPerMB
+        return kerr == KERN_SUCCESS ? info : nil
     }
 
     /// Remaining app RAM headroom in MB before iPadOS Jetsam terminates the process.
@@ -28,6 +42,31 @@ public enum MemoryMonitor {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         let bytes = (attrs?[.size] as? NSNumber)?.doubleValue ?? 0
         return bytes / bytesPerMB
+    }
+}
+
+/// Measures the highest footprint between its creation and `stop()`.
+final class FootprintSampler: @unchecked Sendable {
+    private let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
+    private let highest = OSAllocatedUnfairLock(initialState: MemoryMonitor.physicalFootprintMB())
+    private let earlierPeak = MemoryMonitor.peakFootprintMB()
+
+    init() {
+        timer.schedule(deadline: .now(), repeating: .milliseconds(10), leeway: .milliseconds(2))
+        timer.setEventHandler { [highest] in
+            let now = MemoryMonitor.physicalFootprintMB()
+            highest.withLock { $0 = max($0, now) }
+        }
+        timer.resume()
+    }
+
+    deinit { timer.cancel() }
+
+    func stop() -> Double {
+        timer.cancel()
+        // A new peak since launch happened in this interval, and the kernel knows it exactly.
+        let peak = MemoryMonitor.peakFootprintMB()
+        return peak > earlierPeak ? peak : highest.withLock { $0 }
     }
 }
 
@@ -599,9 +638,12 @@ public final class InkTeXEngine: ObservableObject {
         reloadModel()
     }
 
+    /// What each loaded model holds right now. `memorySnapshot` only changes when this engine loads or reads something.
+    var memoryComponents: [MemoryComponent] { readerV3?.facts.components ?? runtime?.memoryComponents ?? [] }
+
     public func refreshMemory(lastInferenceDeltaMB: Double? = nil) {
         let current = MemoryMonitor.physicalFootprintMB()
-        peakFootprintMB = max(peakFootprintMB, current)
+        peakFootprintMB = max(peakFootprintMB, current, MemoryMonitor.peakFootprintMB())
         let headroom = MemoryMonitor.availableHeadroomMB()
         let delta = lastInferenceDeltaMB ?? memorySnapshot.lastInferenceDeltaMB
         if let facts = readerV3?.facts {

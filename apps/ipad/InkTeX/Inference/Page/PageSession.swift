@@ -29,7 +29,7 @@ final class PageSession: ObservableObject {
     /// Why the last pass stopped early, for display.
     @Published private(set) var problem: String?
 
-    /// The page model is in memory. After `unload()` the next change loads it again.
+    /// The page model is in memory. After `unload()` or a memory warning the next change loads it again.
     var isLoaded: Bool { coordinator != nil }
 
     private struct Record {
@@ -44,6 +44,8 @@ final class PageSession: ObservableObject {
     private let pace: Pace
 
     private var coordinator: (any PageAnalyzing)?
+    /// Set by `unload()`: the page is not on screen, so nothing is read until it is loaded or changed.
+    private var isSuspended = false
     private var strokes: [RawStroke] = []
     /// `content` shows exactly `strokes`.
     private var isAnalysed = true
@@ -53,6 +55,7 @@ final class PageSession: ObservableObject {
     private var generation = 0
     private var loadGeneration = 0
     private var pass: Task<Void, Never>?
+    private var sampler: FootprintSampler?
     private var checking: Task<Void, Never>?
     private var memoryWarning: AnyCancellable?
 
@@ -71,7 +74,7 @@ final class PageSession: ObservableObject {
         self.pace = pace
         self.makeCoordinator = makeCoordinator
         memoryWarning = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.dropUnusedReadings() } }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.releaseMemory() } }
     }
 
     deinit {
@@ -81,22 +84,31 @@ final class PageSession: ObservableObject {
 
     // MARK: Model
 
+    /// RAM of the parts of the page model that load with the first page.
+    var coreMLMegabytes: Double { (coordinator as? PageCoordinatorEngine)?.coreMLMegabytes ?? 0 }
+
     /// Loads the installed coordinator, or reloads it after an install or removal.
     func load() async {
         cancelPass()
         coordinator = nil
+        isSuspended = false
         loadGeneration += 1
         let current = loadGeneration
         status = .loading
+        recognizer()?.releaseGPU()
         let make = makeCoordinator
         let result = await Task.detached(priority: .userInitiated) { Result { try make() } }.value
         guard current == loadGeneration else { return }
         switch result {
         case .success(let loaded?):
+            // An edit may have started a pass on the old page in the meantime.
+            cancelPass()
             coordinator = loaded
             status = .ready
             problem = nil
             isAnalysed = strokes.isEmpty
+            // Without the recogniser, or with a page already read, the number would mean something else.
+            if recognizer() != nil, records.isEmpty { perf.memory.loadedMB = MemoryMonitor.trim() }
             startPass()
         case .success(nil):
             status = .missingModel
@@ -111,7 +123,15 @@ final class PageSession: ObservableObject {
         cancelPass()
         loadGeneration += 1
         coordinator = nil
+        isSuspended = true
         if status == .loading { status = .ready }
+        dropUnusedReadings()
+    }
+
+    /// Frees what can be loaded or read again. The page on screen stays as it is.
+    private func releaseMemory() {
+        // Between pages the page model is only kept to save half a second.
+        if isAnalysed { coordinator = nil }
         dropUnusedReadings()
     }
 
@@ -157,17 +177,18 @@ final class PageSession: ObservableObject {
         generation += 1
         pass?.cancel()
         pass = nil
+        sampler = nil
         isWorking = false
     }
 
     private func startPass(after delay: Duration = .zero) {
-        guard let coordinator, !strokes.isEmpty else { return }
+        guard !isSuspended, !strokes.isEmpty, isAnalysed || coordinator != nil else { return }
         let current = generation
         isWorking = true
         pass = Task { [weak self] in
             do {
                 if delay > .zero { try await Task.sleep(for: delay) }
-                try await self?.analyse(with: coordinator, current)
+                try await self?.analyse(current)
                 try await self?.readEquations(current)
             } catch {
                 self?.report(error, current)
@@ -186,16 +207,24 @@ final class PageSession: ObservableObject {
     private func finish(_ current: Int) {
         guard current == generation else { return }
         isWorking = false
+        if let sampler { perf.memory.pagePeakMB = sampler.stop() }
+        sampler = nil
         measureMemory()
+        Task {
+            let trimmed = await Task.detached(priority: .utility) { MemoryMonitor.trim() }.value
+            if current == generation { perf.memory.trimmedMB = trimmed }
+        }
     }
 
     private func check(_ current: Int) throws {
         guard current == generation, !Task.isCancelled else { throw CancellationError() }
     }
 
-    private func analyse(with coordinator: any PageAnalyzing, _ current: Int) async throws {
+    private func analyse(_ current: Int) async throws {
         try check(current)
-        guard !isAnalysed else { return }
+        guard !isAnalysed, let coordinator else { return }
+        recognizer()?.releaseGPU()
+        startSampling()
         let analysed = strokes
         let analysis = try await coordinator.analyze(analysed)
         try check(current)
@@ -213,6 +242,7 @@ final class PageSession: ObservableObject {
         perf.cacheHits = equations.count - dirty.count
         perf.cacheMisses = dirty.count
         hasRecognizer = recognizer() != nil
+        if !dirty.isEmpty { startSampling() }
         try await read(dirty, .greedy, current)
 
         let unrefined = nearestToPenFirst(content.equations).filter { $0.edit == nil && $0.greedy != nil && $0.refined == nil }
@@ -221,6 +251,7 @@ final class PageSession: ObservableObject {
         try await Task.sleep(until: lastChange + pace.idle, clock: .continuous)
         try check(current)
         isWorking = true
+        startSampling()
         try await read(unrefined, .refined, current)
     }
 
@@ -293,9 +324,14 @@ final class PageSession: ObservableObject {
         measureMemory()
     }
 
+    /// Only passes that run a model count, or correcting one equation would hide the page's peak.
+    private func startSampling() {
+        if sampler == nil { sampler = FootprintSampler() }
+    }
+
     private func measureMemory() {
         perf.footprintMB = MemoryMonitor.physicalFootprintMB()
-        perf.peakMB = max(perf.peakMB, perf.footprintMB)
+        perf.peakMB = max(perf.peakMB, perf.footprintMB, MemoryMonitor.peakFootprintMB())
     }
 }
 

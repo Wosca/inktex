@@ -614,10 +614,10 @@ struct ContentView: View {
         isPageLoaded = true
         Task {
             // Meaningless while the recogniser loads at the same time.
-            let before = engine.status == .loading ? nil : MemoryMonitor.physicalFootprintMB()
+            let before = engine.status == .loading ? nil : MemoryMonitor.trim()
             await pageSession.load()
             if let before, pageSession.status == .ready, engine.status != .loading {
-                coordinatorRAM = max(0, MemoryMonitor.physicalFootprintMB() - before)
+                coordinatorRAM = max(0, MemoryMonitor.trim() - before)
             }
         }
     }
@@ -630,13 +630,20 @@ struct ContentView: View {
     }
 
     private var perf: PerfSnapshot {
+        var perf: PerfSnapshot
         switch mode {
-        case .equation: return PerfSnapshot(result: reader.result, change: reader.change, recognizer: engine.recognizerInfo)
+        case .equation:
+            perf = PerfSnapshot(result: reader.result, change: reader.change, recognizer: engine.recognizerInfo)
         case .page:
-            var perf = pageSession.perf
+            perf = pageSession.perf
             perf.recognizer = engine.recognizerInfo
-            return perf
         }
+        if engine.status == .ready { perf.memory.baselineMB = engine.memorySnapshot.baselineMB }
+        perf.memory.components = engine.memoryComponents.map { .init(name: $0.name, megabytes: $0.ramMB) }
+        if let coordinatorRAM, pageSession.isLoaded {
+            perf.memory.components.append(.init(name: "Page coordinator", megabytes: coordinatorRAM + pageSession.coreMLMegabytes))
+        }
+        return perf
     }
 
     // MARK: - Demos

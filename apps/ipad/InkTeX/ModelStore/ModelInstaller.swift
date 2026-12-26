@@ -137,6 +137,7 @@ struct ModelInstaller: Sendable {
             guard renamex_np(staged.path, target.path, UInt32(RENAME_SWAP)) == 0 else {
                 throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
             }
+            InkOrtModelCache.shared.remove(modelsIn: staged)
         } else {
             try manager.moveItem(at: staged, to: target)
         }

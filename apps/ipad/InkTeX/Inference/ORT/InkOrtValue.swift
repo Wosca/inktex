@@ -172,6 +172,13 @@ public final class InkOrtValue: @unchecked Sendable {
         withExtendedLifetime(self) {}
     }
 
+    /// This value, or a copy of another floating-point type. In `.bool`, anything above 0.5 is true.
+    func converted(to type: InkOrtElementType) throws -> InkOrtValue {
+        if type == elementType { return self }
+        if type == .bool { return try InkOrtValue(bools: floats().map { $0 > 0.5 }, shape: shape) }
+        return try InkOrtValue(floats: floats(), shape: shape, as: type)
+    }
+
     public func int64s() throws -> [Int64] { try copyElements(.int64) }
     public func bools() throws -> [Bool] {
         // Read as bytes: a Bool that is neither 0 nor 1 would be undefined behaviour in Swift.

@@ -43,10 +43,14 @@ public struct InkOrtSessionOptions: Sendable {
     public var allowSpinning = true
     public var useMemoryPattern = true
     public var useCpuArena = true
+    /// Takes memory from the arena in `InkOrtEnv`, shared by all sessions that set this, instead of a private one.
+    public var useSharedArena = false
     /// Overrides the environment's log level for this session.
     public var logLevel: InkOrtLogLevel?
     /// Pins symbolic dimensions by name (see `InkOrtSession.inputs`), e.g. `["s54": 512]`.
     public var freeDimensionOverrides: [String: Int] = [:]
+    /// Writes the optimised graph to this file while the session is created. See `InkOrtModelCache`.
+    public var optimizedModelPath: String?
     /// Raw session config entries, applied last, e.g. `session.use_ort_model_bytes_directly`: `"1"`.
     public var configEntries: [String: String] = [:]
     /// Runs supported nodes on CoreML and the rest on CPU. `nil` means CPU only.
@@ -76,6 +80,9 @@ public struct InkOrtSessionOptions: Sendable {
             try OrtRuntime.check(api.pointee.SetIntraOpNumThreads(handle, threads))
             if !useMemoryPattern { try OrtRuntime.check(api.pointee.DisableMemPattern(handle)) }
             if !useCpuArena { try OrtRuntime.check(api.pointee.DisableCpuMemArena(handle)) }
+            if let optimizedModelPath {
+                try OrtRuntime.check(api.pointee.SetOptimizedModelFilePath(handle, optimizedModelPath))
+            }
             if let logLevel {
                 try OrtRuntime.check(api.pointee.SetSessionLogSeverityLevel(handle, Int32(logLevel.rawValue)))
             }
@@ -83,6 +90,7 @@ public struct InkOrtSessionOptions: Sendable {
                 try OrtRuntime.check(api.pointee.AddFreeDimensionOverrideByName(handle, name, Int64(size)))
             }
             var entries = ["session.intra_op.allow_spinning": allowSpinning ? "1" : "0"]
+            if useSharedArena { entries["session.use_env_allocators"] = "1" }
             if recordGraphAssignment { entries["session.record_ep_graph_assignment_info"] = "1" }
             for (key, value) in entries.merging(configEntries, uniquingKeysWith: { $1 }) {
                 try OrtRuntime.check(api.pointee.AddSessionConfigEntry(handle, key, value))

@@ -54,3 +54,21 @@ save(
     [tensor("iterations", T.INT64, []), tensor("x", T.FLOAT, ["n"])],
     [tensor("y", T.FLOAT, ["n"])],
 )
+
+# FLOAT16 weights, big enough to be stored outside the graph file: y = x @ weights + offset
+SIZE = 64
+save(
+    "fp16_weights",
+    [
+        h.make_node("Cast", ["x"], ["x16"], to=T.FLOAT16),
+        h.make_node("MatMul", ["x16", "weights"], ["product"]),
+        h.make_node("Add", ["product", "offset"], ["sum"]),
+        h.make_node("Cast", ["sum"], ["y"], to=T.FLOAT),
+    ],
+    [tensor("x", T.FLOAT, ["batch", SIZE])],
+    [tensor("y", T.FLOAT, ["batch", SIZE])],
+    [
+        h.make_tensor("weights", T.FLOAT16, [SIZE, SIZE], [(i * 7 % 13 - 6) / 8 for i in range(SIZE * SIZE)]),
+        h.make_tensor("offset", T.FLOAT16, [SIZE], [i / 4 for i in range(SIZE)]),
+    ],
+)
