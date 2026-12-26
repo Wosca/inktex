@@ -11,7 +11,8 @@ Every size comes from the checkpoint's own config. One graph pair covers everyth
 
 `--fp16` and `--int8` write extra `<graph>_fp16.onnx` / `<graph>_int8.onnx` files next to the FP32 ones. The FP16 decoder caches are FP16
 too; images, ink features and logits stay FP32. onnxruntime's x64 CPU provider runs most FP16 operators in FP32, so its parity check
-proves the graph and the rounded weights, not a native FP16 device.
+proves the graph and the rounded weights, not a native FP16 device. `fp16_problems` covers the rest: it refuses constants that a GPU or
+Neural Engine cannot hold, and `--verify` records how close every FP16 tensor comes to the limit.
 
   python -m v3.export_onnx_v3 --checkpoint soup.pt --output bundle --fp16 --verify --verify-shards <v4-shards>
 
@@ -33,6 +34,7 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.overrides import TorchFunctionMode
 
 ML_ROOT = Path(__file__).resolve().parents[1]
 if str(ML_ROOT) not in sys.path:
@@ -50,7 +52,50 @@ FP32_ATOL = 1e-3  # largest allowed difference of the FP32 logits and LM scores
 FP16_LM_ATOL = 0.25  # the LM sums log-probabilities over a whole expression, and its fitted reranking weights are about 0.1
 
 
+FP16_MAX, FP16_TINY = 65504.0, 2.0**-14  # the smallest normal number: Apple's Neural Engine reads anything below as 0
+FP16_HEADROOM = 4.0  # every FP16 tensor must stay this far below FP16_MAX
+MASKED = -1e4  # attention bias of a hidden position. exp(MASKED) is 0 in FP32 and FP16, and adding scores to it cannot overflow
+
+
 # --------------------------------------------------------------------------- Graphs
+
+
+class ExportAttention(TorchFunctionMode):
+    """Writes out `scaled_dot_product_attention` with finite masks and, with `by_head`, one head after the other.
+
+    PyTorch hides positions with -inf, which the exporter copies (or turns into -65504, one negative score away from -inf). That is legal
+    in FP16, but softmax backends disagree on it. And the scores of all heads at once are the largest tensors of the encoder: 8 x 2304 x 2304
+    for a 1536 px strip, several copies of which live at the same time."""
+
+    def __init__(self, by_head: bool = False) -> None:
+        super().__init__()
+        self.by_head = by_head
+
+    def __torch_function__(self, func, types, args=(), kwargs=None):
+        if func is F.scaled_dot_product_attention:
+            return self.attend(*args, **(kwargs or {}))
+        if func is torch.Tensor.masked_fill and len(args) == 3 and args[2] == -float("inf"):
+            args = (*args[:2], MASKED)
+        return func(*args, **(kwargs or {}))
+
+    def attend(self, q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False):
+        if dropout_p:
+            raise ValueError("Export the model in eval mode")
+        if is_causal:
+            at = torch.arange(q.shape[2])
+            attn_mask = torch.zeros((), dtype=q.dtype).masked_fill(at[None] > at[:, None], MASKED)[None, None]
+        elif attn_mask is not None:
+            attn_mask = attn_mask.to(q.dtype)
+        q = q * q.shape[-1] ** -0.5
+
+        def head(q, k, v, bias):
+            scores = q @ k.transpose(-1, -2)
+            return (scores if bias is None else scores + bias).softmax(-1) @ v
+
+        if not self.by_head:
+            return head(q, k, v, attn_mask)
+        one = lambda x, i: x if x is None or x.shape[1] == 1 else x[:, i : i + 1]  # noqa: E731
+        return torch.cat([head(*(one(x, i) for x in (q, k, v, attn_mask))) for i in range(q.shape[1])], 1)
 
 
 class EncoderExport(nn.Module):
@@ -59,10 +104,11 @@ class EncoderExport(nn.Module):
         self.model = model
 
     def forward(self, images, image_widths, chunk_points, chunk_point_mask, chunk_meta, chunk_mask, writer_style):
-        memory, mask, _ = self.model.encode(
-            images=images, image_widths=image_widths, chunk_points=chunk_points, chunk_point_mask=chunk_point_mask,
-            chunk_meta=chunk_meta, chunk_mask=chunk_mask, writer_style=writer_style, modality_mode="bimodal",
-        )
+        with ExportAttention(by_head=True):
+            memory, mask, _ = self.model.encode(
+                images=images, image_widths=image_widths, chunk_points=chunk_points, chunk_point_mask=chunk_point_mask,
+                chunk_meta=chunk_meta, chunk_mask=chunk_mask, writer_style=writer_style, modality_mode="bimodal",
+            )
         kv = [layer.project_memory(memory) for layer in self.model.decoder.layers]
         return (memory, mask, *(k for k, _ in kv), *(v for _, v in kv))
 
@@ -82,8 +128,8 @@ class DecoderStepExport(nn.Module):
         total = past_k[0].shape[2] + s
         dist = (position + torch.arange(s))[:, None] - torch.arange(total)[None, :]
         self_bias = -dec.alibi_slopes[None, :, None, None] * dist.clamp_min(0).float()[None, None]
-        self_bias = self_bias.masked_fill((dist < 0)[None, None], -1e4)
-        mem_bias = torch.zeros(memory_mask.shape, dtype=x.dtype).masked_fill(memory_mask, -1e4)[:, None, None, :]
+        self_bias = self_bias.masked_fill((dist < 0)[None, None], MASKED)
+        mem_bias = torch.zeros(memory_mask.shape, dtype=x.dtype).masked_fill(memory_mask, MASKED)[:, None, None, :]
         new_k, new_v = [], []
         for layer, pk, pv, ck, cv in zip(dec.layers, past_k, past_v, cross_k, cross_v):
             heads, dh = layer.num_heads, layer.head_dim
@@ -106,7 +152,8 @@ class LatexPriorExport(nn.Module):
         lm._get_rope(lm.cfg.max_seq_len, torch.device("cpu"))  # the tables become constants
 
     def forward(self, seq_ids):
-        out = self.lm.encode_and_score_sequences(seq_ids)
+        with ExportAttention():
+            out = self.lm.encode_and_score_sequences(seq_ids)
         return tuple(out[k] for k in LM_OUTPUTS)
 
 
@@ -199,6 +246,61 @@ def _precise_nodes(graph: Any) -> list[str]:
     return sorted(keep)
 
 
+def _constants(graph: Any) -> dict[str, np.ndarray]:
+    from onnx import numpy_helper
+
+    out = {i.name: numpy_helper.to_array(i) for i in graph.initializer}
+    for node in graph.node:
+        if node.op_type == "Constant":
+            out |= {node.output[0]: numpy_helper.to_array(a.t) for a in node.attribute if a.name == "value"}
+    return out
+
+
+def _tiny(x: np.ndarray) -> bool:
+    """A lone constant such as the 1e-6 that keeps a division finite. Weights may be tiny: losing those costs nothing."""
+    return x.dtype.kind == "f" and x.size == 1 and 0 < abs(float(x.reshape(-1)[0])) < FP16_TINY
+
+
+def fp16_problems(path: Path) -> list[str]:
+    """What FP16 hardware cannot hold among the constants of an FP16 graph: values that are not finite, masks so low that adding a score
+    overflows, and epsilons that become 0. onnxruntime's CPU provider would not notice any of them."""
+    import onnx
+
+    out = []
+    for name, x in _constants(onnx.load(str(path)).graph).items():
+        if x.dtype.kind != "f" or not x.size:
+            continue
+        if not np.isfinite(x).all():
+            out.append(f"{name}: not finite")
+        elif x.dtype == np.float16 and np.abs(x).max() > FP16_MAX / FP16_HEADROOM:
+            out.append(f"{name}: {np.abs(x).max():.0f} is too close to {FP16_MAX:.0f}")
+        elif x.dtype == np.float16 and _tiny(x):
+            out.append(f"{name}: {float(x.reshape(-1)[0]):.1e} is below the smallest normal FP16 number")
+    return out
+
+
+def fp16_peak(path: Path, feeds: Sequence[dict[str, np.ndarray]]) -> dict[str, Any]:
+    """The largest magnitude any FP16 tensor of an FP16 graph reaches over `feeds`, and which one. Infinite if one overflows."""
+    import onnx
+    import onnxruntime as ort
+
+    proto = onnx.load(str(path))
+    del proto.graph.value_info[:]  # still the types from before the conversion
+    proto = onnx.shape_inference.infer_shapes(proto)
+    have = {v.name: v.type.tensor_type.elem_type for v in (*proto.graph.value_info, *proto.graph.output)}
+    made = {o: n.op_type for n in proto.graph.node for o in n.output if have.get(o) == onnx.TensorProto.FLOAT16}
+    outputs = {o.name for o in proto.graph.output}
+    proto.graph.output.extend(onnx.helper.make_empty_tensor_value_info(n) for n in made if n not in outputs)
+    session = ort.InferenceSession(proto.SerializeToString(), providers=["CPUExecutionProvider"])
+    top = {"value": 0.0, "tensor": ""}
+    for feed in feeds:
+        for name, x in zip(made, session.run(list(made), feed)):
+            value = float(np.abs(x).max()) if x.size else 0.0
+            if not value <= top["value"]:  # also true for NaN
+                top = {"value": value if np.isfinite(value) else float("inf"), "tensor": f"{made[name]} {name}"}
+    return top
+
+
 def convert_fp16(src: Path, dst: Path, *, float_io: Sequence[str] = (*ENCODER_INPUTS, "logits", *LM_OUTPUTS),
                  precise: Callable[[Any], list[str]] = _precise_nodes) -> None:
     """`float_io` names the inputs and outputs that stay FP32, `precise(graph)` the nodes that do (on top of `_FP32_OPS`)."""
@@ -211,13 +313,17 @@ def convert_fp16(src: Path, dst: Path, *, float_io: Sequence[str] = (*ENCODER_IN
         node.name = f"n{i}_{node.op_type}"  # the block list works by name
     io = [v.name for v in (*model.graph.input, *model.graph.output)]
     keep = [n for n in io if n in float_io]
+    tiny = {name for name, x in _constants(model.graph).items() if _tiny(x)}
+    blocked = {*precise(model.graph), *(n.name for n in model.graph.node if tiny.intersection(n.input))}
     model = float16.convert_float_to_float16(
-        model, keep_io_types=keep, op_block_list=[*float16.DEFAULT_OP_BLOCK_LIST, *_FP32_OPS], node_block_list=precise(model.graph),
+        model, keep_io_types=keep, op_block_list=[*float16.DEFAULT_OP_BLOCK_LIST, *_FP32_OPS], node_block_list=sorted(blocked),
     )
     _drop_round_trips(model.graph)
     wrapped = OnnxModel(model)
     wrapped.topological_sort()
     onnx.save(wrapped.model, str(dst))
+    if problems := fp16_problems(dst):
+        raise ValueError(f"{dst.name} is not safe on FP16 hardware: {'; '.join(problems)}")
 
 
 def _drop_round_trips(graph: Any) -> None:
@@ -405,6 +511,31 @@ def compare_greedy(ref: dict[str, Any], tokens: list[list[int]], logits: list[np
             "max_abs_logit_diff": worst, "finite": bool(finite)}
 
 
+def fp16_peaks(bundle: Path, batches: Sequence[dict[str, Any]], *, max_tokens: int | None = None, lm_ids: torch.Tensor | None = None) -> dict[str, Any]:
+    """`fp16_peak` of every FP16 graph, on the inputs it sees while decoding `batches`. The decoder is sampled at every eighth step."""
+    rec, feeds = OnnxRecognizerV3(bundle, "fp16"), {"encoder": [], "decoder_step": []}
+
+    class Tap:
+        def __init__(self, graph: str) -> None:
+            self.graph, self.session, self.calls = graph, rec.sessions[graph], 0
+
+        def run(self, names, feed):
+            if self.graph == "encoder" or self.calls % 8 == 0:
+                feeds[self.graph].append(feed)
+            self.calls += 1
+            return self.session.run(names, feed)
+
+        def get_outputs(self):
+            return self.session.get_outputs()
+
+    rec.sessions |= {graph: Tap(graph) for graph in feeds}
+    for batch in batches:
+        rec.greedy(batch, max_tokens=max_tokens)
+    if lm_ids is not None:
+        feeds["lm"] = [{"seq_ids": _numpy(lm_ids)}]
+    return {graph: fp16_peak(bundle / rec.manifest["files"]["fp16"][graph]["file"], fed) for graph, fed in feeds.items()}
+
+
 def verify_bundle(model: InkTeXV3Model, bundle: Path, batches: Sequence[dict[str, Any]], *, max_tokens: int | None = None, threads: int = 0,
                   lm: nn.Module | None = None, lm_ids: torch.Tensor | None = None) -> dict[str, Any]:
     """Greedy PyTorch vs onnxruntime, for every precision in the bundle. Timings are per batch, after one warm-up batch."""
@@ -422,7 +553,10 @@ def verify_bundle(model: InkTeXV3Model, bundle: Path, batches: Sequence[dict[str
     if lm is not None:
         with torch.no_grad():
             lm_ref = lm.encode_and_score_sequences(lm_ids)
-    for precision in json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))["files"]:
+    manifest_files = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))["files"]
+    if "fp16" in manifest_files:
+        report["largest_fp16_value"] = fp16_peaks(bundle, batches, max_tokens=max_tokens, lm_ids=lm_ids if lm is not None else None)
+    for precision in manifest_files:
         rec = OnnxRecognizerV3(bundle, precision, threads=threads)
         rec.greedy(batches[0], max_tokens=max_tokens)
         rows, runs = [], []
@@ -441,7 +575,11 @@ def verify_bundle(model: InkTeXV3Model, bundle: Path, batches: Sequence[dict[str
 
 
 def check_report(report: dict[str, Any]) -> None:
-    """FP32 and FP16 must reproduce every PyTorch token with finite logits and stay within the limits above. INT8 is only reported."""
+    """FP32 and FP16 must reproduce every PyTorch token with finite logits and stay within the limits above, and no FP16 tensor may come
+    near overflow. INT8 is only reported."""
+    for graph, top in report.get("largest_fp16_value", {}).items():
+        if not top["value"] < FP16_MAX / FP16_HEADROOM:
+            raise AssertionError(f"fp16 {graph}: {top['tensor']} reaches {top['value']:.0f}, too close to {FP16_MAX:.0f}")
     for precision, r in report["onnx_cpu"].items():
         if precision == "int8":
             continue
