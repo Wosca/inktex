@@ -43,15 +43,19 @@ public struct EquationReading: Sendable, Equatable {
     public var timings: RecognitionTimings
     /// The refined text differs from the greedy text.
     public var changedFromGreedy: Bool
+    /// Other readings that are nearly as likely, best first. The checker tries them before it calls a step wrong.
+    public var alternatives: [String]
 
     public init(
-        latex: String, confidence: Float, phase: RecognitionPhase, timings: RecognitionTimings, changedFromGreedy: Bool
+        latex: String, confidence: Float, phase: RecognitionPhase, timings: RecognitionTimings, changedFromGreedy: Bool,
+        alternatives: [String] = []
     ) {
         self.latex = latex
         self.confidence = confidence
         self.phase = phase
         self.timings = timings
         self.changedFromGreedy = changedFromGreedy
+        self.alternatives = alternatives
     }
 }
 
@@ -89,6 +93,9 @@ public struct PerfSnapshot: Sendable, Equatable {
     public var greedyConfidence: Float?
     public var refinedConfidence: Float?
     public var changedFromGreedy = false
+    /// The last check of the whole page, and how many lines it looked at.
+    public var checkMs: Double?
+    public var checkedLines: Int?
 
     public init() {}
 }

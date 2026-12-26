@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import InkTeXCAS
 import UIKit
 
 /// Keeps the objects and readings of one page up to date while the user writes.
@@ -16,6 +17,8 @@ final class PageSession: ObservableObject {
         var settle = Duration.milliseconds(350)
         /// Before greedy readings are refined.
         var idle = Duration.milliseconds(1200)
+        /// Before the line under the pen may be called wrong: it could be half written.
+        var unfinished = Duration.milliseconds(2400)
     }
 
     @Published private(set) var status = Status.missingModel
@@ -42,6 +45,7 @@ final class PageSession: ObservableObject {
     private let recognizer: @MainActor () -> (any EquationRecognizing)?
     private let makeCoordinator: @Sendable () throws -> (any PageAnalyzing)?
     private let pace: Pace
+    private let checker = StepChecker()
 
     private var coordinator: (any PageAnalyzing)?
     private var strokes: [RawStroke] = []
@@ -280,10 +284,21 @@ final class PageSession: ObservableObject {
         let page = content, kept = review.kept(on: page)
         if kept != review { review = kept }
         guard page.equations.allSatisfy({ $0.edit != nil || $0.refined != nil || $0.readingFailed }) else { return }
-        checking = Task { [weak self] in
-            let new = await Task.detached(priority: .userInitiated) { PageReview(page) }.value
-            guard !Task.isCancelled, let self, review != new else { return }
-            review = new
+        let written = strokes.last.flatMap { last in page.equations.first { $0.strokes.contains(last) }?.id }
+        checking = Task { [weak self, checker] in
+            let (new, ms) = await Task.detached(priority: .userInitiated) {
+                let start = CFAbsoluteTimeGetCurrent(), review = PageReview(page, checker: checker)
+                return (review, (CFAbsoluteTimeGetCurrent() - start) * 1000)
+            }.value
+            guard !Task.isCancelled, let self else { return }
+            (perf.checkMs, perf.checkedLines) = (ms, page.equations.count)
+            let early = new.sparing(written, shown: review)
+            if early != new, ContinuousClock.now < lastChange + pace.unfinished {
+                if review != early { review = early }
+                try? await Task.sleep(until: lastChange + pace.unfinished, clock: .continuous)
+                guard !Task.isCancelled else { return }
+            }
+            if review != new { review = new }
         }
     }
 

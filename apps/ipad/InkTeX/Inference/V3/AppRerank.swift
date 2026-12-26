@@ -5,6 +5,8 @@ enum AppRerank {
     static let beamSize = 5
     static let lengthPenalty = 0.6
     static let r2lAlpha = 0.4
+    /// How far the length-normalised score of another reading may lie below the winner's to be offered to the checker.
+    static let alternativeGap = 0.7
 
     /// How much the language model counts for one recogniser + language model pair.
     struct Rule: Equatable {

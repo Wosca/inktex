@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		B10000140000000000000014 /* onnxruntime in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* onnxruntime */; };
+		B10000150000000000000015 /* InkTeXCAS in Frameworks */ = {isa = PBXBuildFile; productRef = E10000020000000000000002 /* InkTeXCAS */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,6 +65,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B10000140000000000000014 /* onnxruntime in Frameworks */,
+				B10000150000000000000015 /* InkTeXCAS in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -116,6 +118,7 @@
 			name = InkTeX;
 			packageProductDependencies = (
 				E10000010000000000000001 /* onnxruntime */,
+				E10000020000000000000002 /* InkTeXCAS */,
 			);
 			productName = InkTeX;
 			productReference = A10000010000000000000001 /* InkTeX.app */;
@@ -171,6 +174,7 @@
 			mainGroup = 010000010000000000000001;
 			packageReferences = (
 				E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */,
+				E20000020000000000000002 /* XCLocalSwiftPackageReference "Packages/InkTeXCAS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 010000030000000000000003 /* Products */;
@@ -389,6 +393,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		E20000020000000000000002 /* XCLocalSwiftPackageReference "Packages/InkTeXCAS" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/InkTeXCAS;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -405,6 +416,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */;
 			productName = onnxruntime;
+		};
+		E10000020000000000000002 /* InkTeXCAS */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InkTeXCAS;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

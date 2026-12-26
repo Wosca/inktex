@@ -30,6 +30,12 @@ struct PerfText {
         return "\(Self.percent(snapshot.greedyConfidence)) → \(Self.percent(snapshot.refinedConfidence))"
     }
 
+    /// The checker, for the whole page. It runs on the CPU after each refined reading.
+    var check: String {
+        guard let ms = snapshot.checkMs, let lines = snapshot.checkedLines, lines > 0 else { return Self.none }
+        return (ms < 0.95 ? String(format: "%.2f ms", ms) : Self.ms(ms)) + ", \(lines) line\(lines == 1 ? "" : "s")"
+    }
+
     var cache: String {
         guard let hits = snapshot.cacheHits else { return Self.none }
         guard let misses = snapshot.cacheMisses else { return "\(hits)" }
@@ -50,6 +56,7 @@ struct PerfText {
             ("Per token", Self.ms(timings?.msPerToken)),
             ("R2L", Self.ms(timings?.r2lMs)),
             ("Language model", Self.ms(timings?.lmMs)),
+            ("Page check", check),
             ("Cache hits", cache),
             ("RAM now", ram),
             ("RAM peak", Self.mb(snapshot.peakMB)),

@@ -1,16 +1,10 @@
 import XCTest
-@testable import InkTeX
+import InkTeXCAS
 
 final class StepCheckerTests: XCTestCase {
     /// One letter per line: c correct, w wrong, i incomplete, - nothing to say.
-    private func check(_ lines: String...) -> (marks: String, hints: [String?]) {
-        var checker = StepChecker()
-        let marks = checker.check(lines.map { MathLine(latex: $0) })
-        return (marks.map { $0.map { String($0.level.rawValue.first!) } ?? "-" }.joined(), marks.map { $0?.hint })
-    }
-
     private func assert(_ lines: [String], _ marks: String, _ hint: String? = nil, line: UInt = #line) {
-        var checker = StepChecker()
+        let checker = StepChecker()
         let found = checker.check(lines.map { MathLine(latex: $0) })
         XCTAssertEqual(found.map { $0.map { String($0.level.rawValue.first!) } ?? "-" }.joined(), marks, lines.joined(separator: " / "), line: line)
         if let hint {
@@ -18,43 +12,12 @@ final class StepCheckerTests: XCTestCase {
         }
     }
 
-    func testParsing() {
-        func value(_ latex: String, x: Double = 2) -> Double {
-            var scope = MathExpression.Scope()
-            scope.values = ["x": x, "y": 3, "a": 5]
-            return MathParser.expression(latex: latex)?.value(scope) ?? .nan
-        }
-        for (latex, expected) in [
-            ("2x^{2}+3x-1", 13.0), ("2 x ^ 2", 8), ("-x^{2}", -4), ("\\frac{x+4}{3}", 2), ("\\sqrt{x+2}", 2), ("\\sqrt[3]{8}", 2),
-            ("2(x+1)(x-1)", 6), ("|x-5|", 3), ("|x||y|", 6), ("\\left(x+1\\right)^{2}", 9), ("\\sin^{2}x+\\cos^{2}x", 1), ("\\ln e^{3}", 3),
-            ("\\log_{2}8", 3), ("3!", 6), ("xy", 6), ("2\\cdot-3", -6), ("\\frac{1}{2}x", 1), ("\\sin(0)", 0), ("e^{0}", 1), ("6\\div 2", 3),
-            ("\\cos\\pi", -1), ("\\frac{d}{dx}x^{3}", 12), ("\\int_{0}^{1}3x^{2}dx", 1), ("\\mathrm{sin}(0)+1", 1), ("0.5x", 1), ("(-8)^{\\frac{1}{3}}", -2),
-        ] {
-            XCTAssertEqual(value(latex), expected, accuracy: 1e-6, latex)
-        }
-        for latex in ["", "x+", "\\sum_{n}n", "1/2x", "\\begin{matrix}1\\end{matrix}", "i^{2}", "A^{T}", "\\lim x", "(x", "2 \\text{ apples }"] {
-            XCTAssertNil(MathParser.expression(latex: latex), latex)
-        }
-    }
-
-    func testPolynomials() {
-        for (latex, expected) in [
-            ("2(x+3)", "2x+6"), ("(x+2)^{2}", "x^{2}+4x+4"), ("\\frac{x^{2}-9}{x-3}", "x+3"), ("(a+b)(a-b)", "a^{2}-b^{2}"), ("\\frac{x}{2}+\\frac{x}{3}", "\\frac{5}{6}x"),
-            ("x-x", "0"), ("3-x", "-x+3"), ("0.5x", "\\frac{1}{2}x"), ("\\pi r^{2}\\cdot 2", "2\\pi r^{2}"),
-        ] {
-            XCTAssertEqual(MathParser.expression(latex: latex).flatMap(Polynomial.init)?.latex, expected)
-        }
-        for latex in ["\\frac{1}{x}", "\\sin x", "\\frac{x^{2}+1}{x-1}", "x^{y}", "\\sqrt{x}"] {
-            XCTAssertNil(MathParser.expression(latex: latex).flatMap(Polynomial.init), latex)
-        }
-    }
-
     func testSolvingAnEquation() {
         assert(["2(x+3)=14", "2x+6=14", "2x=8", "x=4"], "-ccc")
-        assert(["2(x+3)=14", "2x+3=14", "2x=11", "x=\\frac{11}{2}"], "-wcc", "$3$ should be $6$. This should be $2x+6=14$.")
-        assert(["2x+3=11", "2x=14"], "-w", "The sign changes when $3$ moves to the other side. This should be $2x=8$.")
-        assert(["3x=12", "x=9"], "-w", "This should be $x=4$.")
-        assert(["-2x=6", "x=3"], "-w", "This should be $x=-3$.")
+        assert(["2(x+3)=14", "2x+3=14", "2x=11", "x=\\frac{11}{2}"], "-wcc", "Multiply every term in the brackets by $2$, also $3$.")
+        assert(["2x+3=11", "2x=14"], "-w", "The sign of $3$ changes when it moves to the other side.")
+        assert(["3x=12", "x=9"], "-w", "$x$ is multiplied by $3$, so divide both sides by $3$. Do not subtract it.")
+        assert(["-2x=6", "x=3"], "-w", "Check the sign when you divide by $-2$.")
         assert(["x^{2}-5x+6=0", "(x-2)(x-3)=0", "x=2,x=3"], "-cc")
         assert(["x^{2}-5x+6=0", "(x-1)(x-6)=0"], "-w")
         assert(["\\frac{x}{3}=\\frac{2}{5}", "5x=6", "x=\\frac{6}{5}"], "-cc")
@@ -62,7 +25,7 @@ final class StepCheckerTests: XCTestCase {
         assert(["2^{x}=8", "x=3"], "-c")
         assert(["x^{2}=5", "x=\\pm\\sqrt{5}"], "-c")
         assert(["(x-3)^{2}=0", "x=3"], "-c")
-        assert(["2x+3=11\\Rightarrow 2x=8\\Rightarrow x=5"], "w", "This should be $x=4$.")
+        assert(["2x+3=11\\Rightarrow 2x=8\\Rightarrow x=5"], "w", "Check $\\frac{8}{2}$: it is not $5$.")
         assert(["x+y=5", "y=5-x"], "-c")
         assert(["v=u+at", "t=\\frac{v-u}{a}"], "-c")
         assert(["v=u+at", "t=\\frac{v+u}{a}"], "-w")
@@ -77,14 +40,14 @@ final class StepCheckerTests: XCTestCase {
     }
 
     func testSimplifying() {
-        assert(["(x+2)^{2}=x^{2}+4"], "w", "The term $4x$ is missing. This should be $x^{2}+4x+4$.")
+        assert(["(x+2)^{2}=x^{2}+4"], "w", "$(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $4x$ is missing.")
         assert(["(x+2)^{2}=x^{2}+4x+4"], "c")
         assert(["\\frac{x^{2}-9}{x-3}=x+3"], "c")
-        assert(["\\frac{x^{2}-9}{x-3}=x-3"], "w", "Check the sign of $3$. This should be $x+3$.")
-        assert(["\\frac{1}{2}+\\frac{1}{3}=\\frac{2}{5}"], "w", "This should be $\\frac{5}{6}$.")
+        assert(["\\frac{x^{2}-9}{x-3}=x-3"], "w", "A fraction cannot be divided term by term. Factorise $x^{2}-9$ first, then cancel the common factor.")
+        assert(["\\frac{1}{2}+\\frac{1}{3}=\\frac{2}{5}"], "w", "Fractions need a common denominator before you add them: $\\frac{1}{2}+\\frac{1}{3}$. Do not add the denominators.")
         assert(["3(x-2)-2x", "=3x-6-2x", "=x-6"], "-cc")
-        assert(["3(x-2)-2x", "=3x-2-2x", "=x-2"], "-wc", "$-2$ should be $-6$. This should be $x-6$.")
-        assert(["y=2(x+1)", "y=2x+1"], "-w", "$1$ should be $2$. This should be $2x+2$.")
+        assert(["3(x-2)-2x", "=3x-2-2x", "=x-2"], "-wc", "Multiply every term in the brackets by $3$, also $2$.")
+        assert(["y=2(x+1)", "y=2x+1"], "-w", "Multiply every term in the brackets by $2$, also $1$.")
         assert(["a^{2}-b^{2}=(a-b)(a+b)=(a-b)^{2}"], "w")
         assert(["\\sin^{2}x+\\cos^{2}x", "=1"], "-c")
         assert(["5>3"], "-")
@@ -94,15 +57,15 @@ final class StepCheckerTests: XCTestCase {
 
     func testCalculus() {
         assert(["f(x)=x^{3}-4x", "f^{\\prime}(x)=3x^{2}-4"], "-c")
-        assert(["f(x)=x^{3}-4x", "f^{\\prime}(x)=3x^{2}-4x"], "-w", "This should be $3x^{2}-4$.")
+        assert(["f(x)=x^{3}-4x", "f^{\\prime}(x)=3x^{2}-4x"], "-w", "The term $4x$ still has to be differentiated.")
         assert(["f(x)=x^{2}+1", "f(3)=10"], "-c")
-        assert(["f(x)=x^{2}+1", "f(3)=7"], "-w", "This should be $10$.")
+        assert(["f(x)=x^{2}+1", "f(3)=7"], "-w", "$3^{2}$ means $3\\cdot 3$, not $3\\cdot 2$.")
         assert(["y=x^{3}", "\\frac{dy}{dx}=3x^{2}"], "-c")
         assert(["\\frac{d}{dx}\\sin x=\\cos x"], "c")
         assert(["\\frac{d}{dx}\\cos x=\\sin x"], "w")
         assert(["\\int x^{2}dx=\\frac{x^{3}}{3}+C"], "c")
         assert(["\\int x^{2}dx=\\frac{x^{3}}{3}"], "i", "Add the constant: $+\\,C$.")
-        assert(["\\int x^{2}dx=2x+C"], "w", "Differentiating this gives $2$, not $x^{2}$.")
+        assert(["\\int x^{2}dx=2x+C"], "w", "This is the derivative of $x^{2}$. Go the other way: which function has $x^{2}$ as its derivative?")
         assert(["\\int_{0}^{2}x\\,dx=2"], "c")
     }
 

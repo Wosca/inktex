@@ -1,9 +1,15 @@
+import InkTeXCAS
 import SwiftUI
 import UIKit
 
-/// Details of one equation: rendered maths, LaTeX to copy or correct, and what the model read in each phase.
+/// Details of one equation: rendered maths, what the checker says about it, LaTeX to copy or correct, and what the
+/// model read in each phase.
 struct EquationInspector: View {
     let equation: PageObject
+    /// What the checker found.
+    var mark: CheckMark?
+    /// Opens the line with the slip that this one carries on.
+    var onShowOrigin: (() -> Void)?
     let onEdit: (String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -20,6 +26,13 @@ struct EquationInspector: View {
                     KaTeXWebView(latex: draft, isDark: colorScheme == .dark)
                         .frame(height: 130)
                         .listRowInsets(EdgeInsets())
+                }
+
+                if let mark {
+                    CheckDetails(mark: mark, onShowOrigin: onShowOrigin) { suggestion in
+                        draft = suggestion
+                        onEdit(suggestion)
+                    }
                 }
 
                 Section("LaTeX") {

@@ -229,10 +229,18 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     }
 }
 
-private extension RecognitionResult {
+extension RecognitionResult {
     var reading: EquationReading {
         EquationReading(
             latex: latex, confidence: overallConfidence, phase: phase, timings: timings ?? RecognitionTimings(),
-            changedFromGreedy: greedyLatex != nil && greedyLatex != latex)
+            changedFromGreedy: greedyLatex != nil && greedyLatex != latex, alternatives: Self.alternatives(beams))
+    }
+
+    /// Candidates that the recogniser finds nearly as likely as the winner.
+    static func alternatives(_ beams: [BeamCandidate]) -> [String] {
+        func score(_ beam: BeamCandidate) -> Double { beam.r2lScore.map { (1 - AppRerank.r2lAlpha) * beam.l2rScore + AppRerank.r2lAlpha * $0 } ?? beam.l2rScore }
+        guard let winner = beams.first(where: \.isWinner) else { return [] }
+        var seen: Set<String> = [winner.latex]
+        return beams.filter { score($0) > score(winner) - AppRerank.alternativeGap }.sorted { score($0) > score($1) }.map(\.latex).filter { seen.insert($0).inserted }
     }
 }

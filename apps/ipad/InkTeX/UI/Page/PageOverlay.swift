@@ -1,3 +1,4 @@
+import InkTeXCAS
 import SwiftUI
 
 extension PageObjectKind {
@@ -20,16 +21,6 @@ extension PageObjectKind {
         case .arrow: return .orange
         case .drawing: return .green
         case .mark: return .pink
-        }
-    }
-}
-
-extension CheckMark.Level {
-    var color: Color {
-        switch self {
-        case .correct: return .green
-        case .wrong: return .red
-        case .incomplete: return .orange
         }
     }
 }
@@ -66,7 +57,9 @@ struct PageOverlay: View, Equatable {
     private func draw(_ mark: CheckMark, on object: PageObject, in context: GraphicsContext) {
         let outline = Path(roundedRect: object.outline, cornerRadius: 12, style: .continuous)
         context.fill(outline, with: .color(mark.level.color.opacity(mark.level == .wrong ? 0.10 : 0.05)))
-        context.stroke(outline, with: .color(mark.level.color.opacity(0.7)), lineWidth: mark.level == .correct ? 1.5 : 2)
+        // A right step on top of a slip gets a dashed line.
+        context.stroke(outline, with: .color(mark.level.color.opacity(0.7)),
+                       style: StrokeStyle(lineWidth: mark.level == .correct ? 1.5 : 2, dash: mark.level == .correct && mark.follows != nil ? [6, 4] : []))
         guard mark.level == .wrong else { return }
         var wave = Path()
         let y = object.bounds.maxY + 4

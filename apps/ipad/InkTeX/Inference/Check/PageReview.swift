@@ -1,21 +1,28 @@
 import CoreGraphics
 import Foundation
+import InkTeXCAS
 
 /// What the checker found on a page.
 struct PageReview: Equatable, Sendable {
     /// Marks by equation id.
     var marks: [UInt64: CheckMark] = [:]
+    /// For a line that carries on an earlier slip, the line that has it.
+    var origins: [UInt64: UInt64] = [:]
     var ghosts: [GraphChecker.Ghost] = []
     var graphs: [CGRect] = []
 
-    var mistakes: Int { marks.values.filter { $0.level == .wrong }.count }
-    var warnings: Int { marks.values.filter { $0.level == .incomplete }.count }
+    var mistakes: Int { count(.wrong) }
+    var warnings: Int { count(.incomplete) }
+    var misreadings: Int { count(.misread) }
+
+    private func count(_ level: CheckMark.Level) -> Int { marks.values.reduce(0) { $0 + ($1.level == level ? 1 : 0) } }
 
     init() {}
 
     /// Equations are only checked as the refined model or the user reads them, so that a slip of the quick
     /// first reading is never called a mistake.
-    init(_ content: PageContent) {
+    /// - Parameter checker: Remembers what it has seen, so after a change only the lines from there on are worked out again.
+    init(_ content: PageContent, checker: StepChecker = StepChecker()) {
         let objects = content.objects
         let struckOut = Set(content.relations.filter { $0.kind == .strikes }.map(\.to))
         let ready = objects.indices.filter { i in
@@ -33,10 +40,12 @@ struct PageReview: Equatable, Sendable {
 
         let isReady = Set(ready)
         let lines = objects.indices.filter { objects[$0].kind == .equation && !graphs.labels.contains(objects[$0].id) }
-        var checker = StepChecker()
         for column in Self.columns(lines, content).map({ $0.filter { !struckOut.contains($0) } }) {
-            let read = column.map { isReady.contains($0) ? MathLine(latex: objects[$0].latex ?? "") : nil }
-            for (line, mark) in zip(column, checker.check(read)) { marks[objects[line].id] = mark }
+            let read = column.map { isReady.contains($0) ? objects[$0].line : nil }
+            for (line, mark) in zip(column, checker.check(read)) {
+                marks[objects[line].id] = mark
+                if let origin = mark?.follows, column.indices.contains(origin) { origins[objects[line].id] = objects[column[origin]].id }
+            }
         }
     }
 
@@ -45,8 +54,18 @@ struct PageReview: Equatable, Sendable {
         let ids = Set(content.objects.map(\.id))
         var result = self
         result.marks = marks.filter { ids.contains($0.key) }
+        result.origins = origins.filter { ids.contains($0.key) && ids.contains($0.value) }
         result.ghosts = ghosts.filter { ids.contains($0.id) }
         if ids.isEmpty { result.graphs = [] }
+        return result
+    }
+
+    /// Without complaints about one line, which may not be finished yet. What `shown` already says about it stays.
+    func sparing(_ line: UInt64?, shown: PageReview) -> PageReview {
+        guard let line, let mark = marks[line], mark.level != .correct, shown.marks[line] != mark else { return self }
+        var result = self
+        result.marks[line] = shown.marks[line]
+        result.ghosts.removeAll { $0.id == line }
         return result
     }
 
@@ -79,4 +98,9 @@ struct PageReview: Equatable, Sendable {
             .sorted { (objects[$0].bounds.minY, objects[$0].bounds.minX) < (objects[$1].bounds.minY, objects[$1].bounds.minX) }
         return starts.map { start in Array(sequence(first: start) { next[$0] }) }
     }
+}
+
+private extension PageObject {
+    /// What the checker reads. The user's own text has no other readings.
+    var line: MathLine { MathLine(latex: latex ?? "", alternatives: edit == nil ? refined?.alternatives ?? [] : []) }
 }

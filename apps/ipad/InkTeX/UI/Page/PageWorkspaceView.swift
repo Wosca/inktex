@@ -1,4 +1,5 @@
 import CoreTransferable
+import InkTeXCAS
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -39,7 +40,11 @@ struct PageWorkspaceView: View {
         .padding(.vertical, 10)
         .background(Color(uiColor: .systemGroupedBackground))
         .sheet(item: $inspected) { equation in
-            EquationInspector(equation: session.content.objects.first { $0.id == equation.id } ?? equation) {
+            let origin = review.origins[equation.id].flatMap { id in session.content.objects.first { $0.id == id } }
+            EquationInspector(
+                equation: session.content.objects.first { $0.id == equation.id } ?? equation, mark: review.marks[equation.id],
+                onShowOrigin: origin.map { origin in { inspected = origin } }
+            ) {
                 session.setEdit($0, for: current(equation).id)
             }
             .presentationDetents([.medium, .large])
@@ -215,9 +220,9 @@ struct PageWorkspaceView: View {
     @ViewBuilder private func verdict(isCompact: Bool) -> some View {
         let review = review
         if !review.marks.isEmpty {
-            let count = review.mistakes, unfinished = review.warnings
+            let count = review.mistakes, unfinished = review.warnings + review.misreadings
             let (title, icon, color): (String, String, Color) = count > 0
-                ? ("\(count) mistake\(count == 1 ? "" : "s")" + (unfinished > 0 ? ", \(unfinished) incomplete" : ""), "xmark.circle.fill", .red)
+                ? ("\(count) mistake\(count == 1 ? "" : "s")" + (unfinished > 0 ? ", \(unfinished) to look at" : ""), "xmark.circle.fill", .red)
                 : unfinished > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange) : ("All correct", "checkmark.circle.fill", .green)
             Group {
                 if isCompact { Label(title, systemImage: icon).labelStyle(.iconOnly) } else { Label(title, systemImage: icon).labelStyle(.titleAndIcon) }

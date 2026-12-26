@@ -1,0 +1,135 @@
+import SwiftUI
+import WebKit
+
+/// Sentences with maths between dollar signs, and formulas on lines of their own between double ones. As tall as needed.
+struct MathText: View {
+    let text: String
+
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var height: CGFloat = 24
+
+    var body: some View {
+        MathTextWeb(text: text, isDark: colorScheme == .dark, height: $height)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .accessibilityElement()
+            .accessibilityLabel(Self.spoken(text))
+    }
+
+    static func spoken(_ text: String) -> String { text.replacingOccurrences(of: "$", with: "") }
+
+    /// Writes such a text into a node of a page that has KaTeX.
+    static let script = """
+      function writeMath(node, text) {
+        const parts = text.split(/(\\$\\$[^$]*\\$\\$|\\$[^$]*\\$)/).filter(part => part);
+        node.replaceChildren(...parts.map(part => {
+          const span = document.createElement('span'), isDisplay = part.startsWith('$$');
+          if (part[0] === '$') katex.render(part.replaceAll('$', ''), span, { displayMode: isDisplay, throwOnError: false, strict: false });
+          else span.textContent = part;
+          return span;
+        }));
+      }
+    """
+}
+
+private struct MathTextWeb: UIViewRepresentable {
+    let text: String
+    let isDark: Bool
+    @Binding var height: CGFloat
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let webView = SizedWebView(frame: .zero)
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.isScrollEnabled = false
+        webView.isUserInteractionEnabled = false
+        webView.navigationDelegate = context.coordinator
+        // The number of lines depends on the width.
+        webView.onWidthChange = { [weak webView, coordinator = context.coordinator] in webView.map(coordinator.render) }
+        webView.loadHTMLString(Self.html, baseURL: Bundle.main.url(forResource: "katex", withExtension: nil))
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.onHeight = { if abs($0 - height) > 0.5 { height = $0 } }
+        guard coordinator.text != text || coordinator.isDark != isDark else { return }
+        (coordinator.text, coordinator.isDark) = (text, isDark)
+        coordinator.render(in: webView)
+    }
+
+    private final class SizedWebView: WKWebView {
+        var onWidthChange: () -> Void = {}
+        private var lastWidth: CGFloat = 0
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard bounds.width != lastWidth else { return }
+            lastWidth = bounds.width
+            onWidthChange()
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var text = ""
+        var isDark = false
+        var onHeight: (CGFloat) -> Void = { _ in }
+        private var isLoaded = false
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            isLoaded = true
+            render(in: webView)
+        }
+
+        func render(in webView: WKWebView) {
+            guard isLoaded else { return }
+            Task { [text, isDark] in
+                let result = try? await webView.callAsyncJavaScript("return await show(text, dark)", arguments: ["text": text, "dark": isDark], contentWorld: .page)
+                if let height = result as? Double, self.text == text { onHeight(max(20, height)) }
+            }
+        }
+    }
+
+    private static let html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <link rel="stylesheet" href="katex.min.css">
+    <style>
+      html, body { margin: 0; background: transparent; overflow: hidden; }
+      #text { font: 17px/1.5 -apple-system, sans-serif; color: #111827; overflow-wrap: break-word; }
+      .dark #text { color: #f3f4f6; }
+      .katex { font-size: 1.08em; }
+      .katex-display { margin: 0.35em 0; }
+    </style>
+    <script src="katex.min.js"></script>
+    </head>
+    <body>
+    <div id="text"></div>
+    <script>
+      \(MathText.script)
+      async function show(text, dark) {
+        document.body.className = dark ? 'dark' : '';
+        const node = document.getElementById('text');
+        writeMath(node, text);
+        document.body.offsetWidth;  // lays out the maths, which starts loading its fonts
+        await document.fonts.ready;
+        // A long formula is made smaller, because nothing scrolls here.
+        for (const formula of node.querySelectorAll('.katex')) {
+          formula.style.fontSize = '';
+          const room = node.clientWidth, width = formula.getBoundingClientRect().width;
+          if (width > room) formula.style.fontSize = Math.max(0.5, room / width) + 'em';
+        }
+        return Math.ceil(node.getBoundingClientRect().height);
+      }
+    </script>
+    </body>
+    </html>
+    """
+}
