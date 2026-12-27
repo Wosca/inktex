@@ -9,7 +9,7 @@ extension Judge {
         if let finding = vectorFact(claim, step, before) ?? complexSquare(claim, before) { return finding }
         if let finding = oversight(claim, before, latex: step.latex) { return finding }
         if hasOwnName(step, claim, in: before) || claim.chain.flatMap(meeting) != nil { return nil }
-        let found = repair(claim, before)
+        let found = budget.isTrial ? nil : repair(claim, before)
         // V_{L}(\omega_{0}) is a value of V_{L}, not a product.
         if case .wrong(let mistake, _, _)? = found, mistake.kind == .extraTerm, let name = mistake.hint.components(separatedBy: "$").dropFirst().first, step.latex.contains("(\(name))") || step.latex.contains("(\(name.replacingOccurrences(of: "{", with: "").replacingOccurrences(of: "}", with: "")))") { return nil }
         return found

@@ -6,7 +6,10 @@ final class Budget {
     private var count = 0
     private(set) var isSpent = false
 
-    init(milliseconds: Double) { end = Deadline.now + UInt64(milliseconds * 1e6) }
+    /// No time at all: it only counts whether a line is right, so nothing has to look for a slip.
+    let isTrial: Bool
+
+    init(milliseconds: Double) { (end, isTrial) = (Deadline.now + UInt64(milliseconds * 1e6), milliseconds <= 0) }
 
     func check() -> Bool {
         count += 1

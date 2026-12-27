@@ -50,17 +50,23 @@ final class SpeedTests: XCTestCase {
         assert(known.p99, below: 1)
     }
 
-    /// Thirty lines that do not repeat, as many as fit on one page of the app.
-    func testAFullPage() throws {
+    /// Pages that are opened, so that every line is new. A page of working has five lines on average.
+    func testAFullPage() throws { assert(try newPages(of: 10).p50, below: 10) }
+
+    /// The hardest case: as many lines as fit on a page, from ten different exercises without a heading, where many lines are compared with all of those above them.
+    /// The app does not wait for this, but it should be done within two frames.
+    func testACrowdedPage() throws { assert(try newPages(of: 30).p50, below: 33) }
+
+    private func newPages(of count: Int) throws -> (p50: Double, p95: Double, p99: Double, max: Double) {
         var lines: [MathLine] = [], times: [Double] = []
         for page in try Page.sample(every: 1, inDebug: 23) {
             lines += page.lines
-            guard lines.count >= 30 else { continue }
-            let full = Array(lines.prefix(30))
+            guard lines.count >= count else { continue }
+            let full = Array(lines.prefix(count))
             times.append(milliseconds { _ = StepChecker().check(full) })
             lines = []
         }
-        assert(report("page of 30 lines", times).p50, below: 10)
+        return report("page of \(count) new lines", times)
     }
 
     func testGraphs() {

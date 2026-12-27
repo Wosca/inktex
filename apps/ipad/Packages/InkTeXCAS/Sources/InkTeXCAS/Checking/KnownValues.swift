@@ -77,20 +77,25 @@ extension Judge {
 
     /// The first rule that has something to say about the line
     private func verdict(_ chain: Chain, _ before: Derivation) -> Finding? {
-        let rules: [(Chain, Derivation) -> Finding?] = [
-            missingValue, rootsWithDiscriminant, sequenceFormula, growthFormula, vertexForm, hessian, secondPartialsFormula, endlessSum, inverseFunction, constantSlope, namedEigenvector, fittedFunction, rowOfDemand, lineThroughPoints, forgottenDenominator, normalVector, planeFromNormal, lineInSpace, circleAround, meetingCurves, substitutedEquation, solutionWithLetters, wrongFactors, letterFormula, useOfIntegral, compare
-        ]
-        return rules.lazyCompactMap { $0(chain, before) }.first
+        // Written out, because every closure in a list would keep a copy of the whole page.
+        if let finding = missingValue(chain, before) ?? rootsWithDiscriminant(chain, before) ?? sequenceFormula(chain, before) ?? growthFormula(chain, before) ?? vertexForm(chain, before) { return finding }
+        if let finding = hessian(chain, before) ?? secondPartialsFormula(chain, before) ?? endlessSum(chain, before) ?? inverseFunction(chain, before) ?? constantSlope(chain, before) { return finding }
+        if let finding = namedEigenvector(chain, before) ?? fittedFunction(chain, before) ?? rowOfDemand(chain, before) ?? lineThroughPoints(chain, before) ?? forgottenDenominator(chain, before) { return finding }
+        if let finding = normalVector(chain, before) ?? planeFromNormal(chain, before) ?? lineInSpace(chain, before) ?? circleAround(chain, before) ?? meetingCurves(chain, before) { return finding }
+        if let finding = substitutedEquation(chain, before) ?? solutionWithLetters(chain, before) ?? wrongFactors(chain, before) ?? letterFormula(chain, before) ?? useOfIntegral(chain, before) { return finding }
+        return compare(chain, before)
     }
 
     /// Everything that the left side of the line may be. It has to be one of them.
     /// - Parameter first: The calculation or number that the line starts with.
     private func knownValues(_ chain: Chain, _ first: Expr, _ before: Derivation) -> [KnownValue] {
-        let ways: [() -> [KnownValue]] = [
-            { centres(chain, first, before) }, { betweenPoints(chain, first, before) }, { intercept(chain, before) }, { slopeAtRightAngle(chain, before) }, { partsOfCircle(chain, first, before) }, { partsOfConic(chain, before) }, { distanceToPlane(chain, before) }, { thirdAngle(chain, before) }, { constantOfPlane(chain, before) }, { termsOfSequences(chain, first, before) }, { moments(chain, before) }, { standardError(chain, before) }, { polarParts(chain, first, before) },
-            { secondPartials(chain, before) }, { newton(chain, first, before) }, { openNumber(chain, before) }, { percentParts(chain, before) }, { growthFactor(chain, before) }, { standardised(chain, before) }, { partsOfVertex(chain, before) }, { slopeAngle(chain, first, before) }, { motionValue(chain, before) }, { halfLife(chain, before) }, { period(chain, before) }
-        ]
-        return ways.lazy.map { $0() }.first { !$0.isEmpty } ?? []
+        func some(_ values: [KnownValue]) -> [KnownValue]? { values.isEmpty ? nil : values }
+        if let values = some(centres(chain, first, before)) ?? some(betweenPoints(chain, first, before)) ?? some(intercept(chain, before)) ?? some(slopeAtRightAngle(chain, before)) { return values }
+        if let values = some(partsOfCircle(chain, first, before)) ?? some(partsOfConic(chain, before)) ?? some(distanceToPlane(chain, before)) ?? some(thirdAngle(chain, before)) { return values }
+        if let values = some(constantOfPlane(chain, before)) ?? some(termsOfSequences(chain, first, before)) ?? some(moments(chain, before)) ?? some(standardError(chain, before)) { return values }
+        if let values = some(polarParts(chain, first, before)) ?? some(secondPartials(chain, before)) ?? some(newton(chain, first, before)) ?? some(openNumber(chain, before)) { return values }
+        if let values = some(percentParts(chain, before)) ?? some(growthFactor(chain, before)) ?? some(standardised(chain, before)) ?? some(partsOfVertex(chain, before)) { return values }
+        return some(slopeAngle(chain, first, before)) ?? some(motionValue(chain, before)) ?? some(halfLife(chain, before)) ?? some(period(chain, before)) ?? []
     }
 
     /// `nil` if the line has no number to compare, or nothing to compare it with.

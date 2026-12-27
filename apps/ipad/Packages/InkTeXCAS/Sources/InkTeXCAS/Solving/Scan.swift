@@ -30,6 +30,10 @@ struct Scan {
 
     /// `isListed`: all roots are wanted. Otherwise the search ends as soon as there are too many.
     static func run(_ f: Expr, _ x: String, _ env: Env, isListed: Bool = true) -> Scan {
+        isListed ? Memo.scan(f, x, env) { found(f, x, env, isListed: true) } : found(f, x, env, isListed: false)
+    }
+
+    private static func found(_ f: Expr, _ x: String, _ env: Env, isListed: Bool) -> Scan {
         var env = env, result = Scan()
         env.push(x, Lanes(0))
         func at(_ points: Eight) -> Lanes {

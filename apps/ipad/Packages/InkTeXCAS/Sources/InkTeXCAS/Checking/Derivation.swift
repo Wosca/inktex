@@ -370,7 +370,7 @@ struct Judge {
         case .correct:
             state.isInterrupted = false
             return checkedToTheEnd(all, finding, below: start.claim)
-        case .silent: return falseNumbers(all) ?? finding
+        case .silent: return budget.isTrial ? finding : falseNumbers(all) ?? finding
         // The next step may be a new exercise, or rest on a line that could not be read.
         case .wrong(let mistake, _, _):
             isDoubtful = isNew || (start.isInterrupted || !isExpression && start.hasLeftClaim) && mistake.weight < 5

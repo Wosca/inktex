@@ -49,13 +49,20 @@ final class Memo<Value>: @unchecked Sendable {
     }
 }
 
-private let sums = Memo<Lanes>(capacity: 600), roots = Memo<[Double]?>(capacity: 2000)
+private let sums = Memo<Lanes>(capacity: 600), roots = Memo<[Double]?>(capacity: 2000), scans = Memo<Scan>(capacity: 500)
 
 extension Memo where Value == Lanes {
     /// A sum or an integral of `body` over `name`. Inside of another one, every point is a new one.
     static func value(_ kind: Key.Kind, _ body: Expr, _ name: String, _ from: Lanes, _ to: Lanes, _ env: inout Env, _ work: (inout Env) -> Lanes) -> Lanes {
         if env.isInside { return work(&env) }
         return sums.value(Key(kind, [body], name, [from, to], env), isWhole: env.work > 3000) { work(&env) }
+    }
+}
+
+extension Memo where Value == Scan {
+    /// The zeros and poles of `f`. The equations of a page are solved again for every line below them.
+    static func scan(_ f: Expr, _ name: String, _ env: Env, _ work: () -> Scan) -> Scan {
+        scans.value(Key(.roots, [f], name, [], env), work)
     }
 }
 

@@ -1076,6 +1076,7 @@ extension Judge {
     }
 
     func explain(_ old: Claim, _ new: Claim) -> EquationDiagnosis.Found? {
+        if budget.isTrial { return nil }
         if let a = old.chain, a.sides.count == 2 {
             if a.relations[0].isInequality { return nil }
             if let b = new.chain, a.isEquation, b.isEquation, let left = a.left, left.expr == b.left?.expr, left.expr.name == nil || a.solvedName != nil && b.solvedName != nil, let p = a.right?.expr, let q = b.right?.expr {

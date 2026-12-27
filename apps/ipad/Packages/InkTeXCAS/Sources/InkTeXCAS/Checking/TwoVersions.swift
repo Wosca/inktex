@@ -44,7 +44,7 @@ extension Judge {
                 }
             }
         }
-        if case .wrong = finding {
+        if case .wrong = finding, !budget.isTrial {
             if let (other, result) = before.withWrongCalls(step, judge) {
                 self = other
                 return result

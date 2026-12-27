@@ -282,7 +282,7 @@ extension Judge {
         if !isCurve, verdict == true || !isSplit && wanted.allSatisfy({ follows($0, from: base, groups, table) }) { return take(new, fault: nil) }
         let solution = parametricSolution(given, names), isSolution = solution.flatMap { holds(targets, with: $0) }
         if isSolution == true { return take(new, fault: nil) }
-        if let fault = slip(behind: wanted, groups, names.count, table) { return take(new, fault: fault) }
+        if !budget.isTrial, let fault = slip(behind: wanted, groups, names.count, table) { return take(new, fault: fault) }
         if verdict != true, !hasOwnName(step, new), let (put, right) = rowWithValue(new, given) {
             return wrong(new, current, rewriting(put, new)?.mistake ?? Mistake(.arithmetic, "Put the values in again: the line becomes \(EquationDiagnosis.equation(right.exprs[0], right.exprs[1])).", weight: 5), right.latex)
         }
