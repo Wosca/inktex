@@ -180,7 +180,8 @@ public final class StepChecker: @unchecked Sendable {
     private static let otherArithmetic = ["\\mathbb{Z}_", "\\mathbb{Z}/", "\\mathbb{F}", "\\oplus", "\\otimes", "\\cong", "\\triangleleft", "\\langle a\\rangle", "\\langle g\\rangle", "\\times C_", "{char}", "charF", "charK"]
 
     func judge(_ line: MathLine?, at index: Int, after node: Node) -> Outcome {
-        guard let line else { return Outcome(state: node.state.interrupted(), isRead: false) }
+        // Nobody writes a line of 3000 characters, and the lexer does not read half of that.
+        guard let line, line.latex.utf8.count <= 3000 else { return Outcome(state: node.state.interrupted(), isRead: false) }
         // a \mid b, but not \{x \mid x > 2\} or P(A \mid B)
         let isOther = node.state.hasOtherArithmetic || Self.otherArithmetic.contains { line.latex.contains($0) } || LineParser.hasDivides(line.latex)
         var result = marked(line, at: index, after: node)

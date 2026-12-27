@@ -381,6 +381,8 @@ enum Lexer {
     private static func words(_ content: ArraySlice<UInt8>, into tokens: inout [String], depth: Int) -> Bool {
         var content = content.drop(while: isSpace)
         while let c = content.last, isSpace(c) { content.removeLast() }
+        // Texts in each other say nothing about the words inside, and to look for some at every level takes long.
+        if content.starts(with: "\\text{\\text{".utf8) { return read(&content, into: &tokens, depth: depth + 1) }
         if tokens.isEmpty { content = content.dropFirst(Words.ordinalBeforeCase(string(content))) }
         if tokens.isEmpty, let label = Words.label(string(content)) {
             content = content.dropFirst(label.length).drop(while: isSpace)
