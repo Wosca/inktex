@@ -175,6 +175,7 @@ struct ChanceRules {
             let used = a.variables.union(b.variables).filter { names[$0] != nil }
             if used.isEmpty {
                 // The numbers are checked elsewhere.
+                if let hits = onlyHits, case let (p, q) = (a.number(hits), b.number(hits)), abs(p - q) <= 1e-9 + max(numberSlack(a), numberSlack(b)) { continue }
                 if !a.variables.isEmpty || !b.variables.isEmpty { isSure = false }
                 continue
             }
@@ -256,6 +257,12 @@ struct ChanceRules {
         return x == "Z" && page.isContinuous ? .gaussian(mean: 0, deviations: [1]) : nil
     }
 
+    /// `n`, `p` and `q` of the only distribution on the page
+    private var onlyHits: [String: Double]? {
+        guard page.distributions.count == 1, case .binomial(let n, let p)? = page.distributions.values.first else { return nil }
+        return ["n": Double(n), "p": p, "q": 1 - p]
+    }
+
     /// Sides with every chance and moment worked out, where the page gives the distribution of every variable. `N(100, 15)` has two readings.
     private func values(_ sides: [Expr], _ quantities: [ChanceQuantity], _ reading: Int, shift: Int = 0) -> (values: [Double], isNormal: Bool)? {
         let all = sides.reduce(into: quantities.flatMap(\.exprs).variables) { $0.formUnion($1.variables) }.filter { names[$0] == nil && !Experiment.isRandom($0) }
@@ -263,7 +270,7 @@ struct ChanceRules {
         // P(X\leq x) = \Phi(\frac{x-\mu}{\sigma})
         var isGeneral = hasPhi && all.isSuperset(of: ["\\mu", "\\sigma"]), isNormal = isGeneral
         if isGeneral, let mean = values["\\mu"], let deviation = values["\\sigma"], mean.variables.isEmpty, deviation.variables.isEmpty { isGeneral = false }
-        var lucks: [Luck] = []
+        var lucks: [Luck] = [], hits: (n: Int, p: Double)?
         for q in quantities {
             let random = q.exprs.variables.filter(Experiment.isRandom)
             if random.isEmpty {
@@ -274,6 +281,7 @@ struct ChanceRules {
             } else {
                 guard let known = distribution(of: [q]) ?? (hasPhi && random == ["Z"] ? .gaussian(mean: 0, deviations: [1]) : nil) else { return nil }
                 if case .gaussian = known { isNormal = true }
+                if case .binomial(let n, let p) = known { hits = (n, p) }
                 lucks.append(known.all[min(reading, known.all.count - 1)])
             }
         }
@@ -286,6 +294,11 @@ struct ChanceRules {
             for name in ["\\mu", "\\sigma"] where all.contains(name) {
                 guard let value = values[name], value.variables.isEmpty else { return nil }
                 letters[name] = value.number()
+            }
+            // P(X = 0) = (1-p)^{n}, where p and n are known, but a and b in P(X = 0) = ab could be anything.
+            let own = quantities.flatMap(\.exprs).variables
+            for name in all where name != "\\mu" && name != "\\sigma" {
+                if let hits, let value = ["n": Double(hits.n), "p": hits.p, "q": 1 - hits.p][name] { letters[name] = value } else if let value = values[name], value.variables.isEmpty, value.number().isFinite { letters[name] = value.number() } else if !own.contains(name) { return nil }
             }
         }
         var known = letters
@@ -332,7 +345,7 @@ struct ChanceRules {
         if hasRandom || hasPhi && (hasChances || quantities.count > 1) {
             var isKnown = false
             // The numbers of the working may be rounded.
-            let rough: Double = quantities.count == 1 ? max(numberSlack(a), numberSlack(b)) : 0
+            let rough: Double = quantities.count == 1 || b.variables.isEmpty ? max(numberSlack(a), numberSlack(b)) : 0
             for reading in 0..<2 {
                 guard let found = values([a, b], quantities, reading) else { continue }
                 // z = 1.67 for \frac{5}{3}
@@ -341,12 +354,14 @@ struct ChanceRules {
             }
             if isKnown {
                 // The value itself is looked at with the whole line.
+                if quantities.count == 1, a.name != nil, !b.variables.isEmpty, let known = distribution(of: quantities), case .binomial = known, let found = values([a, b], quantities, 0)?.values, let hint = hitSlip(quantities[0], found[1], unit: 0, known) { return .wrong(Mistake(.probability, hint, weight: 7), nil) }
+                if quantities.count > 1, b.variables.isEmpty, let known = distribution(of: quantities) { return .wrong(Mistake(.probability, "These values do not belong to $\(given(known))$. Look them up again.", weight: 6), nil) }
                 guard quantities.count == 1, a.variables.isEmpty || b.variables.isEmpty else { return explained(a, b, used, quantities, isSure: hasRandom || hasChances) }
                 if a.name != nil || b.name != nil { return .data }
                 let (side, result) = b.variables.isEmpty ? (a, b) : (b, a), name = latex(.variable(used.first!))
                 guard let written = WrittenNumber(result), let exact = values([side, .variable(used.first!)], quantities, 0)?.values else { return .unknown }
-                let places = max(3, min(6, written.hasPoint ? Int((-log10(written.unit)).rounded()) : 4))
-                return .wrong(Mistake(.probability, "$\(name)$ is about $\(Self.shown(exact[1], places))$. Put it in and work it out again.", weight: 6), "\(latex(side))\\approx \(Self.shown(exact[0], places))")
+                let places = max(3, min(6, written.hasPoint ? Int(clamped: (-log10(written.unit)).rounded()) : 4))
+                return .wrong(Mistake(.probability, "$\(name)$ is about $\(Self.shown(exact[1], places))$. Put it in and work it out again.", weight: 6), "\(latex(side))\\approx \(Self.rounded(exact[0], places))")
             }
         }
         if quantities.count == 1 {
@@ -762,24 +777,29 @@ struct ChanceRules {
             // \Phi may be another function.
             guard hasChances || abs(exact - value) < 0.12 && unit < 0.002 else { return .unknown }
             let isTurned = abs(1 - exact - value) <= slack + 2e-4
-            return .wrong(Mistake(.probability, isTurned ? "This is the chance to be above $\(z.latex)$. $\\Phi$ gives the chance to stay below." : "Look up this value again.", weight: 6), "\\Phi(\(z.latex))\\approx \(Self.shown(exact, max(3, Int((-log10(unit)).rounded()))))")
+            return .wrong(Mistake(.probability, isTurned ? "This is the chance to be above $\(z.latex)$. $\\Phi$ gives the chance to stay below." : "Look up this value again.", weight: 6), "\\Phi(\(z.latex))\\approx \(Self.shown(exact, max(3, Int(clamped: (-log10(unit)).rounded()))))")
         }
         if q.exprs.variables.allSatisfy(Experiment.isRandom), let known = distribution(of: [q]), !page.isContinuous || page.isContinuous != page.isDiscrete {
             let exact = known.all.compactMap { Experiment([q], $0, seed: 0)?.value(q) }.filter(\.isFinite)
             let more = page.isContinuous ? tableSlack([q]) : 0
             if !exact.isEmpty {
                 if exact.contains(where: { abs($0 - value) <= slack + more }) { verdict = .right } else {
-                    let digits: Int = unit > 0 ? Int((-log10(unit)).rounded()) : 4, places = max(3, min(6, digits))
+                    // P(X\geq1) = 1 may be 0.9999 cut off.
+                    if value == 1, exact[0] > 0.995, exact[0] < 1 { return .unknown }
+                    let digits: Int = unit > 0 ? Int(clamped: (-log10(unit)).rounded()) : 4, places = max(3, min(6, digits))
+                    var isCounted = false
+                    if case .binomial = known { isCounted = true }
                     // 0.6496 is P(X\leq 3), not P(X<3).
-                    for (other, _, order) in variants(q, []) where order == 2 && page.isDiscrete {
+                    for (other, _, order) in variants(q, []) where order == 2 && (page.isDiscrete || isCounted) {
                         if case .chance(let event, _) = other, event == q.events[0] { continue }
-                        guard let near = known.all.compactMap({ Experiment([other], $0, seed: 0)?.value(other) }).first(where: { abs($0 - value) <= slack }), near > 20 * unit else { continue }
+                        guard let near = known.all.compactMap({ Experiment([other], $0, seed: 0)?.value(other) }).first(where: { abs($0 - value) <= slack }), near > 20 * unit, near < 1 - unit || value == 1 else { continue }
                         var isValue = false
                         if case .chance(.compare(_, .equal, _), _) = q { isValue = true }
                         let hint = "This is the value of $\(page.style.latex(other))$. " + (isValue ? "Check the number of hits and the exponents." : "Look at the endpoint again.")
-                        return .wrong(Mistake(.probability, hint, weight: 7), "\(shown)\\approx \(Self.shown(exact[0], places))")
+                        return .wrong(Mistake(.probability, hint, weight: 7), "\(shown)\\approx \(Self.rounded(exact[0], places))")
                     }
-                    return .wrong(Mistake(.probability, "With $\(known.latex)$ this chance has another value. Work it out again.".replacingOccurrences(of: "chance", with: q.events.isEmpty ? "number" : "chance"), weight: 6), "\(shown)\\approx \(Self.shown(exact[0], places))")
+                    if let hint = hitSlip(q, value, unit: unit, known) { return .wrong(Mistake(.probability, hint, weight: 7), "\(shown)\\approx \(Self.rounded(exact[0], places))") }
+                    return .wrong(Mistake(.probability, "With $\(given(known))$ this chance has another value. Work it out again.".replacingOccurrences(of: "chance", with: q.events.isEmpty ? "number" : "chance"), weight: 6), "\(shown)\\approx \(Self.rounded(exact[0], places))")
                 }
             }
         }

@@ -24,9 +24,10 @@ struct UnitCheck {
             // 90m = 1.5h: the m is no metre.
             if let clash, !isLength(clash.0) || !isLength(clash.1) { return .silent }
             if isMultipliedByFactor { return .correct() }
+            if let found = plainCalculation { return found }
             guard hasConversion || name.isEmpty && before.units.conversion != nil else { return .wrong(mistake, correction: correction.map(withUnit), follows: follows) }
             if let slip = miscalculated { return .wrong(slip.0, correction: slip.1, follows: follows) }
-            let rule = conversion ?? before.units.conversion ?? prefix(of: use.units + before.units.basis)
+            let rule = conversion ?? kilowatts ?? before.units.conversion ?? prefix(of: use.units + before.units.basis)
             return .wrong(Mistake(.units, "Check the units" + (rule.map { ": \($0)." } ?? ".")), correction: converted, follows: follows)
         case .correct(let note, let follows):
             if let clash, let found = power(clash.0, clash.1) ?? otherPower(clash.0, clash.1) { return found }
@@ -72,6 +73,24 @@ struct UnitCheck {
         return a.factors.count > 1 && a.factors.contains { $0.fractionValue == ratio }
     }
 
+    /// `2.4\cdot 1000 = 2400\text{ l}`: only the result has its unit, so the plain numbers count. What the page says about the quantity has to fit as well.
+    private var plainCalculation: Finding? {
+        guard hasConversion, let unit = use.last, let chain, chain.sides.count == use.sides.count, chain.sides.count > (name.isEmpty ? 1 : 2), chain.relations.allSatisfy(\.claimsEquality), let last = chain.right?.expr else { return nil }
+        let front = chain.sides.indices.dropFirst(name.isEmpty ? 0 : 1).dropLast(), sides = front.compactMap { chain.sides[$0]?.expr }, factor = Expr(use.lastFactor)
+        guard sides.count == front.count, front.allSatisfy({ use.sides[$0]?.isPlain == true }), let result = last.fractionValue?.divided(by: use.lastFactor), let value = sides.last?.fractionValue, sides.allSatisfy({ Compare.values($0, sides[0]) == .equal }) else { return nil }
+        if let old = name.isEmpty ? valueAbove(for: sides) : before.scope.values[name], old.variables.isEmpty, Compare.values(old, .product([Expr(value), factor])) != .equal { return nil }
+        if value == result { return .correct() }
+        guard let places = value.decimalPlaces, places < 7 else { return nil }
+        let right = value.isInteger ? Expr(value) : .decimal(value, places: places), written = last.withoutUnitFactor.fractionValue == result ? last.withoutUnitFactor : result.isInteger ? Expr(result) : .decimal(result, places: result.decimalPlaces ?? 0)
+        return .wrong(Mistake(.arithmetic, "Check \(sides[0].inline): it is \(right.inline), not \(written.inline).", weight: 5), correction: prefix() + right.latex + unit.latex)
+    }
+
+    /// The result of the line above in basis units, if it is of the same kind and this line calculates with it.
+    private func valueAbove(for sides: [Expr]) -> Expr? {
+        guard let kind = before.units.quantities[""], kind.powers == use.last?.powers, let old = before.expression?.written ?? before.claim?.written.chain?.right?.expr, let value = old.fractionValue else { return nil }
+        return sides.contains { $0.contains { $0.rational == value } } ? old : nil
+    }
+
     /// Two numbers next to each other that are not the same in one unit: `2.5\text{ h} = 250\text{ min}`.
     private var mismatch: Finding? {
         guard hasConversion, let chain, !chain.relations.isEmpty, chain.relations.allSatisfy(\.claimsEquality) else { return nil }
@@ -88,10 +107,17 @@ struct UnitCheck {
         let sides = chain.sides.compactMap { $0?.expr.withoutUnitFactor }.filter(\.variables.isEmpty)
         guard sides.count > 1, let new = WrittenNumber(sides[sides.count - 1]) else { return nil }
         let old = sides[sides.count - 2]
+        // 7\text{ €}+5\text{ ct} = 7.5\text{ €}
+        if old.terms.count == 2, let a = old.terms[0].fractionValue, let b = old.terms[1].fractionValue, let sum = new.exact, let factor = (sum - a).divided(by: b), !factor.isOne, isPower(factor) { return nil }
         var env = Env()
         let value = old.lanes(&env).v[0], ratio = log10(abs(value / new.value))
         // Next to each other, the digits are off by a little, or by a lot.
         guard ratio.isFinite, abs(ratio - ratio.rounded()) > 0.02, abs(ratio) < 0.5, case let places = max(1, -Int(clamped: log10(new.unit).rounded())), let near = Rational(value, places: places) else { return nil }
+        // 2.05 and not about 2.1
+        if let exact = old.fractionValue, let length = exact.decimalPlaces, length < places + 3 {
+            let right = exact.isInteger ? Expr(exact) : .decimal(exact, places: length)
+            return (Mistake(.arithmetic, "Check \(old.inline): it is \(right.inline), not \(sides[sides.count - 1].inline).", weight: 5), prefix() + right.latex + (use.last?.latex ?? ""))
+        }
         let right = Expr.decimal(near, places: places)
         return (Mistake(.arithmetic, "Check \(old.inline): it is about \(right.inline), not \(sides[sides.count - 1].inline).", weight: 5), prefix("\\approx ") + right.latex + (use.last?.latex ?? ""))
     }
@@ -168,7 +194,7 @@ struct UnitCheck {
     /// `A = 12\text{ cm}^{4}`
     private var areaOrVolume: Finding? {
         guard let unit = use.last, let b = use.sides.last ?? nil, isLength(b), unit.powers == b.powers, chain?.right?.expr.variables.isEmpty == true else { return nil }
-        let n = b.powers[0], own = name.isEmpty ? before.claim?.written.chain?.solvedName ?? "" : name
+        let n = b.powers[0], own = chain?.left == nil ? before.claim?.written.chain?.solvedName ?? "" : name
         guard own == "A" && n > 2 || own == "V" && (n == 2 || n > 3) else { return nil }
         return .incomplete(Mistake(.units, own == "A" ? "Check the unit: an area is measured in square units." : "Check the unit: a volume is measured in cubic units.", isNotation: true), correction: nil)
     }
@@ -194,6 +220,9 @@ struct UnitCheck {
         return nil
     }
 
+    /// `100\text{ W}\cdot 10\text{ h} = 1\text{ kWh}`: the hours stay as they are.
+    private var kilowatts: String? { use.last?.latex == "\\text{ kWh}" && use.units.contains { $0.latex == "\\text{ W}" } ? "$1\\text{ kW}=1000\\text{ W}$" : nil }
+
     /// `1\text{ h} = 60\text{ min}`
     private static func rule(_ large: PhysicalUnit, _ small: PhysicalUnit) -> String? {
         guard let ratio = large.scale.divided(by: small.scale), let places = ratio.decimalPlaces, places < 4 else { return nil }
@@ -203,9 +232,15 @@ struct UnitCheck {
             let digits = String(number.reversed().drop { $0 == "0" }.reversed()), power = "10^{\(number.count - 1)}"
             if digits.count < 4 { number = digits == "1" ? power : (digits.count == 1 ? digits : "\(digits.prefix(1)).\(digits.dropFirst())") + "\\cdot " + power }
         }
-        // 1 hour, but 60 minutes
-        let word = large.latex.filter(\.isLetter).dropFirst(4).dropLast(), isPlural = word.count > 2 && large.latex.hasSuffix("s}") && PhysicalUnit.atoms[String(word)] != nil
-        return "$1\(isPlural ? large.latex.dropLast(2) + "}" : large.latex)=\(number)\(small.latex)$"
+        return "$1\(singular(large))=\(number)\(small.latex)$"
+    }
+
+    /// 1 hour, but 60 minutes: `\text{ hour}` for `\text{ hours}` and `\text{ Woche}` for `\text{ Wochen}`
+    private static func singular(_ unit: PhysicalUnit) -> String {
+        let word = String(unit.latex.filter(\.isLetter).dropFirst(4))
+        guard unit.latex == "\\text{ \(word)}", word.count > 3, let own = PhysicalUnit.atoms[word] else { return unit.latex }
+        let shorter = ["s", "es", "e", "n"].filter(word.hasSuffix).map { String(word.dropLast($0.count)) }.first { $0.count > 2 && PhysicalUnit.atoms[$0].map { $0.powers == own.powers && $0.scale == own.scale } == true }
+        return "\\text{ \(word == "feet" ? "foot" : shorter ?? word)}"
     }
 
     /// `1\text{ kg} = 1000\text{ g}` for grams among newtons.

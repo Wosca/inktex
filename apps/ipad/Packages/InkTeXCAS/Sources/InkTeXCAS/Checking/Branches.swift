@@ -46,7 +46,7 @@ extension Judge {
             }
             // \pm 4i, not \pm\cdot 4i
             let end = digits.isEmpty && text[range.upperBound...].hasPrefix("\\cdot ") ? text.index(range.upperBound, offsetBy: 6) : range.upperBound
-            text.replaceSubrange(start..<end, with: (isNegative ? "\\mp" : "\\pm") + (digits.isEmpty ? "" : " " + digits))
+            text = String(text[..<start]) + Printer.join((isNegative ? "\\mp " : "\\pm ") + digits, String(text[end...]))
         }
         return text
     }

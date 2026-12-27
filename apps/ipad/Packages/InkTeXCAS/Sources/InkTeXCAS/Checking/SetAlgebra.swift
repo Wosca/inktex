@@ -8,6 +8,9 @@ struct SetPage: Equatable {
     fileprivate var open: SetTerm?
 
     var isEmpty: Bool { values.isEmpty && counts.isEmpty && open == nil }
+
+    /// Below a line about something else, `=` does not go on with a set.
+    mutating func close() { open = nil }
 }
 
 /// A set that is known: a list of elements, or parts of the number line.
@@ -51,6 +54,20 @@ struct SetAlgebra {
     /// `nil` if there is nothing to say. Names and numbers of elements are remembered all the same.
     mutating func judge(_ latex: String) -> Finding? {
         guard latex.utf8.count < 400, let tokens = Self.tokens(latex) else { return nil }
+        // A = \{1, 2, 3\}, B = \{2, 3, 4\}
+        if case let parts = Self.split(tokens, at: [",", ";"]).0, parts.count > 1, parts.allSatisfy({ $0.count > 2 && ($0.contains("=") || $0.contains("\\subset") || $0.contains("\\subseteq")) }) { return statements(parts) }
+        return statement(tokens)
+    }
+
+    /// Several statements side by side. The worst one counts.
+    private mutating func statements(_ parts: [[String]]) -> Finding? {
+        var all: [Finding?] = []
+        for part in parts { all.append(statement(part)) }
+        let found = all.compactMap { $0 }
+        return found.contains { $0.rank > 1 } || found.count == parts.count ? found.max { $0.rank < $1.rank } : nil
+    }
+
+    private mutating func statement(_ tokens: [String]) -> Finding? {
         let above = page.open
         page.open = nil
         let (sides, signs) = Self.split(tokens, at: ["=", "\\neq", "\\subset", "\\subseteq", "\\supset", "\\supseteq", "\\in", "\\notin"])
@@ -66,8 +83,7 @@ struct SetAlgebra {
         }
         // A = \{1, 2, 3\}, C = A\cup B
         let isWhole = sides[0] == ["U"] || sides[0] == ["\\Omega"]
-        if isWhole || { if case .name? = terms[0] { return true } else { return false } }(), signs[0] == "=" {
-            let name = sides[0][0]
+        if let name = sides[0].first, isWhole || { if case .name? = terms[0] { return true } else { return false } }(), signs[0] == "=" {
             guard let second = terms[1] else {
                 page.values[name] = nil
                 return nil
@@ -266,12 +282,9 @@ struct SetAlgebra {
     private func total(_ all: [Part]) -> Int? {
         var sum = 0
         for part in all {
-            guard let set = part.set else {
-                sum += part.count
-                continue
-            }
-            guard let n = count(set) else { return nil }
+            guard let n = part.set.map({ count($0) }) ?? 1 else { return nil }
             sum += part.count * n
+            guard abs(sum) <= .small else { return nil }
         }
         return sum
     }
@@ -313,7 +326,7 @@ struct SetAlgebra {
                 continue
             }
             var factor = 1
-            if let n = Int(tokens[i]) {
+            if let n = Int(small: tokens[i]) {
                 i += 1
                 guard i < tokens.count, tokens[i] != "+", tokens[i] != "-" else {
                     parts.append(Part(count: sign * n))

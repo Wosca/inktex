@@ -111,13 +111,19 @@ extension Judge {
         func hasUnit(_ e: Expr) -> Bool { e.variables.contains { ["E", "I"].contains($0) } && e.variables.filter(MatrixLetters.isName).count > 1 }
         func isKnown(_ e: Expr) -> Bool { e.name == nil && !e.hasOpenPart && !e.hasMatrix && !e.hasMatrixLetters && !hasUnit(e) }
         var closed: [Expr] = []
-        for case .closed(let e)? in line.sides { closed.append(state.scope.resolve(e)) }
+        // 1+\frac{1}{2}+\frac{1}{4}+\cdots = \frac{a}{1-r} is about numbers.
+        let hasLetters = line.sides.contains { if case .open(let tail)? = $0 { return tail.terms.contains { !$0.variables.isEmpty } } else { return false } }
+        let values = hasLetters ? [:] : state.scope.values.filter(\.value.variables.isEmpty)
+        for case .closed(let e)? in line.sides { closed.append(state.scope.resolve(e).replacing(values)) }
         let known = closed.filter(isKnown), above = line.sides[0] == nil ? state.expression?.written : nil
         var result: Finding?
         func add(_ finding: Finding?) { if let finding { result = result.map { .worse($0, finding) } ?? finding } }
         guard let whole = above.flatMap({ isKnown($0) ? $0 : nil }) ?? known.first else { return nil }
-        for case .open(let tail)? in line.sides {
-            switch fit(whole, tail) {
+        for (i, side) in line.sides.enumerated() {
+            guard case .open(let tail)? = side else { continue }
+            // 1+x+\frac{x^{2}}{2}+\cdots = \frac{1}{1-x} asks for the function of a series.
+            let isGiven = above == nil && i == 0
+            switch fit(whole, tail, isGiven: isGiven) {
             case .right: add(.correct())
             case .wrong(let mistake, let correction): add(.wrong(mistake, correction: correction))
             case .unknown: add(.silent)
@@ -132,12 +138,14 @@ extension Judge {
         return result
     }
 
-    private func fit(_ f: Expr, _ tail: Expansion.Tail) -> Agreement {
+    /// - Parameter isGiven: Whether the series stands first, so that the function has to fit.
+    private func fit(_ f: Expr, _ tail: Expansion.Tail, isGiven: Bool) -> Agreement {
         guard !f.variables.isEmpty else { return numbers(f, tail) }
+        guard tail.terms.contains(where: { !$0.variables.isEmpty }) else { return .unknown }
         guard let x = expansionLetter(f) else { return .unknown }
         // Letters in the terms that are not in the function are values that nobody knows.
         guard tail.terms.allSatisfy({ $0.variables.isSubset(of: f.variables) }) else { return .unknown }
-        let result = fit(f, tail.terms, x, upTo: tail.order.map { $0 - 1 }, ending: tail.ending)
+        let result = fit(f, tail.terms, x, upTo: tail.order.map { $0 - 1 }, ending: tail.ending, isGiven: isGiven)
         guard case .right = result, let general = tail.general else { return result }
         return self.general(f, general, x) ? result : .unknown
     }
@@ -169,7 +177,7 @@ extension Judge {
     // MARK: Coefficients
 
     /// Compares written terms with the power series of `f`, up to the last power that was written, or up to `order`.
-    func fit(_ f: Expr, _ terms: [Expr], _ x: String, upTo order: Int? = nil, ending: String? = nil) -> Agreement {
+    func fit(_ f: Expr, _ terms: [Expr], _ x: String, upTo order: Int? = nil, ending: String? = nil, isGiven: Bool = false) -> Agreement {
         let a = center(terms, x), values = sample(f, x)
         guard terms.allSatisfy({ !$0.usesCalculus && !$0.hasOpenPart }) else { return .unknown }
         let point = Complex(a.number()), count = 18
@@ -181,6 +189,7 @@ extension Judge {
         guard let highest = own.c.lastIndex(where: { $0.size > 1e-14 }), highest < 15, order ?? 0 < 15, let right = f.powerSeries(in: x, around: point, count: count, values)?.c, right.count > max(highest, order ?? 0) else { return .unknown }
         let check = CoefficientDiagnosis(f: f, x: x, center: a, right: right), last = order ?? highest
         guard let k = check.gap(own.c, upTo: last) else { return .right }
+        if isGiven, values.isEmpty, let known = KnownSeries(Array(own.c[...highest]), a.isZero ? .variable(x) : (.variable(x) - a).neat) { return .wrong(known.mistake(f, right), correction: known.function.latex) }
         let hasFactorials = terms.contains { $0.contains { if case .function(.factorial, _) = $0 { return true } else { return false } } }
         return .wrong(check.mistake(own.c[k], k), correction: values.isEmpty ? check.corrected(upTo: last, likeFactorials: hasFactorials, ending: ending) : nil)
     }

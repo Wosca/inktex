@@ -51,11 +51,13 @@ extension Expr {
 }
 
 extension Line {
-    /// Whether a number is set equal to a column, here or with the expression above, whatever the letters stand for.
-    func mixesShapes(after above: Expr?) -> Bool {
+    /// Whether a number is set equal to a column, here, with the expression above or with the value that a letter had above, whatever the letters stand for.
+    func mixesShapes(after above: Expr?, _ values: [String: Expr]) -> Bool {
         steps.contains { $0.claim.chains.contains { chain in
             var exprs = chain.exprs
             if let above, chain.sides[0] == nil || chain.sides.count == 1 && above.variables == chain.variables { exprs.append(above) }
+            // P = \binom{10}{3}\cdot 0.5^{10}, P = 0.117
+            if let name = chain.solvedName, let value = values[name] { exprs.append(value) }
             let names = exprs.variables.sorted()
             guard names.count < 4 else { return false }
             return (0..<1 << names.count).allSatisfy { choice in
@@ -102,7 +104,7 @@ extension Notation {
     private static func value(_ tokens: ArraySlice<String>) -> Int? {
         var sum = 0, sign = 1, isNumber = false
         for token in tokens {
-            if let n = Int(token), !isNumber { (sum, isNumber) = (sum + sign * n, true) } else if token == "+" || token == "-" { (sign, isNumber) = (token == "+" ? 1 : -1, false) } else { return nil }
+            if let n = Int(small: token), !isNumber { (sum, isNumber) = (sum + sign * n, true) } else if token == "+" || token == "-" { (sign, isNumber) = (token == "+" ? 1 : -1, false) } else { return nil }
         }
         return isNumber ? sum : nil
     }

@@ -310,7 +310,10 @@ extension Judge {
         let left = new.names.map { new.rate($0) }.filter { known[$0] == nil }
         guard !left.isEmpty else { return false }
         func put(_ chain: Chain) -> Chain { chain.replacing(known) }
-        let whole = new.derived(source, new.names.union(known.keys.compactMap(new.name(of:))))
+        let moving = new.names.union(known.keys.compactMap(new.name(of:)))
+        // In \dot{P} = 2\dot{x}+2\dot{y} the P moves as well, and nothing says how fast.
+        if let above = state.slopes.rates?.written, let line = rates(above, Step(claim: .chain(above))), !line.names.isSubset(of: moving) { return false }
+        let whole = new.derived(source, moving)
         return says(put(new.chain), put(whole), left, on: put(source), needsAll: false)
     }
 
@@ -421,7 +424,7 @@ extension Judge {
         let keepsRates = old.names.isSubset(of: new.names)
         var found = invertedRate(new, above, name, right)
         if found == nil, keepsRates, above.solvedName == name, let old = above.right?.expr, let value = new.chain.right?.expr {
-            found = DerivativeDiagnosis(algebra: algebra, budget: budget).rewritten(old, value, isRight: own.fault == nil)
+            found = DerivativeDiagnosis(algebra: algebra, budget: budget).rewritten(old, value, isRight: own.fault == nil)?.mistake
         }
         found = found ?? equations.explain(rateLast(above, name), .relation(new.chain)).flatMap { $0.mistake.weight >= 3 ? $0.mistake : nil }
         guard found != nil || new.chain.solvedName == name && keepsRates else {

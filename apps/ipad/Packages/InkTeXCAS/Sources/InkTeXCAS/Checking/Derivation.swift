@@ -74,14 +74,29 @@ struct Strand<Value: Equatable>: Equatable {
 struct Derivation: Equatable {
     var scope = Scope()
     var sets = SetPage()
+    var times = ClockTimes.Page()
+    /// What the line above came to, if it had numbers with a base or angles with minutes.
+    var baseValue: Double?
+    var angle: AngleMinutes.Page?
+    var exercises = Exercises()
+    var lines = RunningLines()
+    var drawn: [DrawnCurve] = []
+    /// Equations further up with a letter of their own that nothing has been done with yet
+    var stillOpen: [String: OpenEquation] = [:]
+    /// 50000 on a page about a map with `1:50000`
+    var scale: Double?
     var claim: Strand<Claim>?
     var expression: Strand<Expr>?
+    /// A formula with its numbers, without a result so far.
+    var calculation: OpenCalculation?
     /// The first claim of this problem; solutions have to fit it as well.
     var origin: Claim?
     /// An equation that is true for every value, such as `2(x+1) = 2x+2`, if nothing else came since.
     var identity: Strand<Claim>?
     /// Statements that hold together, such as the equations of a system.
     var known: [Chain] = []
+    /// What they are called: `i`, `ii`, `g`.
+    var names: Set<String> = []
     /// The solutions of the system that they make up, one by one.
     var pairs: SolutionPairs?
     /// What was worked out from them.
@@ -103,16 +118,49 @@ struct Derivation: Equatable {
     var eigen = Eigen()
     /// Values that the student found, right or wrong.
     var found: [String: Expr] = [:]
+    /// The values that were given with a percent sign: `p = 3\%`
+    var shares: [String: Expr] = [:]
     /// The line above if it only seemed to contradict the rest.
     var doubted: Int?
+    /// The last line that looks like a rule with a slip. It may still be an equation to solve.
+    var rule: Int?
+    /// The last statement about numbers that does not hold.
+    var test: FailedTest?
+    /// A value that may only have been tried
+    var trial: Trial?
     /// Solutions still missing from a line, which a later line may add.
     var pending: [Pending] = []
+    /// The functions just above, whose zeros may come next.
+    var curves: [CurveAbove] = []
+    /// The points on the page
+    var spots: [Spot] = []
+    /// The last equation of a curve like `x^{2}+y^{2} = 25`
+    var conic: Chain?
+    /// The curves that were given as `y = x^{2}-4`. Another form of the same is no other curve.
+    var graphs: [Expr] = []
+    /// `f(1) = 2` for a function with letters in it
+    var demands: [Judge.Demand] = []
+    /// `b = 1` with a slip, which the lines below go on with
+    var ownValues: [String: OwnValue] = [:]
+    /// The numbers that the page has for its letters
+    var numbers: [String: PageValue] = [:]
+    /// The formula with letters that the page has for a name: `D = b^{2}-4ac`
+    var definitions: [String: Expr] = [:]
+    /// Three or more numbers side by side
+    var list: TermList?
+    var halfway: Halfway?
+    /// `x = 2y+3`, or what became of it, for the inverse of `y = 2x+3`
+    var swapped: Strand<Claim>?
     /// How notation with two meanings is read on this page.
     var reading: Reading = []
     /// The last line with several letters and `\pm`, of which later lines may take one half each.
     var branches: Claim?
     /// How far the way to the solutions of an equation has got.
     var trail = Trail()
+    /// The same for letters whose values were found before the last one.
+    var trails: [String: Trail] = [:]
+    /// The last line with another choice for a letter, or with an equation of its own. Nothing in it has to fit the lines above.
+    var ownLine = -1
     /// Bounds such as `x > 0` that were given on the page.
     var limits: [Claim] = []
     /// What is known about where something holds.
@@ -135,8 +183,9 @@ struct Derivation: Equatable {
     var openLinks = 0
     /// Nothing could be said about the last link of the line.
     var hasOpenEnd = false
-    /// The time was over before a line above was looked at from all sides.
-    var isRushed = false
+    /// The last line that the time was over for before it was looked at from all sides. Something about the page may be missing from there on.
+    var rushedLine: Int?
+    var isRushed: Bool { rushedLine != nil }
     /// Something above could not be read.
     var hasGap = false
     /// Words or something unreadable stand between the last step and the next one.
@@ -159,12 +208,18 @@ struct Derivation: Equatable {
     var ansatz: PartialFractions?
     /// Derivatives that stand on the page.
     var slopes = Slopes()
+    /// Infinite sums, improper integrals and limits
+    var endless = Endless()
+    /// The division of polynomials whose rows are being written.
+    var division: LongDivision?
     /// The last lines went on from a limit without writing `\lim`.
     var hasBareLimit = false
     /// The congruences that the page works on.
     var congruences: Congruences?
     /// Values that were written down without working them out, such as `m = 2`.
     var given: [String: Expr] = [:]
+    /// Solutions that were put into a formula, as `x = 4` into `A = x^{2} = 16`.
+    var usedSolutions: [String: Expr] = [:]
     /// The expression that is being worked on.
     var task: Task?
     /// The last line of that work, while something else is written next to it.
@@ -211,6 +266,8 @@ struct Derivation: Equatable {
         /// To be added, or if `isExtra` to be thrown out.
         var values: [Double]
         var isExtra = false
+        /// The value to be thrown out stands on a line of its own, and others may just stand next to it.
+        var isAlone = false
         var parent: Claim
         /// The cases of `parent` that were found so far.
         var parts: [Claim] = []
@@ -227,8 +284,10 @@ struct Cleared: ExpressibleByArrayLiteral {
     private(set) var completed: Set<Int>
     /// It said something else than it seemed to, like `x < 10` as the second condition below `x > 3`.
     private(set) var accepted: Set<Int> = []
+    /// It was an equation to solve, not a claim.
+    private(set) var posed: Set<Int> = []
     var count: Int { completed.count }
-    var amendments: [Int: StepChecker.Amendment] { Dictionary(completed.map { ($0, .completed) } + accepted.map { ($0, .accepted) }) { $1 } }
+    var amendments: [Int: StepChecker.Amendment] { Dictionary(completed.map { ($0, .completed) } + accepted.map { ($0, .accepted) } + posed.map { ($0, .posed) }) { $1 } }
 
     init(arrayLiteral lines: Int...) { completed = Set(lines) }
 
@@ -236,6 +295,7 @@ struct Cleared: ExpressibleByArrayLiteral {
     mutating func formUnion(_ lines: some Sequence<Int>) { completed.formUnion(lines) }
     mutating func remove(_ line: Int) { completed.remove(line) }
     mutating func accept(_ line: Int) { accepted.insert(line) }
+    mutating func pose(_ line: Int) { posed.insert(line) }
 }
 
 /// Judges one line after the other.
@@ -271,8 +331,22 @@ struct Judge {
     }
 
     mutating func judge(_ all: Line) -> Finding {
+        guard let open = all.withFreeSigns else {
+            let finding = judged(all)
+            if case .wrong(let mistake, _, _) = finding, [.arithmetic, .rounding, .notEqual].contains(mistake.kind), hasErrorBars(all) { return .silent }
+            return finding
+        }
+        var other = self
+        let finding = judged(all), free = other.judged(open)
+        if finding.rank != 1, free.rank == 1 || finding == .silent && free == .silent { self = other }
+        return finding.rank != 1 && free.rank == 1 ? free : finding
+    }
+
+    private mutating func judged(_ all: Line) -> Finding {
         state.openLinks = 0
         state.hasOpenEnd = false
+        // What comes after "diverges" starts anew.
+        defer { if all.steps.last?.verdict != nil { state.isInterrupted = true } }
         if !all.tables.isEmpty {
             noteMatrices(.any(all.tables.map { .chain(Chain([Side($0.matrix)], [])) }))
             if let finding = reduce(all) { return finding }
@@ -280,9 +354,18 @@ struct Judge {
         // A note such as `(1)+(2)`
         guard let main = all.steps.first?.claim else { return .silent }
         let start = state, finding = follow(all)
+        if finding.rank != 1, let mistake = inverseSlip(all, below: start) {
+            if case .wrong(_, let correction, let fault) = finding { return .wrong(mistake, correction: correction, follows: fault) }
+            return .wrong(mistake, correction: nil)
+        }
+        if finding.rank == 1, let other = byChance(all, below: start) { return other }
+        if let other = signSlip(all, finding, below: start) { return other }
+        if finding.rank == 1, let other = oneWay(all, below: start) { return other }
+        if start.rule != nil { notePosed(all, finding, before: start) }
         var isDoubtful = false
         // "II: x \geq 1" after the case x < 1
-        let isNew = all.steps.contains { $0.isLabelled && !$0.isNamedCase && !($0.claim.isAnswer && $0.claim.isBound && start.bounds.part != nil) }, isExpression = main.chain.map { $0.sides.count == 1 || $0.sides[0] == nil } ?? false
+        let isNew = all.steps.contains { $0.isLabelled && !$0.isNamedCase && !($0.claim.isAnswer && $0.claim.isBound && start.bounds.part != nil) } && !isAboutText(main, start)
+        let isExpression = main.chain.map { $0.sides.count == 1 || $0.sides[0] == nil } ?? false
         switch finding {
         case .correct:
             state.isInterrupted = false
@@ -292,7 +375,7 @@ struct Judge {
         case .wrong(let mistake, _, _):
             isDoubtful = isNew || (start.isInterrupted || !isExpression && start.hasLeftClaim) && mistake.weight < 5
             // y^{2} = x below y = x^{2} and y' = 2x
-            if !isCalculus, let claim = start.claim, claim.line < start.usedAt, let chain = main.chain, chain.isEquation, chain.solvedName == nil, !chain.exprs.contains(where: \.hasOpenPart) { isDoubtful = true }
+            if !isCalculus, mistake.weight < 7, let claim = start.claim, claim.line < start.usedAt, let chain = main.chain, chain.isEquation, chain.solvedName == nil, !chain.exprs.contains(where: \.hasOpenPart) { isDoubtful = true }
         case .incomplete(let mistake, _): isDoubtful = isNew || start.isInterrupted && !mistake.isNotation && mistake.kind != .missingConstant
         }
         guard isDoubtful else { return finding }
@@ -300,6 +383,13 @@ struct Judge {
         state = start.broken(hasGap: start.hasGap)
         cleared = []
         return follow(all)
+    }
+
+    /// Whether `a)\ U = 2a+2b = 12` works with `a = 2, b = 3` from the text above it, where nothing else stands.
+    private func isAboutText(_ main: Claim, _ start: Derivation) -> Bool {
+        guard case .chain(let chain) = main, chain.sides.count > 2, chain.relations.allSatisfy(\.claimsEquality), !start.known.isEmpty, start.known.allSatisfy({ fact in fact.solvedName != nil && fact.right.map { isPlain($0.expr) } == true }) else { return false }
+        let given = Set(start.known.compactMap(\.solvedName)), letters = chain.exprs.dropFirst().variables
+        return !letters.isEmpty && letters.isSubset(of: given) && chain.right?.expr.variables.isEmpty == true
     }
 
     private mutating func follow(_ whole: Line) -> Finding {
@@ -328,7 +418,12 @@ struct Judge {
                 if all.steps.count > 1 { isCase = true } else { state.known.append(putIn) }
                 continue
             }
+            if let verdict = step.verdict {
+                result = Finding.worse(result, judge(verdict, step))
+                continue
+            }
             let step = withColumns(step)
+            defer { noteEndless(step.claim) }
             if !state.hasMatrixLetters, step.claim.contains(where: \.isMatrixNode), step.claim.exprs.contains(where: \.hasMatrixLetters) { state.hasMatrixLetters = true }
             if step.claim.contains(where: \.isMatrixNode) { noteMatrices(step.claim) }
             if !state.hasBounds, step.claim.contains(where: \.hasBounds) { state.hasBounds = true }
@@ -352,14 +447,25 @@ struct Judge {
             if finding.rank == 1, let result = onlyLinked(step.claim) { finding = result }
             // D = 0 \text{, two different solutions}
             if finding.rank < 2, let count = step.count, !step.isCountOnly, let left = step.claim.chain?.left?.expr, isDiscriminant(left), let verdict = judge(count, needsValue: true), verdict.rank == 3 { finding = verdict }
-            finding = carry(finding, step.claim, from: before)
+            finding = afterSwap(withKnownValues(carry(finding, step.claim, from: before), step.claim, before), step, before)
+            noteSpots(step.claim)
+            noteCurve(step.claim, finding)
+            noteDemands(step.claim)
+            noteOwnValues(step.claim, finding)
+            noteNumbers(step, finding)
+            noteTerms(step.claim)
             if finding.rank > 1, isOtherRange(step, before) {
                 // G = a(b-x) for x > a, and G = x(b-a) for x < a
                 (state, cleared, finding) = (before, [], .silent)
                 state.claim = Strand(written: step.claim, line: line)
             }
+            if finding.rank > 1, saysNothing(step.claim) { (state, cleared, finding) = (before, [], .silent) }
             if step.claim.chain?.solvedName != nil { state.range = step.conditions.filter(isRange) }
-            (state.page.isOpen, state.page.hasOperation) = (step.isOpen, step.hasOperation)
+            if let name = step.name {
+                state.names.insert(name)
+                state.scope.equations.insert(name)
+            }
+            (state.page.isOpen, state.page.hasOperation, state.page.factor) = (step.isOpen, step.hasOperation, step.factor)
             // x^{2} = 4 \to x = 3 can only mean "so".
             var isAnswer = isSolved(step.claim) && single(step.claim).map { x in before.claim.map { single($0.written) == x && !isSolved($0.written) } ?? false } ?? false
             // u = 4 \to x = \pm 2
@@ -385,6 +491,12 @@ struct Judge {
         return result
     }
 
+    /// `x = x`, the first row of `\begin{pmatrix}1&0\\-3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix} = \begin{pmatrix}x\\y\end{pmatrix}`. It leads nowhere, but it is not wrong.
+    func saysNothing(_ claim: Claim) -> Bool {
+        guard let chain = claim.chain, chain.isEquation, chain.exprs.count == 2, !chain.variables.isEmpty else { return false }
+        return chain.exprs[0] == chain.exprs[1]
+    }
+
     private func isRange(_ claim: Claim) -> Bool { claim.contains { (r: Relation) in r.isInequality } }
 
     /// Whether a function is given in pieces, and this is the next one.
@@ -395,39 +507,64 @@ struct Judge {
     }
 
     mutating func judge(_ step: Step) -> Finding {
+        let before = state
+        var finding = judged(step)
+        if finding.rank < 2, let slip = zerosOfCurve(step, before) { (finding, isCalculus) = (slip, true) }
+        noteCurves(step.claim, finding, before)
+        return finding
+    }
+
+    private mutating func judged(_ step: Step) -> Finding {
+        let step = withTested(step)
+        if let finding = sideValues(step.claim) { return finding }
         algebra.rough = state.rough
         if !(step.claim.chain?.sides.isEmpty == false && step.claim.chain?.left == nil) { (above, state.topic) = (state.topic, nil) }
         if !state.matrices.isEmpty { seekEigenvalues(step.claim) }
         if state.rows != nil { nameColumns(step.claim) }
         conditions = []
+        if let finding = divisionRow(step) { return finding }
+        noteDivision(step.claim)
+        startSequence(step)
+        settleDoubt(step.claim)
         if let (note, rest) = noteBeforeIntegral(step) { return .worse(judge(note), judge(rest)) }
-        if let finding = remark(step) ?? plainComparison(step) ?? numberedPair(step.claim) { return finding }
+        if let note = unsaidSubstitution(step), let name = note.claim.chain?.solvedName {
+            _ = judge(note)
+            state.latex = note.claim.chain!.latex
+            if link(name) != nil { return judge(step) }
+        }
+        if let finding = remark(step) ?? plainComparison(step) ?? heightsOfCurves(step.claim) ?? numberedPair(step.claim) { return finding }
         if state.flow != nil, let equation = rootsBelowFlow(step.claim) { return judge(step).saying("$\(equation.latex)$", for: "the line above") }
         let (whole, kinds) = parted(renamed(withCurves(step.claim))).withoutKinds(recent.flatMap { single($0.written) }), (claim, bounds) = arranged(whole, step.latex)
         state.limits += kinds
         if state.claim == nil, let chain = claim.chain, chain.isEquation, chain.sides.count == 2, chain.exprs[0].hasIndefiniteIntegral, let finding = generalRule(chain.exprs[0], chain.exprs[1]) { return finding }
         // f'(x) = 2x, m = f'(3) = 9
-        if case .all(let all) = claim, case let finding = named(all.filter(isNamedCalculation), step), finding.rank == 3 { return finding }
+        if case .all(let all) = claim, case let finding = named(all.filter(isNamedCalculation), step), finding.rank == 3 {
+            // x = 2, y = 2\cdot 2+3 = 7 for y = 2x+3 and y = x^{2}: no solution of both, but the value of one of them
+            return valueAtPlace(claim, step) ?? finding
+        }
         for condition in step.conditions where condition.contains(where: \.isMatrixNode) { notePlace(condition) }
         if let finding = numberedCalculation(step) { return finding }
-        if let finding = operation(claim, step) ?? taylor(claim) ?? partialFractions(claim, step) ?? derivatives(claim, step) ?? nextTerm(claim, step) ?? flow(claim, step) ?? sideNote(claim, step) { return finding }
+        if let finding = operation(claim, step) ?? taylor(claim) ?? partialFractions(claim, step) ?? derivatives(claim, step) { return finding }
+        if let finding = slopeAtPlace(claim, step) ?? nextTerm(claim, step) ?? flow(claim, step) ?? sideNote(claim, step) { return finding }
         if step.isGiven, !isAssumption(step), !isSubstitution(step.claim) { startOver() }
-        if let finding = congruence(claim) { return finding }
+        if let finding = congruence(claim) ?? valueRange(claim, step) { return finding }
         conditions = step.conditions + bounds
         enterCase(claim, step)
+        enterNextVector(claim)
         // x = -2: x^{2}+3x = ...
         let unknown = recent.flatMap { single($0.written) }, outside = state.given
         for values in step.conditions.map(plainValues) { state.given.merge(values) { $1 } }
         openIntegral(claim)
         notePlace(claim)
         let before = state, areas = fromKnownAreas(claim)
-        var finding = pairOfSystem(claim, step) ?? meetingPoint(claim) ?? putIntoPlane(claim) ?? pair(claim, step) ?? named(claim, step) ?? point(claim, step) ?? judge(claim, step)
+        let ofCurves = pointOfCurve(claim) ?? pairOfSystem(claim, step) ?? meetingPoint(claim) ?? putIntoPlane(claim) ?? coordinate(claim, step)
+        var finding = ofCurves ?? pair(claim, step) ?? named(claim, step) ?? point(claim, step) ?? judge(claim, step)
         finding = countOnce(step, claim, solvesEarlier(claim, iterated(step, as: claim, finding, from: before), from: before))
         if finding == .silent || finding.isAboutSolving, let known = placed(claim, below: before.claim?.written.chain, isWrong: finding != .silent) { finding = known }
         if finding == .silent, let chain = claim.chain, chain.isEquation, chain.sides.count == 2, let left = chain.left?.expr, left.hasVectorLetters, let right = chain.right?.expr, let rule = vectorRule(left, right) { finding = rule }
         finding = knowingTheAngle(finding, claim, before)
         // \cos\theta = 1-\frac{3}{5} = \frac{2}{5} is right as a calculation.
-        if finding == .silent || finding.rank == 1 && claim.chain.map({ $0.sides.count > 2 }) == true || finding.rank == 3 && (step.latex.contains("\\circ") || finding.isVague), let slip = overlooked(claim, step, before: before, isMarked: finding.rank == 3), finding == .silent || slip.rank == 3 {
+        if finding == .silent || finding.rank == 1 && claim.chain.map({ $0.sides.count > 2 }) == true || finding.rank == 3 && (step.latex.hasComposition || finding.isVague), let slip = overlooked(claim, step, before: before, isMarked: finding.rank == 3), finding == .silent || slip.rank == 3 {
             finding = slip
             // x \in \{-3, 5\} for x^{2}-2x-15 < 0 may only be on the way to the solution.
             if case .wrong(let mistake, _, _) = slip, mistake.kind == .inequalityRegion, let asked = state.bounds.question { state.bounds.partial.append(.init(line: line, part: claim, whole: asked.written)) }
@@ -436,6 +573,7 @@ struct Judge {
         if finding.rank < 2, let slip = contradiction(claim, step, before) { (finding, state.doubted) = (slip, line) }
         continueIntegral(claim, from: before)
         finding = noteAreas(claim, areas, finding)
+        if finding == .silent, let value = Judge(before, line: line, budget: budget).valueAtPlace(claim, step) { finding = value }
         // 2x+1 \text{ for } x = 3, and = 7 in the next line
         if let chain = claim.chain, chain.sides.count == 1 || chain.left?.expr.isOpen == true, let e = chain.exprs.last {
             for values in step.conditions.map(plainValues) where Set(values.keys).isSubset(of: e.variables) { state.found.merge(values) { $1 } }
@@ -447,12 +585,14 @@ struct Judge {
 
     private mutating func judge(_ chain: Chain, _ step: Step) -> Finding {
         if isFailedCheck(chain) { return .silent }
+        // \frac{3}{0} = \frac{3}{0} tries a value that has to be left out.
+        if state.claim != nil, chain.sides.count > 1, chain.sides.count == chain.exprs.count, chain.exprs.allSatisfy({ if case .quotient(let a, let b) = $0 { return a.variables.isEmpty && b.variables.isEmpty && number(b) == 0 } else { return false } }) { return .silent }
         if let finding = eigenvector(chain) { return finding }
         if let all = entries(chain) {
             nextSystem(chain)
             return follow(all, step)
         }
-        if let finding = partsStep(chain, step) { return finding }
+        if let finding = setEqual(chain, step) ?? partsStep(chain, step) { return finding }
         if let finding = polarForm(chain) { return finding }
         if renames(.chain(chain)) { return .silent }
         if let finding = composed(chain) { return finding }
@@ -468,7 +608,7 @@ struct Judge {
         switch claim {
         case .chain(let chain):
             // x = \sin^{-1} 2 = \text{undefined}
-            if chain.exprs.count > 1, chain.exprs.last == .quotient(.one, .zero), chain.exprs[0].name != nil, chain.exprs[1...].allSatisfy({ $0.variables.isEmpty && !number($0).isFinite }), let finding = unsolvable(step) { return finding }
+            if chain.exprs.count > 1, chain.exprs.last == .noValue, chain.exprs[0].name != nil, chain.exprs[1...].allSatisfy({ $0.variables.isEmpty && !number($0).isFinite }), let finding = unsolvable(step) { return finding }
             return powerRelation(chain) ?? matrixLetters(chain) ?? amongMatrices(judge(chain, step), chain)
         case .member(let side, let set, _) where !step.isDerived && isKind(side, set):
             state.limits.append(claim)
@@ -501,20 +641,23 @@ struct Judge {
         case .undefined:
             if let finding = unsolvable(step) { return finding }
             guard let expression = state.expression else { return .silent }
+            // "Undefined" below \lim_{x\to 0}\frac{\sin x}{x} = \frac{0}{0} is about this form.
+            if expression.written.hasLimit, Words.namesForm(step.latex) || state.latex.contains("\\frac{0}{0}") && !step.latex.contains("xist") { return .silent }
             if let result = undefinedLimit(expression.written) { return result }
-            // x = 2: \text{undefined} is about the formula above.
-            if expression.written.steps == 0 { return .silent }
-            return note(identity.compare(expression.written, .quotient(.one, .zero)), expression.written, .quotient(.one, .zero))
+            let verdict = identity.compare(expression.written, .noValue)
+            // x = 2: \text{undefined} is about the formula above. Below r = \frac{3}{2} > 1 the words may be about something else.
+            return verdict.isEqual || state.main != nil && expression.written.steps > 0 ? note(verdict, expression.written, .noValue) : .silent
         }
     }
 
     /// `\text{undefined}` or `x = \text{undefined}` below `x^{2} = -4`: there is no solution. What else it may mean below an equation is not clear.
     private mutating func unsolvable(_ step: Step) -> Finding? {
-        guard let claim = state.claim, let old = claim.written.chain, old.isEquation, old.solvedName == nil || old.right.map { !number($0.expr).isFinite } == true, single(claim.written) != nil, claim.line >= state.expression?.line ?? 0 else { return nil }
+        guard let claim = state.claim, let old = claim.written.chain, old.isEquation, old.solvedName == nil || old.right.map({ !number($0.expr).isFinite }) == true, single(claim.written) != nil, claim.line >= state.expression?.line ?? 0 else { return nil }
         let before = state, finding = follow(.noSolution, step)
         if finding.rank == 1 { return finding }
         state = before
-        return .silent
+        // m = \frac{3}{0}
+        return old.solvedName != nil && old.right.map { identity.compare($0.expr, .noValue).isEqual } == true ? .correct() : .silent
     }
 
     /// `2\cdot 3 = 6`, where all is known
@@ -550,19 +693,24 @@ struct Judge {
         (state.claim, state.expression, state.origin, state.known, state.worked, state.found) = (nil, nil, nil, [], [], [:])
         (state.task, state.main, state.hasLeftClaim, state.given, state.pending, state.earlier) = (nil, nil, false, [:], [], [])
         (state.solved, state.usedAt, state.bounds, state.trail, state.congruences, state.rough, state.rounded) = (0, -1, Bounds(), Trail(), nil, [], nil)
-        (state.formula, state.areas) = (nil, KnownAreas())
+        (state.formula, state.areas, state.endless, state.stillOpen) = (nil, KnownAreas(), Endless(), [:])
     }
 
     /// `x_{1} = 2, x_{2} = 3` are two values of the `x` above, and `L = \{2, 3\}` is its solution set.
     func renamed(_ claim: Claim) -> Claim {
         // x_{1} = 3 also belongs to z = 9 with z = x^{2}.
         let names = (recent?.written.variables ?? []).union(state.trail.links.reduce(into: Set<String>()) { $0.formUnion($1.value.variables.union([$1.key])) })
+        if startsProgression(claim) { return claim }
         func base(_ name: String?, isPair: Bool = false) -> String? {
             guard let name, !names.contains(name), let end = name.range(of: "_{"), name.hasSuffix("}"), !isInFormula(name) else { return nil }
             let plain = String(name[..<end.lowerBound]), index = String(name[end.upperBound...].dropLast())
+            // x_{n+1} = x_{n}-\frac{f(x_{n})}{f'(x_{n})}: the steps of a recursion are no solutions.
+            if state.scope.sequences[plain]?.needsTerms == true { return nil }
             let all = index.split(whereSeparator: { [",", ";", "/", "|", " "].contains($0) })
             // On the first line, only x_{1,2} = 2\pm 3 is sure to mean two values of x.
             if index == "\\pm" || all.count > 1 && all.allSatisfy({ Int($0) != nil }) { return names.contains(plain) || isPair ? plain : nil }
+            // x_{2} = \pi below x_{1} = 0 is another place on a graph as long as no equation is to be solved.
+            if Int(index) != nil, state.bounds.question == nil, let start = problem(plain)?.chain, start.solvedName == plain, start.exprs.count == 2, case let first = start.exprs[1], first.variables.isEmpty, !first.hasPlusMinus, state.trail.values[name].map({ abs(number($0) - number(first)) < 1e-9 }) != true, isNumbered(number(first), plain) { return nil }
             return names.contains(plain) && (["+", "-"].contains(index) || Int(index) != nil) ? plain : nil
         }
         switch claim {
@@ -599,6 +747,15 @@ struct Judge {
     }
 
     /// The `P_{0}` in `P = P_{0}e^{kt}` is no value of P.
+    /// `a_{1} = 1, q = 3` below `a = 9.17`, the side of a triangle, and then also `a_{6} = 3^{5}`
+    private func startsProgression(_ claim: Claim) -> Bool {
+        guard let name = claim.chains.first?.solvedName, let (base, index) = Scope.term(name), Int(index) != nil else { return false }
+        func isStep(_ name: String) -> Bool { ["d", "q", "r"].contains(name) && name != base }
+        if state.trail.values[name] == nil, Int(index) != 1, state.trail.values["\(base)_{1}"] == nil, state.scope.values["\(base)_{1}"] != nil { return state.scope.values.keys.contains(where: isStep) }
+        guard case .all(let all) = claim, Int(index) == 1 else { return false }
+        return all.dropFirst().contains { $0.chain?.solvedName.map(isStep) == true }
+    }
+
     private func isInFormula(_ name: String) -> Bool {
         state.scope.values.values.contains { $0.depends(on: name) } || state.slopes.curves.values.contains { $0.depends(on: name) } || state.scope.functions.values.contains { $0.body.depends(on: name) }
     }
@@ -664,11 +821,16 @@ struct Judge {
             }
             state.scope.functions[name] = .init(parameters: names, body: body)
             state.topic = name
+        } else if left == .i, right.rational != nil {
+            // i = 0.05 is the rate in K_{0}(1+i)^{n}.
+            state.scope.values["i"] = right
+            state.scope.letters.insert("i")
         } else if let name = left.name, !right.depends(on: name), !name.hasPrefix("d") || name.count == 1 {
             // A = LL^{T} and A_{0} = Q_{1}R_{1} say nothing new about a matrix with numbers.
             if state.scope.values[name]?.hasMatrix == true, right.hasMatrixLetters || !right.variables.isEmpty && right.variables.allSatisfy(MatrixLetters.isName) { return }
             state.scope.noteSequence(name, right)
             noteCurve(name, right)
+            noteLine(name, right)
             state.scope.values[name] = state.scope.resolve(right)
             state.topic = name
             if right.variables.isEmpty { state.slopes.facts[name] = .init(value: right, line: line) }
@@ -678,7 +840,7 @@ struct Judge {
     // MARK: Chains
 
     mutating func chain(_ chain: Chain, _ step: Step) -> Finding {
-        if let result = share(chain) { return result }
+        if let result = share(chain) ?? withSolution(chain, step) { return result }
         // `3+4\cdot 5 =` and `3+20 = 23` in the next line
         if state.page.isOpen, state.claim == nil, let old = state.expression?.written, let new = chain.left?.expr, chain.relations.first == .equal, old.variables == new.variables, identity.compare(old, new, explains: false).isEqual {
             state.page.isOpen = false
@@ -687,19 +849,23 @@ struct Judge {
         if let continued = continued(chain, step) { return self.chain(continued, step) }
         let resolved = resolved(chain), sides = resolved.sides
         if sides.count == 1 { return loneExpression(sides[0]!.expr, step) }
+        if let slip = resultOfCalculation(chain) { return slip }
+        defer { if let open = OpenCalculation(chain, line: line) { state.calculation = open } }
 
         var result = Finding.silent, isUndecided = false
         let start = state
         defer { if sides[0] == nil { state.main = state.expression } }
         if sides[0] == nil {
             // `= ...` goes on from the line above.
-            guard let next = sides[1]?.expr, let expression = resumed(next) ?? filledIn(next) ?? anchor(for: next) else {
+            guard let next = sides[1]?.expr, let expression = resumed(next) ?? filledIn(next) ?? anchor(for: next) ?? openCalculation else {
                 if let last = sides[sides.count - 1]?.expr { state.expression = Strand(written: last, line: line) }
                 return .silent
             }
             if resolved.relations[0] == .equal, let finding = knownLink(expression.written, next, nil) {
                 return sides.count == 2 ? finding : Finding.worse(finding, self.chain(Chain([nil] + chain.sides.dropFirst(2), Array(chain.relations.dropFirst())), step))
             }
+            // = 25 below c^{2} = a^{2}+b^{2} = 3^{2}+4^{2}, and then c = 5
+            if let open = state.calculation, open.left.name == nil, open.value == expression.written, sides.count == 2 { condition(Chain(open.left, .equal, next)); state.expression = expression }
             let isEqual = isMeantAsEqual(expression.written, next)
             // [x^{2}]_{0}^{1} = 1+C is no equation for C.
             let isValue = awaitsNumber || expression.written.contains(where: \.hasBounds) && next.variables.allSatisfy(Expr.isConstantOfIntegration)
@@ -737,7 +903,7 @@ struct Judge {
                 else if result.isAccepted || left.name != nil { define(left, formula(chain, right)) }
             }
             if result == .silent, sides.count > 2, resolved.relations[0] == .equal, let a = resolved.sides[0]?.expr, let b = resolved.sides[1]?.expr, a != b { state.openLinks += 1 }
-            isUndecided = result == .silent && sides.count > 2 && (isOpenLink(resolved) || isDoubtful(sides[0]?.expr, sides[1]?.expr))
+            isUndecided = result == .silent && sides.count > 2 && (isOpenLink(resolved) || isDoubtful(sides[0]?.expr, sides[1]?.expr) || resolved.relations[0] == .approximately && sides[0].map { $0.expr.hasIntegral && !$0.expr.hasUnknownFunction } == true)
         }
         let isWork = chain.left.map { $0.expr.name == nil && !$0.expr.isOpen } ?? true && chain.relations.allSatisfy { $0 == .equal }
         // The links behind the first are rewriting: a = b = c.
@@ -832,7 +998,7 @@ struct Judge {
     private mutating func conclude(_ chain: Chain, asked: Set<String>) {
         noteRounded(chain)
         // r = \frac{d}{2} = \frac{10}{2} = 5 gives r for A = \pi r^{2} = 25\pi.
-        if let name = chain.left?.expr.name, !name.contains("_"), let last = chain.right?.expr, isPlain(last), chain.sides.count > 2, chain.relations.allSatisfy(\.claimsEquality), chain.sides[chain.sides.count - 2]?.expr.variables.isEmpty == true, !asked.contains(name) { (state.found[name], state.given[name]) = (last, last) }
+        if let name = chain.left?.expr.name, let last = chain.right?.expr, isPlain(last), chain.sides.count > 2, chain.relations.allSatisfy(\.claimsEquality), chain.sides[chain.sides.count - 2]?.expr.variables.isEmpty == true, !asked.contains(name) { (state.found[name], state.given[name]) = (last, last) }
         guard let name = chain.left?.expr.name, let last = chain.right, chain.relations.allSatisfy(\.claimsEquality), last.expr.variables.isEmpty, let current = state.claim, current.line == line, current.written.chain?.solvedName == name else { return }
         state.claim?.written = .chain(Chain([chain.sides[0], last], [chain.relations[0]]))
         state.found[name] = last.expr
@@ -909,6 +1075,9 @@ struct Judge {
     private mutating func first(_ chain: Chain, _ raw: Chain, _ step: Step) -> Finding {
         guard let left = chain.sides[0]?.expr, let right = chain.sides[1]?.expr, let rawLeft = raw.sides[0]?.expr else { return .silent }
         let relation = chain.relations[0], isApproximate = relation == .approximately
+        // r^{2} \approx 25 below \pi r^{2} = 78.5
+        if isApproximate, right.variables.isEmpty, left.name == nil, let old = state.claim?.written.chain, old.isEquation, case let equation = Chain(left, relation, right), [.same, .different].contains(roundedFit(old, equation)) { return follow(.chain(equation), step) }
+        if let finding = left.hasIntegral ? inStrips(left, right, isApproximate: isApproximate) : ownStrips(left, right) { return finding }
         // \sin x \approx x is a formula of its own, x \approx 3.33 an answer.
         if isApproximate, !right.variables.isEmpty || !left.variables.isEmpty && left.name == nil, !identity.compare(left, right, explains: false).isEqual { return approximated(left, right) ?? .silent }
         if left.hasIntegral {
@@ -924,6 +1093,10 @@ struct Judge {
         defer { if state.expression?.line != line || state.expression?.written != right { state.expression = Strand(written: right, truth: nil, fault: nil, line: line) } }
         if !isAside(whole.chain ?? chain) { (state.main, state.task) = (nil, nil) }
         guard relation.claimsEquality else { return follow(whole, step) }
+        if let meeting = meeting(raw), state.claim?.written.chain?.exprs != meeting.exprs {
+            condition(meeting)
+            return .silent
+        }
         if relation == .equal, rawLeft == left, let finding = namedNumber(left, right, chain, step) { return finding }
         // x^{2}+3x = 4-6 for x = -2
         if let known = atGivenValues(left), left.name == nil, right.variables.isEmpty, !right.hasMatrix, rawLeft == left, !isStillMissing(whole) {
@@ -943,7 +1116,7 @@ struct Judge {
         if left.variables.isEmpty, right.variables.isEmpty, !isValue, !left.hasMatrix, !right.hasMatrix || left.isMatrixNode {
             // Two numbers: a calculation, or the end of an equation without solutions.
             let verdict = identity.compare(left, right, isApproximate: isApproximate)
-            if rawLeft != left, !verdict.isEqual, isElsewhere(rawLeft, verdict, step) {
+            if rawLeft != left, !verdict.isEqual, isElsewhere(rawLeft, right, verdict, step) {
                 if let (name, x) = signature(rawLeft) { state.scope.functions[name] = .init(parameters: x, body: right) }
                 return .silent
             }
@@ -954,7 +1127,7 @@ struct Judge {
             if let result = balance(rawLeft, right) { return result }
             // 0.\overline{9} = 1 and f(2) = \frac{1}{2} are more than 1 = 1.
             let isValue = if case .apply = rawLeft { true } else { false }
-            if verdict.isEqual, left == right && !step.latex.contains("(9)") && !isValue || left == .power(.i, 2) { return .silent }
+            if verdict.isEqual, left == right && !step.latex.contains("\\overline{9}") && !isValue || left == .power(.i, 2) { return .silent }
             return note(verdict, left, right, isApproximate: isApproximate)
         }
         // \int_{0}^{a}2x\,dx = 16 is an equation for a.
@@ -995,7 +1168,7 @@ struct Judge {
                 for name in other.keys { state.scope.functions[name] = nil }
                 return .silent
             }
-            if isKnown, !verdict.isEqual, isElsewhere(rawLeft, verdict, step) {
+            if isKnown, !verdict.isEqual, isElsewhere(rawLeft, right, verdict, step) {
                 if case .function = definition(of: rawLeft), let (name, x) = signature(rawLeft) { state.scope.functions[name] = .init(parameters: x, body: right) }
                 return .silent
             }
@@ -1025,9 +1198,14 @@ struct Judge {
             return note(measure(left, right), left, right)
         }
         if left.name == nil || state.claim != nil {
-            if relation == .equal, let finding = rewritten(left, right) ?? rewritten(right, left) ?? wrongDivisor(left, right, step) { return finding }
+            if relation == .equal, let finding = rewritten(left, right) ?? rewritten(right, left) ?? wrongDivisor(left, right, step) ?? wrongRest(left, right, step) { return finding }
             let before = state, own = parameter(whole)
-            let finding = follow(whole, step)
+            let finding = state.rule != nil && isNextRule(left, right) ? fresh(whole, state.claim!) : follow(whole, step)
+            if case .wrong(let mistake, _, _) = finding, mistake.kind == .rounding, isNextNumber(whole, before) {
+                state = before
+                state.claim = Strand(written: whole, line: line)
+                return .silent
+            }
             if let own, finding == .silent || !finding.isAccepted { return own }
             if finding != .silent { return finding }
             // On its own: an identity, a slip in one, or an equation to be solved.
@@ -1041,26 +1219,38 @@ struct Judge {
             }
             if relation == .equal, let finding = divided(left, right, step) { return finding }
             var alone = lone(left, right, relation)
+            if case .wrong? = alone, isPosed(left, right, step) { alone = nil }
+            if case .correct? = alone, before.claim != nil, isEmptyIdentity(whole) { alone = nil }
             // The line above says more about a slip than the two sides.
             if case .wrong(_, _, let fault)? = alone, let chain = whole.chain, let found = changedSide(chain), found.mistake.weight >= 4 { alone = .wrong(found.mistake, correction: found.latex, follows: fault) }
             if case .correct? = alone {
                 if !left.variables.isEmpty { state.results += 1 }
                 remember(identity: Strand(written: whole, line: line), from: whole)
             } else { state = after }
+            if case .wrong? = alone, state.claim?.line == line { state.rule = line }
             return alone ?? .silent
         }
         return follow(whole, step)
     }
 
     /// Whether a known function may have another value here: in another case, for a letter of another kind, or where the formula says nothing.
-    func isElsewhere(_ left: Expr, _ verdict: Identity.Verdict, _ step: Step) -> Bool {
+    private func isElsewhere(_ left: Expr, _ right: Expr, _ verdict: Identity.Verdict, _ step: Step) -> Bool {
         if step.conditions.contains(where: { $0.contains { (r: Relation) in r.isInequality } }) { return true }
         // u = x^{2} after u(x) = ... may be another u.
         if let name = left.name, state.scope.functions[name] != nil { return true }
         guard case .apply(let name, 0, let arguments) = left, let f = state.scope.functions[name] else { return false }
         if zip(f.parameters, arguments).contains(where: { x, argument in argument.name.map { $0 != x } == true }) { return true }
+        if right == .noValue { return isOutside(left) }
         if case .different(let diagnosis?) = verdict, diagnosis.mistake.kind == .divisionByZero { return true }
         return false
+    }
+
+    /// Whether `f(2) = \text{undefined}` may be right although the formula has a value there: `f` has a domain, or `f(x) = x+2` was `\frac{x^{2}-4}{x-2}` before.
+    private func isOutside(_ e: Expr) -> Bool {
+        guard state.limits.isEmpty, case .apply(let name, _, let places) = e, let f = state.scope.functions[name], places.count == 1 else { return true }
+        return (state.known + state.trail.claims.flatMap(\.written.chains) + (state.claim?.written.chains ?? [])).flatMap(\.exprs).contains { side in
+            side.variables == [f.parameter] && !side.hasUnknownFunction && !number(side.replacing(f.parameter, with: places[0])).isFinite
+        }
     }
 
     /// `f(x) = g(x)` asks where two known functions meet.
@@ -1087,6 +1277,7 @@ struct Judge {
         // F(x) = \int 3x^{2}\,dx asks for the formula in the next line.
         if case .integral = body.unsigned.1, !right.usesCalculus { return nil }
         if above != name { return isRewriting(body, right) ? nil : name }
+        if isMovedCurve(body, right) { return name }
         if case .different(let diagnosis?) = verdict, diagnosis.isExplained, diagnosis.mistake.weight >= 3, !hasSameShape(body, right), !isAnswer(body) { return nil }
         return isRewriting(body, right) ? nil : name
     }
@@ -1138,7 +1329,7 @@ struct Judge {
     }
 
     /// An equation without anything above it. Only slips that leave no sensible equation are pointed out.
-    private func lone(_ left: Expr, _ right: Expr, _ relation: Relation) -> Finding? {
+    func lone(_ left: Expr, _ right: Expr, _ relation: Relation) -> Finding? {
         guard relation.claimsEquality, left != right, !isWord(left) || left.variables == right.variables, !isSlopeAtZero(left, right) else { return nil }
         if relation == .equal, left.hasUnknownFunction || right.hasUnknownFunction || left.hasIndefiniteIntegral, let finding = generalRule(left, right) { return finding }
         if relation == .equal, let found = identity.movedOut(left, right) { return .wrong(found.mistake, correction: found.correction) }
@@ -1160,7 +1351,12 @@ struct Judge {
             // \sqrt{a^{2}} = -a holds for a < 0.
             // a^{0} = 0, \sin^{2}x+\cos^{2}x = 2
             let isValue = right.variables.isEmpty && diagnosis.isExplained && diagnosis.mistake.weight >= 5 && (isConstant(left) || isWrongRule(left, right, diagnosis))
-            guard left.variables == right.variables || isValue, !state.limits.contains(where: { limit in limit.contains { (r: Relation) in r.isInequality } && !limit.variables.isDisjoint(with: left.variables) }), isValue || isResult(left, right, diagnosis) else { return nil }
+            // \frac{ab+c}{a} = b+c
+            let isCancelled = diagnosis.mistake.kind == .illegalCancel && diagnosis.mistake.weight >= 5 && left.variables.count > 2 && right.variables.count > 1 && right.variables.isSubset(of: left.variables)
+            // \sum_{n=0}^{\infty}x^{n} = \frac{1}{1+x} for |x| < 1: the condition only says where the sum has a value.
+            var isPowerSeries = false
+            if case .series(_, _, _, .infinity, _) = left { isPowerSeries = true }
+            guard left.variables == right.variables || isValue || isCancelled, isPowerSeries || !state.limits.contains(where: { limit in limit.contains { (r: Relation) in r.isInequality } && !limit.variables.isDisjoint(with: left.variables) }), isValue || isResult(left, right, diagnosis) else { return nil }
             return finding(verdict, left, right, isCertain: true)
         case .partly: return rootOfSquare(left, right)
         default: return nil
@@ -1195,6 +1391,7 @@ struct Judge {
         let after = state
         state = before
         var isNext = state.isInterrupted || isNextTask(e)
+        if isTermTest(expression.written, e) { isNext = true }
         if case .wrong(let mistake, _, _) = finding, mistake.weight < 3 || isNextInList(expression.written, e, mistake, isOpen: step.isOpen) { isNext = true }
         // 45\% and 120 are two numbers.
         if !isCertain, [expression.written, e].allSatisfy({ ($0.percentage ?? $0).steps == 0 && $0.variables.isEmpty }) || isTable(expression.written, e) { isNext = true }
@@ -1204,6 +1401,18 @@ struct Judge {
         }
         (state.expression, state.earlier, state.task) = (Strand(written: e, line: line), [], .init(start: e))
         return .silent
+    }
+
+    /// `\lim_{n\to\infty}\frac{n}{n+1}` below `\sum_{n=1}^{\infty}\frac{n}{n+1}` looks at the terms. It is not the next form of the sum.
+    private func isTermTest(_ old: Expr, _ new: Expr) -> Bool {
+        guard case .limit(let a, let x, .infinity, _) = new, !a.hasLongSum else { return false }
+        return old.contains { node in
+            switch node {
+            case .series(_, _, _, .infinity, false): return true
+            case .integral(_, x, _?, _?): return !a.contains { if case .evaluated = $0 { return true } else { return false } }
+            default: return false
+            }
+        }
     }
 
     /// `1:5` above `2:7`, or `4:6` above `2:12`: lines of a table rather than equal ratios, as the first numbers count up or the second halves when the first doubles.
@@ -1220,7 +1429,7 @@ struct Judge {
 
     /// One expression after another that should have the same value.
     mutating func rewrite(_ strand: Strand<Expr>, _ new: Expr, isCertain: Bool, allowsFewer: Bool = false, isApproximate: Bool = false) -> Finding {
-        if let finding = transformed(strand, new, isCertain: isCertain) { return finding }
+        if let finding = inStrips(strand.written, new, isApproximate: isApproximate) ?? transformed(strand, new, isCertain: isCertain) { return finding }
         let finding = rewritten(strand, new, isCertain: isCertain, allowsFewer: allowsFewer, isApproximate: isApproximate)
         if finding == .silent, isCertain, strand.fault == nil, let result = withUnknownFunction(strand.written, new) { return result }
         if finding == .silent, state.integration.origin != nil { state.integration.isOpen = true }
@@ -1231,6 +1440,11 @@ struct Judge {
         let old = strand.written
         let verdict = measure(old, new, isApproximate: isApproximate)
         if case .different(let diagnosis) = verdict {
+            // \sin 30^{\circ} = \sin 30 = 0.5: read with the sign from here on.
+            if let diagnosis, diagnosis.mistake.kind == .degreesOrRadians, diagnosis.mistake.isNotation, let marked = diagnosis.right, new.firstPlainAngle != nil {
+                state.expression = Strand(written: marked, truth: strand.truth, fault: strand.fault, line: line)
+                return .incomplete(diagnosis.mistake, correction: marked.latex)
+            }
             // Back on the right track after a slip, or with a value put in.
             if let truth = strand.truth, identity.compare(truth, new, explains: false, isApproximate: isApproximate).isEqual {
                 remember([truth], [new], isApproximate)
@@ -1285,7 +1499,7 @@ struct Judge {
         var values = state.found
         for (name, value) in state.scope.values where value.variables.isEmpty && values[name] == nil { values[name] = value }
         guard !values.isEmpty else { return nil }
-        return e.replacing(shares(values, in: e))
+        return e.replacing(values)
     }
 
     /// Whether nothing would be said even if the two differ.
@@ -1372,6 +1586,13 @@ struct Judge {
         if let written = diagnosis.correction { return written }
         if diagnosis.isOpen { return nil }
         if let right = diagnosis.right, right.isRatio { return right.latex }
+        // \frac{3\pi}{4} or 135^{\circ} for \arctan(-1)
+        if case .function(.arg, let z) = old {
+            let isInDegrees = new.hasDegrees || state.latex.contains("\\circ"), place = z.complex([:]), value = place.angle + (place.re < 0 && place.im < 0 ? 2 * .pi : 0)
+            if let angle = algebra.form(old).map(algebra.expr), let turns = algebra.form(angle / .pi)?.constant { return isInDegrees ? Expr.degrees(halfTurns: turns).latex : angle.latex }
+            // \arg z\approx 63.4^{\circ} for 1+2i
+            return value.isFinite ? "\\approx " + (isInDegrees ? Difference.text(value * 180 / .pi, 1) + "^{\\circ}" : Difference.text(value, 2)) : nil
+        }
         // \ln\frac{5}{2} for \ln 3
         if let right = diagnosis.right, case .function(let name, _) = right, case .function(name, _) = new, right != old, right != new { return right.latex }
         // x\sqrt{x} for x^{2}\sqrt{x}, not \sqrt{x^{3}}
@@ -1383,9 +1604,17 @@ struct Judge {
         if diagnosis.mistake.kind == .crossTerm, new.terms.count > 3, shape.hasLikeTerms(new), let gap = algebra.form(old - new), gap.isPolynomial, gap.top.terms.count == 1, !new.terms.contains(where: { algebra.form($0) == algebra.form(algebra.expr(gap).negated) }) {
             return Expr.sum([new.terms[0], algebra.expr(gap)] + new.terms.dropFirst()).latex
         }
+        // 1+(x+h)^{2} for 1+(x+h)^{2}+h
+        if diagnosis.mistake.kind == .extraTerm, new.terms.count > 1, let k = new.terms.indices.first(where: { k in Compare.values(new - new.terms[k], old) == .equal }) {
+            let rest = Expr.total(new.terms.indices.filter { $0 != k }.map { new.terms[$0] }).latex
+            return rest == old.latex ? nil : rest
+        }
+        if diagnosis.mistake.kind == .powerOfProduct, let own = withPowers(new, where: { Compare.values($0, old) == .equal }) { return own.latex }
         guard let result = shape.repaired(old, new) ?? shape.of(right, like: new, after: old) else { return nil }
         let text = result.expr.latex
         if text == old.latex || text == new.latex { return nil }
+        // \ln(x^{2}-1)-\ln 1 says no more than \ln(x^{2}-1).
+        if old.terms.count == 1, result.expr.terms.count > 1, result.expr.terms.contains(old) { return nil }
         return result.isExact ? text : Printer.join(Relation.approximately.rawValue, " " + text)
     }
 

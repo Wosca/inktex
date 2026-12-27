@@ -86,29 +86,42 @@ struct Solver {
         return a == b
     }
 
-    /// A fraction, a simple root, a multiple of \pi, or three decimals.
+    /// All the digits of a value, to go on with.
+    static func precise(_ value: Double) -> Expr {
+        let parts = String(format: "%.16e", abs(value)).split(separator: "e")
+        guard parts.count == 2, let digits = Rational(decimal: String(parts[0])), let power = Int(parts[1]) else { return written(value) }
+        let size = Expr.multiply([.number(digits), .power(10, Expr(power))])
+        return value < 0 ? .negative(size) : size
+    }
+
+    /// A fraction, a simple root, a multiple of \pi, or three decimals, and three digits for small values such as `0.000159`.
     static func written(_ value: Double) -> Expr {
         if let near = Rational(near: value, largestDivisor: 400, tolerance: 1e-9) { return Expr(near) }
         if let near = Rational(near: value / .pi, largestDivisor: 24, tolerance: 1e-9) { return .multiply([Expr(near), .pi]) }
-        if let square = Rational(near: value * value, largestDivisor: 60, tolerance: 1e-9) { return value < 0 ? .negative(.sqrt(Expr(square))) : .sqrt(Expr(square)) }
+        // Among the squares of large values there is always one that fits, and all small ones are close to zero.
+        let size = value * value
+        if let square = Rational(near: size, largestDivisor: 60, tolerance: size < 1 ? 1e-9 * size : max(1e-9 / size, 1e-14)) { return value < 0 ? .negative(.sqrt(Expr(square))) : .sqrt(Expr(square)) }
         if let power = value > 0 ? Rational(near: log(value), largestDivisor: 12, tolerance: 1e-10) : nil { return .power(.e, Expr(power)) }
-        let shown = (value * 1000).rounded() / 1000
-        guard let near = Rational(decimal: String(format: "%.3f", abs(shown))) else { return .number(.zero) }
-        return shown < 0 ? .negative(.decimal(near, places: 3)) : .decimal(near, places: 3)
+        let places = abs(value) < 0.1 ? min(2 - Int(clamped: log10(abs(value)).rounded(.down)), 12) : 3
+        guard let near = Rational(decimal: String(format: "%.\(places)f", abs(value))), !near.isZero else { return .number(.zero) }
+        return value < 0 ? .negative(.decimal(near, places: places)) : .decimal(near, places: places)
     }
 
     /// `nil` if no exact method fits. The roots still have to be tried in the original equation.
     private func exact(_ residual: Expr, _ x: String, depth: Int) -> Solutions? {
-        guard depth < 4, let f = algebra.form(residual) else { return nil }
+        guard depth < 4 else { return nil }
+        // e^{-0.000121t} = 0.3 is too much for the algebra.
+        guard let f = algebra.form(residual) else { return byExponents(residual.terms, x, depth) }
         if f.isZero { return Solutions(isEverything: true) }
         let kernels = f.top.atoms.filter { !algebra.isConstant($0) }
+        func terms(_ sum: Poly) -> [Expr] { sum.terms.count > 2 ? [] : sum.terms.sorted { Monomial.precedes($0.key, $1.key) }.map { algebra.expr(Poly($0.key, $0.value)) } }
         // Only a number is left: no solution.
         if kernels.isEmpty { return Solutions() }
-        guard kernels.count == 1, let kernel = kernels.first else { return nil }
+        guard kernels.count == 1, let kernel = kernels.first else { return byExponents(terms(f.top), x, depth) }
         let c = f.top.coefficients(in: kernel)
         // x^{100} = x^{98} has zero as a root and leaves x^{2} = 1.
         let low = c.count > 13 ? c.firstIndex { !$0.isZero } ?? 0 : 0
-        guard c.count - low <= 13 else { return nil }
+        guard c.count - low <= 13 else { return byExponents(terms(f.top), x, depth) }
         let roots = low > 0 ? polynomialRoots(Array(c[low...])).map { $0 + [Root(value: 0, expr: .zero)] } : polynomialRoots(c)
         guard var roots else { return nil }
         let inner = algebra.atoms[kernel]
@@ -116,12 +129,13 @@ struct Solver {
             let numbers = c.compactMap { Self.value(algebra.expr($0)).v[0] }
             return Solutions(roots: roots, coefficients: numbers)
         }
+        if case .power = inner, roots.contains(where: { !$0.isExact }), let found = byExponents(terms(f.top), x, depth) { return found }
         // k(x) = c for each root c: undo k.
         var result = Solutions()
         roots.sort { $0.value < $1.value }
         for root in roots {
             var targets: [(Expr, Expr)] = []
-            let c = root.expr
+            let c = root.isExact ? root.expr : Self.precise(root.value)
             switch inner {
             case .function(.ln, let u): targets = [(u, .power(.e, c))]
             case .function(.log, let u): targets = [(u, .power(10, c))]
@@ -138,10 +152,20 @@ struct Solver {
             for (u, value) in targets {
                 guard let part = exact(u - value, x, depth: depth + 1) else { return nil }
                 if part.isEverything { return nil }
-                result.roots += part.roots
+                result.roots += root.isExact ? part.roots : part.roots.map { Root(value: $0.value, expr: Self.written($0.value), isExact: false) }
             }
         }
         return result
+    }
+
+    private func byExponents(_ sum: [Expr], _ x: String, _ depth: Int) -> Solutions? {
+        guard let (rest, isNatural) = exponents(sum, x) else { return nil }
+        guard let rest else { return Solutions() }
+        guard var found = exact(rest, x, depth: depth + 1), !found.isEverything else { return nil }
+        // \frac{\ln 3}{\ln 101-2\ln 2-2\ln 5} says less than 110.41.
+        if !isNatural { found.roots = found.roots.map { Root(value: $0.value, expr: Self.written($0.value), isExact: false) } }
+        found.coefficients = []
+        return found
     }
 
     /// Roots of a polynomial whose coefficients are numbers, exact up to degree two after splitting off rational ones.
@@ -318,7 +342,7 @@ struct Solver {
     }
 }
 
-private extension Expr {
+extension Expr {
     /// The natural logarithm of a large positive value, worked out from its parts.
     func logarithm(_ env: inout Env) -> Double? {
         let value = lanes(&env).v[0]

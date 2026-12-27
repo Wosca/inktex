@@ -76,6 +76,7 @@ struct EquationDiagnosis {
             tangent(search)
             openedBars(search)
             untouchedSide(search)
+            keptNumber(search)
             bothSquares(search)
         }
         if search.score < (search.open == nil ? 5 : 9) {
@@ -101,7 +102,14 @@ struct EquationDiagnosis {
         if search.best.map({ $0.mistake.weight >= 5 }) != true, let found = lettered(left, right, relation, target) { return found }
         if search.best.map({ $0.mistake.weight >= 3 }) != true, let found = secondStep(left, right, relation, target) { return found }
         if let found = crossed(search) { return found }
-        return search.best.map { settled($0, search) }
+        if search.best.map({ $0.mistake.weight < 3 }) != false, let found = collected(search) { return found }
+        // y = 1 for 4-2y = 4: there is no fraction that could be cancelled.
+        if search.best?.mistake.kind == .illegalCancel, !(left + right).contains(where: { if case .quotient = $0 { return true } else { return false } }), case .values = target.asValues { return nil }
+        // 2^{x} = 2^{5} and x = 10: there is no logarithm to be seen.
+        if case .power(let base, let u) = left, case .power(base, let v) = right, base.variables.isEmpty, let best = search.best, [.arithmetic, .logBase].contains(best.mistake.kind) {
+            return Found(mistake: Mistake(.differentSolution, "Both sides are powers of \(base.inline), so the exponents \(u.inline) and \(v.inline) have to be equal.", weight: max(5, best.mistake.weight)), right: best.right)
+        }
+        return search.best.map { balanced(settled($0, search), search) }
     }
 
     /// `x = \frac{ab}{c+b}` for `\frac{x}{x+a} = \frac{b}{c}`: the slip comes after `cx = b(x+a)`, which is not on the page.
@@ -114,8 +122,40 @@ struct EquationDiagnosis {
         return found
     }
 
+    /// `\sin 2x = \frac{1}{2}` instead of `\frac{1}{2}\sin 2x = \frac{1}{4}` below `\sin x\cos x = \frac{1}{4}`: the side with the letters stays as it was written.
+    private func balanced(_ found: Found, _ search: Search) -> Found {
+        guard found.mistake.kind == .trigIdentity, found.written == nil, let new = search.open?.exprs, new.count == 2, let right = found.right, right.isEquation, right.exprs.count == 2 else { return found }
+        for (i, j) in [(0, 1), (1, 0)] where new[i] != right.exprs[i] && !new[i].variables.isEmpty && new[j].rational != nil && new[j] == right.exprs[j] {
+            guard let factor = form(.quotient(right.exprs[i], new[i]))?.constant, !factor.isZero, !factor.isOne else { continue }
+            var sides = new
+            sides[j] = tidy(.quotient(new[j], Expr(factor)))
+            return Found(mistake: found.mistake, right: Chain(sides[0], .equal, sides[1]))
+        }
+        return found
+    }
+
+    /// `-6x-4y = -10` for `3x-2y = 5` or `4x-6 = 10x-2` for `2x-3 = 5x+1`: every term stands where it was and is multiplied by the same number, but one of them has lost its sign.
+    private func multipliedSign(_ old: [Expr], _ new: [Expr]) -> Found? {
+        func isLinear(_ t: Expr) -> Bool { t.variables.count < 2 && !t.contains { if case .power = $0 { return true } else { return false } } }
+        guard new.count == 2, old[0].terms.count > 1, old[0].variables.count > 1 || old[1].terms.count > 1, !old[1].isZero, old.allSatisfy({ $0.terms.allSatisfy(isLinear) }) else { return nil }
+        var all: [(term: Expr, factor: Rational)] = []
+        for (a, b) in zip(old, new) where !a.isZero || !b.isZero {
+            guard a.terms.count == b.terms.count else { return nil }
+            for t in a.terms {
+                guard let factor = b.terms.lazyCompactMap({ form(.quotient($0, t))?.constant }).first else { return nil }
+                all.append((t, factor))
+            }
+        }
+        guard let k = all.map(\.factor).first(where: { k in all.filter { $0.factor == k }.count == all.count - 1 }), !k.magnitude.isOne, let off = all.first(where: { $0.factor != k }), off.factor == -k, let part = k.inverse else { return nil }
+        let isDivided = !k.isInteger && part.isInteger, by = Expr(isDivided ? part : k)
+        func times(_ e: Expr) -> Expr { algebra.neat(.multiply([Expr(k), e])) }
+        let mistake = Mistake(.wrongSign, "\(isDivided ? "Divide" : "Multiply") every term by \(by.inline), with its sign: \(off.term.inline) becomes \(times(off.term).inline).", weight: 8)
+        return Found(mistake: mistake, right: Chain(.total(old[0].terms.map(times)), .equal, .total(old[1].terms.map(times))))
+    }
+
     /// `cxy+dy = ax-b` for `y = \frac{ax+b}{cx+d}`: `b` still stands beside `ax`, so it never moved. In `5y-3x = -2` for `3x+2 = 5y`, it was `3x`.
     private func settled(_ found: Found, _ search: Search) -> Found {
+        if search.relation == .equal, [.signOnMoving, .wrongSign].contains(found.mistake.kind), let new = search.open?.exprs, let better = multipliedSign([search.left, search.right], new) { return better }
         guard found.mistake.kind == .signOnMoving, let new = search.open?.exprs else { return found }
         func has(_ side: Expr, _ t: Expr) -> Bool { side.terms.contains { form($0) == form(t) } }
         for (side, other) in [(search.left, search.right), (search.right, search.left)] {
@@ -167,6 +207,13 @@ struct EquationDiagnosis {
         }
     }
 
+    /// `(x-3)(x-4) = 12` for `x^{2}-7x+12 = 0`: the product has the 12 in it.
+    private func keptNumber(_ search: Search) {
+        guard let new = search.open?.exprs, new.count == 2, let x = new[0].mainVariable, new[0].isProductOfSums, new[0].terms.count == 1, let c = new[1].rational, !c.isZero,
+              let whole = form(search.left - search.right), whole.isPolynomial, let now = form(new[0]), now == whole || now == -whole, let k = now.top.coefficients(in: algebra.atom(.variable(x))).first?.constant, k.magnitude == c.magnitude else { return }
+        search.note(Mistake(.factoring, "Multiplied out, \(new[0].inline) is \(algebra.expr(now).inline). That has the $\(Expr(k).latex)$ in it already, so the other side is $0$.", weight: 8), 3, Chain(new[0], .equal, .zero))
+    }
+
     /// `(x-3)(x+2) = 0` for `x^{2}+x = 6`: `x` never moved, so it is the factors that are wrong. In `(x+5)(x-2) = 0` for `x^{2} = 3x+10`, it was `3x`.
     private func isFactored(_ search: Search) -> Bool {
         guard search.left.terms.count > 1 || !search.right.isZero, let new = search.open, new.exprs[1].isZero, new.exprs[0].terms.count == 1 else { return false }
@@ -185,19 +232,35 @@ struct EquationDiagnosis {
         guard mistake.weight + 3 > search.score, !search.isGuess, budget.check(), !(l == search.left && r == search.right), var likeness = matches(l, r, search) else { return }
         // 2\sin x\cos x+\sin x = 0 for \sin 2x = \sin x: the term stands there, whatever became of the others.
         if likeness == 0, let t = mistake.moved, hasMoved(t, search) { likeness = 2 }
+        // Two terms at once have to give exactly the line that was written.
+        let isBoth = mistake.kind == .signOnMoving && mistake.moved == nil && !r.isZero
+        if isBoth, let new = search.open?.exprs, form(l) != form(new[0]) || form(r) != form(new[1]) { return }
         // 0 divided by \cos x is still 0.
         if let correct, let a = form(l), let b = form(r), a == form(correct.0), b == form(correct.1) { return }
         // If nothing was moved, nothing can have gone wrong while moving it.
         if likeness == 0, search.open != nil, [.signOnMoving, .oneSided, .wrongInverse].contains(mistake.kind) { return }
         if likeness == 1, isUndone(l, r, mistake, search) { return }
-        let isCross = mistake.kind == .crossMultiplication && search.open != nil
-        search.note(placed(mistake, search), search.open == nil ? 0 : likeness == 0 ? -3 : likeness, correct.flatMap { isCross ? Chain($0.0, search.relation, $0.1) : shaped($0, search, moved: mistake.moved) })
+        if mistake.kind == .oneSided, let new = search.open, isPutTogether(new.exprs[0], l) || isPutTogether(new.exprs[1], r) { return }
+        func line(_ correct: (Expr, Expr)) -> Chain? {
+            guard let new = search.open?.exprs else { return shaped(correct, search, after: mistake) }
+            if mistake.kind == .crossMultiplication { return Chain(correct.0, search.relation, correct.1) }
+            // 3x = 15, not 7x = 35 for 7x = 1: both sides are wrong
+            if isBoth, withSigns(new[0], new[1], search, correct) == nil { return Chain(algebra.neat(correct.0), search.relation, algebra.neat(correct.1)) }
+            return shaped(correct, search, after: mistake)
+        }
+        search.note(placed(mistake, search), search.open == nil ? 0 : likeness == 0 ? -3 : likeness, correct.flatMap(line))
     }
 
     /// `4x+12 = 10` for `4x+6 = 10` is twice `2x+6 = 5`, but nobody divided by 2 and multiplied by it again.
     func isUndone(_ l: Expr, _ r: Expr, _ mistake: Mistake, _ search: Search) -> Bool {
         guard [.oneSided, .partOfSideDivided].contains(mistake.kind), let new = search.open?.exprs, let ratio = Self.ratio(l, r, new[0], new[1]) else { return false }
         return abs(abs(ratio) - 1) > 1e-6
+    }
+
+    /// `\frac{2}{2x}` below `\frac{1}{x}+\frac{1}{x}` has the value of one of them, but both went into it.
+    private func isPutTogether(_ written: Expr, _ rest: Expr) -> Bool {
+        guard case .quotient(let p, let q) = written.unsigned.1, case .quotient(let a, let b) = rest.unsigned.1, form(written) == form(rest) else { return false }
+        return form(p) != form(a) && form(q) != form(b)
     }
 
     /// Whether a term stands on the other side now, with any sign.
@@ -276,15 +339,22 @@ struct EquationDiagnosis {
                 seen += 1
             }
             // Without an unknown, as in 4x = 4x+3, every number is a multiple of the other.
-            if seen >= 6 { return isVaried || Compare.values(l, m).isEqual && Compare.values(r, s).isEqual ? found : nil }
+            if seen >= 6 { return (isVaried || Compare.values(l, m).isEqual && Compare.values(r, s).isEqual) && found.map(isFocused) == true ? found : nil }
         }
         return nil
+        /// Whether it also holds where e^{-2000t} is not almost 0
+        func isFocused(_ ratio: Double) -> Bool {
+            guard var env = Env.focused(on: [l, r, m, s], names) else { return true }
+            let p = l.lanes(&env) + -r.lanes(&env), q = m.lanes(&env) + -s.lanes(&env)
+            return !any(Compare.lanes(p * Lanes(ratio), q, relative: 1e-8).differs)
+        }
     }
 
     // MARK: The right line
 
     /// The right step with the sides arranged as the student did. The side of a term with a wrong sign has to change.
-    func shaped(_ correct: (Expr, Expr), _ search: Search, moved: Expr? = nil) -> Chain? {
+    func shaped(_ correct: (Expr, Expr), _ search: Search, after mistake: Mistake? = nil) -> Chain? {
+        let moved = mistake?.moved
         var (l, r) = (algebra.neat(correct.0), algebra.neat(correct.1)), relation = search.relation, result: Chain?
         if let right = search.open?.exprs[1], right.hasPlusMinus, !r.hasPlusMinus { return Chain(l, relation, .product([.plusMinus, r])) }
         if let new = search.open {
@@ -329,10 +399,17 @@ struct EquationDiagnosis {
             } else if r.isZero, s.isZero { l = shaped(correct.0, like: m) }
             else if relation == .equal, let (a, b) = moves(search.left, search.right).first(where: { form($0.0) == form(m) || !s.isZero && form($0.1) == form(s) }) { (l, r) = (algebra.neat(a), algebra.neat(b)) }
         } else if let name = search.name {
-            if r.name == name { (l, r, relation) = (r, algebra.solved(correct.0), relation.flipped) } else if l.name == name { r = algebra.solved(correct.1) }
+            func solved(_ value: Expr) -> Expr { turned(value, search, after: mistake) ?? algebra.solved(value) }
+            if r.name == name { (l, r, relation) = (r, solved(correct.0), relation.flipped) } else if l.name == name { r = solved(correct.1) }
         }
         let chain = result ?? Chain(l, relation, r)
         return chain.exprs == [search.left, search.right] ? nil : chain
+    }
+
+    /// `x = 5\cdot 3+2` for `x = 5\cdot 3-2` if the 2 was moved without its sign, not only `x = 17`.
+    func turned(_ value: Expr, _ search: Search, after mistake: Mistake?) -> Expr? {
+        guard mistake?.kind == .signOnMoving, search.values.count == 1, value.variables.isEmpty, search.values[0].contains(where: { $0.terms.count > 1 }) else { return nil }
+        return resigned(search.values[0], as: value)
     }
 
     /// The student's own line, with the other sign in front of the term that was moved.
@@ -387,6 +464,11 @@ struct EquationDiagnosis {
         func like(_ e: Expr, _ written: Expr) -> (Expr, Int)? {
             var rest = e.terms, result: [Expr] = [], changes = 0
             if rest.count > written.terms.count { rest = algebra.neat(e).terms }
+            // 3x-2x+2 for 3x-2x-2, not x+2
+            if rest.count < written.terms.count {
+                guard let own = mended(e, like: written), zip(own.terms, written.terms).allSatisfy({ form($0.0.unsigned.1) == form($0.1.unsigned.1) }) else { return nil }
+                return (own, 1)
+            }
             guard rest.count == written.terms.count else { return nil }
             for t in written.terms {
                 guard let i = rest.firstIndex(where: { form($0.unsigned.1) == form(t.unsigned.1) }) else { return nil }
@@ -408,12 +490,20 @@ struct EquationDiagnosis {
         for (a, b) in moves(multipliedOut(search.left), multipliedOut(search.right)) {
             if form(a) == form(m), form(b) != form(s), let (own, changes) = like(b, s), changes < least { (best, least) = ((m, own), changes) }
             if form(b) == form(s), form(a) != form(m), let (own, changes) = like(a, m), changes < least { (best, least) = ((own, s), changes) }
+            // 3x-5x = 20+6 for 3x+5x = 20-6
+            if form(a) != form(m), form(b) != form(s), let (own, some) = like(a, m), let (other, more) = like(b, s), some + more < least { (best, least) = ((own, other), some + more) }
         }
         return best
     }
 
     /// What a side should be, written the way the student was going.
-    func shaped(_ e: Expr, like new: Expr) -> Expr { algebra.signed(styled(e, new)) }
+    func shaped(_ e: Expr, like new: Expr) -> Expr {
+        // \frac{40}{9.81} for \frac{20}{9.81}, not \frac{4000}{981}
+        if case .quotient(_, let below) = new, below.rational != nil, below.hasDecimals, e.fractionValue != nil, case let top = tidy(e * below), !top.isFractional { return .quotient(top, below) }
+        // \frac{x+1}{3} for x+1-3, not \frac{1}{3}x+\frac{1}{3}, but 2x+4 for \frac{4x+8}{2}
+        if case .quotient(let top, let below) = e, let n = below.rational, n.isInteger, !top.variables.isEmpty, !top.isFractional, !new.isFractional, let share = form(top)?.top.content.divided(by: n), share.bottom == n.top { return e }
+        return algebra.signed(styled(e, new))
+    }
 
     private func styled(_ e: Expr, _ new: Expr) -> Expr {
         // Term by term, if all the others are right
@@ -449,8 +539,17 @@ struct EquationDiagnosis {
             return (ratio.constant == Rational(-1) ? term.negated : algebra.signed(algebra.expr(sum)), ratio)
         }
         var places = terms.indices.filter { right[$0] != nil }
-        // 11+3 as 11-3
-        if places.count > 1 { places = places.filter { right[$0]!.ratio.constant == Rational(-1) } }
+        // -x^{2}+6x-9 for -x^{2}-6x+9
+        if places.isEmpty, whole.isPolynomial, written.isPolynomial {
+            for i in terms.indices { for k in terms.indices.suffix(from: i + 1) where form(.multiply([-2, terms[i] + terms[k]])) == gap {
+                return .sum(terms.indices.map { [i, k].contains($0) ? terms[$0].negated : terms[$0] })
+            } }
+        }
+        // 11+3 as 11-3, and 2+y+3y as 2+2y+3y
+        if places.count > 1 {
+            let turned = places.filter { right[$0]!.ratio.constant == Rational(-1) }
+            places = turned.isEmpty ? places.filter { !terms[$0].variables.isEmpty && right[$0]!.ratio.constant?.isInteger == true } : turned
+        }
         guard places.count == 1 else { return nil }
         let all = terms.enumerated().map { $0.offset == places[0] ? right[$0.offset]!.0 : $0.element }
         // b-a rather than -a+b

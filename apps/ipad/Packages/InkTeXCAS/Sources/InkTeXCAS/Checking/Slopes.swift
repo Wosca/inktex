@@ -20,7 +20,15 @@ struct Slopes: Equatable {
         var line: Int
     }
 
+    /// `f'(x) = a` with another derivative than a. The next line may show that it was an equation for a place.
+    struct Doubt: Equatable {
+        var right: Expr
+        var written: Expr
+        var line: Int
+    }
+
     var value: Value?
+    var doubt: Doubt?
     private(set) var entries: [Entry] = []
     /// The equation that was differentiated last, and the line with rates that came out: `x^{2}+y^{2} = 25` and `2x+2y\frac{dy}{dx} = 0`.
     var source: Chain?
@@ -62,6 +70,8 @@ struct Slopes: Equatable {
         entries.removeAll { $0.name == entry.name && $0.path == entry.path }
         entries = entries.suffix(11) + [entry]
     }
+
+    mutating func forgetLast() { _ = entries.popLast() }
 
     /// The entry that a line starting with `=` goes on from.
     mutating func update(from old: Strand<Expr>?, to new: Strand<Expr>?) {
@@ -121,6 +131,21 @@ extension Judge {
             guard let old = state.expression, state.slopes.entries.last?.value == old else { return nil }
             return links(chain, from: 0, step)
         }
+        // 0 = y' = 2x-4
+        if left.isZero, chain.sides.count > 2, chain.relations.allSatisfy({ $0 == .equal }), let rate = chain.sides[1]?.expr, slope(rate) != nil { return slopes(Chain(chain.sides.dropFirst() + [chain.sides[0]], chain.relations), step) }
+        // m = f'(3) = 10 is about f'(3) = 10.
+        if left.name != nil, chain.sides.count > 2, chain.relations.allSatisfy({ $0 == .equal }), let rate = chain.sides[1]?.expr, slope(rate)?.point.isEmpty == false {
+            var other = self
+            let found = other.slopes(Chain(Array(chain.sides.dropFirst()), Array(chain.relations.dropFirst())), step)
+            switch found {
+            case .wrong?, .correct(_, _?)?:
+                let whole = self.chain(chain, step)
+                if case .correct = whole { return whole }
+                state = other.state
+                return found
+            default: break
+            }
+        }
         if case .matrix(let rows) = left { return gradient(rows.flatMap { $0 }, chain, step) }
         if let slope = slope(left), let result = judge(slope, chain, step) {
             if result == .silent, let isHere { return isHere }
@@ -134,16 +159,6 @@ extension Judge {
         guard result == nil, isElsewhere(chain) else { return result }
         let whole = self.chain(chain, step)
         return whole.isAccepted ? .silent : whole
-    }
-
-    /// `x = 3: y' = 8` for `y = x^{2}`: the line itself says where it is.
-    private mutating func slopeThere(_ chain: Chain, _ step: Step) -> Finding? {
-        guard !step.conditions.isEmpty, state.slopes.timed == nil, chain.relations.allSatisfy({ $0 == .equal || $0 == .approximately }), let left = chain.left?.expr, let m = chain.right?.expr, m.variables.isEmpty, !m.hasMatrix, !m.hasPlusMinus, let rate = rate(left), let body = curveValue(rate.y), body.variables == [rate.x],
-              let place = step.conditions.map(plainValues).compactMap({ $0[rate.x] }).first, let slope = slope(rate.y, rate.order, place), slope.point[rate.x] == place else { return nil }
-        let before = state
-        if case .wrong(let mistake, let correction, let follows)? = judge(slope, Chain([Side(.apply(rate.y, primes: rate.order, [place]))] + chain.replacing(rate.x, with: place).sides.dropFirst(), chain.relations), step) { return .wrong(mistake, correction: correction, follows: follows) }
-        state = before
-        return nil
     }
 
     /// `-\frac{x}{y} = -\frac{3}{6}` at (3, 4): one of the two is put in rightly.
@@ -177,6 +192,10 @@ extension Judge {
             let right = zip(results, parts).map { finding, part -> String in if case .wrong(_, let correction?, _) = finding { return correction } else { return part.latex } }
             var named = mistake
             named.hint = "Component \(i + 1): " + mistake.hint
+            // (3x, 2x+3y) for (2x+3y, 3x)
+            if parts.count == 2, let first = strands[0].truth, let second = strands[1].truth, Compare.values(first, parts[1]) == .equal, Compare.values(second, parts[0]) == .equal {
+                named.hint = "The two components have changed places: \(left[0].inline) comes first, then \(left[1].inline)."
+            }
             result = .wrong(named, correction: "\\begin{pmatrix}" + right.joined(separator: "\\\\") + "\\end{pmatrix}", follows: follows)
         }
         guard chain.sides.count > 2 else { return result }
@@ -221,7 +240,7 @@ extension Judge {
         }
     }
 
-    private func slope(_ name: String, _ order: Int, _ argument: Expr) -> Slope? {
+    func slope(_ name: String, _ order: Int, _ argument: Expr) -> Slope? {
         func path(_ x: String) -> [String] { Array(repeating: x, count: order) }
         if let f = state.scope.functions[name] {
             let body = state.scope.resolve(f.body)
@@ -248,7 +267,7 @@ extension Judge {
         }
         // f' for the function that was only called y, and the other way round.
         let known = Array(state.scope.functions.filter { $0.value.parameters.count == 1 }.keys) + state.scope.values.filter { $0.key == "y" }.keys
-        if ["f", "y"].contains(name), known.count == 1, ["f", "y"].contains(known[0]), var other = slope(known[0], order, argument) {
+        if ["f", "y"].contains(name), known.count == 1, known[0] != name, ["f", "y"].contains(known[0]), var other = slope(known[0], order, argument) {
             other.isGuess = true
             return other
         }
@@ -321,7 +340,7 @@ extension Judge {
         return names.isEmpty ? e : whole(worked(e), by: x)
     }
 
-    private mutating func judge(_ slope: Slope, _ raw: Chain, _ step: Step) -> Finding? {
+    mutating func judge(_ slope: Slope, _ raw: Chain, _ step: Step) -> Finding? {
         guard let side = raw.sides[1]?.expr else { return nil }
         let new = state.scope.resolve(side), own = own(slope), formula = slope.formula
         // \frac{dx}{dt} = 2 after x = 6: that was a value at one moment.
@@ -365,6 +384,7 @@ extension Judge {
         if case .wrong(let mistake, let correction, let follows)? = result, mistake.weight < 5, let above = own?.written ?? formula, let left = raw.left, let again = putInAgain(above, truth, Chain([left, Side(above)], [.equal])) { result = .wrong(again, correction: correction, follows: follows) }
         guard let result else { return behind(slope, raw, step) }
         keep(slope, new, state.expression, after: result)
+        if raw.sides.count == 2, slope.point.isEmpty, own?.fault == nil, result.rank == 3 { state.slopes.doubt = .init(right: right, written: new, line: line) }
         return raw.sides.count > 2 ? .worse(result, links(raw, from: 1, step, of: slope)) : result
     }
 
@@ -436,14 +456,29 @@ extension Judge {
         return (values + known).contains { value in right.variables.sorted().contains { identity.compare(right.replacing($0, with: value), new, explains: false).isEqual } }
     }
 
-    /// `f'(x) = f(x)` and `f'(x) = g'(x)` ask where two known functions are the same.
+    /// `2x+a = a` below `f'(x) = a`: that was an equation for a place, and it goes on from there.
+    mutating func settleDoubt(_ claim: Claim) {
+        guard let doubt = state.slopes.doubt else { return }
+        state.slopes.doubt = nil
+        guard doubt.line == line - 1, let chain = claim.chain, chain.isEquation, chain.sides.count == 2, let i = chain.exprs.firstIndex(where: { state.scope.resolve($0) == doubt.written }),
+              identity.compare(doubt.right, state.scope.resolve(chain.exprs[1 - i]), explains: false).isEqual else { return }
+        cleared.pose(doubt.line)
+        state.slopes.forgetLast()
+        state.expression = nil
+        state.claim = Strand(written: .chain(Chain([Side(doubt.right), Side(doubt.written)], [.equal])), line: doubt.line)
+    }
+
+    /// `f'(x) = f(x)`, `f'(x) = g'(x)` and `f_{x} = f_{y}` ask where two known functions are the same.
     private func isEquation(_ slope: Slope, _ side: Expr) -> Bool {
         guard slope.point.isEmpty, slope.pace == nil, let x = slope.path.last else { return false }
+        let factors = side.unsigned.1.factors.filter { $0.rational == nil }
+        // \frac{\partial f}{\partial x} = \frac{\partial f}{\partial y}
+        if factors.count == 1, let other = self.slope(factors[0]), other.name == slope.name, other.path != slope.path, slope.letters.isSuperset(of: other.path) { return true }
         func isCall(_ e: Expr, of name: String? = nil) -> Bool {
             guard case .apply(let f, _, [.variable(x)]) = e, name == nil || name == f else { return false }
             return state.scope.functions[f] != nil
         }
-        return side.contains { isCall($0, of: slope.name) } || side.unsigned.1.factors.filter { $0.rational == nil }.allSatisfy { isCall($0) } && side.unsigned.1.factors.filter { $0.rational == nil }.count == 1
+        return side.contains { isCall($0, of: slope.name) } || factors.count == 1 && isCall(factors[0])
     }
 
     /// `f'(x) = 0` or `f''(x) > 0`: an equation or inequality to be solved, for the derivative that the student has.
@@ -493,7 +528,9 @@ extension Judge {
                 }
                 state.slopes.update(from: old, to: state.expression)
             }
-            if finding == .silent, relation == .equal { (state.openLinks, state.hasOpenEnd) = (state.openLinks + 1, i == chain.sides.count - 2) }
+            // y' = 2x-4 = 0 asks for a place. Nothing is left open there.
+            let isQuestion = new.isZero && !old.written.variables.isEmpty
+            if finding == .silent, relation == .equal, !isQuestion { (state.openLinks, state.hasOpenEnd) = (state.openLinks + 1, i == chain.sides.count - 2) }
             result = .worse(result, finding)
         }
         return result
@@ -526,6 +563,12 @@ extension Judge {
 
     // MARK: Wrong derivatives
 
+    /// f_{xx} = 2x for x^{2}y+y^{3}, where only y is left, claims a derivative: it is no equation for a place, because that has the letters of the derivative.
+    private func isClaim(_ slope: Slope, _ new: Expr, _ right: Expr) -> Bool {
+        guard let body = slope.body, slope.point.isEmpty, slope.pace == nil, !slope.isGuess else { return false }
+        return new.variables.isSubset(of: body.variables) && !new.variables.isSubset(of: right.variables) && slope.path.contains { body.depends(on: $0) }
+    }
+
     mutating func differs(_ slope: Slope, _ formula: Expr, _ own: Strand<Expr>?, _ new: Expr, _ step: Step) -> Finding? {
         let right = slope.placed(formula), written = opened(new, slope)
         func accept(_ finding: Finding, _ truth: Expr? = nil, _ fault: Int? = nil) -> Finding {
@@ -556,6 +599,7 @@ extension Judge {
             if slope.isGuess && mistake.weight < 5 || state.hasGap && mistake.weight < 5 { result = .silent }
             else if let fault = own?.fault { result = .wrong(mistake, correction: correction, follows: fault) }
         }
+        if result == .silent, !state.hasGap, isClaim(slope, new, right) { result = .wrong(found.mistake, correction: found.correction) }
         guard case .wrong = result else { return accept(result) }
         return accept(result, right, own?.fault ?? line)
     }
@@ -580,6 +624,11 @@ extension Judge {
         // y' = 3u^{2} with a u that is only meant is no line to compare with.
         if let old = same, slope.body != nil, !old.written.variables.isSubset(of: slope.letters.union(state.scope.values.keys)) { same = nil }
         if !slope.point.isEmpty {
+            // f'(3) = 9 for f(x) = x^{2}
+            if slope.path.count == 1, slope.pace == nil, let body = slope.body, case let value = slope.placed(body), value != body, new.steps == 0, !new.isZero, !new.isOne, identity.compare(value, new, explains: false).isEqual {
+                let name = slope.name.isEmpty ? "the function" : "$\(slope.name)$"
+                return Diagnosis(mistake: Mistake(.substitution, "This is the value of \(name) itself. Put \(Self.words(slope.point)) into the derivative.", weight: 6), correction: explains.shaped(right).latex, right: right)
+            }
             if same == nil, slope.path.count == 1, slope.pace == nil, let body = slope.body, let mistake = explains.slip(body, slope.path[0], new, at: slope.placed) { return Diagnosis(mistake: mistake, correction: explains.shaped(right).latex, right: right) }
             if let body = slope.body, body.variables != right.variables || !slope.placed(body).variables.isEmpty == !new.variables.isEmpty, identity.compare(slope.placed(body), new, explains: false).isEqual {
                 return Diagnosis(mistake: Mistake(.substitution, "This is the value of the function itself. Put \(Self.words(slope.point)) into its derivative.", weight: 6), correction: explains.shaped(right).latex, right: right)
@@ -589,7 +638,12 @@ extension Judge {
         let shaped = explains.shaped(formula)
         func corrected(_ mistake: Mistake) -> Diagnosis { Diagnosis(mistake: mistake, correction: shaped.latex, right: shaped) }
         // The derivative above, rewritten with a slip.
-        if let same, let mistake = explains.rewritten(same.written, new, isRight: same.fault == nil) { return corrected(mistake) }
+        if let same, var found = explains.rewritten(same.written, new, isRight: same.fault == nil) {
+            // With a slip further up, the result belongs to the function and not to the line above.
+            if same.fault != nil, found.right.map({ Compare.values($0, shaped).isEqual }) != true { found.correction = nil }
+            if found.correction == nil, found.right.map({ Compare.values($0, shaped).isEqual }) != true { found.right = shaped }
+            return Diagnosis(mistake: found.mistake, correction: correction(found, same.written, new) ?? shaped.latex, right: shaped)
+        }
         if slope.pace != nil { return corrected(explains.parametric(slope, new)) }
         let x = slope.path[slope.path.count - 1]
         let lower = slope.path.count == 1 ? slope.body : state.slopes.last(slope.key, Array(slope.path.dropLast()), of: slope.body)?.written ?? slope.body.map { explains.result($0, by: Array(slope.path.dropLast())) }

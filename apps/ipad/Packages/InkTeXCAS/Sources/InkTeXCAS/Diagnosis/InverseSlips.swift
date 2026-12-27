@@ -2,8 +2,19 @@ import Foundation
 
 /// Slips in undoing powers, roots, logarithms and other functions on a whole side.
 extension EquationDiagnosis {
+    /// `\ln 4-x = 1` for `4e^{-x} = 1`
+    private func openLogarithm(_ left: Expr, _ right: Expr, _ report: Report) {
+        guard case .product(let all) = left, all.count == 2, let front = all[0].rational, front > .zero, case .power(let base, let n) = all[1], base.rational.map({ $0 > .zero }) ?? (base == .e), !n.variables.isEmpty else { return }
+        for name in [MathFunction.ln, .log] where name == .ln || base != .e {
+            func log(_ e: Expr) -> Expr { .function(name, e) }
+            let whole = log(all[0]) + (base == .e ? n : .multiply([n, tidy(log(base))]))
+            report(whole, right, (whole, tidy(log(right))), Mistake(.oneSided, "Take the logarithm of both sides, also of \(right.inline).", weight: 7))
+        }
+    }
+
     func inverses(_ left: Expr, _ right: Expr, _ report: Report) {
         products(left, right, report)
+        openLogarithm(left, right, report)
         switch left {
         case .power(let x, let n) where n.int ?? 0 > 1 && !x.variables.isEmpty:
             let root = Expr.root(right, index: n), correct = (x, (n.int ?? 1) % 2 == 0 && !right.isZero ? Expr.multiply([.plusMinus, root]) : root), isSquare = n.int == 2
@@ -135,17 +146,27 @@ extension EquationDiagnosis {
         // e^{x}+1 = 5 with logarithms of every term
         let exponentials = terms.compactMap { term in term.unsigned.1.factors.first { if case .power(_, let n) = $0 { return !n.variables.isEmpty } else { return false } } }
         guard let last = exponentials.last else { return }
-        let way = exponentials.count > 1 ? "Write $u=\(last.latex)$ first." : "Get \(last.inline) alone on one side first."
-        report(Self.termwise(terms) { .function(.ln, $0) }, .function(.ln, right), nil, Mistake(.logOfSum, "The logarithm of a sum is not the sum of the logarithms. \(way)", weight: 7))
+        let way = exponentials.count > 1 ? unit(of: exponentials).map { " Write $u=\($0.latex)$ first." } ?? "" : " Get \(last.inline) alone on one side first."
+        report(Self.termwise(terms) { .function(.ln, $0) }, .function(.ln, right), nil, Mistake(.logOfSum, "The logarithm of a sum is not the sum of the logarithms.\(way)", weight: 7))
         // 2x-5x+6 = 0 for e^{2x}-5e^{x}+6 = 0
         if exponentials.count > 1 {
             let bare = Expr.sum(terms.map { term in term.map { node in if case .power(let base, let n) = node, exponentials.contains(node) { return base == .e ? n : .multiply([n, .function(.ln, base)]) } else { return node } } })
-            for value in [right, .function(.ln, right)] { report(bare, value, nil, Mistake(.logOfSum, "The logarithm of a sum is not the sum of the logarithms. \(way)", weight: 7)) }
+            for value in [right, .function(.ln, right)] { report(bare, value, nil, Mistake(.logOfSum, "The logarithm of a sum is not the sum of the logarithms.\(way)", weight: 7)) }
         }
         // 3x-2 = \ln 4 for 3e^{x}-2 = 4
         guard exponentials.count == 1, case .power(let base, let n) = last else { return }
         let bare = Expr.sum(terms.map { term in term.map { $0 == last ? base == .e ? n : .multiply([n, .function(.ln, base)]) : $0 } })
-        report(bare, .function(.ln, right), nil, Mistake(.logOfSum, "The logarithm belongs to the whole side, not only to \(last.inline). \(way)", weight: 7))
+        report(bare, .function(.ln, right), nil, Mistake(.logOfSum, "The logarithm belongs to the whole side, not only to \(last.inline).\(way)", weight: 7))
+    }
+
+    /// `e^{x}` for `e^{2x}` and `e^{x}`, `2^{x}` for `4^{x}` and `2^{x}`: the one that all the others are whole powers of.
+    private func unit(of all: [Expr]) -> Expr? {
+        func ratio(_ a: Expr, _ b: Expr) -> Double? {
+            guard case .power(let p, let n) = a, case .power(let q, let m) = b, p.variables.isEmpty, q.variables.isEmpty, let k = algebra.form(.quotient(n, m))?.constant else { return nil }
+            return k.double * log(p.number()) / log(q.number())
+        }
+        let units = all.filter { one in all.allSatisfy { other in ratio(other, one).map { abs($0 - $0.rounded()) < 1e-9 } ?? false } }
+        return units.first { if case .power(_, let n) = $0 { return !n.unsigned.isNegative } else { return false } } ?? units.first
     }
 
     /// `N = N_{0}e^{-\lambda t}` as `\ln N = \ln N_{0}-\lambda t`

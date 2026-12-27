@@ -4,6 +4,8 @@ import Foundation
 enum Points {
     /// Commas between the coordinates of every point.
     static func normal(_ tokens: [String]) -> [String] {
+        let tokens = withoutWords(withCenter(tokens))
+        if let points = withSlashes(tokens) { return points }
         guard tokens.contains("|") || tokens.contains(";"), tokens.contains("(") else { return tokens }
         var result: [String] = [], i = 0
         while i < tokens.count {
@@ -14,6 +16,56 @@ enum Points {
                 result.append(tokens[i])
                 i += 1
             }
+        }
+        return result
+    }
+
+    /// `\text{Circle with center }(2,-3)\text{ and radius }4` as `M(2,-3), r = 4`
+    private static func withCenter(_ tokens: [String]) -> [String] {
+        func last(_ token: String) -> String? { token.first == "\"" ? token.dropFirst().split(separator: " ").last { !["is", "at", "ist", "the"].contains($0) }.map(String.init) : nil }
+        guard tokens.contains(where: { ["center", "centre", "mittelpunkt", "radius"].contains(last($0)) }) else { return tokens }
+        var result: [String] = [], i = 0
+        while i < tokens.count {
+            let word = last(tokens[i]), isCenter = ["center", "centre", "mittelpunkt"].contains(word)
+            var next = i + 1
+            while next < tokens.count, [":", "=", "\"is", "\"at"].contains(tokens[next]) { next += 1 }
+            guard isCenter || word == "radius", next < tokens.count else {
+                result.append(tokens[i])
+                i += 1
+                continue
+            }
+            let isNamed = isCenter ? tokens[next].count == 1 && tokens[next].first!.isUppercase : tokens[next...].starts(with: ["r", "="])
+            guard isNamed || (isCenter ? tokens[next] == "(" : ExpressionParser.isNumber(tokens[next]) || tokens[next] == "\\sqrt") else { return tokens }
+            if let end = result.last, end != ",", end != ";" { result.append(",") }
+            if !isNamed { result += isCenter ? ["M"] : ["r", "="] }
+            i = next
+        }
+        return result
+    }
+
+    /// `\text{Points }A(1|2)` as `A(1|2)`
+    private static func withoutWords(_ tokens: [String]) -> [String] {
+        guard tokens.contains(where: { words.contains($0) }) else { return tokens }
+        return tokens.indices.filter { i in
+            guard words.contains(tokens[i]) else { return true }
+            var rest = tokens[(i + 1)...].drop { $0 == ":" }
+            if let name = rest.first, name.count == 1, name.first!.isUppercase { rest = rest.dropFirst() }
+            if rest.first == "_" { rest = rest.dropFirst(rest.dropFirst().first == "{" ? 4 : 2) }
+            if rest.first == "=" { rest = rest.dropFirst() }
+            return rest.first != "("
+        }.map { tokens[$0] }
+    }
+
+    private static let words: Set<String> = ["\"point", "\"points", "\"punkt", "\"punkte", "\"vertex", "\"vertices", "\"corners", "\"eckpunkte", "\"ecken", "\"triangle", "\"dreieck", "\"quadrilateral", "\"viereck", "\"puntos", "\"punto", "\"triángulo"]
+
+    /// `P(1/2), Q(3/-4)`, if nothing else stands on the line
+    private static func withSlashes(_ tokens: [String]) -> [String]? {
+        guard tokens.contains("/"), tokens.contains("(") else { return nil }
+        func isNumber(_ part: [String]) -> Bool { let size = part.first == "-" ? Array(part.dropFirst()) : part; return size.count == 1 && ExpressionParser.isNumber(size[0]) }
+        var result: [String] = []
+        for (k, part) in LineParser.split(tokens, at: [",", ";"]).map(\.tokens).enumerated() {
+            guard let start = part.firstIndex(of: "("), part.last == ")", let first = part.first, first.count == 1, first.first!.isUppercase, start == 1 || part[1] == "_", case let inner = LineParser.split(Array(part[(start + 1)..<(part.count - 1)]), at: ["/"]).map(\.tokens), inner.count == 2, inner.allSatisfy(isNumber) else { return nil }
+            result += (k > 0 ? [","] : []) + part[...start] + inner[0] + [","] + inner[1] + [")"]
         }
         return result
     }
@@ -46,9 +98,9 @@ enum Points {
 
     /// `P(3, 2)` for a point with a capital letter: its name and where its coordinates start.
     static func named(_ tokens: [String], _ context: NameContext) -> (name: [String], point: [String])? {
-        guard tokens.count > 5, tokens.last == ")", let start = tokens.prefix(6).firstIndex(of: "("), start > 0, close(tokens, start) == tokens.count - 1, let first = tokens.first, first.utf8.count == 1, first.first!.isUppercase, context.functions[first] == nil, context.several[first] == nil else { return nil }
+        guard tokens.count > 5, tokens.last == ")", let start = tokens.prefix(8).firstIndex(of: "("), start > 0, close(tokens, start) == tokens.count - 1, let first = tokens.first, first.utf8.count == 1, first.first!.isUppercase, context.functions[first] == nil, context.several[first] == nil else { return nil }
         let index = tokens[1..<start], parts = LineParser.split(Array(tokens[(start + 1)..<(tokens.count - 1)]), at: [","]).map(\.tokens)
-        guard index.isEmpty || index.first == "_", (2...3).contains(parts.count), parts.allSatisfy({ $0.contains(where: ExpressionParser.isNumber) || $0.count == 1 }), parts.contains(where: { $0.contains(where: ExpressionParser.isNumber) }) else { return nil }
+        guard index.isEmpty || index.first == "_" && !index.contains("="), (2...3).contains(parts.count), parts.allSatisfy({ $0.contains(where: ExpressionParser.isNumber) || $0.count == 1 }), parts.contains(where: { $0.contains(where: ExpressionParser.isNumber) }) else { return nil }
         return (Array(tokens[..<start]), Array(tokens[start...]))
     }
 

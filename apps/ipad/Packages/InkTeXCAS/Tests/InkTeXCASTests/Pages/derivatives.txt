@@ -517,7 +517,7 @@ c :: \frac{d}{dx}(y^{2})=\frac{d}{dy}(y^{2})\cdot\frac{dy}{dx}=2y\frac{dy}{dx}
 -ccc :: f(x)=x^{2} ;; f(3)=9 ;; f^{\prime}(3)=6 ;; L(x)=9+6(x-3)
 -cc- :: f(x)=x^{2} ;; f(3)=9 ;; f^{\prime}(3)=6 ;; y=2x+1
 -- :: y=x^{2} ;; y=2x+3
--cc-- :: f(x)=x^{2} ;; f(3)=9 ;; f^{\prime}(3)=6 ;; g(x)=6x+2 ;; x^{2}=6x+2
+-cc-c :: f(x)=x^{2} ;; f(3)=9 ;; f^{\prime}(3)=6 ;; g(x)=6x+2 ;; x^{2}=6x+2
 c :: y-1=2(x-1)=2x-2
 -c :: y-1=2(x-1) ;; y=2x-1
 -w :: y-1=2(x-1) ;; y=2x-3
@@ -1341,8 +1341,8 @@ c :: \lim_{x\to 0^{+}}x^{x}=\lim_{x\to 0^{+}}e^{x\ln x}=e^{0}=1
 -ccccw :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; y=9(x-2)+2 ;; y=9x-20
 -ccc--cc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; y=9x+b ;; 2=18+b ;; b=-16 ;; y=9x-16
 -ccc--wc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; y=9x+b ;; 2=18+b ;; b=16 ;; y=9x+16
--ccc-c :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; m_n=-\frac19 ;; y-2=-\frac19(x-2)
--ccc-w :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; m_n=\frac19 ;; y-2=\frac19(x-2) ## The normal is at a right angle
+-ccccc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; m_n=-\frac19 ;; y-2=-\frac19(x-2)
+-cccwc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; m_n=\frac19 ;; y-2=\frac19(x-2) ## Slopes at a right angle multiply to $-1$
 -c-c :: V=\frac43\pi r^3 ;; \frac{dV}{dt}=4\pi r^2\frac{dr}{dt} ;; 100=4\pi\cdot 25\cdot\frac{dr}{dt} ;; \frac{dr}{dt}=\frac{1}{\pi}
 -c-w :: V=\frac43\pi r^3 ;; \frac{dV}{dt}=4\pi r^2\frac{dr}{dt} ;; 100=4\pi\cdot 25\cdot\frac{dr}{dt} ;; \frac{dr}{dt}=\frac{4}{\pi}
 -w- :: V=\frac43\pi r^3 ;; \frac{dV}{dt}=4\pi r^2 ;; \frac{dV}{dt}=100\pi
@@ -1466,7 +1466,7 @@ cc :: f(x)=x\sqrt{x}=x^{\frac32} ;; f'(x)=\frac32\sqrt{x}
 -cc :: x=2t, y=t^2 ;; \frac{dy}{dx}=t ;; \frac{d^2y}{dx^2}=\frac12
 -cw :: x=\cos t, y=\sin t ;; \frac{dy}{dx}=-\cot t ;; \frac{d^2y}{dx^2}=\frac{1}{\sin^2 t}
 -cc :: x=\cos t, y=\sin t ;; \frac{dy}{dx}=-\cot t ;; \frac{d^2y}{dx^2}=-\frac{1}{\sin^3 t}
--cw :: f(x)=\sqrt{4-x^2} ;; f'(x)=\frac{-x}{\sqrt{4-x^2}} ;; f''(x)=\frac{-1}{(4-x^2)^{3/2}} ## factor $4$ is missing
+-cw :: f(x)=\sqrt{4-x^2} ;; f'(x)=\frac{-x}{\sqrt{4-x^2}} ;; f''(x)=\frac{-1}{(4-x^2)^{3/2}} ## factor $4$ in front of
 -cw :: f(x)=\sqrt{x^2+4} ;; f'(x)=\frac{x}{\sqrt{x^2+4}} ;; f''(x)=\frac{1}{(x^2+4)^{3/2}}
 -w :: f(x)=\frac{1}{\sqrt{1-x^2}} ;; f'(x)=\frac{x}{\sqrt{1-x^2}}
 -w :: f(x)=\frac{x}{\sqrt{9-x^2}} ;; f'(x)=\frac{9}{\sqrt{9-x^2}}
@@ -1491,7 +1491,7 @@ cc :: f(x)=x\sqrt{x}=x^{\frac32} ;; f'(x)=\frac32\sqrt{x}
 -w :: f(x)=2x^{2.5} ;; f'(x)=2x^{1.5}
 -cc :: f(x)=2x^{2.5} ;; f'(x)=5x^{1.5} ;; f''(x)=7.5x^{0.5}
 -cw :: f(x)=2x^{2.5} ;; f'(x)=5x^{1.5} ;; f''(x)=7.5x^{1.5}
--w :: f(x)=x^{0.5} ;; f'(x)=0.5x^{0.5} ## $x^{0.5}$ gets $x^{-0.5}$
+-w :: f(x)=x^{0.5} ;; f'(x)=0.5x^{0.5} ## $x^{0.5}$ becomes $x^{-0.5}$
 -c :: f(x)=x^{0.5} ;; f'(x)=0.5x^{-0.5}
 -w :: P(x)=40x^{0.25} ;; P'(x)=10x^{-0.25} ## one less than $0.25$ is $-0.75$
 -c :: P(x)=40x^{0.25} ;; P'(x)=10x^{-0.75}
@@ -1818,7 +1818,7 @@ w :: \frac{d}{dx}\int_{a}^{x}f(t)dt=f(x)-f(a) ## constant
 -cccc :: y=x^2 ;; \frac{dy}{dx}=2x ;; x=3, y=9 ;; \frac{dy}{dx}=6 ;; y-9=6(x-3)
 -ccc :: y=x^2 ;; \frac{dy}{dx}=2x ;; x=3, y=9, \frac{dy}{dx}=6 ;; y-9=6(x-3)
 ---ccc :: y=x^2 ;; x_0=3 ;; y_0=9 ;; y'=2x ;; m=6 ;; y=6x-9
--c-c :: y=x^2 ;; x_0=3, y_0=9 ;; m=2x_0=6 ;; y=6x-9
+-ccc :: y=x^2 ;; x_0=3, y_0=9 ;; m=2x_0=6 ;; y=6x-9
 --cc :: y=x^2 ;; (3,9) ;; y'=2x=6 ;; y=6x-9
 --ccc :: y=x^2 ;; P(3|9) ;; y'=2x ;; m=6 ;; y=6x-9
 -c-ccc :: y=\frac{1}{x} ;; y'=-\frac{1}{x^2} ;; x=2 ;; y=\frac12 ;; y'=-\frac14 ;; y=-\frac14x+1
@@ -1885,7 +1885,7 @@ w :: \frac{d}{dx}\int_{a}^{x}f(t)dt=f(x)-f(a) ## constant
 --cc- :: y=x^2 ;; y=9 ;; x=\pm 3 ;; y'=2x ;; y'=6
 --cccc :: y=x^2-4 ;; y=0 ;; x=\pm 2 ;; y'=2x ;; y'(2)=4 ;; y'(-2)=-4
 --cc- :: y=x^2-4 ;; y=0 ;; x=2, x=-2 ;; y'=2x ;; y'=4, y'=-4
-----c-- :: y=x^2-4 ;; y=0 ;; x_1=2 ;; x_2=-2 ;; y'=2x ;; m_1=4 ;; m_2=-4
+--ccc-- :: y=x^2-4 ;; y=0 ;; x_1=2 ;; x_2=-2 ;; y'=2x ;; m_1=4 ;; m_2=-4
 -c-cc :: y=x^2-4x ;; y'=2x-4 ;; y'=0 ;; x=2 ;; y=-4
 -ccc :: y=x^2-4x ;; y'=2x-4=0 ;; x=2 ;; y=-4
 -c-ccc :: y=x^2-4x ;; y'=2x-4 ;; y'=0 ;; x=2 ;; y=-4 ;; y''=2
@@ -1961,8 +1961,8 @@ w :: \frac{d}{dx}\int_{a}^{x}f(t)dt=f(x)-f(a) ## constant
 -c-cccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f'(x)=-3 ;; 3x^2-6x+3=0 ;; x=1 ;; f(1)=-2 ;; y=-3x+1
 -c-ccc :: f(x)=x^2-2x ;; f'(x)=2x-2 ;; 2x-2=4 ;; x=3 ;; f(3)=3 ;; y=4x-9
 -c--ccc :: f(x)=x^2-2x ;; f'(x)=2x-2 ;; m=4 ;; 2x-2=4 ;; x=3 ;; f(3)=3 ;; y=4x-9
----cc-- :: f(x)=x^2-2x ;; g(x)=4x-1 ;; f'(x)=4 ;; 2x-2=4 ;; x=3 ;; y=3 ;; y=4x-9
--c--cccc- :: f(x)=ax^2+bx ;; f'(x)=2ax+b ;; f(1)=3 ;; f'(1)=5 ;; a+b=3 ;; 2a+b=5 ;; a=2 ;; b=1 ;; f(x)=2x^2+x
+---cc-c :: f(x)=x^2-2x ;; g(x)=4x-1 ;; f'(x)=4 ;; 2x-2=4 ;; x=3 ;; y=3 ;; y=4x-9
+-c--ccccc :: f(x)=ax^2+bx ;; f'(x)=2ax+b ;; f(1)=3 ;; f'(1)=5 ;; a+b=3 ;; 2a+b=5 ;; a=2 ;; b=1 ;; f(x)=2x^2+x
 ------cccc :: f(x)=x^2 ;; P(1,-3) ;; y=mx+b ;; m=2a ;; y-a^2=2a(x-a) ;; -3-a^2=2a(1-a) ;; a^2-2a-3=0 ;; a=3 \vee a=-1 ;; y=6x-9 ;; y=-2x-1
 ----ccccc :: f(x)=x^2 ;; P(1,-3) ;; y-a^2=2a(x-a) ;; -3-a^2=2a(1-a) ;; a^2-2a-3=0 ;; a_1=3 ;; a_2=-1 ;; y=6x-9 ;; y=-2x-1
 --ccc :: f(x)=x^2 ;; m=2a=\frac{a^2+3}{a-1} ;; 2a^2-2a=a^2+3 ;; a^2-2a-3=0 ;; a=3, a=-1
@@ -1994,7 +1994,7 @@ w :: m=2(a+1)=2a+1
 -ccc :: x^2+y^2=25 ;; y'=-\frac{x}{y} ;; \text{at } P(3,4): m=-\frac34 ;; y-4=-\frac34(x-3)
 -ccc :: y=x^2 ;; y'=2x ;; \text{at } (3,9): m=6 ;; y-9=6(x-3)
 -ccc :: y=x^2 ;; y'=2x ;; \text{at } (3,9): y'=6 ;; y-9=6(x-3)
--c-c :: y=x^2 ;; y'=2x ;; \text{at } (3,9), y'=6 ;; y-9=6(x-3)
+-ccc :: y=x^2 ;; y'=2x ;; \text{at } (3,9), y'=6 ;; y-9=6(x-3)
 -ccc :: y=x^2 ;; y'=2x ;; \text{at } x=3, y'=6 ;; y-9=6(x-3)
 -cccc :: y=x^2 ;; y'=2x ;; \text{at } x=3, y=9 \text{ and } y'=6 ;; y-9=6(x-3) ;; y=6x-9
 -ccc :: y=x^2 ;; y'=2x ;; \text{when } x=3, y'=6 ;; y=6x-9
@@ -2014,7 +2014,7 @@ cc :: \frac{d}{dx}(x^2)=2x=6 ;; x=3
 -ccw :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; (1,2): 2+2+y'+4y'=0 ;; y'=\frac45 ## solve for $y^{\prime}$
 -cwc :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; (1,2): 2+2+y'+2y'=0 ;; y'=-\frac43 ## Put $x=1$ and $y=2$ into the derivative again
 -c-cc :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; P(1,2) ;; 4+5y'=0 ;; y'=-\frac45
--c--c :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; P(1,2) ;; 5+4y'=0 ;; y'=-\frac54
+-c-wc :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; P(1,2) ;; 5+4y'=0 ;; y'=-\frac54
 -ccc :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; (2,1): 5+4y'=0 ;; y'=-\frac54
 -ccc-c :: y'=-\frac{x}{y} ;; yy'=-x ;; \frac{y^2}{2}=-\frac{x^2}{2}+C ;; x^2+y^2=C ;; y(3)=4 ;; C=25
 -ccc :: y'=-\frac{x}{y} ;; \frac{y^2}{2}=-\frac{x^2}{2}+C ;; x^2+y^2=2C ;; yy'+x=0
@@ -2053,7 +2053,7 @@ c :: \sqrt{9.1}\approx\sqrt9+\frac{1}{2\sqrt9}\cdot 0.1=3.0167
 
 # Extrema, motion and growth in plain letters
 -ccccccc :: y=x^3-3x+2 ;; y'=3x^2-3=0 ;; x=\pm 1 ;; y(1)=0 ;; y(-1)=4 ;; y''=6x ;; y''(1)=6>0 ;; y''(-1)=-6<0
--c-cc-- :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1 \text{ or } x=-1 ;; \frac{d^2y}{dx^2}=6x ;; x=1: \frac{d^2y}{dx^2}=6>0 ;; x=-1: \frac{d^2y}{dx^2}=-6<0
+-c-cccc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1 \text{ or } x=-1 ;; \frac{d^2y}{dx^2}=6x ;; x=1: \frac{d^2y}{dx^2}=6>0 ;; x=-1: \frac{d^2y}{dx^2}=-6<0
 -c-cccccc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1 ;; y=0 ;; x=-1 ;; y=4 ;; \frac{d^2y}{dx^2}=6x ;; \text{at } x=1: 6>0
 -c-c-cc :: y=x^3-3x+2 ;; y'=3x^2-3 ;; x=1 ;; y=0 ;; x=-1 ;; y=4 ;; y''=6x
 -c-c-wc :: y=x^3-3x+2 ;; y'=3x^2-3 ;; x=1 ;; y=0 ;; x=-1 ;; y=2 ;; y''=6x
@@ -2067,7 +2067,7 @@ c :: \sqrt{9.1}\approx\sqrt9+\frac{1}{2\sqrt9}\cdot 0.1=3.0167
 -cc-c :: P=(x-10)(100-2x) ;; P=-2x^2+120x-1000 ;; P'=-4x+120 ;; x=30 ;; P=800
 -cccc :: P=(x-10)(100-2x) ;; P=-2x^2+120x-1000 ;; \frac{dP}{dx}=-4x+120=0 ;; x=30 ;; P=20\cdot 40=800
 -cc-w :: P=(x-10)(100-2x) ;; P=-2x^2+120x-1000 ;; P'=-4x+120 ;; x=30 ;; P=600
--c-cc--- :: s=t^3-6t^2+9t ;; v=\frac{ds}{dt}=3t^2-12t+9 ;; v=0 ;; t^2-4t+3=0 ;; t=1, t=3 ;; a=\frac{dv}{dt}=6t-12 ;; t=1: a=-6 ;; t=3: a=6
+-c-cc-cc :: s=t^3-6t^2+9t ;; v=\frac{ds}{dt}=3t^2-12t+9 ;; v=0 ;; t^2-4t+3=0 ;; t=1, t=3 ;; a=\frac{dv}{dt}=6t-12 ;; t=1: a=-6 ;; t=3: a=6
 -cc-ccc :: s=t^3-6t^2+9t ;; v=3t^2-12t+9 ;; a=6t-12 ;; t=2 ;; v=-3 ;; a=0 ;; s=2
 -cc-ccc :: s=t^3-6t^2+9t ;; v=3t^2-12t+9 ;; a=6t-12 ;; t=2 ;; s=2 ;; v=-3 ;; a=0
 -c-cc :: h=20t-5t^2 ;; v=20-10t ;; v=0 ;; t=2 ;; h=20
@@ -2129,7 +2129,7 @@ c :: \lim_{x\to 2-0}\frac{x^2-4}{x-2}=4
 -c :: a_n=\frac{2n^2+1}{n^2} ;; \lim_{n\to\infty}a_n=\lim_{n\to\infty}\frac{2n^2+1}{n^2}=2
 -w :: a_n=\frac{2n^2+1}{n^2} ;; \lim_{n\to\infty}a_n=\lim_{n\to\infty}\frac{2n^2+1}{n^2}=0
 -c :: a_n=\frac{2n^2+1}{n^2} ;; \lim_{n\to\infty}a_n=\lim_{n\to\infty}(2+\frac{1}{n^2})=2
--c :: a_n=\frac{2n^2+1}{n^2} ;; \lim_{n\to\infty}a_n=\lim_{n\to\infty}(2+\frac{1}{n})=2
+-w :: a_n=\frac{2n^2+1}{n^2} ;; \lim_{n\to\infty}a_n=\lim_{n\to\infty}(2+\frac{1}{n})=2
 -w :: f(x)=\frac{x+1}{x} ;; \lim_{x\to\infty}f(x)=0
 -c :: C(t)=5e^{-t} ;; \lim_{t\to\infty}C=0
 - :: \lim_{x\to 0}y=1
@@ -2374,7 +2374,7 @@ c-ccc :: f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} ;; f(x)=\frac1x ;; =\lim_{h\to0
 -w :: F(x)=\int_0^{x^2}\sin t\,dt ;; F'(x)=f(g(x))\cdot g'(x)=\sin(x^2) ## Chain rule: the upper bound $x^{2}$ also brings its derivative as a factor
 -c :: y=\tan x ;; y'=\frac{u'v-uv'}{v^2}=\frac{\cos^2x+\sin^2x}{\cos^2x}=\frac{1}{\cos^2x}
 -c :: y=x^x ;; y'=y(\ln x+1)=x^x(\ln x+1)
--w :: y=x^x ;; y'=y\ln x=x^x\ln x ## Write it as $e^{\ln(\cdots)}$ first
+-w :: y=x^x ;; y'=y\ln x=x^x\ln x ## Write it as $e^{x\ln x}$ first
 -c :: A=\pi r^2 ;; \frac{dA}{dt}=\frac{dA}{dr}\cdot\frac{dr}{dt}=2\pi r\frac{dr}{dt}
 -w :: A=\pi r^2 ;; \frac{dA}{dt}=\frac{dA}{dr}\cdot\frac{dr}{dt}=\pi r\frac{dr}{dt} ## The old exponent $2$ comes to the front
 --c :: A=\pi r^2 ;; r=3t ;; \frac{dA}{dt}=\frac{dA}{dr}\cdot\frac{dr}{dt}=2\pi r\cdot3=18\pi t
@@ -2401,7 +2401,7 @@ c-ccc :: f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} ;; f(x)=\frac1x ;; =\lim_{h\to0
 -c :: y=e^{2x} ;; y'=2y
 -w :: y=e^{2x} ;; y'=y=e^{2x} ## Chain rule: multiply by the derivative of the exponent $2x$
 -- :: y=x^2 ;; y'=2y
--w :: y=x^2 ;; y'=2y=2x^2 ## The exponent goes down by one: $x^{2}$ gets $x$
+-w :: y=x^2 ;; y'=2y=2x^2 ## The exponent goes down by one: $x^{2}$ becomes $x$
 -c :: y=\tan x ;; y'=1+y^2=1+\tan^2x
 -c :: y=\sqrt x ;; y'=\frac{1}{2y}=\frac{1}{2\sqrt x}
 -w :: y=\sqrt x ;; y'=\frac1y=\frac{1}{\sqrt x} ## $\sqrt{x}$ is $x^{\frac{1}{2}}$, so its derivative is $\frac{1}{2\sqrt{x}}$: the factor $\frac{1}{2}$ is missing
@@ -2461,7 +2461,7 @@ c-c :: F(x)=\int f(x)dx ;; f(x)=2x ;; F(x)=x^2+C
 -c--c :: f(x)=x^4 ;; f'(x)=4x^3 ;; f(x)=f'(x) ;; x^4=4x^3 ;; x=0 \text{ or } x=4
 --ci :: f(x)=x^4 ;; f'(x)=f(x) ;; 4x^3=x^4 ;; x=4 ## $x=0$ also works
 ---cc :: f(x)=x^2 ;; g(x)=x^3 ;; f'(x)=g'(x) ;; 2x=3x^2 ;; x=0 \text{ or } x=\frac23
----wc :: f(x)=x^2 ;; g(x)=x^3 ;; f'(x)=g'(x) ;; 2x=x^2 ;; x=0 \text{ or } x=2 ## The factor $3$ is missing
+---wc :: f(x)=x^2 ;; g(x)=x^3 ;; f'(x)=g'(x) ;; 2x=x^2 ;; x=0 \text{ or } x=2 ## The factor $3$ in front of $x^{2}$ is missing
 --c-cc :: f(x)=x^2 ;; g(x)=x^3 ;; f'(x)=2x, g'(x)=3x^2 ;; f'(x)=g'(x) ;; 2x=3x^2 ;; x=0 \text{ or } x=\frac23
 ---cc :: f(x)=x^2 ;; g(x)=4x+1 ;; f'(x)=g'(x) ;; 2x=4 ;; x=2
 -cc :: f(x)=e^{2x} ;; f'(x)=2f(x) ;; f'(x)=2e^{2x}
@@ -2494,18 +2494,18 @@ c-c :: F(x)=\int f(x)dx ;; f(x)=2x ;; F(x)=x^2+C
 -w :: x=\cos t ;; \frac{dx}{dt}=\sin t ## The derivative of $\cos t$ is $-\sin t$, with a minus
 -w :: f(t)=\sin t ;; f'(t)=-\cos t ## The derivative of $\sin t$ is $\cos t$, without a minus
 -w :: f(t)=\ln t ;; f'(t)=\frac{1}{t^2} ## The derivative of $\ln t$ is $\frac{1}{t}$
--w :: f(t)=t^4 ;; f'(t)=4t^4 ## The exponent goes down by one: $t^{4}$ gets $t^{3}$
+-w :: f(t)=t^4 ;; f'(t)=4t^4 ## The exponent goes down by one: $t^{4}$ becomes $t^{3}$
 -w :: f(t)=\sqrt t ;; f'(t)=\frac{1}{\sqrt t} ## $\sqrt{t}$ is $t^{\frac{1}{2}}$, so its derivative is $\frac{1}{2\sqrt{t}}$: the factor $\frac{1}{2}$ is missing
 -w :: f(t)=e^{t} ;; f'(t)=te^{t-1} ## The derivative of $e^{t}$ is $e^{t}$ itself
 -w :: f(t)=t\cdot e^t ;; f'(t)=e^t ## The derivative of a product is not the product of the derivatives
 -w :: f(\varphi)=\tan\varphi ;; f'(\varphi)=\frac{1}{\sin^2\varphi} ## The denominator is $v^{2}$, not the derivative squared
 w :: \frac{d}{dt}\cos t=\sin t ## The derivative of $\cos t$ is $-\sin t$, with a minus
-w :: \frac{d}{dt}(t^3)=3t^3 ## The exponent goes down by one: $t^{3}$ gets $t^{2}$
+w :: \frac{d}{dt}(t^3)=3t^3 ## The exponent goes down by one: $t^{3}$ becomes $t^{2}$
 w :: (\ln t)'=\frac{1}{t^2} ## The derivative of $\ln t$ is $\frac{1}{t}$
 -w :: f(t)=\ln t ;; f''(t)=\frac{1}{t^2} ## The derivative of $\frac{1}{t}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$
 -w :: f(\varphi)=\cos\varphi ;; f'(\varphi)=\sin\varphi ## The derivative of $\cos \varphi$ is $-\sin \varphi$, with a minus
 -w :: f(\varphi)=e^{\varphi} ;; f'(\varphi)=\varphi e^{\varphi-1} ## The derivative of $e^{\varphi}$ is $e^{\varphi}$ itself
--w :: f(\varphi)=\varphi^3 ;; f'(\varphi)=3\varphi^3 ## The exponent goes down by one: $\varphi^{3}$ gets $\varphi^{2}$
+-w :: f(\varphi)=\varphi^3 ;; f'(\varphi)=3\varphi^3 ## The exponent goes down by one: $\varphi^{3}$ becomes $\varphi^{2}$
 -w :: x(t)=\cos t ;; x'(t)=\sin t ## The derivative of $\cos t$ is $-\sin t$, with a minus
 -w :: x(t)=5\sin(2t) ;; \dot x(t)=-10\cos(2t) ## The derivative of $\sin t$ is $\cos t$, without a minus
 -w :: f(t)=\log_2 t ;; f'(t)=\frac1t ## The derivative of $\log_{b}t$ is $\frac{1}{t\ln b}$, so $\ln 2$ is missing below
@@ -2515,7 +2515,7 @@ w :: (\ln t)'=\frac{1}{t^2} ## The derivative of $\ln t$ is $\frac{1}{t}$
 -w :: g(u)=\frac1u ;; g'(u)=\ln u ## This is the integral of $\frac{1}{u}$, not its derivative
 -w :: g(u)=u^5 ;; g'(u)=\frac{u^6}{6} ## This is the integral of $u^{5}$, not its derivative
 -c-cc :: y=x^2 ;; y'=2x ;; x^2+y^2=25 ;; 2x+2yy'=0 ;; y'=-\frac xy=-\frac{x}{\sqrt{25-x^2}}
--w :: f(\varepsilon)=\varepsilon^3 ;; f'(\varepsilon)=3\varepsilon^3 ## The exponent goes down by one: $\varepsilon^{3}$ gets $\varepsilon^{2}$
+-w :: f(\varepsilon)=\varepsilon^3 ;; f'(\varepsilon)=3\varepsilon^3 ## The exponent goes down by one: $\varepsilon^{3}$ becomes $\varepsilon^{2}$
 -w :: \varphi+2=5 ;; \varphi=7 ## The sign of $2$ changes when it moves to the other side
 -w :: \varrho=\frac mV ;; m=\frac{\varrho}{V} ## Do not divide by it
 -w :: \phi+2=5 ;; \phi=7 ## The sign of $2$ changes when it moves to the other side
@@ -2673,7 +2673,7 @@ wc :: y=\frac{x^2+x}{x}=x^2+1 ;; y'=1 ## Dividing by $x$ changes every term of t
 # Links about other letters
 --c :: u_t=\alpha^2 u_{xx},\quad u(0,t)=u(L,t)=0 ;; E(t)=\frac{1}{2}\int_0^L u^2\,dx ;; E'(t)=\int_0^L u u_t\,dx=\alpha^2\int_0^L u u_{xx}\,dx
 --- :: u_{tt}-c^2u_{xx}+2\delta u_t=0 ;; E(t)=\frac{1}{2}\int_0^L(u_t^2+c^2u_x^2)\,dx ;; E'(t)=\int_0^L u_t(u_{tt}-c^2u_{xx})\,dx=-2\delta\int_0^L u_t^2\,dx
----- :: \gamma = 1/\sqrt{1-\beta^2} ;; \beta = v/c ;; \gamma^{-2} = 1 - \beta^2 ;; \gamma' = 1 / \sqrt{1 - (v'^2/c^2)} = \gamma
+--c- :: \gamma = 1/\sqrt{1-\beta^2} ;; \beta = v/c ;; \gamma^{-2} = 1 - \beta^2 ;; \gamma' = 1 / \sqrt{1 - (v'^2/c^2)} = \gamma
 -cc :: \Phi(r) = \int_r^{\infty} E(r') dr' ;; \Phi(r) = \frac{Q}{4\pi\epsilon_0} \int_r^{\infty} \frac{dr'}{r'^2} = \frac{Q}{4\pi\epsilon_0 r} ;; \Phi(r) = \frac{Q}{4\pi\epsilon_0 r}
 -w :: -\frac{1}{2}F-\eta F' = F'' ;; F''+2\eta F'+F=0 ## Multiply every term by $2$, also $F^{\prime\prime}$
 -c :: -\frac{1}{2}F-\eta F' = F'' ;; 2F''+2\eta F'+F=0
@@ -2690,12 +2690,12 @@ wc :: y=\frac{x^2+x}{x}=x^2+1 ;; y'=1 ## Dividing by $x$ changes every term of t
 -ccwc :: P=2x+2y=40 ;; y=20-x ;; A=x(20-x)=20x-x^2 ;; A'=20-x=0 ;; x=20 ## The part with the derivative of $20-x$ is missing
 --ccc-cc :: O=2\pi r^2+2\pi rh ;; V=\pi r^2h=1000 ;; h=\frac{1000}{\pi r^2} ;; O(r)=2\pi r^2+\frac{2000}{r} ;; O'(r)=4\pi r-\frac{2000}{r^2} ;; 4\pi r=\frac{2000}{r^2} ;; r^3=\frac{500}{\pi} ;; r=\sqrt[3]{\frac{500}{\pi}}\approx5.42
 -cccccccc :: f(x)=\frac13x^3-2x^2+3x ;; f'(x)=x^2-4x+3=0 ;; (x-1)(x-3)=0 ;; x_1=1,\ x_2=3 ;; f''(x)=2x-4 ;; f''(1)=-2<0 ;; f''(3)=2>0 ;; f(1)=\frac43 ;; f(3)=0
--ccc- :: f(x)=\frac13x^3-2x^2+3x ;; f'(x)=x^2-4x+3=0 ;; x_{1,2}=2\pm\sqrt{4-3}=2\pm1 ;; x_1=1,\ x_2=3 ;; H(1|\frac43),\ T(3|0)
--cccc- :: f(x)=\frac13x^3-2x^2+3x ;; f''(x)=2x-4=0 ;; x=2 ;; f'''(x)=2\neq0 ;; f(2)=\frac83-8+6=\frac23 ;; W(2|\frac23)
+-cccc :: f(x)=\frac13x^3-2x^2+3x ;; f'(x)=x^2-4x+3=0 ;; x_{1,2}=2\pm\sqrt{4-3}=2\pm1 ;; x_1=1,\ x_2=3 ;; H(1|\frac43),\ T(3|0)
+-ccccc :: f(x)=\frac13x^3-2x^2+3x ;; f''(x)=2x-4=0 ;; x=2 ;; f'''(x)=2\neq0 ;; f(2)=\frac83-8+6=\frac23 ;; W(2|\frac23)
 -ccccc :: f(x)=x^3-3x+1 ;; f'(x)=3x^2-3 ;; f'(2)=9 ;; f(2)=3 ;; y=9(x-2)+3 ;; y=9x-15
 -c--cc :: f(x)=x^3-3x+1 ;; f'(2)=3\cdot2^2-3=9 ;; t:y=9x+b ;; 3=18+b ;; b=-15 ;; y=9x-15
--c---c :: f(x)=x^3-3x+1 ;; f'(2)=3\cdot2^2-3=9 ;; m_n=-\frac19 ;; y=-\frac19x+b ;; 3=-\frac29+b ;; b=\frac{29}{9}
--c-c :: f(x)=x^3-3x+1 ;; f'(2)=9 ;; m_n=-\frac19 ;; y-3=-\frac19(x-2)
+-cc--c :: f(x)=x^3-3x+1 ;; f'(2)=3\cdot2^2-3=9 ;; m_n=-\frac19 ;; y=-\frac19x+b ;; 3=-\frac29+b ;; b=\frac{29}{9}
+-ccc :: f(x)=x^3-3x+1 ;; f'(2)=9 ;; m_n=-\frac19 ;; y-3=-\frac19(x-2)
 -cc-c :: f(x)=\sqrt{x} ;; f'(x)=\frac{1}{2\sqrt x} ;; f'(4)=\frac14 ;; \tan\alpha=\frac14 ;; \alpha\approx14.04^\circ
 -cc-c :: f(x)=e^{-x^2} ;; f'(x)=-2xe^{-x^2} ;; f''(x)=-2e^{-x^2}+4x^2e^{-x^2}=e^{-x^2}(4x^2-2) ;; 4x^2-2=0 ;; x=\pm\frac{1}{\sqrt2}
 -cw :: f(x)=e^{-x^2} ;; f'(x)=-2xe^{-x^2} ;; f''(x)=-2e^{-x^2}-4x^2e^{-x^2} ## The minus in front of $x^{2}$ stays when you differentiate
@@ -2710,8 +2710,8 @@ wc :: y=\frac{x^2+x}{x}=x^2+1 ;; y'=1 ## Dividing by $x$ changes every term of t
 --cc-ic :: K(x)=x^3-6x^2+15x+20 ;; E(x)=30x ;; G(x)=E(x)-K(x)=-x^3+6x^2+15x-20 ;; G'(x)=-3x^2+12x+15 ;; x^2-4x-5=0 ;; x=5 ;; G(5)=80 ## $x=-1$ also works
 --wc :: K(x)=x^3-6x^2+15x+20 ;; E(x)=30x ;; G(x)=E(x)-K(x)=-x^3-6x^2+45x+20 ;; G'(x)=-3x^2-12x+45 ## The minus in front of the brackets changes every sign inside: $-6x^{2}$ becomes $+6x^{2}$
 -c-c-c :: f(x)=ax^3+bx^2+cx+d ;; f'(x)=3ax^2+2bx+c ;; f(0)=0 ;; d=0 ;; f'(1)=0 ;; 3a+2b+c=0
--c-c-ccc- :: f(x)=ax^2+bx ;; f'(x)=2ax+b ;; f(1)=3 ;; a+b=3 ;; f'(1)=5 ;; 2a+b=5 ;; a=2 ;; b=1 ;; f(x)=2x^2+x
--c-c-w :: f(x)=ax^2+bx ;; f'(x)=2ax+b ;; f(1)=3 ;; a+b=3 ;; f'(1)=5 ;; a+b=5 ## The line above has $2a$ here, not $a$
+-c-c-cccc :: f(x)=ax^2+bx ;; f'(x)=2ax+b ;; f(1)=3 ;; a+b=3 ;; f'(1)=5 ;; 2a+b=5 ;; a=2 ;; b=1 ;; f(x)=2x^2+x
+-c-c-w :: f(x)=ax^2+bx ;; f'(x)=2ax+b ;; f(1)=3 ;; a+b=3 ;; f'(1)=5 ;; a+b=5 ## look at the number in front of $a$
 -c-c-c :: f(x)=\sin x+\cos x ;; f'(x)=\cos x-\sin x ;; f'(x)=0 ;; \tan x=1 ;; x=\frac\pi4 ;; f(\frac\pi4)=\sqrt2
 -cc :: f(x)=\sin(2x) ;; f'(x)=2\cos(2x) ;; f'(\frac\pi6)=2\cos\frac\pi3=1
 -cw :: f(x)=\sin(2x) ;; f'(x)=2\cos(2x) ;; f'(\frac\pi6)=2\cos\frac\pi6=\sqrt3 ## Inside stands $2x$, not only $x$: put $x=\frac{\pi}{6}$ in there
@@ -2735,7 +2735,7 @@ wc :: y=\frac{x^2+x}{x}=x^2+1 ;; y'=1 ## Dividing by $x$ changes every term of t
 -c-c :: s=t^3-12t ;; v=\dot s=3t^2-12 ;; 3t^2-12=0 ;; t=\pm2
 -cc-c-cc :: s=t^3-6t^2+9t ;; v=\frac{ds}{dt}=3t^2-12t+9 ;; a=\frac{dv}{dt}=6t-12 ;; v=0 ;; t=1 \text{ or } t=3 ;; a=0 ;; t=2 ;; s(2)=2
 -w-c :: s=t^3-12t ;; v=\dot s=3t^2-12t ;; v=0 ;; t=0 \text{ or } t=4 ## The term $12t$ still has to be differentiated
--c- :: s=t^3-12t ;; v=\dot s=3t^2-12 ;; t=3: v=15
+-cc :: s=t^3-12t ;; v=\dot s=3t^2-12 ;; t=3: v=15
 -c-c :: s=t^3-12t ;; v=\dot s=3t^2-12 ;; t=3 ;; v=15
 -c-w :: s=t^3-12t ;; v=\dot s=3t^2-12 ;; t=3 ;; v=14 ## Check $3\cdot 3^{2}-12$: it is $15$, not $14$
 -wccc :: f(x)=2x^2-x ;; f(x+h)=2x^2+4xh+2h^2-x+h ;; f(x+h)-f(x)=4xh+2h^2+h ;; \frac{f(x+h)-f(x)}{h}=4x+2h+1 ;; f'(x)=4x+1 ## The minus in front of the brackets changes every sign inside: $+h$ becomes $-h$
@@ -2869,7 +2869,7 @@ wc-w :: A=x(20-2x)=20x-x^2 ;; A=20x-2x^2 ;; x=5 ;; A=75 ## Check $-x\cdot 2x$: i
 -cc :: f(x)=x^2-4x ;; m=f'(x)=2x-4=0 ;; x=2
 -c- :: f(x)=x^2-4x ;; m_t=f'(x)=2x-4 ;; m_n=-\frac{1}{2x-4}
 --c :: y=x^2+1 ;; m=y'(1)=2 ;; y-2=2(x-1)
---c :: y=x^2+1 ;; m=y'(1)=3 ;; y-2=3(x-1)
+-wc :: y=x^2+1 ;; m=y'(1)=3 ;; y-2=3(x-1)
 -c :: V=\frac43\pi r^3 ;; A=\frac{dV}{dr}=4\pi r^2
 -w :: V=\frac43\pi r^3 ;; A=\frac{dV}{dr}=3\pi r^2 ## The factor $\frac{4}{3}$ is missing
 -cc :: s=5t^2 ;; v=\frac{ds}{dt}=10t ;; a=\frac{dv}{dt}=10
@@ -3167,18 +3167,18 @@ wc-w :: A=x(20-2x)=20x-x^2 ;; A=20x-2x^2 ;; x=5 ;; A=75 ## Check $-x\cdot 2x$: i
 --ccw :: x^4-5x^2+4=0 ;; u=x^2 ;; u^2-5u+4=0 ;; u=1, u=4 ;; x=1, x=4 ## Put it into $u=x^{2}$ to find $x$
 --ccccw :: x^4-5x^2+4=0 ;; u=x^2 ;; u^2-5u+4=0 ;; u=1 ;; x=\pm1 ;; u=4 ;; x=4 ## Put it into $u=x^{2}$ to find $x$
 --cc-c :: y=x^2-5x+6 ;; y=0 ;; x=2 ;; x=3 ;; x=0 ;; y=6
------c :: y=x^2-5x+6 ;; y=0 ;; x_1=2 ;; x_2=3 ;; x=0 ;; y=6
-----c :: y=x^2-5x+6 ;; y=0 ;; x_1=2, x_2=3 ;; x=0 ;; y=6
+--cc-c :: y=x^2-5x+6 ;; y=0 ;; x_1=2 ;; x_2=3 ;; x=0 ;; y=6
+--c-c :: y=x^2-5x+6 ;; y=0 ;; x_1=2, x_2=3 ;; x=0 ;; y=6
 --cw :: y=x^2-5x+6 ;; y=0 ;; x=2 ;; x=4 ## $x=4$ does not solve $x^{2}-5x+6=0$: the left side is $2$ and the right side $0$
 --c-c :: y=x^2-5x+6 ;; y=0 ;; x=2, x=3 ;; x=4 ;; y=2
 --c-w :: y=x^2-5x+6 ;; y=0 ;; x=2, x=3 ;; x=4 ;; y=3 ## Check $4^{2}-5\cdot 4+6$: it is $2$, not $3$
 --cc-c :: y=x^2-5x+6 ;; y=0 ;; x=\frac{5\pm1}{2} ;; x=2, x=3 ;; x=0 ;; y=6
 --c-c :: x^2+y^2=25 ;; x=3 ;; y=\pm4 ;; y=0 ;; x=\pm5
 --c-c :: x^2+y^2=25 ;; x=0 ;; y=\pm5 ;; y=0 ;; x=\pm5
---c-w :: x^2+y^2=25 ;; x=0 ;; y=\pm5 ;; y=0 ;; x=\pm4 ## Put the value into $x^{2}+y^{2}=25$ again and check the result
+--c-w :: x^2+y^2=25 ;; x=0 ;; y=\pm5 ;; y=0 ;; x=\pm4 ## $4^{2}+0^{2}$ is $16$, not $25$
 --cc-c :: y=x^2-4x ;; y=0 ;; x(x-4)=0 ;; x=0, x=4 ;; x=2 ;; y=-4
 --cccc- :: y=x^2-4x ;; y=0 ;; x(x-4)=0 ;; x=0, x=4 ;; y'=2x-4=0 ;; x=2 ;; y=-4
---cc-c-- :: y=x^3-3x ;; y=0 ;; x=0, x=\pm\sqrt3 ;; y'=3x^2-3 ;; y'=0 ;; x=\pm1 ;; x=1: y=-2 ;; x=-1: y=2
+--cc-ccc :: y=x^3-3x ;; y=0 ;; x=0, x=\pm\sqrt3 ;; y'=3x^2-3 ;; y'=0 ;; x=\pm1 ;; x=1: y=-2 ;; x=-1: y=2
 --c-cc :: y=-2x+4 ;; x=0 ;; y=4 ;; y=0 ;; 0=-2x+4 ;; x=2
 --c-cw :: y=-2x+4 ;; x=0 ;; y=4 ;; y=0 ;; 0=-2x+4 ;; x=-2 ## The sign of $4$ changes when it moves to the other side
 --c-w :: y=-2x+4 ;; x=0 ;; y=4 ;; y=0 ;; x=-2 ## The sign of $4$ changes when it moves to the other side
@@ -3196,8 +3196,8 @@ wc-w :: A=x(20-2x)=20x-x^2 ;; A=20x-2x^2 ;; x=5 ;; A=75 ## Check $-x\cdot 2x$: i
 --ccccc :: u=x^2 ;; u^2-5u+4=0 ;; u=1, u=4 ;; u=1 ;; x=\pm1 ;; u=4 ;; x=\pm2
 --c- :: u=x^2 ;; u=4 ;; x=\pm2 ;; x=4
 --cc-c :: y=x^2-5x+6 ;; y=0 ;; x_{1,2}=\frac{5\pm1}{2} ;; x_1=2, x_2=3 ;; x=0 ;; y=6
-----c :: y=x^2-5x+6 ;; y=0 ;; x_1=2, x_2=3 ;; x=1 ;; y=2
----- :: y=x^2-5x+6 ;; y=0 ;; x_1=2, x_2=3 ;; x_3=1
+--c-c :: y=x^2-5x+6 ;; y=0 ;; x_1=2, x_2=3 ;; x=1 ;; y=2
+--c- :: y=x^2-5x+6 ;; y=0 ;; x_1=2, x_2=3 ;; x_3=1
 
 # Whole pages: extrema, optimisation, tangents, rates and limits as they are handed in
 -c-ccccccccc :: f(x)=x^3-6x^2+9x+1 ;; f'(x)=3x^2-12x+9 ;; f'(x)=0 ;; 3(x^2-4x+3)=0 ;; (x-1)(x-3)=0 ;; x_1=1,\ x_2=3 ;; f''(x)=6x-12 ;; f''(1)=-6<0 ;; f''(3)=6>0 ;; f(1)=5 ;; f(3)=1 ;; H(1|5),\ T(3|1)
@@ -3298,3 +3298,964 @@ w :: \lim_{x\to0}\frac{1-\cos x}{x^2}\overset{H}{=}\lim_{x\to0}\frac{-\sin x}{2x
 -ci :: P=x^3-12x ;; P'=3x^2-12=0 ;; x=2
 -cc :: V=x(20-2x)^2 ;; V'=(20-2x)(20-6x)=0 ;; x_1=10,\ x_2=\frac{10}{3}
 -c-cc :: V=x^2(12-x) ;; V'=24x-3x^2 ;; 3x(8-x)=0 ;; x=8 ;; V=256
+
+# A derivative worked out at a place that the line itself names
+-c :: \frac{dy}{dx}=2x+3 ;; \text{when }x=1,\ \frac{dy}{dx}=2+3=5
+-c :: \frac{dy}{dx}=2x+3 ;; x=1:\ \frac{dy}{dx}=2+3=5
+-c :: \frac{dy}{dx}=2x+3 ;; \frac{dy}{dx}=2+3=5\text{ when }x=1
+-c :: \frac{dy}{dx}=2x+3 ;; x=1\Rightarrow\frac{dy}{dx}=2+3=5
+-c :: \frac{dy}{dx}=2x+3 ;; \text{When }x=1\text{ then }\frac{dy}{dx}=2+3=5
+-c :: \frac{dy}{dx}=2x+3 ;; \text{at the point }(1,4),\ \frac{dy}{dx}=2+3=5
+-w :: \frac{dy}{dx}=2x+3 ;; \text{when }x=1,\ \frac{dy}{dx}=2+3=6 ## Check $2+3$: it is $5$, not $6$.
+-w :: \frac{dy}{dx}=2x+3 ;; \text{when }x=1,\ \frac{dy}{dx}=2+4=6 ## Put $x=1$ into $2x+3$ again
+-w :: \frac{dy}{dx}=2x+3 ;; \text{when }x=-2,\ \frac{dy}{dx}=4+3=7 ## Check the sign of
+--w :: \frac{dy}{dx}=2x+3 ;; x=1 ;; \frac{dy}{dx}=2+3=6
+-c :: f'(x)=2x+3 ;; \text{for }x=1:\ f'(x)=2+3=5
+-c :: y'=6x^2-3x ;; \text{für }x=2:\ y'=24-6=18
+-w :: y'=6x^2 ;; \text{für }x=2:\ y'=24-6=18
+-c :: \frac{dy}{dt}=20-10t ;; \text{when }t=1.5,\ \frac{dy}{dt}=20-15=5
+-c :: \frac{dT}{dt}=-6e^{-0.1t} ;; \text{when }t=10,\ \frac{dT}{dt}=-6e^{-1}=-2.21
+-cc :: s=20t-5t^2 ;; v=\frac{ds}{dt}=20-10t ;; \text{when }t=1,\ v=20-10=10
+-cccc :: s=t^3-6t^2 ;; v=3t^2-12t ;; \text{when }t=1,\ v=3-12=-9 ;; a=6t-12 ;; \text{when }t=1,\ a=-6
+-cc :: A=\pi r^2 ;; \frac{dA}{dr}=2\pi r ;; \text{when }r=3,\ \frac{dA}{dr}=6\pi=18.85
+-cw :: A=\pi r^2 ;; \frac{dA}{dr}=2\pi r ;; \text{when }r=3,\ \frac{dA}{dr}=9\pi ## This is the value of the function itself.
+-c :: \frac{dy}{dx}=\cos x ;; \text{when }x=\frac{\pi}{3},\ \frac{dy}{dx}=\frac12
+-w :: \frac{dy}{dx}=\cos x ;; \text{when }x=\frac{\pi}{3},\ \frac{dy}{dx}=\frac{\sqrt3}{2}
+-w :: \frac{dy}{dx}=2e^{2x} ;; \text{when }x=0,\ \frac{dy}{dx}=2e^0=0
+-c :: f''(x)=6x-4 ;; \text{when }x=2,\ f''(x)=8>0
+-ccw :: f(x)=x^3-2x^2 ;; f'(x)=3x^2-4x ;; f''(x)=6x-4 ;; \text{when }x=2,\ f''(x)=8<0 ## $8$ is greater than $0$.
+-ccccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3=0 ;; x=\pm1 ;; f''(x)=6x ;; \text{if }x=1,\ f''(x)=6>0 ;; \text{if }x=-1,\ f''(x)=-6<0
+-c :: \frac{dy}{dx}=xy ;; \text{at }(1,2),\ \frac{dy}{dx}=2
+-w :: \frac{dy}{dx}=xy ;; \text{at }(1,2),\ \frac{dy}{dx}=3
+-- :: \frac{dy}{dx}=xy ;; \text{when }x=1,\ \frac{dy}{dx}=2
+---c :: \frac{dy}{dx}=kx ;; \text{when }x=2,\ \frac{dy}{dx}=12 ;; 12=2k ;; k=6
+--cccc :: y''=6x ;; \text{when }x=1,\ y'=5 ;; y'=3x^2+C ;; 3+C=5 ;; C=2 ;; y'=3x^2+2
+--c :: \frac{d^2y}{dx^2}=6x ;; \text{when }x=1,\ \frac{dy}{dx}=5 ;; \frac{dy}{dx}=3x^2+2
+--w :: \frac{d^2y}{dx^2}=6x ;; \text{when }x=1,\ \frac{dy}{dx}=5 ;; \frac{dy}{dx}=3x^2+3
+
+# The tangent behind it, also when only the derivative stands on the page
+-cccc :: y=x^3-2x^2+3 ;; \frac{dy}{dx}=3x^2-4x ;; \text{when }x=2,\ \frac{dy}{dx}=12-8=4 ;; y-3=4(x-2) ;; y=4x-5
+-c-c :: \frac{dy}{dx}=3x^2-4x ;; \text{when }x=2,\ \frac{dy}{dx}=12-8=4 ;; y-3=4(x-2) ;; y=4x-5
+-c-w :: \frac{dy}{dx}=3x^2-4x ;; \text{when }x=2,\ \frac{dy}{dx}=12-8=4 ;; y-3=4(x-2) ;; y=4x+5
+-c-c :: \frac{dy}{dx}=3x^2-4x ;; f'(2)=12-8=4 ;; y-3=4(x-2) ;; y=4x-5
+-c--cc :: \frac{dy}{dx}=3x^2-4x ;; \text{at }x=2,\ m=12-8=4 ;; y=4x+c ;; 3=8+c ;; c=-5 ;; y=4x-5
+-cc :: \frac{dy}{dx}=3x^2-4x ;; \text{when }x=2,\ \frac{dy}{dx}=12-8=4 ;; y=x^3-2x^2+C
+-cw :: \frac{dy}{dx}=3x^2-4x ;; \text{when }x=2,\ \frac{dy}{dx}=12-8=4 ;; y=x^3-4x^2+C
+-w :: \frac{dy}{dx}=3x^2-4x ;; y=4x-5
+-cccc :: x^2+y^2=25 ;; 2x+2yy'=0 ;; y'=-\frac{x}{y} ;; \text{at }(3,4),\ y'=-\frac34 ;; y-4=-\frac34(x-3)
+-cccw :: x^2+xy+y^2=7 ;; 2x+y+xy'+2yy'=0 ;; y'=-\frac{2x+y}{x+2y} ;; \text{at }(1,2),\ y'=-\frac45 ;; y-1=-\frac45(x-2) ## The coordinates are swapped
+
+# The value of the function at such a place
+-c :: y=2x+3 ;; \text{when }x=0,\ y=3
+-ccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)=0\text{ when }x=1 ;; f(1)=-2
+-cw :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)=0\text{ when }x=2
+--c :: y=2x+3 ;; y=x^2 ;; \text{when }x=2,\ y=2(2)+3=7
+--c :: y=2x+3 ;; y=x^2 ;; \text{when }x=2,\ y=2^2=4
+--w :: y=2x+3 ;; y=x^2 ;; \text{when }x=2,\ y=2(2)+3=8 ## it is $7$, not $8$
+
+# Rates with their values on one line
+-cc :: A=\pi r^2 ;; \frac{dA}{dt}=2\pi r\frac{dr}{dt} ;; \text{when }r=5,\ \frac{dr}{dt}=2,\ \frac{dA}{dt}=20\pi
+-cc :: A=\pi r^2 ;; \frac{dA}{dt}=2\pi r\frac{dr}{dt} ;; \text{when }r=5,\ \frac{dr}{dt}=2:\ \frac{dA}{dt}=20\pi
+-cw :: A=\pi r^2 ;; \frac{dA}{dt}=2\pi r\frac{dr}{dt} ;; \text{when }r=5,\ \frac{dr}{dt}=2,\ \frac{dA}{dt}=10\pi
+-cc :: x^2+y^2=100 ;; 2x\frac{dx}{dt}+2y\frac{dy}{dt}=0 ;; \text{when }x=6,\ y=8,\ \frac{dx}{dt}=2,\ \frac{dy}{dt}=-\frac32
+-cw :: x^2+y^2=100 ;; 2x\frac{dx}{dt}+2y\frac{dy}{dt}=0 ;; \text{when }x=6,\ y=8,\ \frac{dx}{dt}=2,\ \frac{dy}{dt}=\frac32
+-cc :: z^2=x^2+y^2 ;; 2zz'=2xx'+2yy' ;; x=3, y=4, z=5, x'=1, y'=2, z'=\frac{11}{5}
+-c-c :: P=2x+2y ;; P'=2x'+2y' ;; x'=3, y'=-1 ;; P'=4
+-c--c :: P=2x+2y ;; \frac{dP}{dt}=2\frac{dx}{dt}+2\frac{dy}{dt} ;; \frac{dx}{dt}=3 ;; \frac{dy}{dt}=-1 ;; \frac{dP}{dt}=4
+-c----c :: V=\pi r^2h ;; V'=2\pi rhr'+\pi r^2h' ;; r=2 ;; h=3 ;; V'=0 ;; h'=-1 ;; r'=\frac13
+
+# Long division of polynomials written out row by row, with and without brackets, minus signs and lines
+ccccccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -x^2-5x ;; -(-x^2+x) ;; -6x+6 ;; -(-6x+6) ;; 0
+ccccccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -x^3+x^2 ;; -x^2-5x ;; x^2-x ;; -6x+6 ;; 6x-6 ;; 0
+ccccccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; x^3-x^2 ;; -x^2-5x ;; -x^2+x ;; -6x+6 ;; -6x+6 ;; 0
+ccccccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; x^3-x^2 ;; \overline{-x^2-5x} ;; -x^2+x ;; \overline{-6x+6} ;; -6x+6 ;; \overline{0}
+ccccccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; \underline{-(x^3-x^2)} ;; -x^2-5x ;; \underline{-(-x^2+x)} ;; -6x+6 ;; \underline{-(-6x+6)} ;; 0
+ccccccccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -x^2 ;; -x^2-5x ;; -(-x^2+x) ;; -6x ;; -6x+6 ;; -(-6x+6) ;; 0
+-ccccccc :: (x^3-2x^2-5x+6):(x-1) ;; -(x^3-x^2) ;; -x^2-5x ;; -(-x^2+x) ;; -6x+6 ;; -(-6x+6) ;; 0 ;; =x^2-x-6
+ccccccc :: \frac{x^3-2x^2-5x+6}{x-1}=x^2-x-6 ;; x^3-x^2 ;; -x^2-5x+6 ;; -x^2+x ;; -6x+6 ;; -6x+6 ;; 0
+-ccccccc :: f(x)=x^3-2x^2-5x+6 ;; f(x):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -x^2-5x ;; -(-x^2+x) ;; -6x+6 ;; -(-6x+6) ;; 0
+-cccccccccc :: x^3-2x^2-5x+6=0 ;; x_1=1 ;; (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -x^2-5x ;; -(-x^2+x) ;; -6x+6 ;; -(-6x+6) ;; 0 ;; x^2-x-6=0 ;; x=3,\ x=-2
+ccccc :: (x^2+5x+6):(x+2)=x+3 ;; -(x^2+2x) ;; 3x+6 ;; -(3x+6) ;; 0
+ccc :: (x^2+5x+6):(x+2)=x+3 ;; -(x^2+2x)=3x+6 ;; -(3x+6)=0
+ccccc :: (x^2-9):(x-3)=x+3 ;; -(x^2-3x) ;; 3x-9 ;; -(3x-9) ;; 0
+ccccccc :: (x^3-1):(x-1)=x^2+x+1 ;; -(x^3-x^2) ;; x^2+0x ;; -(x^2-x) ;; x-1 ;; -(x-1) ;; 0
+ccccccc :: (t^3+8):(t+2)=t^2-2t+4 ;; -(t^3+2t^2) ;; -2t^2 ;; -(-2t^2-4t) ;; 4t+8 ;; -(4t+8) ;; 0
+ccccccc :: (2x^3+3x^2-8x+3):(2x-1)=x^2+2x-3 ;; -(2x^3-x^2) ;; 4x^2-8x ;; -(4x^2-2x) ;; -6x+3 ;; -(-6x+3) ;; 0
+ccccc :: (x^4-16):(x^2-4)=x^2+4 ;; x^4-4x^2 ;; 4x^2-16 ;; 4x^2-16 ;; 0
+ccccccc :: (x^3+ax^2-x-a):(x-1)=x^2+(a+1)x+a ;; -(x^3-x^2) ;; (a+1)x^2-x ;; -((a+1)x^2-(a+1)x) ;; ax-a ;; -(ax-a) ;; 0
+cccccccccc :: (x^2+5x+6):(x+2)=x+3 ;; -(x^2+2x) ;; 3x+6 ;; -(3x+6) ;; 0 ;; (x^2-1):(x+1)=x-1 ;; -(x^2+x) ;; -x-1 ;; -(-x-1) ;; 0
+-cc :: \frac{x^2+5x+6}{x+2} ;; \frac{(x+2)(x+3)}{x+2} ;; x+3
+
+# With something left over
+ccccc :: (x^2+3x+5):(x+1)=x+2+\frac{3}{x+1} ;; -(x^2+x) ;; 2x+5 ;; -(2x+2) ;; 3
+ccccc :: (x^2+3x+5):(x+1)=x+2\text{ Rest }3 ;; -(x^2+x) ;; 2x+5 ;; -(2x+2) ;; 3
+ccccc :: (x^2+3x+5)\div(x+1)=x+2\text{ remainder }3 ;; x^2+x ;; 2x+5 ;; 2x+2 ;; 3
+ccccc :: (x^2+3x+5):(x+1)=x+2\text{ R }3 ;; -(x^2+x) ;; 2x+5 ;; -(2x+2) ;; \text{Rest }3
+ccccccc :: (6x^3+5x^2-7x+4):(2x+3)=3x^2-2x-\frac12+\frac{5,5}{2x+3} ;; -(6x^3+9x^2) ;; -4x^2-7x ;; -(-4x^2-6x) ;; -x+4 ;; -(-x-1,5) ;; 5,5
+w :: (x^2+3x+5):(x+1)=x+2+\frac{4}{x+1} ## Multiply back to check: $\left(x+1\right)\left(x+2\right)+4$ is $x^{2}+3x+6$.
+w :: (x^2+3x+5)\div(x+1)=x+2\text{ remainder }4
+wcccc :: (x^2+3x+5):(x+1)=x+2 ;; -(x^2+x) ;; 2x+5 ;; -(2x+2) ;; 3
+ccccw :: \frac{2x^2+3x+5}{x+1}=2x+1+\frac{4}{x+1} ;; 2x^2+2x ;; x+5 ;; x+1 ;; 6
+
+# Slips in the rows; what comes below goes on from them
+ccwcccc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -3x^2-5x ;; -(-3x^2+3x) ;; -8x+6 ;; -(-8x+8) ;; -2 ## The minus counts for the whole row, so $-x^{2}$ is taken away as well.
+c-w :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -x^3-x^2 ;; -3x^2-5x
+c-cc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -x^3-x^2 ;; -x^2-5x ;; -(-x^2+x)
+cwcc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3+x^2) ;; -3x^2-5x ;; -(-3x^2+3x) ## Multiply every term of $x-1$ by $x^{2}$ again.
+cwcc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3+x^2) ;; -x^2-5x ;; -(-x^2+x)
+cwc :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(2x^3-2x^2) ;; -x^2-5x ## The first term of this row has to be $x^{3}$, so that it cancels.
+ccw :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -x^2+5x ## The next term to bring down is $-5x$.
+ccccw :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; -x^2-5x ;; -(-x^2+x) ;; 5x+6 ## Subtract again: check $-5x-x$.
+cc--- :: (x^3-2x^2-5x+6):(x-1)=x^2-x-6 ;; -(x^3-x^2) ;; 7x^2+3x ;; -(-x^2+x) ;; -6x+6
+wcw :: (x^2-3x-10):(x-5)=x-8 ;; -(x^2-5x) ;; -8x-10
+-ccccc :: (x^2+5x+6):(x+2) ;; =x+3 ;; -(x^2+2x) ;; 3x+6 ;; -(3x+6) ;; 0
+-cc :: (x^2+5x+6):(x+2) ;; =x+3 ;; =\frac{x^2+3x}{x}
+
+# Recursions: Newton, fixed points and sequences with one value after the other
+---cc :: x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; f(x)=x^2-2 ;; x_0=1,5 ;; x_1=1,5-\frac{0,25}{3}=1,4167 ;; x_2=1,4142
+---ccc :: f(x)=x^3+x-1 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1-\frac{1}{4}=0,75 ;; x_2=0,75-\frac{0,1719}{2,6875}=0,686 ;; x_3=0,6823
+-c--cc :: f(x)=x^2-2 ;; f'(x)=2x ;; x_{n+1}=x_n-\frac{x_n^2-2}{2x_n} ;; x_0=1.5 ;; x_1=1.4167 ;; x_2=1.4142
+-c--cw :: f(x)=x^2-2 ;; f'(x)=2x ;; x_{n+1}=x_n-\frac{x_n^2-2}{2x_n} ;; x_0=1.5 ;; x_1=1.4167 ;; x_2=1.4242 ## Put $n=1$ into $x_{n+1}=x_{n}-\frac{x_{n}^{2}-2}{2x_{n}}$ again.
+---ccc :: f(x)=x^2-2 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4167 ;; x_3=1.4142
+---ccw :: f(x)=x^2-2 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4167 ;; x_3=1.4442 ## Put $n=2$ into $x_{n+1}=x_{n}-\frac{f\left(x_{n}\right)}{f^{\prime}\left(x_{n}\right)}$ again.
+---w :: f(x)=x^2-2 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_1=1 ;; x_2=0.5 ## Put $n=1$ into $x_{n+1}=x_{n}-\frac{f\left(x_{n}\right)}{f^{\prime}\left(x_{n}\right)}$ again.
+---c :: f(x)=x^2-2 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_1=1 ;; x_2=1-\frac{f(1)}{f'(1)}=1-\frac{-1}{2}=1.5
+--ccc :: x_{n+1}=\frac12\left(x_n+\frac{2}{x_n}\right) ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4167 ;; x_3=1.4142
+--ccc :: x_{n+1}=\cos x_n ;; x_0=1 ;; x_1=0.5403 ;; x_2=0.8576 ;; x_3=0.6543
+--ccc :: x_{n+1}=\sqrt[3]{x_n+1} ;; x_0=1 ;; x_1=1.260 ;; x_2=1.312 ;; x_3=1.322
+--ccc :: x_{n+1}=\sqrt{2x_n+3} ;; x_1=2 ;; x_2=2.646 ;; x_3=2.880 ;; x_4=2.960
+--cw :: x_{n+1}=\sqrt{2x_n+3} ;; x_1=2 ;; x_2=2.646 ;; x_3=2.980 ## Put $n=2$ into $x_{n+1}=\sqrt{2x_{n}+3}$ again.
+- :: x_1=1,\ x_2=1.5,\ x_3=1.4167
+--c :: f(x)=x^2-2 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1,\ x_1=1.5,\ x_2=1.4167,\ x_3=1.4142
+-c- :: f(x)=x^2-2 ;; x_1=1.5-\frac{0.25}{3}=1.4167 ;; x_2=1.4142
+-cc :: f(x)=x^2-2 ;; x_1=1.5-\frac{f(1.5)}{f'(1.5)}=1.4167 ;; x_2=1.4167-\frac{f(1.4167)}{f'(1.4167)}=1.4142
+-c-c-- :: f(x)=e^x-3x ;; f'(x)=e^x-3 ;; x_0=0.5 ;; x_1=0.5-\frac{e^{0.5}-1.5}{e^{0.5}-3}=0.6101 ;; x_2=0.6190 ;; x_3=0.6191
+---c- :: y_{n+1}=y_n+0.1(x_n+y_n) ;; x_0=0 ;; y_0=1 ;; y_1=1.1 ;; y_2=1.22
+-cc :: y_{n+1}=y_n+h f(x_n,y_n) ;; y_1=1+0.1\cdot1=1.1 ;; y_2=1.1+0.1\cdot1.2=1.22
+--ccc :: a_1=2 ;; a_{n+1}=3a_n-1 ;; a_2=5 ;; a_3=14 ;; a_4=41
+--ccw :: a_1=2 ;; a_{n+1}=3a_n-1 ;; a_2=5 ;; a_3=14 ;; a_4=42 ## Check $3\cdot 14-1$: it is $41$, not $42$.
+c- :: x_1=1.5-\frac{0.25}{3}=1.4167 ;; x_2=1.4142
+--w :: f(x)=x^2-2 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1,\ x_1=1.5,\ x_2=1.4567 ## Put $n=1$ into $x_{n+1}=x_{n}-\frac{f\left(x_{n}\right)}{f^{\prime}\left(x_{n}\right)}$ again.
+-c :: a_{n+1}=2a_n+1 ;; a_1=1,\ a_2=3,\ a_3=7,\ a_4=15
+-w :: a_{n+1}=2a_n+1 ;; a_1=1,\ a_2=3,\ a_3=8,\ a_4=17 ## Multiply before you add: first $2\cdot 3$, then the rest.
+-c :: a_1=1,\ a_{n+1}=2a_n+1 ;; a_2=3,\ a_3=7
+--c :: a_{n+2}=a_{n+1}+a_n ;; a_1=1,\ a_2=1 ;; a_3=2,\ a_4=3,\ a_5=5
+-w :: a_{n+2}=a_{n+1}+a_n ;; a_1=1,\ a_2=1,\ a_3=2,\ a_4=3,\ a_5=6 ## Check $3+2$: it is $5$, not $6$.
+--- :: f(x)=x^2-4 ;; x_1=2 ;; x_2=-2
+--ccc :: x_{n+1}=x_n-\frac{x_n^2-2}{2x_n} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4167 ;; x_3=1.4142
+--cc :: x_{n+1}=x_n-\frac{x_n^2-2}{2x_n} ;; x_0=1 ;; x_1=1-\frac{1-2}{2}=1.5 ;; x_2=1.5-\frac{0.25}{3}=1.4167
+--w :: x_{n+1}=x_n-\frac{x_n^2-2}{2x_n} ;; x_0=1 ;; x_1=1-\frac{1-2}{2}=0.5 ## Check the sign of $1-2$: it is $-1$.
+--cw :: x_{n+1}=x_n-\frac{x_n^2-2}{2x_n} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.5+\frac{0.25}{3}=1.5833 ## Put $n=1$ into $x_{n+1}=x_{n}-\frac{x_{n}^{2}-2}{2x_{n}}$ again.
+-c--cccc :: f(x)=x^3-x-1 ;; f'(x)=3x^2-1 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.3478 ;; x_3=1.3252 ;; x_4=1.3247
+---cc :: f(x)=x^3-x-1 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1-\frac{-1}{2}=\frac32 ;; x_2=\frac32-\frac{7/8}{23/4}=\frac{31}{23}
+---cw :: f(x)=x^3-x-1 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4478 ## Put $n=1$ into $x_{n+1}=x_{n}-\frac{f\left(x_{n}\right)}{f^{\prime}\left(x_{n}\right)}$ again.
+-c--cc :: f(x)=\cos x-x ;; f'(x)=-\sin x-1 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=0.7504 ;; x_2=0.7391
+---cc :: f(x)=\cos x-x ;; x_{n+1}=x_n+\frac{\cos x_n-x_n}{\sin x_n+1} ;; x_0=1 ;; x_1=0.7504 ;; x_2=0.7391
+--cw :: x_{n+1}=\cos x_n ;; x_0=1 ;; x_1=0.5403 ;; x_2=0.7576 ## Put $n=1$ into $x_{n+1}=\cos x_{n}$ again.
+--ccc :: x_{k+1}=\frac{x_k}{2}+\frac{1}{x_k} ;; x_0=2 ;; x_1=1.5 ;; x_2=\frac{17}{12} ;; x_3=\frac{577}{408}
+--ccc :: u_{n+1}=0.5u_n+3 ;; u_0=2 ;; u_1=4 ;; u_2=5 ;; u_3=5.5
+--ccw :: u_{n+1}=0.5u_n+3 ;; u_0=2 ;; u_1=4 ;; u_2=5 ;; u_3=6 ## Put $n=2$ into $u_{n+1}=0.5u_{n}+3$ again.
+-cc :: u_{n+1}=0.5u_n+3,\ u_0=2 ;; u_1=0.5\cdot2+3=4 ;; u_2=0.5\cdot4+3=5
+-cw :: u_{n+1}=0.5u_n+3,\ u_0=2 ;; u_1=0.5\cdot2+3=4 ;; u_2=0.5\cdot2+3=4 ## For $u_{2}$ put in $n=1$, not $0$.
+--ccc :: a_1=5 ;; a_{n+1}=3a_n-4 ;; a_2=11 ;; a_3=29 ;; a_4=83
+--ccw :: a_1=5 ;; a_n=3a_{n-1}-4 ;; a_2=11 ;; a_3=29 ;; a_4=84 ## Check $3\cdot 29-4$: it is $83$, not $84$.
+-cc :: a_1=5;\ a_{n+1}=3a_n-4 ;; a_2=3\cdot5-4=11 ;; a_3=3\cdot11-4=29
+--cccc :: F_{n+1}=F_n+F_{n-1} ;; F_1=1,\ F_2=1 ;; F_3=2 ;; F_4=3 ;; F_5=5 ;; F_6=8
+--ccw :: F_{n+1}=F_n+F_{n-1} ;; F_1=1,\ F_2=1 ;; F_3=2 ;; F_4=3 ;; F_5=6 ## Check $3+2$: it is $5$, not $6$.
+--c :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=2,\ x_1=2.25,\ x_2=2.2361
+--w :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=2,\ x_1=2.25,\ x_2=2.3361 ## Put $n=1$ into $x_{n+1}=x_{n}-\frac{f\left(x_{n}\right)}{f^{\prime}\left(x_{n}\right)}$ again.
+--cc :: f(x)=x^2-5 ;; x_1=2 ;; x_2=2-\frac{f(2)}{f'(2)}=2-\frac{-1}{4}=2.25 ;; x_3=2.25-\frac{f(2.25)}{f'(2.25)}=2.2361
+--w :: f(x)=x^2-5 ;; x_1=2 ;; x_2=2-\frac{f(2)}{f'(2)}=2-\frac{-1}{4}=1.75 ## Check the sign of $\frac{-1}{4}$: it is $-0.25$.
+--- :: x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5
+--c :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; =x_n-\frac{x_n^2-5}{2x_n}
+--c :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_{n+1}=x_n-\frac{x_n^2-5}{2x_n}
+-c :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}=x_n-\frac{x_n^2-5}{2x_n}
+-c :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}=x_n-\frac{x_n^2-5}{2x_n}=\frac{x_n^2+5}{2x_n}
+-w :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}=x_n-\frac{x_n^2-5}{x_n} ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+--c-c :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{x_n^2-5}{2x_n} ;; x_{n+1}=\frac{x_n^2+5}{2x_n} ;; x_0=2 ;; x_1=\frac94
+--w :: f(x)=x^2-5 ;; x_{n+1}=x_n-\frac{x_n^2-5}{2x_n} ;; x_{n+1}=\frac{x_n^2-5}{2x_n} ## The minus belongs to all of $x_{n}^{2}-5$. Put it in brackets, so that every sign inside changes.
+--c- :: y_{n+1}=y_n+0.1(x_n+y_n) ;; x_0=0,\ y_0=1 ;; y_1=1.1 ;; y_2=1.22
+--ccc :: y_{n+1}=y_n+0.1y_n ;; y_0=1 ;; y_1=1.1 ;; y_2=1.21 ;; y_3=1.331
+
+# Difference quotients and other limits in which a letter gets lost on the way
+-wc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{h^2}{h} ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-wc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{x^2+h^2-x^2}{h} ;; =\lim_{h\to0}h=0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-w :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{h^2}{h}=0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+w :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h}=\lim_{h\to0}\frac{h^2}{h}=0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-wc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}h ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-w :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =0 ## Putting the value in gives $\frac{0}{0}$, which says nothing yet. Cancel the common factor $h$ first.
+- :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h}=0
+-w :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =x^2 ## Putting the value in gives $\frac{0}{0}$, which says nothing yet. Cancel the common factor $h$ first.
+-c :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =2x
+-ccc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{2xh+h^2}{h} ;; =\lim_{h\to0}(2x+h) ;; =2x
+-ccw :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{2xh+h^2}{h} ;; =\lim_{h\to0}(2x+h) ;; =2x+h ## $h$ goes to $0$, so it cannot be left in the result. Put $h=0$ in.
+-cic :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{2xh+h^2}{h} ;; =2x+h ;; =2x ## Keep writing $\lim_{h\to 0}$ in front until you let $h$ go to $0$.
+-wcc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{xh+h^2}{h} ;; =\lim_{h\to0}(x+h) ;; =x ## $(a+b)^{2}=a^{2}+2ab+b^{2}$: the middle term is doubled, $2xh$.
+-cwc :: f(x)=x^2 ;; f'(x)=\lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{h^2}{h} ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-cwc :: f(x)=x^2 ;; \frac{f(x+h)-f(x)}{h}=\frac{(x+h)^2-x^2}{h} ;; =\frac{h^2}{h} ;; =h ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-cwc :: f(x)=x^2 ;; f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} ;; =\lim_{h\to0}\frac{x^2+h^2-x^2}{h} ;; =\lim_{h\to0}h=0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing.
+-wc :: \lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}\frac{h^3}{h} ;; =0 ## A power of a sum is not the sum of the powers. Multiply the brackets out.
+-cc :: \lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}\frac{3x^2h+3xh^2+h^3}{h} ;; =3x^2
+-cc :: \lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}(3x^2+3xh+h^2) ;; =3x^2
+-wc :: \lim_{h\to0}\frac{(3+h)^2-9}{h} ;; =\lim_{h\to0}\frac{h^2}{h} ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $6h$ is missing.
+-cc :: \lim_{h\to0}\frac{(3+h)^2-9}{h} ;; =\lim_{h\to0}\frac{6h+h^2}{h} ;; =6
+-wc :: \lim_{h\to0}\frac{(3+h)^2-9}{h} ;; =\lim_{h\to0}h ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $6h$ is missing.
+-wc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{0}{h} ;; =0 ## $\left(x+h\right)^{2}$ and $x^{2}$ are not like terms, so they cannot be put together.
+-wc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{h}{h} ;; =1 ## This is another limit than the one above. Check the step from $\frac{\left(x+h\right)^{2}-x^{2}}{h}$.
+-cc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{h(2x+h)}{h} ;; =2x
+-cc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{(x+h-x)(x+h+x)}{h} ;; =2x
+-wc :: \lim_{h\to0}\frac{\frac{1}{x+h}-\frac1x}{h} ;; =\lim_{h\to0}\frac{\frac1h}{h} ;; =\infty ## Fractions need a common denominator before you subtract them: $\frac{1}{x+h}-\frac{1}{x}$. Do not subtract the denominators.
+-cc :: \lim_{h\to0}\frac{\frac{1}{x+h}-\frac1x}{h} ;; =\lim_{h\to0}\frac{-h}{hx(x+h)} ;; =-\frac{1}{x^2}
+-wc :: \lim_{h\to0}\frac{\frac{1}{x+h}-\frac1x}{h} ;; =\lim_{h\to0}\frac{h}{hx(x+h)} ;; =\frac{1}{x^2} ## The minus belongs to all of $x+h$. Put it in brackets, so that every sign inside changes.
+-w- :: \lim_{h\to0}\frac{\sqrt{x+h}-\sqrt x}{h} ;; =\lim_{h\to0}\frac{\sqrt h}{h} ;; =\infty ## A root of a sum is not the sum of the roots.
+-cc :: \lim_{h\to0}\frac{\sqrt{x+h}-\sqrt x}{h} ;; =\lim_{h\to0}\frac{h}{h(\sqrt{x+h}+\sqrt x)} ;; =\frac{1}{2\sqrt x}
+-wc :: \lim_{x\to3}\frac{x^2-9}{x-3} ;; =\lim_{x\to3}(x-3) ;; =0 ## $x-3$ is only one of the factors of $x^{2}-9$. It cancels, so the other one is left.
+-cc :: \lim_{x\to3}\frac{x^2-9}{x-3} ;; =\lim_{x\to3}(x+3) ;; =6
+-wc :: \lim_{x\to a}\frac{x^2-a^2}{x-a} ;; =\lim_{x\to a}(x-a) ;; =0 ## $x-a$ is only one of the factors of $x^{2}-a^{2}$. It cancels, so the other one is left.
+-c :: \lim_{x\to a}\frac{x^2-a^2}{x-a} ;; =2a
+-- :: \lim_{x\to a}\frac{x^2-a^2}{x-a} ;; =0
+-wc :: \lim_{\Delta x\to0}\frac{(x+\Delta x)^2-x^2}{\Delta x} ;; =\lim_{\Delta x\to0}\frac{(\Delta x)^2}{\Delta x} ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2x\Delta x$ is missing.
+-cc :: \lim_{\Delta x\to0}\frac{(x+\Delta x)^2-x^2}{\Delta x} ;; =\lim_{\Delta x\to0}(2x+\Delta x) ;; =2x
+--c :: \lim_{x\to0}\frac{\sin ax}{x} ;; =3 ;; a=3
+-c :: \lim_{x\to0}\frac{\sin ax}{x}=3 ;; a=3
+--cc :: \lim_{x\to2}(ax+1) ;; =5 ;; 2a+1=5 ;; a=2
+-cc-c :: f(x)=x^2-4x ;; f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} ;; =2x-4 ;; =0 ;; x=2
+-cc :: f(x)=x^2-4x ;; f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}=2x-4=0 ;; x=2
+cc :: \lim_{h\to0}\frac{(x+h)^2-x^2}{h}=2x=0 ;; x=0
+-- :: \lim_{n\to\infty}\frac{an+1}{n} ;; =2
+-cc :: \lim_{h\to0}\frac{a(x+h)-ax}{h} ;; =\lim_{h\to0}\frac{ah}{h} ;; =a
+-wc :: \lim_{h\to0}\frac{a(x+h)-ax}{h} ;; =\lim_{h\to0}\frac{h}{h} ;; =1 ## Multiply every term in the brackets by $a$, also $h$.
+-cc :: \lim_{h\to0}\frac{5-5}{h} ;; =\lim_{h\to0}\frac{0}{h} ;; =0
+-cwc :: f(x)=x^3 ;; f'(x)=\lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}h^2 ;; =0 ## A power of a sum is not the sum of the powers. Multiply the brackets out.
+-cwc :: f(x)=x^2 ;; f'(x)=\lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; =\lim_{h\to0}\frac{2h}{h} ;; =2 ## This is another limit than the one above. Check the step from $\frac{\left(x+h\right)^{2}-x^{2}}{h}$.
+-cc :: \lim_{x\to a}\frac{x^3-a^3}{x-a} ;; =\lim_{x\to a}(x^2+ax+a^2) ;; =3a^2
+-w :: \lim_{x\to0}\frac{\sin2x}{x} ;; =\lim_{x\to0}\frac{\cos2x}{x} ## Check the derivative of the numerator. Chain rule: multiply by the derivative of the inside $2x$.
+-w :: \lim_{h\to0}\frac{\sqrt{4+h}-2}{h} ;; =\lim_{h\to0}\frac{\sqrt h}{h} ## A root of a sum is not the sum of the roots.
+-ccc :: \lim_{h\to0}\frac{\sqrt{x+h}-\sqrt x}{h} ;; =\lim_{h\to0}\frac{x+h-x}{h(\sqrt{x+h}+\sqrt x)} ;; =\lim_{h\to0}\frac{1}{\sqrt{x+h}+\sqrt x} ;; =\frac{1}{2\sqrt x}
+-wc :: \lim_{h\to0}\frac{\sin(x+h)-\sin x}{h} ;; =\lim_{h\to0}\frac{\sin h}{h} ;; =1 ## $\sin$ is a function, not a factor, so it does not spread over a sum. $\sin(a+b)=\sin a\cos b+\cos a\sin b$
+-cc :: \lim_{h\to0}\frac{\sin(x+h)-\sin x}{h} ;; =\lim_{h\to0}\frac{\sin x\cos h+\cos x\sin h-\sin x}{h} ;; =\cos x
+-w :: \lim_{h\to0}\frac{e^{x+h}-e^x}{h} ;; =\lim_{h\to0}\frac{e^h}{h} ## $e^{x+h}$ and $e^{x}$ are not like terms, so they cannot be put together. Exponents are only subtracted when you divide.
+-cc :: \lim_{h\to0}\frac{e^{x+h}-e^x}{h} ;; =\lim_{h\to0}\frac{e^x(e^h-1)}{h} ;; =e^x
+-cc :: \lim_{h\to0}\frac{e^{x+h}-e^x}{h} ;; =e^x\lim_{h\to0}\frac{e^h-1}{h} ;; =e^x
+-w :: \lim_{x\to4}\frac{\sqrt{x+5}-3}{x-4} ;; =\lim_{x\to4}\frac{\sqrt x+\sqrt5-3}{x-4} ## A root of a sum is not the sum of the roots.
+-w- :: \lim_{x\to0}\frac{\sqrt{x+9}-3}{x} ;; =\lim_{x\to0}\frac{\sqrt x+3-3}{x} ;; =\lim_{x\to0}\frac{1}{\sqrt x} ## A root of a sum is not the sum of the roots.
+-cc :: \lim_{x\to0}\frac{\sqrt{x+9}-3}{x} ;; =\lim_{x\to0}\frac{x}{x(\sqrt{x+9}+3)} ;; =\frac16
+
+# Maximum, minimum and inflection behind the sign of a derivative
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{Hochpunkt} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{Tiefpunkt}
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{maximum} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{minimum}
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(3)=12>0\Rightarrow\text{max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0,\ \text{min}
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0,\ \text{max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\ \text{(max)} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(0)=-6<0\Rightarrow\text{HP}
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(0)=-6<0\Rightarrow\text{TP} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(0)=-6<0\Rightarrow\text{local maximum at }x=0
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(0)=-6<0\Rightarrow\text{local minimum at }x=0 ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+w :: f''(2)=6>0\Rightarrow\text{Hochpunkt} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+- :: f''(2)=6>0\Rightarrow\text{Tiefpunkt}
+w :: f''(2)=6>0\Rightarrow\text{maximum} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+w :: f''(3)=6>0\Rightarrow\text{max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+- :: f''(3)=-6<0\Rightarrow\text{max}
+w :: f''(3)=-6<0\Rightarrow\text{minimum} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+w :: f''(3)>0\Rightarrow\text{max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+- :: f''(3)>0\Rightarrow\text{min}
+w :: f''(3)<0\rightarrow\text{Tiefpunkt} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+- :: f''(1)=0\Rightarrow\text{Wendepunkt}
+- :: f''(1)=0\Rightarrow\text{maximum}
+-ccc :: y=x^3-3x ;; \frac{dy}{dx}=3x^2-3 ;; \frac{d^2y}{dx^2}=6x ;; \text{if }x=1,\ \frac{d^2y}{dx^2}=6>0\Rightarrow\text{minimum}
+-ccw :: y=x^3-3x ;; \frac{dy}{dx}=3x^2-3 ;; \frac{d^2y}{dx^2}=6x ;; \text{if }x=1,\ \frac{d^2y}{dx^2}=6>0\Rightarrow\text{maximum} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: y=x^3-3x ;; \frac{dy}{dx}=3x^2-3 ;; \frac{d^2y}{dx^2}=6x ;; x=-1:\ \frac{d^2y}{dx^2}=-6<0\therefore\text{maximum}
+-ccw :: y=x^3-3x ;; \frac{dy}{dx}=3x^2-3 ;; \frac{d^2y}{dx^2}=6x ;; x=-1:\ \frac{d^2y}{dx^2}=-6<0\therefore\text{minimum} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-ccw :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f''(x)=6x ;; \text{if }x=1,\ f''(x)=6>0,\ \text{maximum} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f''(x)=6x ;; \text{if }x=1,\ f''(x)=6>0,\ \text{minimum}
+-ccc :: f(x)=x^4-2x^2 ;; f'(x)=4x^3-4x ;; f''(x)=12x^2-4 ;; \text{when }x=1,\ f''(x)=8>0,\ \text{min}
+-ccw :: f(x)=x^4-2x^2 ;; f'(x)=4x^3-4x ;; f''(x)=12x^2-4 ;; \text{when }x=1,\ f''(x)=8>0,\ \text{max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-cc :: f(x)=x^2+5 ;; f'(x)=2x ;; f''(x)=2>0\Rightarrow\text{minimum}
+-cw :: f(x)=x^2+5 ;; f'(x)=2x ;; f''(x)=2>0\Rightarrow\text{maximum} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-c- :: f(x)=x^2+5 ;; f'(x)=2x ;; f''(x)=2>0\Rightarrow\text{convex}
+-cw :: f(x)=x^2+5 ;; f'(x)=2x ;; f''(x)=2>0\Rightarrow\text{concave down} ## Where $f^{\prime\prime}(x)$ is positive, the graph bends upwards.
+-cc :: f(x)=x^2+5 ;; f'(x)=2x ;; f''(x)=2>0\Rightarrow\text{concave up}
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\to\text{Minimum bei }x=2
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(2)=6>0\to\text{Maximum bei }x=2 ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-ccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(0)=-6<0\Rightarrow\text{Max},\ f''(2)=6>0\Rightarrow\text{Min}
+-ccw :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f''(x)=6x-6 ;; f''(0)=-6<0\Rightarrow\text{Min},\ f''(2)=6>0\Rightarrow\text{Max} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-c- :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{no maximum}
+-c- :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{kein Hochpunkt}
+-c- :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(2)=6\neq0\Rightarrow\text{Extremum}
+-- :: f'(x)=0\Rightarrow x=2 ;; f''(2)=6>0\Rightarrow\text{TP}(2|-4)
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{HP}(2|-4) ## Check the kind of point: with $f^{\prime\prime}(2)>0$ it is a lowest point.
+-cc :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(2)=6>0\Rightarrow\text{TP}(2|-4)
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(3)=12>0\Rightarrow\text{min} ## A lowest point also needs a slope of $0$, but here $f^{\prime}(3)=9$.
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(0)=-6>0\Rightarrow\text{min} ## Check the inequality sign: $-6$ is less than $0$.
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(0)=6>0\Rightarrow\text{min} ## Check the sign of $6\cdot 0-6$.
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(0)=6>0\Rightarrow\text{max} ## Check the sign of $6\cdot 0-6$.
+-cc :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(0)<0\Rightarrow\text{max}
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(0)>0\Rightarrow\text{min} ## Check the inequality sign: $-6$ is less than $0$.
+-cc :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; \text{Tiefpunkt, da }f''(2)=6>0
+-cw :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; \text{maximum since }f''(2)=6>0 ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-cc :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; \text{maximum since }f''(0)=-6<0
+-ccccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f'(x)=0\Rightarrow x=0,\ x=2 ;; f''(x)=6x-6 ;; f''(0)=-6<0\text{ max} ;; f''(2)=6>0\text{ min}
+-cccww :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x ;; f'(x)=0\Rightarrow x=0,\ x=2 ;; f''(x)=6x-6 ;; f''(0)=-6<0\text{ min} ;; f''(2)=6>0\text{ max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-c-cc :: A(x)=20x-x^2 ;; A'(x)=20-2x ;; 20-2x=0 ;; x=10 ;; A''(x)=-2<0\Rightarrow\text{Maximum}
+-c-cw :: A(x)=20x-x^2 ;; A'(x)=20-2x ;; 20-2x=0 ;; x=10 ;; A''(x)=-2<0\Rightarrow\text{Minimum} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-cc :: A(x)=20x-x^2 ;; A'(x)=20-2x ;; A''(x)=-2<0\ \text{so }x=10\text{ gives a maximum}
+-cw :: A(x)=20x-x^2 ;; A'(x)=20-2x ;; A''(x)=-2<0\ \text{so }x=10\text{ gives a minimum} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+- :: A''(10)=-2<0,\text{ also ist A maximal}
+w :: A''(10)=-2<0,\text{ also ist A minimal} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-ccc :: V=x(20-2x)^2 ;; V'=(20-2x)(20-6x) ;; V''=24x-160 ;; V''(\frac{10}{3})=-80<0\Rightarrow\text{max}
+-ccw :: V=x(20-2x)^2 ;; V'=(20-2x)(20-6x) ;; V''=24x-160 ;; V''(\frac{10}{3})=-80<0\Rightarrow\text{min} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-ccc :: y=x+\frac4x ;; y'=1-\frac{4}{x^2} ;; y''=\frac{8}{x^3} ;; y''(2)=1>0\Rightarrow\text{Min}
+-ccw :: y=x+\frac4x ;; y'=1-\frac{4}{x^2} ;; y''=\frac{8}{x^3} ;; y''(-2)=-1<0\Rightarrow\text{Min} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-ccc :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f''(x)=(x-2)e^{-x} ;; f''(1)=-e^{-1}<0\Rightarrow HP
+-ccw :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f''(x)=(x-2)e^{-x} ;; f''(1)=-e^{-1}<0\Rightarrow TP ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-cc :: f(x)=\sin x ;; f''(x)=-\sin x ;; f''(\frac{\pi}{2})=-1<0\Rightarrow\text{Maximum}
+-cw :: f(x)=\sin x ;; f''(x)=-\sin x ;; f''\left(\frac{\pi}{2}\right)=-1<0\Rightarrow\text{Minimum} ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-cc :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12 ;; f''(2)=0,\ f'''(2)=6\neq0\Rightarrow\text{Wendepunkt}
+-cc :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12 ;; f'''(x)=6\neq0\Rightarrow\text{WP}
+-cc- :: f(x)=x^4 ;; f'(x)=4x^3 ;; f''(x)=12x^2 ;; f''(0)=0\Rightarrow\text{Wendepunkt}
+-cc- :: f(x)=x^4 ;; f'(x)=4x^3 ;; f''(x)=12x^2 ;; f''(0)=0\Rightarrow\text{no information}
+-cc :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(x)>0\text{ for }x>0\Rightarrow\text{concave up}
+-cc :: f(x)=x^3-3x ;; f''(x)=6x ;; x>0:\ f''(x)>0\Rightarrow\text{linksgekrümmt}
+-cw :: f(x)=x^3-3x ;; f''(x)=6x ;; x>0:\ f''(x)>0\Rightarrow\text{rechtsgekrümmt} ## Try $x=1$: $f^{\prime\prime}(1)=6$ is positive, so the graph bends upwards there.
+-ccc :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(1)=6>0\ (\text{Min}) ;; f''(-1)=-6<0\ (\text{Max})
+-cww :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(1)=6>0\ (\text{Max}) ;; f''(-1)=-6<0\ (\text{Min}) ## The second derivative is negative here, so the graph bends downwards: think of the shape of a hill.
+-c- :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(0)=-3<0\Rightarrow\text{max}
+-cc :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(1)=6>0\Rightarrow\text{Min bei }(1|-2)
+-cc :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(1)=6>0\Rightarrow\text{Min}(1|-2)
+-cc :: f(x)=x^3-3x ;; f^{(2)}(x)=6x ;; f^{(2)}(1)=6>0\Rightarrow\text{Min}
+-cw :: f(x)=x^3-3x ;; f^{\prime\prime}(x)=6x ;; f^{\prime\prime}(1)=6>0\Rightarrow\text{Max} ## The second derivative is positive here, so the graph bends upwards: think of the shape of a valley.
+-cw :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12 ;; f'''(3)=6\neq0\Rightarrow\text{Wendepunkt} ## At a point of inflection the second derivative is $0$, but here $f^{\prime\prime}(3)=6$.
+-cccc :: f(x)=x^3-6x^2+9x ;; f'(x)=3x^2-12x+9 ;; f''(x)=6x-12 ;; f'''(x)=6 ;; f'''(2)=6\neq0\Rightarrow\text{WP}(2|2)
+-cc :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12 ;; f''(2)=0\text{ and }f'''(2)=6\ne0\text{, so point of inflection at }x=2
+-cc :: f(x)=x^3-3x ;; f''(x)=6x ;; -1<x<0:\ f''(x)<0\Rightarrow\text{concave down}
+-cw :: f(x)=x^3-3x ;; f''(x)=6x ;; x<0:\ f''(x)<0,\ \text{concave up} ## Try $x=-1$: $f^{\prime\prime}(-1)=-6$ is negative, so the graph bends downwards there.
+
+# Rules for derivatives on one line
+-w :: f(x)=x^3-6x^2+9x ;; f'''(2)=5 ## There is no $x$ left in this derivative, so it has the same value everywhere.
+-w :: f(x)=3x+1 ;; f'(2)=7 ## This is the value of $f$ itself. Put $x=2$ into the derivative.
+-c :: f(x)=3x+1 ;; f'(2)=3
+w :: \frac{d}{dx}x^3=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: \frac{d}{dx}x^4=4x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $4$ is $3$.
+w :: \frac{d}{dx}x^4=4x^2 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $4$ is $3$.
+w :: \frac{d}{dx}x^5=5x^3 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $5$ is $4$.
+c :: \frac{d}{dx}x^5=5x^4
+w :: \frac{d}{dx}x^5=x^4 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $5$ comes to the front.
+w :: \frac{d}{dx}x^5=5x^5 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: $x^{5}$ becomes $x^{4}$.
+w :: \frac{d}{dx}x^5=\frac{x^6}{6} ## This is the integral of $x^{5}$, not its derivative.
+w :: (x^3)'=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+c :: (x^3)'=3x^2
+w :: (x^3)^{\prime}=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: D_x[x^3]=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+c :: D_x[x^3]=3x^2
+-w :: f(x)=x^3 ;; f'(x)=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: \frac{d}{dx}(x^2+3x)=2x ## The derivative of $3x$ is missing. Only constants disappear.
+c :: \frac{d}{dx}(x^2+3x)=2x+3
+w :: \frac{d}{dx}(x^2+3x)=x+3 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+w :: \frac{d}{dx}(x^2+5)=2x+5 ## The derivative of the constant $5$ is $0$.
+w :: \frac{d}{dx}\sin x=-\cos x ## The derivative of $\sin x$ is $\cos x$, without a minus.
+w :: \frac{d}{dx}\cos x=\sin x ## The derivative of $\cos x$ is $-\sin x$, with a minus.
+w :: \frac{d}{dx}\sin2x=\cos2x ## Chain rule: multiply by the derivative of the inside $2x$.
+c :: \frac{d}{dx}\sin2x=2\cos2x
+w :: \frac{d}{dx}e^{2x}=e^{2x} ## Chain rule: multiply by the derivative of the exponent $2x$.
+w :: \frac{d}{dx}e^{2x}=2xe^{2x-1} ## The power rule needs the variable in the base. The derivative of $e^{x}$ is $e^{x}$ itself.
+w :: \frac{d}{dx}e^{x}=xe^{x-1} ## The power rule needs the variable in the base. The derivative of $e^{x}$ is $e^{x}$ itself.
+w :: \frac{d}{dx}\ln x=\frac{1}{x^2} ## The derivative of $\ln x$ is $\frac{1}{x}$.
+w :: \frac{d}{dx}\ln(2x)=\frac{1}{2x} ## Chain rule: multiply by the derivative of the inside $2x$.
+w :: \frac{d}{dx}\sqrt x=\frac{1}{\sqrt x} ## $\sqrt{x}$ is $x^{\frac{1}{2}}$, so its derivative is $\frac{1}{2\sqrt{x}}$: the factor $\frac{1}{2}$ is missing.
+w :: \frac{d}{dx}\frac1x=\ln x ## This is the integral of $\frac{1}{x}$, not its derivative.
+w :: \frac{d}{dx}\frac1x=\frac{1}{x^2} ## The derivative of $\frac{1}{x}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$.
+w :: \frac{d}{dx}(x\sin x)=\cos x ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The derivative of a product is not the product of the derivatives.
+w :: \frac{d}{dx}(x\sin x)=x\cos x ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The part with the derivative of $x$ is missing.
+w :: \frac{d}{dx}(x^2e^x)=2xe^x ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The derivative of a product is not the product of the derivatives.
+c :: \frac{d}{dx}(x^2e^x)=2xe^x+x^2e^x
+w :: \frac{d}{dx}(2x+1)^3=3(2x+1)^2 ## Chain rule: multiply by the derivative of the inside $2x+1$.
+c :: \frac{d}{dx}(2x+1)^3=6(2x+1)^2
+w :: \frac{d}{dx}\frac{x}{x+1}=\frac{-1}{(x+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+c :: \frac{d}{dx}\frac{x}{x+1}=\frac{1}{(x+1)^2}
+w :: \frac{d}{dx}\frac{x}{x+1}=1 ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The derivative of a quotient is not the quotient of the derivatives.
+c :: \frac{d}{dx}\frac{x^2}{x+1}=\frac{2x(x+1)-x^2}{(x+1)^2}
+w :: \frac{d}{dx}\frac{x^2}{x+1}=\frac{x^2-2x(x+1)}{(x+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+w :: \frac{d}{dx}\frac{x^2}{x+1}=\frac{2x(x+1)+x^2}{(x+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. There is a minus between the two parts.
+w :: \frac{d}{dx}\frac{x^2}{x+1}=\frac{2x(x+1)-x^2}{x+1} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The denominator has to be squared.
+w :: \frac{d}{dx}\frac{x^2}{x+1}=2x ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The derivative of a quotient is not the quotient of the derivatives.
+-w :: f(x)=\frac{x}{x+1} ;; f'(x)=\frac{-1}{(x+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+-w :: f(x)=\frac{x^2}{x+1} ;; f'(x)=\frac{x^2-2x(x+1)}{(x+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+-w :: f(x)=\frac{\sin x}{x} ;; f'(x)=\frac{\sin x-x\cos x}{x^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+-w :: f(x)=\frac{\sin x}{x} ;; f'(x)=\frac{x\cos x+\sin x}{x^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. There is a minus between the two parts.
+w :: \frac{d}{dx}\frac{\ln x}{x}=\frac{\ln x-1}{x^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+c :: \frac{d}{dx}\frac{\ln x}{x}=\frac{1-\ln x}{x^2}
+w :: \frac{d}{dx}\frac{1}{x^2+1}=\frac{2x}{(x^2+1)^2} ## The derivative of $\frac{1}{x^{2}+1}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$.
+c :: \frac{d}{dx}\frac{1}{x^2+1}=\frac{-2x}{(x^2+1)^2}
+w :: \frac{d}{dx}\frac{2x+1}{x-1}=\frac{3}{(x-1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+c :: \frac{d}{dx}\frac{2x+1}{x-1}=\frac{-3}{(x-1)^2}
+w :: \frac{d}{dx}\frac{e^x}{x}=\frac{e^x-xe^x}{x^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+w :: \frac{d}{dx}(x^3+2x^2)=3x+4x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+c :: \frac{d}{dx}(x^3+2x^2)=3x^2+4x
+w :: \frac{d}{dx}(x^3+2x^2)=3x^2+4x^2 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: $x^{2}$ becomes $x$.
+w :: \frac{d}{dx}x^{-2}=-2x^{-1} ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. One less than $-2$ is $-3$.
+c :: \frac{d}{dx}x^{-2}=-2x^{-3}
+w :: \frac{d}{dx}x^{\frac12}=\frac12x^{\frac12} ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: $x^{\frac{1}{2}}$ becomes $x^{-\frac{1}{2}}$.
+w :: \frac{d}{dx}2x^3=6x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: \frac{d}{dt}t^3=3t ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: \frac{d}{dx}\frac{x^3}{3}=x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: \frac{d}{dx}[x^3]=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+-w :: y=x^3 ;; \frac{dy}{dx}=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+w :: \frac{d}{dx}x^3=3x=6 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+-w :: \frac{d}{dx}x^3 ;; =3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$.
+-c :: \frac{d}{dx}x^3 ;; =3x^2
+w :: \frac{d}{dx}(x^2+1)=7 ## Check the derivative of $x^{2}$: it is not $7$.
+w :: \frac{d}{dx}(x^2+1)^5=3x ## Use the chain rule for $\left(x^{2}+1\right)^{5}$: differentiate the outside, keep the inside $x^{2}+1$, and multiply by its derivative.
+w :: \frac{d}{dx}\frac{\sin x}{x}=x ## Use the quotient rule for $\frac{\sin x}{x}$: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$.
+w :: \frac{d}{dx}(x^2-3x+2)=2x-4 ## The number $-4$ should be $-3$.
+w :: \frac{d}{dx}(3x^2)=5x ## The term $5x$ should be $6x$.
+
+# Second, third and partial derivatives with a letter that is not in the right one, and equations for a place
+-- :: y=x^3 ;; y''=6
+-c :: y=x^3 ;; y''=6x
+-w :: y=x^3 ;; y''=3x^2 ## Differentiate $3x^{2}$ again.
+-c- :: y=x^3 ;; y'=3x^2 ;; y''=6
+-ccc :: y=x^3 ;; y'=3x^2 ;; y''=6x ;; y'''=6
+-w :: y=x^3 ;; y''=3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+-- :: f(x)=x^3 ;; f''(x)=6
+-c :: f(x)=x^3 ;; f''(x)=6x
+-- :: f(x)=x^3 ;; f''=6
+-c :: f(x)=x^2 ;; f''(x)=2
+-w :: f(x)=x^2 ;; f''(x)=2x ## Differentiate $2x$ again.
+-w :: f(x)=x^2 ;; f''(x)=0 ## Differentiate $2x$ again.
+-w :: f(x,y)=x^2y+y^3 ;; f_{xy}=2y ## Differentiate $2xy$ again: only $y$ varies, everything else counts as a constant.
+-c :: f(x,y)=x^2y+y^3 ;; f_{xy}=2x
+-w :: f(x,y)=x^2y+y^3 ;; f_{xx}=2x ## Differentiate $2xy$ again: only $x$ varies, everything else counts as a constant.
+-c :: f(x,y)=x^2y+y^3 ;; f_{xx}=2y
+-c :: f(x,y)=x^2y+y^3 ;; f_{yy}=6y
+-w :: f(x,y)=x^2y+y^3 ;; f_{yy}=3y^2 ## The term $3y^{2}$ still has to be differentiated.
+-ccccc :: f(x,y)=x^2y+y^3 ;; f_x=2xy ;; f_y=x^2+3y^2 ;; f_{xx}=2y ;; f_{xy}=2x ;; f_{yy}=6y
+-ww :: f(x,y)=x^2y+y^3 ;; f_x=2x ;; f_y=3y^2 ## The derivative of $x^{2}y$ is missing. Only constants disappear.
+-c :: f(x,y)=x^2y+y^3 ;; f_{xy}(1,2)=2
+-w :: f(x,y)=x^2y+y^3 ;; f_{xy}(1,2)=4 ## Put $x=1$ into $2x$ again.
+-w :: f(x,y)=x^2y+y^3 ;; \frac{\partial^2f}{\partial x\partial y}=2y ## Check the derivative of $x^{2}$: it is not $2y$.
+-c :: f(x,y)=x^2y+y^3 ;; \frac{\partial^2f}{\partial x\partial y}=2x
+-w :: f(x,y)=x^2y+y^3 ;; \frac{\partial^2f}{\partial x^2}=2x ## Differentiate $2xy$ again: only $x$ varies, everything else counts as a constant.
+-w :: z=x^2y+y^3 ;; z_{xx}=2x ## Differentiate $2xy$ again: only $x$ varies, everything else counts as a constant.
+-c :: z=x^2y+y^3 ;; z_{xx}=2y
+-c :: y=\sin x ;; y''=-\sin x
+-w :: y=e^{2x} ;; y''=2e^{2x} ## Chain rule: multiply by the derivative of the exponent $2x$.
+-c :: y=e^{2x} ;; y''=4e^{2x}
+-w :: y=\ln x ;; y''=\frac{1}{x^2} ## The derivative of $\frac{1}{x}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$.
+-c :: y=\ln x ;; y''=-\frac{1}{x^2}
+-- :: y=x^3 ;; \frac{d^2y}{dx^2}=6
+-c :: y=x^3 ;; \frac{d^2y}{dx^2}=6x
+-w :: y=x^3 ;; \frac{d^2y}{dx^2}=9x^4 ## Differentiate $3x^{2}$ again.
+--c :: y=x^3 ;; y''=0 ;; x=0
+--c :: y=x^3 ;; y''=6 ;; x=1
+--i :: y=x^3 ;; y'=12 ;; x=2 ## $x=-2$ also works.
+--cc :: y=x^3-3x ;; y'=9 ;; 3x^2-3=9 ;; x=\pm2
+--cc :: f(x)=x^3-3x ;; f'(x)=9 ;; 3x^2-3=9 ;; x=\pm2
+--cc :: f(x)=x^3 ;; f''(x)=6 ;; 6x=6 ;; x=1
+-w :: f(x)=x^5 ;; f^{(3)}(x)=20x^3 ## Differentiate $20x^{3}$ again.
+-w :: f(x)=x^5 ;; f^{(4)}(x)=120 ## Check the number $4$: it does not fit the lines above.
+-c :: f(x)=x^5 ;; f^{(4)}(x)=120x
+-w :: f(x)=x^3 ;; f'''(x)=6x ## Differentiate $6x$ again.
+-w :: f(x)=x^3 ;; f'''(x)=0 ## Differentiate $6x$ again.
+-c :: f(x)=x^3 ;; f'''(x)=6
+-c :: y=x^2+C ;; y''=2
+-c :: y=ax^2 ;; y''=2a
+-w :: y=ax^3 ;; y''=6a ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $2$ is $1$.
+-c :: y=x^3 ;; y''-6x=0
+-- :: y=x^3 ;; y''+y=0
+-w :: f(x)=x^3 ;; f'(x)=2x ## Differentiate $x^{3}$ again.
+-w :: f(x)=ax^2 ;; f'(x)=2x ## The factor $a$ stays in front when you differentiate.
+-w :: f(x)=3x+1 ;; f'(x)=3x ## The term $3x$ still has to be differentiated.
+-w :: f(x)=3x+1 ;; f'(x)=x ## Check the derivative of $3x$: it is not $x$.
+-w :: f(x)=ax+b ;; f'(x)=ax ## The term $ax$ still has to be differentiated.
+-w :: f(x)=ax+b ;; f'(x)=b ## Check the derivative of $ax$: it is not $b$.
+-w :: f(x)=ax+b ;; f'(x)=a+b ## $b$ does not depend on $x$, so its derivative is $0$.
+-w :: f(x,y)=3x+y^2 ;; f_x=2y ## Check the derivative of $3x$: it is not $2y$.
+-w :: f(x,y)=3x+y^2 ;; f_x=3x ## The term $3x$ still has to be differentiated.
+-w :: f(x)=x^2+3x ;; f'(x)=x ## Differentiate $x^{2}+3x$ again, term by term.
+--cc :: f(x)=x^2+2x ;; f'(x)=2 ;; 2x+2=2 ;; x=0
+-w- :: f(x)=x^2+ax ;; f'(x)=a ;; x=0 ## The derivative of $x^{2}$ is missing. Only constants disappear.
+--cc :: f(x)=x^2+ax ;; f'(x)=a ;; 2x+a=a ;; x=0
+--cc :: f(x)=x^2+ax ;; f'(x)=x ;; 2x+a=x ;; x=-a
+--cc :: f(x)=ax^2+bx+c ;; f'(x)=b ;; 2ax+b=b ;; x=0
+---c :: f(x)=ax^3 ;; f''(x)=a ;; 6ax=a ;; x=\frac16
+-w :: f(x,y)=x^2+y^2 ;; f_x=y ## Check the derivative of $x^{2}$: it is not $y$.
+--cc :: f(x,y)=x^2+y^2 ;; f_x=f_y ;; 2x=2y ;; x=y
+-cc :: f(x,y)=x^2+y^2-1 ;; f_x=2x=0 ;; x=0
+--cc :: f(x,y)=x^2y ;; f_x=y ;; 2xy=y ;; x=\frac12
+--c :: f(x,y)=x^2+3y ;; f_x=y ;; 2x=y
+-w :: f(x)=x^2 ;; f'(a)=a ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+-c :: f(x)=mx+c ;; f'(x)=m
+-w :: f(x)=mx+c ;; f'(x)=x ## Check the derivative of $mx$: it is not $x$.
+-cw :: s=ut+\frac12at^2 ;; s'=u+at ;; s''=t ## Check the derivative of $at$: it is not $t$.
+-c- :: s=ut+\frac12at^2 ;; s'=u+at ;; s''=a
+-w :: A=\pi r^2 ;; A'=\pi r ## Power rule: $\left(r^{n}\right)^{\prime}=nr^{n-1}$. The old exponent $2$ comes to the front.
+-c :: V=\pi r^2h ;; V'=2\pi r h
+-w :: V=\pi r^2h ;; \frac{dV}{dh}=2\pi r h ## $r^{2}$ does not change with $h$, so it stays in front as a factor.
+-w :: V=\pi r^2h ;; \frac{dV}{dr}=\pi r^2 ## Differentiate $\pi r^{2}h$ again: only $r$ varies, everything else counts as a constant.
+-w :: V=\pi r^2h ;; \frac{\partial V}{\partial h}=2\pi r ## $r^{2}$ does not change with $h$, so it stays in front as a factor.
+-w :: z=e^{xy} ;; z_{xy}=e^{xy} ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The part with the derivative of $e^{xy}$ is missing.
+-c :: z=e^{xy} ;; z_{xy}=(1+xy)e^{xy}
+-w :: z=x+y ;; z_x=x ## The term $x$ still has to be differentiated.
+-w :: z=x+y ;; z_{xx}=x ## $1$ is a constant: it does not change with $x$, so its derivative is $0$.
+-w :: z=x\ln y ;; z_{xy}=\ln y ## Differentiate $\ln y$ again.
+-c :: z=x\ln y ;; z_{xy}=\frac{1}{y}
+-w :: z=x\ln y ;; z_{yy}=\frac{x}{y} ## Use the quotient rule for $\frac{x}{y}$: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$.
+-c :: z=x\ln y ;; z_{yy}=-\frac{x}{y^2}
+-c :: z=x\ln y ;; z_{xx}=0
+-w- :: f(x)=x^2 ;; f'(x)=x ;; x=0 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+--cc :: f(x)=x^2 ;; f'(x)=x ;; 2x=x ;; x=0
+--cc :: f(x)=x^2+ax ;; f'(x)=a ;; a=2x+a ;; x=0
+-wc :: f(x)=x^2+ax ;; f'(x)=a ;; f''(x)=0 ## The derivative of $x^{2}$ is missing. Only constants disappear.
+--cc :: f(x,y)=x^2y+xy^2 ;; f_x=f_y ;; 2xy+y^2=x^2+2xy ;; y^2=x^2
+--c :: f(x,y)=x^2y+xy^2 ;; f_x=2f_y ;; 2xy+y^2=2x^2+4xy
+-c :: f(x,y)=x^2y+xy^2 ;; f_{xy}=f_{yx}
+--c :: f(x,y)=x^2y+xy^2 ;; f_{xx}=f_{yy} ;; 2y=2x
+--c :: f(x,y)=x^2y+xy^2 ;; \frac{\partial f}{\partial x}=\frac{\partial f}{\partial y} ;; 2xy+y^2=x^2+2xy
+--cc :: f(x,y)=x^2+y^2 ;; \frac{\partial f}{\partial x}=\frac{\partial f}{\partial y} ;; 2x=2y ;; x=y
+--cc :: f(x,y)=x^2+y^2 ;; f_x=y ;; 2x=y ;; x=\frac{y}{2}
+--cc :: f(x)=ax^2 ;; f'(x)=a ;; 2ax=a ;; x=\frac12
+--cc :: f(x)=x^3 ;; f'(x)=x ;; 3x^2=x ;; x=0, x=\frac13
+--ccw :: f(x)=x^3 ;; f'(x)=x ;; 3x^2=x ;; x(3x-1)=0 ;; x=0, x=\frac12 ## Put $x=\frac{1}{2}$ into the line above to check: the left side is $0.25$ and the right side $0$.
+-ccc :: y=u^2, u=2x ;; \frac{dy}{dx}=\frac{dy}{du}\cdot\frac{du}{dx} ;; =2u\cdot2 ;; =8x
+--cc :: f(x)=x^3 ;; f'(x)=f''(x) ;; 3x^2=6x ;; x=0, x=2
+
+# Where a graph rises, falls and bends, tangents and implicit derivatives, optimisation, rules with side notes, several letters, Taylor
+-c :: f(x)=x^3-3x ;; f'(x)>0\text{ for }x<-1\text{ or }x>1
+-c :: f(x)=x^3-3x ;; f'(x)>0\text{ for }x<-1\text{ and }x>1
+-c :: f(x)=x^3-3x ;; f'(x)>0\text{ for }x>1
+-w :: f(x)=x^3-3x ;; f'(x)>0\text{ for }-1<x<1 ## Try $x=0$: $f^{\prime}(0)=-3$ is negative.
+-c :: f(x)=x^3-3x ;; f'(x)<0\text{ for }-1<x<1
+-c :: f(x)=x^3-3x ;; f'(x)<0\text{ for }x>-1\text{ and }x<1
+-w :: f(x)=x^3-3x ;; f'(x)<0\text{ for }x<-1 ## Try $x=-2$: $f^{\prime}(-2)=9$ is positive.
+-c :: f(x)=x^3-3x ;; f'(x)<0\text{ for }x\in(-1,1)
+-ccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)<0\text{ for }x\in(-1,1) ;; f'(x)>0\text{ for }x\in(-\infty,-1)\cup(1,\infty)
+-ccw :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)<0\text{ for }x\in(-1,1) ;; f'(x)<0\text{ for }x\in(-\infty,-1)\cup(1,\infty) ## Try $x=2$: $f^{\prime}(2)=9$ is positive.
+-c :: f(x)=x^3-3x ;; f\text{ is increasing for }x<-1\text{ and }x>1
+-w :: f(x)=x^3-3x ;; f\text{ is decreasing for }x<-1\text{ and }x>1 ## Try $x=2$: $f^{\prime}(2)=9$ is positive, so the graph rises there.
+-cc :: f(x)=x^3-3x ;; \text{increasing for }x<-1, x>1 ;; \text{decreasing for }-1<x<1
+-cw :: f(x)=x^3-3x ;; \text{increasing for }x<-1, x>1 ;; \text{increasing for }-1<x<1 ## Try $x=0$: $f^{\prime}(0)=-3$ is negative, so the graph falls there.
+-c :: f(x)=x^3-3x ;; \text{increasing on }(-\infty,-1)\text{ and }(1,\infty)
+-c :: f(x)=x^3-3x ;; \text{increasing on }(-\infty,-1]\cup[1,\infty)
+-w :: f(x)=x^3-3x ;; \text{increasing on }(-1,\infty) ## Try $x=0$: $f^{\prime}(0)=-3$ is negative, so the graph falls there.
+-c :: f(x)=x^3-3x ;; \text{monoton steigend für }x<-1
+-c :: f(x)=x^3-3x ;; \text{streng monoton fallend für }-1<x<1
+-c :: f(x)=x^3-3x ;; \text{streng monoton fallend in }]-1;1[
+-w :: f(x)=x^3-3x ;; \text{streng monoton fallend in }]-1;2[ ## Try $x=1.5$: $f^{\prime}(1.5)=3.75$ is positive, so the graph rises there.
+-c :: f(x)=x^3-3x ;; \text{increasing for }x>1,\text{ decreasing for }-1<x<1
+-w :: f(x)=x^3-3x ;; \text{decreasing for }x>1,\text{ increasing for }-1<x<1 ## Try $x=2$: $f^{\prime}(2)=9$ is positive, so the graph rises there.
+-c :: f(x)=x^3-3x ;; x>1:\ f'(x)>0
+-w :: f(x)=x^3-3x ;; x>1:\ f'(x)<0 ## Try $x=2$: $f^{\prime}(2)=9$ is positive.
+-c :: f(x)=x^3-3x ;; x>1\Rightarrow f'(x)>0\Rightarrow\text{increasing}
+-w :: f(x)=x^3-3x ;; x>1\Rightarrow f'(x)>0\Rightarrow\text{decreasing} ## Try $x=2$: $f^{\prime}(2)=9$ is positive, so the graph rises there.
+-c :: f(x)=x^3-3x ;; -1<x<1:\searrow
+-w :: f(x)=x^3-3x ;; -1<x<1:\nearrow ## Try $x=0$: $f^{\prime}(0)=-3$ is negative, so the graph falls there.
+-cw :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(x)>0\text{ for }x>0\Rightarrow\text{concave down} ## Try $x=1$: $f^{\prime\prime}(1)=6$ is positive, so the graph bends upwards there.
+-cw :: f(x)=x^3-3x ;; f''(x)=6x ;; f''(x)<0\text{ for }x>0 ## Try $x=1$: $f^{\prime\prime}(1)=6$ is positive.
+-cc :: f(x)=x^3-3x ;; \text{concave up for }x>0 ;; \text{concave down for }x<0
+-w :: f(x)=x^3-3x ;; \text{concave down for }x>0 ## Try $x=1$: $f^{\prime\prime}(1)=6$ is positive, so the graph bends upwards there.
+-c :: f(x)=x^3-3x ;; \text{linksgekrümmt für }x>0
+-w :: f(x)=x^3-3x ;; \text{rechtsgekrümmt für }x>0 ## Try $x=1$: $f^{\prime\prime}(1)=6$ is positive, so the graph bends upwards there.
+-c :: f(x)=x^3-3x ;; f'(x)=3x^2-3>0\text{ for }x>1
+-w :: f(x)=x^3-3x ;; f'(x)=3x^2-3>0\text{ for }x<1 ## Try $x=0$: $f^{\prime}(0)=-3$ is negative.
+-wc :: f(x)=x^3-3x ;; f'(x)=3x^2+3 ;; f'(x)>0\text{ for all }x ## The minus in front of $3x$ stays when you differentiate.
+-wc :: f(x)=x^3-3x ;; f'(x)=3x^2+3 ;; f\text{ is increasing everywhere} ## The minus in front of $3x$ stays when you differentiate.
+-cc :: f(x)=x^3+3x ;; f'(x)=3x^2+3 ;; f'(x)>0\text{ for all }x\in\mathbb{R}
+-cc :: f(x)=x^3+3x ;; f'(x)=3x^2+3 ;; f\text{ is increasing everywhere}
+-w :: f(x)=x^2 ;; f\text{ is increasing everywhere} ## Try $x=-1$: $f^{\prime}(-1)=-2$ is negative, so the graph falls there.
+-cc :: f(x)=\ln x ;; f'(x)=\frac1x ;; f\text{ is increasing for }x>0
+-cc :: f(x)=\ln x ;; f'(x)=\frac1x ;; f\text{ is increasing everywhere}
+-w :: f(x)=\frac1x ;; f\text{ is increasing for }x<0 ## Try $x=-1$: $f^{\prime}(-1)=-1$ is negative, so the graph falls there.
+-cc :: y=x^2-4x ;; y'=2x-4 ;; y'>0\text{ for }x>2
+-cw :: y=x^2-4x ;; y'=2x-4 ;; y'<0\text{ for }x>2 ## Try $x=3$: $y^{\prime}=2$ is positive.
+-cc :: y=x^2-4x ;; y'=2x-4 ;; \text{increasing for }x>2
+-cc :: y=x^2-4x ;; y'=2x-4 ;; \text{increasing for }x\geq2
+-cw :: y=x^2-4x ;; y'=2x-4 ;; \text{increasing for }x>-2 ## Try $x=0$: $y^{\prime}=-4$ is negative, so the graph falls there.
+-cc :: y=x^2-4x ;; \frac{dy}{dx}=2x-4 ;; \frac{dy}{dx}>0\text{ when }x>2
+-cw :: y=x^2-4x ;; \frac{dy}{dx}=2x-4 ;; \frac{dy}{dx}>0\text{ when }x<2 ## Try $x=0$: $y^{\prime}=-4$ is negative.
+-cccc :: f(x)=x^3-3x+1 ;; f'(x)=3x^2-3=0 ;; x=\pm1 ;; \text{increasing for }x<-1\text{ and }x>1 ;; \text{decreasing for }-1<x<1
+-cc :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f'(x)>0\text{ for }x<1,\ f'(x)<0\text{ for }x>1
+-cw :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f'(x)<0\text{ for }x<1,\ f'(x)>0\text{ for }x>1 ## Try $x=0$: $f^{\prime}(0)=1$ is positive.
+-cc :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f'(x)>0\text{ for }x<1\Rightarrow\text{f increasing}
+-c :: f(x)=x^3-6x ;; \text{increasing for }x>1.41
+-c :: f(x)=x^3-6x ;; \text{increasing for }x>1.4
+-w :: f(x)=x^3-6x ;; \text{increasing for }x>1 ## Try $x=1.1$: $f^{\prime}(1.1)=-2.37$ is negative, so the graph falls there.
+--c :: f(x)=x^2 ;; g(x)=-x^3 ;; f\text{ is increasing for }x>0
+--w :: f(x)=x^2 ;; g(x)=-x^3 ;; g\text{ is increasing for }x>0 ## Try $x=1$: $g^{\prime}(1)=-3$ is negative, so the graph falls there.
+-cc :: A=x(20-x) ;; A'=20-2x ;; A'>0\text{ for }x<10
+-ccc :: f(x)=x^3-3x ;; f'(x)>0\text{ for }x>1 ;; f''(x)>0\text{ for }x>0 ;; f(2)=2
+-c-cc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; 3x^2-3>0 ;; x^2>1 ;; f\text{ is increasing for }x>1\text{ and }x<-1
+-c-ccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)=0 ;; x=\pm1 ;; f'(x)<0\text{ for }-1<x<1 ;; f(1)=-2, f(-1)=2
+-c :: f(x)=\frac1x ;; f\text{ is decreasing for }x<0\text{ and }x>0
+-c :: f(x)=\sin x ;; f\text{ is increasing for }0<x<\frac{\pi}{2}
+-w :: f(x)=\sin x ;; f\text{ is increasing for }0<x<\pi ## Try $x=2$: $f^{\prime}(2)\approx -0.416$ is negative, so the graph falls there.
+-c :: f(x)=\sin x ;; f\text{ is increasing on }\left[0,\frac{\pi}{2}\right]
+-c :: f(x)=x^3-3x ;; f'(x)>0: x>1
+-c :: f(x)=x^3-3x ;; f'(x)>0:\ x<-1\text{ or }x>1
+-ccccc :: y=x^3-2x, x=1 ;; y=-1 ;; y'=3x^2-2 ;; m=1 ;; y+1=1(x-1) ;; y=x-2
+-ccccw :: y=x^3-2x, x=1 ;; y=-1 ;; y'=3x^2-2 ;; m=1 ;; y+1=1(x-1) ;; y=x ## Multiply out $x-1$ with its signs: the second term is $-1$.
+-cccw :: y=x^3-2x, x=1 ;; y=-1 ;; y'=3x^2-2 ;; m=1 ;; y-1=1(x-1) ## The point is $(1,-1)$, so the left side is $y+1$.
+--cc :: f(x)=x^2 ;; t(x)=f'(2)(x-2)+f(2) ;; t(x)=4(x-2)+4 ;; t(x)=4x-4
+--cw :: f(x)=x^2 ;; t(x)=f'(2)(x-2)+f(2) ;; t(x)=4(x-2)+4 ;; t(x)=4x+4 ## Check $-8+4$: it is $-4$, not $4$.
+--w :: f(x)=x^2 ;; t(x)=f'(2)(x-2)+f(2) ;; t(x)=2(x-2)+4 ## Check the number $2$: it does not fit the lines above.
+--cc :: f(x)=x^2 ;; n(x)=-\frac{1}{f'(2)}(x-2)+f(2) ;; n(x)=-\frac14(x-2)+4 ;; n(x)=-\frac14x+\frac92
+--w :: f(x)=x^2 ;; n(x)=-\frac{1}{f'(2)}(x-2)+f(2) ;; n(x)=\frac14(x-2)+4 ## Check the sign of $\frac14(x-2)$: it does not fit the lines above.
+-cccc :: y=\sqrt{x} ;; y'=\frac{1}{2\sqrt{x}} ;; y'(4)=\frac14 ;; \text{Tangent: }y-2=\frac14(x-4) ;; y=\frac14x+1
+-cccw :: y=\sqrt{x} ;; y'=\frac{1}{2\sqrt{x}} ;; y'(4)=\frac14 ;; \text{Tangent: }y-2=\frac14(x-4) ;; y=\frac14x+3 ## Multiply out $\frac{1}{4}\left(x-4\right)$ with its signs: the second term is $-1$.
+-cccc :: y=\sqrt{x} ;; y'=\frac{1}{2\sqrt{x}} ;; y'(4)=\frac14 ;; \text{Normal: }y-2=-4(x-4) ;; y=-4x+18
+-cccw :: y=\sqrt{x} ;; y'=\frac{1}{2\sqrt{x}} ;; y'(4)=\frac14 ;; \text{Normal: }y-2=-4(x-4) ;; y=-4x-14 ## Multiply out $-4\left(x-4\right)$ with its signs: the second term is $16$.
+-ccc :: y=e^x ;; y'=e^x ;; y'(0)=1 ;; y=x+1
+-ccc :: y=e^x ;; y'=e^x ;; y'(0)=1 ;; \text{tangent at }x=0: y=x+1
+-ccw :: y=e^x ;; y'=e^x ;; y'(0)=1 ;; \text{tangent at }x=0: y=x ## The line has the right slope, but it does not go through the point $(0,1)$. Put the point in to find the constant.
+-ccc :: x^2+y^2=25 ;; 2x+2yy'=0 ;; y'=-\frac{x}{y} ;; (3,4): y'=-\frac34
+-cw :: x^2+y^2=25 ;; 2x+2yy'=0 ;; y'=\frac{x}{y} ## The sign of $2x$ changes when it moves to the other side.
+-w :: x^2+y^2=25 ;; 2x+2y=0 ## $y$ depends on $x$, so the chain rule brings a factor $\frac{dy}{dx}$ when you differentiate it.
+-ccc :: x^2y+y^3=2 ;; 2xy+x^2y'+3y^2y'=0 ;; y'(x^2+3y^2)=-2xy ;; y'=-\frac{2xy}{x^2+3y^2}
+-w :: x^2y+y^3=2 ;; 2xy+x^2y'+3y^2=0 ## $y$ depends on $x$, so the chain rule brings a factor $y^{\prime}$ when you differentiate it.
+-w :: x^2y+y^3=2 ;; 2xy+3y^2y'=0 ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The part with the derivative of $y$ is missing.
+-cw :: x^2y+y^3=2 ;; 2xy+x^2y'+3y^2y'=0 ;; y'=\frac{2xy}{x^2+3y^2} ## The sign of $2xy$ changes when it moves to the other side.
+-cc :: xy=1 ;; y+xy'=0 ;; y'=-\frac{y}{x}
+-ccc :: xy=1 ;; y+xy'=0 ;; y'=-\frac{y}{x} ;; y'=-\frac{1}{x^2}
+-w :: xy=1 ;; y+xy'=1 ## The derivative of the constant $1$ is $0$.
+-cc :: \sin(xy)=x ;; \cos(xy)(y+xy')=1 ;; y'=\frac{\frac{1}{\cos(xy)}-y}{x}
+-cc :: \sin(xy)=x ;; \cos(xy)(y+xy')=1 ;; y'=\frac{1-y\cos(xy)}{x\cos(xy)}
+-w :: \sin(xy)=x ;; \cos(xy)\cdot y'=1 ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The derivative of a product is not the product of the derivatives.
+-ccc :: e^y=x ;; e^yy'=1 ;; y'=\frac{1}{e^y} ;; y'=\frac1x
+-w :: e^y=x ;; e^y=1 ## $y$ depends on $x$, so the chain rule brings a factor $\frac{dy}{dx}$ when you differentiate it.
+-cccc :: y=\arcsin x ;; \sin y=x ;; \cos y\cdot y'=1 ;; y'=\frac{1}{\cos y} ;; y'=\frac{1}{\sqrt{1-x^2}}
+-cccw :: y=\arcsin x ;; \sin y=x ;; \cos y\cdot y'=1 ;; y'=\frac{1}{\cos y} ;; y'=\frac{1}{\sqrt{1+x^2}} ## The derivative of $\arcsin x$ is $\frac{1}{\sqrt{1-x^{2}}}$.
+-cww :: y=x^x ;; \ln y=x\ln x ;; \frac{y'}{y}=\frac1x ;; y'=x^{x-1} ## Differentiate $x^{x}$ again.
+-ccw :: y=x^x ;; \ln y=x\ln x ;; \frac{y'}{y}=\ln x+1 ;; y'=\ln x+1 ## The line above has $\frac{y^{\prime}}{y}$ on the left: multiply the right side by $y$ as well.
+-cccccc :: f(x)=x^3-6x^2+9x ;; f'(x)=3x^2-12x+9=0 ;; x_1=1, x_2=3 ;; f''(x)=6x-12 ;; f''(1)=-6<0\Rightarrow\text{max} ;; f''(3)=6>0\Rightarrow\text{min} ;; f(1)=4, f(3)=0
+-cccccw :: f(x)=x^3-6x^2+9x ;; f'(x)=3x^2-12x+9=0 ;; x_1=1, x_2=3 ;; f''(x)=6x-12 ;; f''(1)=-6<0\Rightarrow\text{max} ;; f''(3)=6>0\Rightarrow\text{min} ;; f(1)=4, f(3)=3 ## Check $3^{3}-6\cdot 3^{2}+9\cdot 3$: it is $0$, not $3$.
+-cccc :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12=0 ;; x=2 ;; f(2)=2 ;; W(2|2)
+-cccw :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12=0 ;; x=2 ;; f(2)=2 ;; W(2|3) ## The second number is the height of the graph: put $2$ into $f(x)$ again.
+-cw :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12=0 ;; x=-2 ## The sign of $12$ changes when it moves to the other side.
+-c :: f(x)=x^3-6x^2+9x ;; H(1|4), T(3|0)
+-w :: f(x)=x^3-6x^2+9x ;; H(3|0), T(1|4) ## Check the kind of point: with $f^{\prime\prime}(3)>0$ it is a lowest point.
+-w :: f(x)=x^3-6x^2+9x ;; H(1|3), T(3|0) ## The second number is the height of the graph: put $1$ into $f(x)$ again.
+-cci :: f(x)=x^3-3x ;; f'(x)=3x^2-3>0 ;; x^2>1 ;; x>1 ## $a^{2}> c^{2}$ means $a> c$ or $a< -c$. The second part is missing here.
+-ccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3>0 ;; x^2>1 ;; x<-1\text{ or }x>1
+-cccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3>0 ;; x^2>1 ;; x<-1\text{ or }x>1 ;; f\text{ is increasing for }x<-1\text{ and }x>1
+-c-cw :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f'(x)=0 ;; x=1 ;; f(1)=e ## A negative exponent means one over: $a^{-n}=\frac{1}{a^{n}}$.
+-w :: f(x)=xe^{-x} ;; f'(x)=(1+x)e^{-x} ## Chain rule: multiply by the derivative of the exponent $-x$.
+-c-ccc :: f(x)=\frac{x}{x^2+1} ;; f'(x)=\frac{1-x^2}{(x^2+1)^2} ;; 1-x^2=0 ;; x=\pm1 ;; f(1)=\frac12 ;; f(-1)=-\frac12
+-w :: f(x)=\frac{x}{x^2+1} ;; f'(x)=\frac{1+x^2}{(x^2+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. This is the derivative of the numerator alone. The denominator $x^{2}+1$ has to be differentiated as well.
+-w :: f(x)=\frac{x}{x^2+1} ;; f'(x)=\frac{1}{2x} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The derivative of a quotient is not the quotient of the derivatives.
+-w :: f(x)=\frac{x}{x^2+1} ;; f'(x)=\frac{x^2-1}{(x^2+1)^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+-w :: f(x)=\frac{x}{x^2+1} ;; f'(x)=\frac{1-x^2}{x^2+1} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The denominator has to be squared.
+-cccc :: A=x(20-2x) ;; A=20x-2x^2 ;; A'=20-4x=0 ;; x=5 ;; A=50
+-cccw :: A=x(20-2x) ;; A=20x-2x^2 ;; A'=20-4x=0 ;; x=5 ;; A=100 ## Put the value into $A=x\left(20-2x\right)$ again and check the result.
+-ccw :: A=x(20-2x) ;; A=20x-2x^2 ;; A'=20-4x=0 ;; x=4 ## Check $\frac{-20}{-4}$: it is not $4$.
+-w :: V=x(10-2x)^2 ;; V'=(10-2x)^2+2x(10-2x) ## Chain rule: multiply by the derivative of the inside $10-2x$.
+-cc-c :: V=x(10-2x)^2 ;; V'=(10-2x)^2-4x(10-2x) ;; =(10-2x)(10-6x) ;; x=5, x=\frac53 ;; V=74.07
+--cccccc :: 2x+2y=40 ;; A=xy ;; y=20-x ;; A=x(20-x) ;; A'=20-2x=0 ;; x=10 ;; y=10 ;; A=100
+--cccccw :: 2x+2y=40 ;; A=xy ;; y=20-x ;; A=x(20-x) ;; A'=20-2x=0 ;; x=10 ;; y=10 ;; A=200 ## Check $10\cdot 10$: it is $100$, not $200$.
+--w :: 2x+2y=40 ;; A=xy ;; y=40-x ## Check the number $40$: it does not fit the lines above.
+-c-cccc :: V=\pi r^2h=500 ;; h=\frac{500}{\pi r^2} ;; O=2\pi r^2+2\pi rh ;; O=2\pi r^2+\frac{1000}{r} ;; O'=4\pi r-\frac{1000}{r^2}=0 ;; r^3=\frac{250}{\pi} ;; r=4.30
+-c-w :: V=\pi r^2h=500 ;; h=\frac{500}{\pi r^2} ;; O=2\pi r^2+2\pi rh ;; O=2\pi r^2+\frac{500}{r} ## $2$ only multiplies the numerator of $\frac{500}{\pi r^{2}}$.
+-c-cw :: V=\pi r^2h=500 ;; h=\frac{500}{\pi r^2} ;; O=2\pi r^2+2\pi rh ;; O=2\pi r^2+\frac{1000}{r} ;; O'=4\pi r+\frac{1000}{r^2}=0 ## The derivative of $\frac{1000}{r}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$.
+-c-cccw :: V=\pi r^2h=500 ;; h=\frac{500}{\pi r^2} ;; O=2\pi r^2+2\pi rh ;; O=2\pi r^2+\frac{1000}{r} ;; O'=4\pi r-\frac{1000}{r^2}=0 ;; r^3=\frac{250}{\pi} ;; r=5.30 ## Check $\sqrt[3]{\frac{250}{\pi}}$: it is about $4.3$, not $5.30$.
+-ccc :: s(t)=5t^2 ;; v(t)=10t ;; a(t)=10 ;; v(3)=30
+-w :: s(t)=5t^2 ;; v(t)=5t ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+-cw :: s(t)=5t^2 ;; v(t)=10t ;; a(t)=10t ## Differentiate $10t$ again.
+-ccw :: s(t)=5t^2 ;; v(t)=10t ;; a(t)=10 ;; v(3)=45 ## Check $10\cdot 3$: it is $30$, not $45$.
+-c-ccc :: s(t)=t^3-6t^2+9t ;; v=3t^2-12t+9 ;; v=0 ;; t=1, t=3 ;; a=6t-12 ;; a(1)=-6
+-c-ccw :: s(t)=t^3-6t^2+9t ;; v=3t^2-12t+9 ;; v=0 ;; t=1, t=3 ;; a=6t-12 ;; a(1)=6 ## Check the sign of $6\cdot 1-12$: it is $-6$.
+-w :: s(t)=5t^2 ;; v(t)=5t^2 ## Differentiate $5t^{2}$ again.
+-cw :: s(t)=t^3 ;; v(t)=3t^2 ;; a(t)=3t^2 ## Differentiate $3t^{2}$ again.
+-ccc :: f(x)=x^2\sin x ;; u=x^2, u'=2x ;; v=\sin x, v'=\cos x ;; f'(x)=2x\sin x+x^2\cos x
+-cwc :: f(x)=x^2\sin x ;; u=x^2, u'=2x ;; v=\sin x, v'=-\cos x ;; f'(x)=2x\sin x-x^2\cos x ## The derivative of $\sin x$ is $\cos x$, without a minus.
+-ccc :: f(x)=x^2\sin x ;; u=x^2, u'=2x, v=\sin x, v'=\cos x ;; f'(x)=u'v+uv' ;; =2x\sin x+x^2\cos x
+-cw :: f(x)=x^2\sin x ;; u=x^2, u'=2x, v=\sin x, v'=\cos x ;; f'(x)=u'v-uv' ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The two parts are added, not subtracted.
+-w :: f(x)=x^2\sin x ;; u=x^2, u'=x, v=\sin x, v'=\cos x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $2$ comes to the front.
+--c :: f(x)=x^2\sin x ;; f'(x)=u'v+uv' ;; f'(x)=2x\sin x+x^2\cos x
+--w :: f(x)=x^2\sin x ;; f'(x)=u'v+uv' ;; f'(x)=2x\cos x ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The derivative of a product is not the product of the derivatives.
+--cccc :: f(x)=\frac{x^2}{x+1} ;; u=x^2, v=x+1 ;; u'=2x, v'=1 ;; f'(x)=\frac{u'v-uv'}{v^2} ;; =\frac{2x(x+1)-x^2}{(x+1)^2} ;; =\frac{x^2+2x}{(x+1)^2}
+--cw :: f(x)=\frac{x^2}{x+1} ;; u=x^2, v=x+1 ;; u'=2x, v'=1 ;; f'(x)=\frac{uv'-u'v}{v^2} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The numerator is the wrong way round: $u^{\prime}v$ comes first.
+--ccw :: f(x)=\frac{x^2}{x+1} ;; u=x^2, v=x+1 ;; u'=2x, v'=1 ;; f'(x)=\frac{u'v-uv'}{v^2} ;; =\frac{2x(x+1)+x^2}{(x+1)^2} ## Check the sign in front of $x^2$: it does not fit the lines above.
+--cccw :: f(x)=\frac{x^2}{x+1} ;; u=x^2, v=x+1 ;; u'=2x, v'=1 ;; f'(x)=\frac{u'v-uv'}{v^2} ;; =\frac{2x(x+1)-x^2}{(x+1)^2} ;; =\frac{3x^2+2x}{(x+1)^2} ## $x\cdot x$ is one product, so there is no factor $2$. Only equal terms that are added are counted.
+--ccccc :: y=(3x+1)^5 ;; u=3x+1 ;; \frac{du}{dx}=3 ;; y=u^5 ;; \frac{dy}{du}=5u^4 ;; \frac{dy}{dx}=15u^4 ;; =15(3x+1)^4
+--cccw :: y=(3x+1)^5 ;; u=3x+1 ;; \frac{du}{dx}=3 ;; y=u^5 ;; \frac{dy}{du}=5u^4 ;; \frac{dy}{dx}=5(3x+1)^4 ## Chain rule: multiply by the derivative of the inside $3x+1$.
+--w :: y=(3x+1)^5 ;; u=3x+1 ;; \frac{du}{dx}=3x ## The term $3x$ still has to be differentiated.
+---c :: y=(3x+1)^5 ;; \text{äußere Ableitung: }5u^4 ;; \text{innere Ableitung: }3 ;; y'=15(3x+1)^4
+---w :: y=(3x+1)^5 ;; \text{outer: }5u^4 ;; \text{inner: }3 ;; y'=5(3x+1)^4 ## Chain rule: multiply by the derivative of the inside $3x+1$.
+--c :: f(x)=\sqrt{x} ;; L(x)=f(9)+f'(9)(x-9) ;; L(x)=3+\frac16(x-9)
+--w :: f(x)=\sqrt{x} ;; L(x)=f(9)+f'(9)(x-9) ;; L(x)=3+\frac13(x-9) ## $\sqrt{x}$ is $x^{\frac{1}{2}}$, so its derivative is $\frac{1}{2\sqrt{x}}$: the factor $\frac{1}{2}$ is missing.
+-cc :: y=x^3 ;; dy=3x^2\,dx ;; dy=3\cdot4\cdot0.1=1.2
+-w :: y=x^3 ;; dy=x^2\,dx ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $3$ comes to the front.
+-ccc :: f(x)=x^2 ;; \frac{f(3)-f(1)}{3-1}=\frac{9-1}{2}=4 ;; f'(c)=2c=4 ;; c=2
+-ccw :: f(x)=x^2 ;; \frac{f(3)-f(1)}{3-1}=\frac{9-1}{2}=4 ;; f'(c)=2c=4 ;; c=4 ## $c$ is multiplied by $2$, so divide both sides by $2$. So far only one side is divided.
+-w :: f(x)=x^2 ;; \frac{f(3)-f(1)}{3-1}=\frac{9-1}{2}=8 ## The division by $2$ is missing.
+-cc-c :: f(x)=x^2 ;; m=\frac{f(3)-f(1)}{3-1}=4 ;; f'(x)=2x ;; 2x=4 ;; x=2
+-w :: f(x)=x^2 ;; m=\frac{f(3)-f(1)}{3-1}=3 ## Only factors cancel, not terms: $1^{2}$ is part of a sum.
+-ccccc :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; x=0, y=0 ;; f_{xx}=2, f_{yy}=2, f_{xy}=-1 ;; D=f_{xx}f_{yy}-f_{xy}^2=4-1=3
+-ccccw :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; x=0, y=0 ;; f_{xx}=2, f_{yy}=2, f_{xy}=-1 ;; D=f_{xx}f_{yy}-f_{xy}^2=4+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-ccw :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y ;; f_y=-x+2y ;; f_{xy}=1 ## The minus in front of $y$ stays when you differentiate.
+-cc :: f(x,y)=x^2y ;; \nabla f=\begin{pmatrix}2xy\\x^2\end{pmatrix} ;; \nabla f(1,2)=\begin{pmatrix}4\\1\end{pmatrix}
+-cw :: f(x,y)=x^2y ;; \nabla f=\begin{pmatrix}2xy\\x^2\end{pmatrix} ;; \nabla f(1,2)=\begin{pmatrix}2\\1\end{pmatrix} ## Component 1: This is the value of $f$ itself. Put $x=1$ and $y=2$ into the derivative.
+-w :: f(x,y)=x^2y ;; \nabla f=\begin{pmatrix}2x\\x^2\end{pmatrix} ## Component 1: The factor $y$ stays in front when you differentiate.
+-cc :: f(x,y)=x^2y ;; \nabla f=(2xy,x^2) ;; \nabla f(1,2)=(4,1)
+--cc :: z=x^2+y^2 ;; x=\cos t, y=\sin t ;; \frac{dz}{dt}=2x\frac{dx}{dt}+2y\frac{dy}{dt} ;; =2\cos t\cdot(-\sin t)+2\sin t\cos t=0
+--c :: f(x)=e^x ;; T_2(x)=f(0)+f'(0)x+\frac{f''(0)}{2}x^2 ;; T_2(x)=1+x+\frac{x^2}{2}
+--w :: f(x)=e^x ;; T_2(x)=f(0)+f'(0)x+\frac{f''(0)}{2}x^2 ;; T_2(x)=1+x+x^2 ## The coefficient of $x^{2}$ is the second derivative at $0$, divided by $2!$. Here the division is missing.
+-c :: f(x)=e^x ;; T_3(x)=1+x+\frac{x^2}{2}+\frac{x^3}{6}
+-w :: f(x)=e^x ;; T_3(x)=1+x+\frac{x^2}{2}+\frac{x^3}{3} ## The term with $x^{3}$ is divided by $3!=6$, not by $3$.
+-c :: f(x)=\cos x ;; T_4(x)=1-\frac{x^2}{2}+\frac{x^4}{24}
+-w :: f(x)=\cos x ;; T_4(x)=1-\frac{x^2}{2}-\frac{x^4}{24} ## Check the sign of the term with $x^{4}$. The signs alternate in this series.
+-w :: f(x)=\cos x ;; T_4(x)=x-\frac{x^3}{6} ## For $x=0$ the function is $1$, but here it is $0$.
+-cccc :: f(x)=\ln x ;; f'(x)=\frac1x ;; f''(x)=-\frac{1}{x^2} ;; f(1)=0, f'(1)=1, f''(1)=-1 ;; T_2(x)=(x-1)-\frac12(x-1)^2
+-cccw :: f(x)=\ln x ;; f'(x)=\frac1x ;; f''(x)=-\frac{1}{x^2} ;; f(1)=0, f'(1)=1, f''(1)=-1 ;; T_2(x)=(x-1)-(x-1)^2 ## The coefficient of $\left(x-1\right)^{2}$ is the second derivative at $1$, divided by $2!$. Here the division is missing.
+-cw :: f(x)=\ln x ;; f'(x)=\frac1x ;; f''(x)=\frac{1}{x^2} ## The derivative of $\frac{1}{x}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$.
+-c :: f(x)=\ln(1+x) ;; T_3(x)=x-\frac{x^2}{2}+\frac{x^3}{3}
+-w :: f(x)=\ln(1+x) ;; T_3(x)=x-\frac{x^2}{2}+\frac{x^3}{6} ## In this series, $x^{3}$ is divided by $3$, not by $3!$.
+-cc :: f(x)=\sqrt{1+x} ;; T_1(x)=1+\frac x2 ;; T_2(x)=1+\frac x2-\frac{x^2}{8}
+-w :: f(x)=\sqrt{1+x} ;; T_1(x)=1+x ## The coefficient of $x$ should be $\frac{1}{2}$, not $1$.
+cc :: \sin x\approx x-\frac{x^3}{6} ;; \sin 0.1\approx 0.1-\frac{0.001}{6}=0.09983
+cw :: \sin x\approx x-\frac{x^3}{6} ;; \sin 0.1\approx 0.1-\frac{0.001}{6}=0.0983 ## Check $0.1-\frac{0.001}{6}$: it is about $0.0998$, not $0.0983$.
+w :: \sin x\approx x+\frac{x^3}{6} ## Check the sign of the term with $x^{3}$. The signs alternate in this series.
+--c :: -1\leq\sin x\leq1 ;; -\frac1x\leq\frac{\sin x}{x}\leq\frac1x ;; \lim_{x\to\infty}\frac{\sin x}{x}=0
+w :: \lim_{x\to\infty}\frac{\sin x}{x}=1 ## What does each part of $\frac{\sin x}{x}$ do for $x\to \infty$?
+c :: \lim_{x\to0}x\sin\frac1x=0
+w :: \lim_{x\to0}x\sin\frac1x=1 ## What does each part of $x\sin\frac{1}{x}$ do for $x\to 0$?
+ccc :: \lim_{x\to0^-}\frac{|x|}{x}=-1 ;; \lim_{x\to0^+}\frac{|x|}{x}=1 ;; \lim_{x\to0}\frac{|x|}{x}\text{ does not exist}
+w :: \lim_{x\to0^-}\frac{|x|}{x}=1 ## Just below $0$, $x$ is negative, so $\left|x\right|$ is $-x$.
+w :: \lim_{x\to0}\frac{|x|}{x}=0 ## Look at both sides of $0$: from the left, $\frac{\left|x\right|}{x}$ goes to $-1$, and from the right to $1$.
+cc :: \lim_{x\to3^+}\frac{1}{x-3}=\infty ;; \lim_{x\to3^-}\frac{1}{x-3}=-\infty
+w :: \lim_{x\to3^+}\frac{1}{x-3}=-\infty ## Check the sign: just above $3$, $x-3$ is positive.
+w :: \lim_{x\to3}\frac{1}{x-3}=\infty ## Look at both sides of $3$: from the left, $\frac{1}{x-3}$ goes to $-\infty$, and from the right to $\infty$.
+c :: \lim_{x\to3}\frac{1}{(x-3)^2}=\infty
+c :: \lim_{x\to\infty}\frac{3x^2+1}{x^2-2}=\lim_{x\to\infty}\frac{3+\frac{1}{x^2}}{1-\frac{2}{x^2}}=3
+w :: \lim_{x\to\infty}\frac{3x^2+1}{x^2-2}=\lim_{x\to\infty}\frac{3+\frac{1}{x^2}}{1-\frac{2}{x^2}}=-\frac12 ## For $x\to \infty$, $\frac{1}{x^{2}}$ goes to $0$. Look at what is left.
+w :: \lim_{x\to\infty}\frac{3x^2+1}{x^3-2}=3 ## For large $x$ only the highest powers count: $x^{2}$ above and $x^{3}$ below. The denominator grows faster.
+w :: \lim_{x\to\infty}\frac{3x^3+1}{x^2-2}=3 ## For large $x$ only the highest powers count: $x^{3}$ above and $x^{2}$ below. The numerator grows faster.
+c :: \lim_{x\to-\infty}\frac{x}{\sqrt{x^2+1}}=-1
+w :: \lim_{x\to-\infty}\frac{x}{\sqrt{x^2+1}}=1 ## This is the limit for the other direction. Here $x$ goes to $-\infty$.
+c :: \lim_{x\to-\infty}e^x=0
+w :: \lim_{x\to-\infty}e^x=-\infty ## This limit is a number. What does each part of $e^{x}$ do for $x\to -\infty$?
+c :: \lim_{x\to0^+}\ln x=-\infty
+w :: \lim_{x\to0^+}\ln x=0 ## $\ln x$ grows without bound here, so the limit is not a number.
+-ccc :: \lim_{h\to0}\frac{(3+h)^2-9}{h} ;; =\lim_{h\to0}\frac{6h+h^2}{h} ;; =\lim_{h\to0}(6+h) ;; =6
+-wcc :: \lim_{h\to0}\frac{(3+h)^2-9}{h} ;; =\lim_{h\to0}\frac{h^2}{h} ;; =\lim_{h\to0}h ;; =0 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $6h$ is missing.
+-ccc :: \lim_{h\to0}\frac{\frac{1}{x+h}-\frac1x}{h} ;; =\lim_{h\to0}\frac{x-(x+h)}{hx(x+h)} ;; =\lim_{h\to0}\frac{-1}{x(x+h)} ;; =-\frac{1}{x^2}
+-cc :: \lim_{h\to0}\frac{\sqrt{x+h}-\sqrt x}{h} ;; =\lim_{h\to0}\frac{x+h-x}{h(\sqrt{x+h}+\sqrt x)} ;; =\frac{1}{2\sqrt x}
+-w :: \lim_{h\to0}\frac{\sqrt{x+h}-\sqrt x}{h} ;; =\lim_{h\to0}\frac{\sqrt h}{h} ## A root of a sum is not the sum of the roots.
+-cccc :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; x=0, y=0 ;; D=2\cdot2-1=3
+-cccw :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; x=0, y=0 ;; D=2\cdot2+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+---cw :: f(x,y)=x^2-xy+y^2 ;; 2x-y=0 ;; -x+2y=0 ;; x=0, y=0 ;; D=2\cdot2+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-c-w :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; x=0, y=0 ;; D=2\cdot2+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-cccw :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; y=2x ;; D=2\cdot2+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-cccw :: f(x,y)=x^2-xy+y^2-3x ;; f_x=2x-y-3=0 ;; f_y=-x+2y=0 ;; x=2, y=1 ;; D=2\cdot2+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-cccw :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; x=0, y=0 ;; D=f_{xx}f_{yy}-f_{xy}^2=4+1=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-cccw :: f(x,y)=x^2-xy+y^2 ;; f_x=2x-y=0 ;; f_y=-x+2y=0 ;; x=0, y=0 ;; D=f_{xx}f_{yy}-f_{xy}^2=5 ## The square of the mixed derivative is subtracted: $D=f_{xx}f_{yy}-f_{xy}^{2}$.
+-w :: f(x,y)=x^2-xy+y^2 ;; f_{xx}f_{yy}-f_{xy}^2=5 ## $-y$ does not depend on $x$, so its derivative is $0$.
+-c :: f(x,y)=x^2-xy+y^2 ;; f_{xx}f_{yy}-f_{xy}^2=3
+-w :: f(x,y)=x^2-xy+y^2 ;; f_{xx}f_{yy}-f_{xy}^2=2\cdot2+1=5 ## The square of the mixed derivative is subtracted: $f_{xx}f_{yy}-f_{xy}^{2}$.
+-w :: f(x,y)=x^2-xy+y^2 ;; \det H=f_{xx}f_{yy}-f_{xy}^2=4+1=5 ## The square of the mixed derivative is subtracted: $\det H=f_{xx}f_{yy}-f_{xy}^{2}$.
+-c :: f(x,y)=x^2-xy+y^2 ;; \det H=f_{xx}f_{yy}-f_{xy}^2=4-1=3
+-c :: f(x,y)=x^2-xy+y^2 ;; |H|=f_{xx}f_{yy}-f_{xy}^2=4-1=3
+-w :: f(x,y)=x^2-xy+y^2 ;; |H|=f_{xx}f_{yy}-f_{xy}^2=4+1=5 ## The square of the mixed derivative is subtracted: $\left|H\right|=f_{xx}f_{yy}-f_{xy}^{2}$.
+
+# Longer pages of correct work in many notations
+-ccccccc- :: f(x)=3x^4-8x^3+6x^2 ;; f'(x)=12x^3-24x^2+12x ;; =12x(x^2-2x+1) ;; =12x(x-1)^2 ;; f'(x)=0:\ x=0\text{ or }x=1 ;; f''(x)=36x^2-48x+12 ;; f''(0)=12>0\Rightarrow\text{min} ;; f''(1)=0 ;; \text{no extremum at }x=1
+-cc-ccccc :: f(x)=\frac{\ln x}{x} ;; f'(x)=\frac{\frac1x\cdot x-\ln x}{x^2} ;; =\frac{1-\ln x}{x^2} ;; 1-\ln x=0 ;; \ln x=1 ;; x=e ;; f(e)=\frac1e ;; \lim_{x\to\infty}f(x)=0 ;; \lim_{x\to0^+}f(x)=-\infty
+-cc-cccc :: f(x)=x^2e^{-x} ;; f'(x)=2xe^{-x}-x^2e^{-x} ;; =xe^{-x}(2-x) ;; x_1=0, x_2=2 ;; f''(x)=(x^2-4x+2)e^{-x} ;; f''(0)=2>0 ;; f''(2)=-2e^{-2}<0 ;; T(0|0), H(2|4e^{-2})
+-cc-cc :: f(x)=\sin^2x ;; f'(x)=2\sin x\cos x=\sin2x ;; f''(x)=2\cos2x ;; f'(x)=0 ;; \sin2x=0 ;; x=0,\frac\pi2,\pi
+-ccc :: f(t)=100e^{-0.2t} ;; f'(t)=-20e^{-0.2t} ;; f'(0)=-20 ;; f'(5)=-20e^{-1}\approx-7.36
+-cccc :: f(x)=\sqrt{x^2+1} ;; f'(x)=\frac{1}{2\sqrt{x^2+1}}\cdot2x ;; =\frac{x}{\sqrt{x^2+1}} ;; f''(x)=\frac{\sqrt{x^2+1}-\frac{x^2}{\sqrt{x^2+1}}}{x^2+1} ;; =\frac{1}{(x^2+1)^{3/2}}
+-cc-c :: f(x)=\arctan x ;; f'(x)=\frac{1}{1+x^2} ;; f''(x)=-\frac{2x}{(1+x^2)^2} ;; f''(x)=0 ;; x=0
+-cc :: y=\ln(\sin x) ;; y'=\frac{\cos x}{\sin x}=\cot x ;; y''=-\frac{1}{\sin^2x}
+-ccc :: y=e^{2x}\cos x ;; y'=2e^{2x}\cos x-e^{2x}\sin x ;; y''=4e^{2x}\cos x-2e^{2x}\sin x-2e^{2x}\sin x-e^{2x}\cos x ;; y''=3e^{2x}\cos x-4e^{2x}\sin x
+-ccc :: y=\frac{x+1}{x-1} ;; y'=\frac{(x-1)-(x+1)}{(x-1)^2} ;; y'=\frac{-2}{(x-1)^2} ;; y''=\frac{4}{(x-1)^3}
+-cc :: f(x)=2^x ;; f'(x)=2^x\ln2 ;; f'(0)=\ln2\approx0.693
+-c :: f(x)=\log_2x ;; f'(x)=\frac{1}{x\ln2}
+-cccc :: f(x)=x^3 ;; f'(x)=\lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}\frac{3x^2h+3xh^2+h^3}{h} ;; =\lim_{h\to0}(3x^2+3xh+h^2) ;; =3x^2
+c :: \frac{d}{dx}\left(x^2\sin x\right)=2x\sin x+x^2\cos x
+-c- :: \frac{d}{dx}(3x^2-5x+2) ;; =6x-5 ;; \text{at }x=2:\ 7
+-c :: g(x)=f(2x) ;; g'(x)=2f'(2x)
+-c :: h(x)=f(x)g(x) ;; h'(x)=f'(x)g(x)+f(x)g'(x)
+-c :: h(x)=\frac{f(x)}{g(x)} ;; h'(x)=\frac{f'(x)g(x)-f(x)g'(x)}{g(x)^2}
+-c-- :: h(x)=f(g(x)) ;; h'(x)=f'(g(x))g'(x) ;; g(1)=2, g'(1)=3, f'(2)=5 ;; h'(1)=f'(2)\cdot g'(1)=15
+-cccc :: P(x)=-x^2+40x-100 ;; P'(x)=-2x+40=0 ;; x=20 ;; P(20)=300 ;; P''(x)=-2<0\Rightarrow\text{maximum}
+-cccc :: C=2x+\frac{800}{x} ;; \frac{dC}{dx}=2-\frac{800}{x^2}=0 ;; x^2=400 ;; x=20 ;; C=80
+--cc :: d^2=x^2+(x^2-2)^2 ;; D=x^4-3x^2+4 ;; D'=4x^3-6x=0 ;; x=0, x=\pm\sqrt{\frac32}
+--c-c :: \frac{dV}{dt}=100 ;; V=\frac43\pi r^3 ;; \frac{dV}{dt}=4\pi r^2\frac{dr}{dt} ;; 100=4\pi\cdot25\frac{dr}{dt} ;; \frac{dr}{dt}=\frac1\pi
+-c-c :: x^2+y^2=100 ;; 2x\frac{dx}{dt}+2y\frac{dy}{dt}=0 ;; x=6, y=8, \frac{dx}{dt}=2 ;; \frac{dy}{dt}=-\frac{6\cdot2}{8}=-1.5
+-cccc :: f(x)=x^3-x-2 ;; f(1)=-2<0 ;; f(2)=4>0 ;; f(1.5)=-0.125<0 ;; f(1.75)=1.609>0
+-cc :: f(x)=x^3-x-2 ;; f'(x)=3x^2-1 ;; x_1=1.5-\frac{f(1.5)}{f'(1.5)}=1.5-\frac{-0.125}{5.75}=1.5217
+c :: \lim_{n\to\infty}\sum_{k=1}^{n}\frac{k^2}{n^3}=\lim_{n\to\infty}\frac{n(n+1)(2n+1)}{6n^3}=\frac13
+c :: \lim_{n\to\infty}\left(1-\frac1n\right)^n=\frac1e
+-cc :: \lim_{x\to0}\frac{1-\cos x}{x^2} ;; =\lim_{x\to0}\frac{\sin^2x}{x^2(1+\cos x)} ;; =1\cdot\frac12=\frac12
+c :: \lim_{x\to0}\frac{\tan x}{x}=\lim_{x\to0}\frac{\sin x}{x}\cdot\frac{1}{\cos x}=1
+c :: \lim_{x\to0}\frac{\sin3x}{x}=3\lim_{x\to0}\frac{\sin3x}{3x}=3
+-cc :: \lim_{x\to4}\frac{\sqrt x-2}{x-4} ;; =\lim_{x\to4}\frac{\sqrt x-2}{(\sqrt x-2)(\sqrt x+2)} ;; =\frac14
+-ccc :: \lim_{x\to0}\frac{\sin x-x}{x^3} ;; \overset{H}{=}\lim_{x\to0}\frac{\cos x-1}{3x^2} ;; \overset{H}{=}\lim_{x\to0}\frac{-\sin x}{6x} ;; =-\frac16
+-ccc :: y'=2xy ;; \frac{dy}{y}=2x\,dx ;; \ln|y|=x^2+C ;; y=Ae^{x^2}
+-ccccccc- :: f(x,y)=x^3+y^3-3xy ;; f_x=3x^2-3y=0 ;; f_y=3y^2-3x=0 ;; y=x^2 ;; x^4-x=0 ;; x=0, x=1 ;; f_{xx}=6x, f_{yy}=6y, f_{xy}=-3 ;; D(1,1)=36-9=27>0 ;; D(0,0)=-9<0
+-ccc :: f(x,y)=xe^{xy} ;; f_x=e^{xy}+xye^{xy} ;; f_y=x^2e^{xy} ;; f_{xy}=2xe^{xy}+x^2ye^{xy}
+-cc :: f(x,y,z)=xyz ;; \nabla f=(yz,xz,xy) ;; \nabla f(1,2,3)=(6,3,2)
+-cc :: r(t)=(\cos t,\sin t,t) ;; r'(t)=(-\sin t,\cos t,1) ;; |r'(t)|=\sqrt2
+
+# Asymptotes: upright, level and slanted
+-cc :: f(x)=\frac{2x+1}{x-3} ;; \text{vertical asymptote: }x=3 ;; \text{horizontal asymptote: }y=2
+-ww :: f(x)=\frac{2x+1}{x-3} ;; \text{vertical asymptote: }x=-3 ;; \text{horizontal asymptote: }y=1 ## Try $x=-1000$: the function gives $1.993$, which is not close to $1$.
+-c :: f(x)=\frac{2x+1}{x-3} ;; \text{Asymptoten: }x=3,\ y=2
+-w :: f(x)=\frac{2x+1}{x-3} ;; \text{Asymptoten: }x=3,\ y=0 ## Try $x=-1000$: the function gives $1.993$, which is not close to $0$.
+-w :: f(x)=\frac{2x+1}{x-3} ;; \text{senkrechte Asymptote }x=2 ## $f(x)$ has a value at $x=2$. A vertical asymptote can only be where it has none.
+-c :: f(x)=\frac{2x+1}{x-3} ;; x=3\text{ is a vertical asymptote}
+-w :: f(x)=\frac{2x+1}{x-3} ;; x=2\text{ is a vertical asymptote} ## $f(x)$ has a value at $x=2$. A vertical asymptote can only be where it has none.
+-w :: f(x)=\frac{2x+1}{x-3} ;; \text{vertical asymptote: }y=3 ## A vertical line has an equation of the form $x=\ldots$
+-w :: f(x)=\frac{2x+1}{x-3} ;; \text{vertical asymptote: }y=2 ## A vertical line has an equation of the form $x=\ldots$
+-c :: f(x)=\frac{2x+1}{x-3} ;; \lim_{x\to\infty}f(x)=2 \Rightarrow y=2\text{ is a horizontal asymptote}
+-w :: f(x)=\frac{2x+1}{x-3} ;; \lim_{x\to\infty}f(x)=2 \Rightarrow x=2\text{ is a horizontal asymptote} ## A horizontal line has an equation of the form $y=\ldots$
+-c :: f(x)=\frac{2x+1}{x-3} ;; x-3=0\Rightarrow\text{vertical asymptote }x=3
+-w :: f(x)=\frac{2x+1}{x-3} ;; x-3=0\Rightarrow\text{vertical asymptote }x=-3 ## $f(x)$ has a value at $x=-3$. A vertical asymptote can only be where it has none.
+-cc :: f(x)=\frac{x^2+1}{x} ;; f(x)=x+\frac1x ;; \text{oblique asymptote }y=x
+-cw :: f(x)=\frac{x^2+1}{x} ;; f(x)=x+\frac1x ;; \text{oblique asymptote }y=x+1 ## Try $x=1000$: the function gives $1000.001$, which is not close to the $1001$ of the line.
+-cc :: f(x)=\frac{2x^2-3x+1}{x-2} ;; (2x^2-3x+1):(x-2)=2x+1+\frac{3}{x-2} ;; \text{schiefe Asymptote: }y=2x+1
+-cw :: f(x)=\frac{2x^2-3x+1}{x-2} ;; (2x^2-3x+1):(x-2)=2x+1+\frac{3}{x-2} ;; \text{schiefe Asymptote: }y=2x-1 ## Try $x=-1000$: the function gives $-1999.003$, which is not close to the $-2001$ of the line.
+-cc :: f(x)=\frac{2x^2-3x+1}{x-2} ;; (2x^2-3x+1):(x-2)=2x+1+\frac{3}{x-2} ;; \text{schiefe Asymptote: }a(x)=2x+1
+-w :: f(x)=\frac{x^2-4}{x-2} ;; \text{vertical asymptote: }x=2 ## Near $x=2$ the graph does not go up or down without end. It has a hole there, not an asymptote.
+-cc :: f(x)=\frac{x}{x^2-4} ;; \text{vertical asymptotes: }x=\pm2 ;; \text{horizontal asymptote }y=0
+-c :: f(x)=\frac{x}{x^2-4} ;; \text{vertical asymptotes: }x=2\text{ and }x=-2
+-w :: f(x)=\frac{x}{x^2-4} ;; \text{vertical asymptotes: }x=4\text{ and }x=-4 ## $f(x)$ has a value at $x=4$. A vertical asymptote can only be where it has none.
+-w :: f(x)=\frac{x}{x^2+4} ;; \text{vertical asymptotes: }x=\pm2 ## $f(x)$ has a value at $x=2$. A vertical asymptote can only be where it has none.
+-c :: f(x)=e^{-x}+3 ;; \text{horizontal asymptote: }y=3
+-w :: f(x)=e^{-x}+3 ;; \text{horizontal asymptote: }y=0 ## Try $x=1000$: the function gives $3$, which is not close to $0$.
+-c :: f(x)=xe^{-x} ;; \text{Asymptote }y=0
+-c :: f(x)=2^x-5 ;; \text{Asymptote: }y=-5
+-w :: f(x)=2^x-5 ;; \text{Asymptote: }y=5 ## Try $x=-1000$: the function gives $-5$, which is not close to $5$.
+-c :: f(x)=\ln(x-1) ;; \text{Asymptote: }x=1
+-c :: f(x)=\arctan x ;; \text{asymptotes }y=\frac\pi2,\ y=-\frac\pi2
+-c :: f(x)=\arctan x ;; \text{asymptotes }y=\pm\frac\pi2
+-w :: f(x)=\arctan x ;; \text{asymptotes }y=\pm\pi ## Try $x=1000$: the function gives $1.57$, which is not close to $3.142$.
+-c :: f(x)=\sqrt{x^2+1} ;; \text{asymptotes }y=x,\ y=-x
+-c :: f(x)=\frac{\sin x}{x} ;; \text{horizontal asymptote }y=0
+-c :: f(x)=\tan x ;; \text{asymptote at }x=\frac\pi2
+-w :: f(x)=\tan x ;; \text{asymptote at }x=\pi ## $f(x)$ has a value at $x=\pi$. A vertical asymptote can only be where it has none.
+-c :: y=\frac{3x-1}{x+2} ;; \text{asymptotes: }x=-2, y=3
+-w :: y=\frac{3x-1}{x+2} ;; \text{asymptotes: }x=-2, y=-\frac12 ## Try $x=1000$: the function gives $2.993$, which is not close to $-0.5$.
+-c :: f(x)=\frac{1}{x^2} ;; \text{asymptotes: }x=0, y=0
+-c- :: f(x)=\frac{2x+1}{x-3} ;; f(0)=-\frac13 ;; \text{no asymptote at }x=0
+-- :: f(x)=\frac{x^2-1}{x-1} ;; x=1\text{ is a hole, no asymptote}
+-- :: f(x)=\frac{x^3}{x-1} ;; \text{asymptotic curve }y=x^2+x+1
+-cc :: f(x)=\frac{\ln x}{x} ;; \text{horizontal asymptote }y=0 ;; \text{vertical asymptote }x=0
+-c :: f(x)=\frac{1}{\sqrt{x}} ;; \text{asymptotes }x=0, y=0
+-- :: f(x)=\frac{x}{x^2-2} ;; \text{vertical asymptotes: }x\approx\pm1.41
+-- :: f(x)=\frac{x}{x^2-2} ;; \text{vertical asymptotes: }x=1.41,\ x=-1.41
+-c :: f(x)=\frac{x}{x^2-2} ;; \text{vertical asymptotes: }x=\pm\sqrt2
+-c :: f(x)=\frac{100}{1+9e^{-0.5x}} ;; \text{asymptotes }y=0, y=100
+-c :: f(t)=20+80e^{-0.1t} ;; \text{horizontal asymptote }y=20
+-w :: f(t)=20+80e^{-0.1t} ;; \text{horizontal asymptote }y=100 ## Try $t=1000$: the function gives $20$, which is not close to $100$.
+-cc :: f(x)=e^{1/x} ;; \text{vertical asymptote }x=0 ;; \text{horizontal asymptote }y=1
+-cc :: f(x)=e^{1/x^2} ;; \text{vertical asymptote }x=0 ;; \text{horizontal asymptote }y=1
+-c :: f(x)=e^{-1/x^2} ;; \text{horizontal asymptote }y=1
+-c :: f(x)=\frac{e^x}{e^x+1} ;; \text{asymptotes }y=0\text{ and }y=1
+-w :: f(x)=\sqrt{x} ;; \text{vertical asymptote }x=0 ## $f(x)$ has a value at $x=0$. A vertical asymptote can only be where it has none.
+-cc :: f(x)=x^2e^{-x} ;; \lim_{x\to\infty}f(x)=0 ;; y=0\text{ ist waagerechte Asymptote}
+-w :: f(x)=\frac{x^2-1}{x^2-x} ;; \text{asymptotes }x=0,\ x=1,\ y=1 ## Near $x=1$ the graph does not go up or down without end. It has a hole there, not an asymptote.
+-c :: f(x)=\frac{x^2-1}{x^2-x} ;; \text{vertical asymptote }x=0,\text{ horizontal asymptote }y=1
+-c :: f(x)=\frac{x^2}{x+1} ;; \text{Asymptoten: }x=-1\text{ und }y=x-1
+-w :: f(x)=\frac{x^2}{x+1} ;; \text{Asymptoten: }x=-1\text{ und }y=x ## Try $x=1000$: the function gives $999.001$, which is not close to the $1000$ of the line.
+-w :: f(x)=\frac{x^2}{x+1} ;; \text{Asymptoten: }x=1\text{ und }y=x-1 ## $f(x)$ has a value at $x=1$. A vertical asymptote can only be where it has none.
+-- :: f(x)=\frac{3x^2}{x^2+1} ;; y=3\text{ is the horizontal asymptote, there is no vertical asymptote}
+-- :: f(x)=\frac{a}{x-1} ;; \text{vertical asymptote }x=1
+-cc-ccc :: f(x)=\frac{1}{x-2}+3 ;; \text{asymptote: }x=2 ;; \text{asymptote: }y=3 ;; f(x)=0 ;; \frac{1}{x-2}=-3 ;; x-2=-\frac13 ;; x=\frac53
+-wc :: f(x)=\frac{1}{x+2}+3 ;; \text{asymptote: }x=2 ;; \text{asymptote: }y=3 ## $f(x)$ has a value at $x=2$. A vertical asymptote can only be where it has none.
+-- :: f(x)=\frac{x^2-4}{x-2} ;; \text{hole at }x=2,\text{ no asymptote}
+-- :: f(x)=\frac{2x+1}{x-3} ;; x=3\ (\text{vertical asymptote})
+-c :: f(x)=\frac{\sqrt{x^2+1}}{x} ;; \text{asymptotes }y=1,\ y=-1,\ x=0
+-c :: f(x)=1.5\cdot0.8^x ;; \text{asymptote }y=0
+-w :: f(x)=3-2e^{-0.4x} ;; \text{asymptote }y=1 ## Try $x=1000$: the function gives $3$, which is not close to $1$.
+-c :: f(x)=3-2e^{-0.4x} ;; \text{asymptote }y=3
+
+# The slope of the normal behind the slope at a point
+-ccw :: f(x)=x^3+2x ;; f'(x)=3x^2+2 ;; f'(1)=5 ;; m_n=\frac15 ## Slopes at a right angle multiply to $-1$: turn $5$ upside down and change its sign.
+-ccc :: f(x)=x^3+2x ;; f'(x)=3x^2+2 ;; f'(1)=5 ;; m_n=-\frac15
+-cw :: f(x)=x^3+2x ;; f'(1)=5 ;; m_n=-5 ## Slopes at a right angle multiply to $-1$: turn $5$ upside down and change its sign.
+-ccc :: f(x)=x^3+2x ;; f'(1)=3+2=5 ;; m_n=-\frac15 ;; y=-\frac15(x-1)+3
+-cc- :: f(x)=x^3+2x ;; f'(1)=5 ;; f'(0)=2 ;; m_n=-\frac12
+-cc- :: f(x)=x^3+2x ;; f'(1)=5 ;; f'(0)=2 ;; m_n=-\frac15
+-cc :: f(x)=x^3+2x ;; f'(1)=5 ;; m_n=-\frac{1}{f'(1)}=-\frac15
+-cw :: f(x)=x^3+2x ;; f'(1)=5 ;; m_N=\frac{1}{5} ## Slopes at a right angle multiply to $-1$: turn $5$ upside down and change its sign.
+-cc--c :: f(x)=x^2 ;; f'(3)=6 ;; m_n=-\frac16 ;; n(x)=-\frac16x+b ;; 9=-\frac16\cdot3+b ;; b=9.5
+-cc :: f(x)=x^2 ;; f'(3)=6 ;; m_n=-0.1667
+-c- :: f(x)=x^2 ;; f'(0)=0 ;; m_n=0
+
+# Right and wrong work side by side: iterations, series, expansions, tangents, limits
+c-cc :: (x^3-6x^2+11x-6):(x-1)=x^2-5x+6 ;; x^2-5x+6=0 ;; x_{1,2}=\frac{5\pm1}{2} ;; x_1=3, x_2=2
+-c-c- :: f(x)=\cos x-x ;; f'(x)=-\sin x-1 ;; x_0=1 ;; x_1=1-\frac{\cos1-1}{-\sin1-1}=0.7504 ;; x_2=0.7391
+--cc :: x_{n+1}=\frac12\left(x_n+\frac{5}{x_n}\right) ;; x_0=2 ;; x_1=\frac12(2+2.5)=2.25 ;; x_2=\frac12\left(2.25+\frac{5}{2.25}\right)=2.2361
+--c-cc :: a_{n+1}=\sqrt{2+a_n} ;; a_1=\sqrt2 ;; a_2=\sqrt{2+\sqrt2}\approx1.848 ;; a=\sqrt{2+a} ;; a^2-a-2=0 ;; a=2
+-ccc :: \sum_{n=1}^\infty\frac{n!}{n^n} ;; \frac{a_{n+1}}{a_n}=\frac{(n+1)!}{(n+1)^{n+1}}\cdot\frac{n^n}{n!}=\left(\frac{n}{n+1}\right)^n ;; \to\frac1e<1 ;; \text{converges}
+-cc :: \sum_{n=1}^\infty\frac{3^n}{n!} ;; L=\lim_{n\to\infty}\frac{3}{n+1}=0<1 ;; \text{absolutely convergent}
+-c-c- :: \sum_{n=1}^\infty\frac{(-1)^n}{\sqrt n} ;; \text{converges by Leibniz} ;; \sum_{n=1}^\infty\frac{1}{\sqrt n} ;; \text{diverges, }p=\frac12\leq1 ;; \text{conditionally convergent}
+-cc :: \sum_{n=1}^\infty\frac{n}{2n+1} ;; \lim_{n\to\infty}\frac{n}{2n+1}=\frac12\neq0 ;; \text{divergent}
+- :: \sum_{n=0}^\infty\frac{2^n+3^n}{6^n}=\sum\left(\frac13\right)^n+\sum\left(\frac12\right)^n=\frac32+2=\frac72
+c :: \sum_{n=1}^\infty\frac{1}{n(n+2)}=\frac12\sum_{n=1}^\infty\left(\frac1n-\frac1{n+2}\right)=\frac12\left(1+\frac12\right)=\frac34
+c :: \int_0^\infty xe^{-x}\,dx=\left[-xe^{-x}\right]_0^\infty+\int_0^\infty e^{-x}\,dx=0+1=1
+c :: \int_0^1\ln x\,dx=\lim_{a\to0^+}\left[x\ln x-x\right]_a^1=-1-0=-1
+c :: \int_{-\infty}^\infty\frac{1}{1+x^2}\,dx=\left[\arctan x\right]_{-\infty}^\infty=\frac\pi2-\left(-\frac\pi2\right)=\pi
+cc :: \int_1^\infty\frac{\ln x}{x}\,dx=\lim_{b\to\infty}\frac{(\ln b)^2}{2}=\infty ;; \text{divergent}
+--c :: \int_{-1}^{1}\frac{1}{x^2}\,dx ;; =\int_{-1}^0\frac{1}{x^2}\,dx+\int_0^1\frac{1}{x^2}\,dx ;; \text{diverges}
+cc :: e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\ldots ;; e^{0.1}\approx1+0.1+0.005+0.000167=1.105167
+cc :: \sin x=x-\frac{x^3}{6}+\ldots ;; \sin0.2\approx0.2-\frac{0.008}{6}=0.19867
+-ccccc :: f(x)=\ln(1+x) ;; f(0)=0 ;; f'(0)=1 ;; f''(0)=-1 ;; f'''(0)=2 ;; T_3(x)=x-\frac{x^2}{2}+\frac{x^3}{3}
+-cc :: f(x)=\sqrt{1+x} ;; T_2(x)=1+\frac{x}{2}-\frac{x^2}{8} ;; \sqrt{1.2}\approx1+0.1-0.005=1.095
+-- :: f(x)=\sqrt x ;; \frac{f(4+h)-f(4)}{h}=\frac{\sqrt{4+h}-2}{h}=\frac{1}{\sqrt{4+h}+2}\to\frac14
+-cc :: f(x)=\frac1x ;; \frac{\frac1{x+h}-\frac1x}{h}=\frac{x-(x+h)}{hx(x+h)}=\frac{-1}{x(x+h)} ;; f'(x)=-\frac{1}{x^2}
+-cc :: f(x)=2x^2-3x ;; \frac{f(x)-f(2)}{x-2}=\frac{2x^2-3x-2}{x-2}=\frac{(x-2)(2x+1)}{x-2}=2x+1 ;; f'(2)=5
+-ccccc :: f(x)=x^3-3x^2+4 ;; f'(2)=0 ;; f''(2)=6>0\Rightarrow T(2|0) ;; f''(0)=-6<0\Rightarrow H(0|4) ;; f''(x)=0\Rightarrow x=1 ;; W(1|2)
+-- :: f(x)=x^3-3x^2+4 ;; x=0\to\text{max},\ x=2\to\text{min}
+--cc :: y=x^2e^{3x} ;; u=x^2,\ v=e^{3x} ;; u'=2x,\ v'=3e^{3x} ;; y'=2xe^{3x}+3x^2e^{3x}=xe^{3x}(2+3x)
+-c :: y=\frac{x}{\sqrt{x^2+1}} ;; y'=\frac{\sqrt{x^2+1}-\frac{x^2}{\sqrt{x^2+1}}}{x^2+1}=\frac{1}{(x^2+1)^{3/2}}
+-cc :: f(x)=x^3+2x ;; x=1: f(1)=3,\ f'(1)=3+2=5 ;; t(x)=5(x-1)+3=5x-2
+-c--ccc :: f(x)=x^3+2x ;; f'(1)=5 ;; y=5x+b ;; 3=5+b ;; b=-2 ;; y=5x-2 ;; m_n=-\frac15
+-c :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\ B=\begin{pmatrix}1&2&3\end{pmatrix} ;; AB\text{ is not defined}
+c :: 0^0\text{ is undefined}
+c :: \lim_{x\to0^+}x^x=\lim_{x\to0^+}e^{x\ln x}=e^0=1
+-c :: \lim_{x\to2}\frac{x^2-4}{x-2}=\frac00 ;; =\lim_{x\to2}(x+2)=4
+-ccc :: f(x)=x^5 ;; f^{(3)}(x)=60x^2 ;; f^{(5)}(x)=120 ;; f^{(6)}(x)=0
+-cccc :: f(x)=\sin2x ;; f'=2\cos2x ;; f''=-4\sin2x ;; f'''=-8\cos2x ;; f^{(4)}=16\sin2x
+-cc :: f(x)=e^{-x}\sin x ;; f'(x)=e^{-x}(\cos x-\sin x) ;; f''(x)=-2e^{-x}\cos x
+-w :: f(x)=\frac{2x^2-3x+1}{x-2} ;; (2x^2-3x+1):(x-2)=2x-7+\frac{15}{x-2} ## Multiply back to check: $\left(x-2\right)\left(2x-7\right)+15$ is $2x^{2}-11x+29$.
+-w-- :: f(x)=\cos x-x ;; f'(x)=\sin x-1 ;; x_0=1 ;; x_1=1-\frac{\cos1-1}{\sin1-1}=-1.9 ## The derivative of $\cos x$ is $-\sin x$, with a minus.
+-c-w :: f(x)=\cos x-x ;; f'(x)=-\sin x-1 ;; x_0=1 ;; x_1=1+\frac{\cos1-1}{-\sin1-1}=1.2496 ## Mind the signs: here $f(1)=\cos 1-1$ and $f^{\prime}(1)=-\sin 1-1$, and the fraction is subtracted.
+--cw :: x_{n+1}=\frac12\left(x_n+\frac{5}{x_n}\right) ;; x_0=2 ;; x_1=\frac12(2+2.5)=2.25 ;; x_2=\frac12\left(2.25+\frac{5}{2.25}\right)=2.3261 ## Check $\frac{1}{2}\left(2.25+\frac{5}{2.25}\right)$: it is about $2.2361$, not $2.3261$.
+-cw :: \sum_{n=1}^\infty\frac{3^n}{n!} ;; L=\lim_{n\to\infty}\frac{n+1}{3}=\infty ;; \text{divergent} ## The terms $\frac{3^{n}}{n!}$ get small fast enough, so this sum is a number.
+-cw :: \sum_{n=1}^\infty\frac{n}{2n+1} ;; \lim_{n\to\infty}\frac{n}{2n+1}=\frac12 ;; \text{konvergent gegen }\frac12 ## The terms $\frac{n}{2n+1}$ do not go to $0$, so this sum has no value.
+w :: \sum_{n=1}^\infty\frac{1}{n(n+2)}=\frac12\sum_{n=1}^\infty\left(\frac1n-\frac1{n+2}\right)=\frac12\cdot1=\frac12 ## Write out the first terms and the last ones: they cancel in pairs. Look at what is left at the start and at the end.
+w :: \int_0^\infty xe^{-x}\,dx=\left[-xe^{-x}\right]_0^\infty-\int_0^\infty e^{-x}\,dx=0-1=-1 ## Integration by parts: $\int uv^{\prime}\,dx=uv-\int u^{\prime}v\,dx$. Here $v$ has a minus of its own, so the two make a plus.
+w :: \int_0^1\ln x\,dx=\lim_{a\to0^+}\left[x\ln x-x\right]_a^1=-\infty ## This limit is a number. What does each part of $\left[x\ln x-x\right]_{a}^{1}$ do for $a\to 0$?
+w :: \int_{-1}^{1}\frac{1}{x^2}\,dx=\left[-\frac1x\right]_{-1}^1=-1-1=-2 ## $\frac{1}{x^{2}}$ has no value at $x=0$, which lies between the bounds, and it grows too fast there. So this integral diverges, and $F(b)-F(a)$ says nothing.
+-cccw :: f(x)=\ln(1+x) ;; f'(0)=1 ;; f''(0)=-1 ;; f'''(0)=2 ;; T_3(x)=x-x^2+2x^3 ## The coefficient of $x^{2}$ is the second derivative at $0$, divided by $2!$. Here the division is missing.
+-w :: f(x)=\sqrt{1+x} ;; T_2(x)=1+\frac{x}{2}-\frac{x^2}{4} ## The coefficient of $x^{2}$ is the second derivative at $0$, divided by $2!$. Here the division is missing.
+-w :: f(x)=\frac1x ;; \frac{\frac1{x+h}-\frac1x}{h}=\frac{x-(x+h)}{hx(x+h)}=\frac{1}{x(x+h)} ## The minus in front of the brackets changes every sign inside: $+h$ becomes $-h$.
+-cw :: f(x)=2x^2-3x ;; \frac{f(x)-f(2)}{x-2}=\frac{2x^2-3x-2}{x-2}=\frac{(x-2)(2x+1)}{x-2}=2x+1 ;; f'(2)=4 ## Put $x=2$ into $4x-3$ again: $4\cdot 2-3$.
+-w :: f(x)=x^3-3x^2+4 ;; f''(2)=6>0\Rightarrow H(2|0) ## Check the kind of point: with $f^{\prime\prime}(2)>0$ it is a lowest point.
+-w :: f(x)=x^3-3x^2+4 ;; f''(2)=6>0\Rightarrow T(2|4) ## The second number is the height of the graph: put $2$ into $f(x)$ again.
+--wc :: y=x^2e^{3x} ;; u=x^2,\ v=e^{3x} ;; u'=2x,\ v'=e^{3x} ;; y'=2xe^{3x}+x^2e^{3x} ## Chain rule: multiply by the derivative of the exponent $3x$.
+--cw :: y=x^2e^{3x} ;; u=x^2,\ v=e^{3x} ;; u'=2x,\ v'=3e^{3x} ;; y'=2x\cdot3e^{3x}=6xe^{3x} ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The derivative of a product is not the product of the derivatives.
+-cw :: f(x)=x^3+2x ;; x=1: f(1)=3,\ f'(1)=3+2=5 ;; t(x)=5(x+1)+3=5x+8 ## The line has the right slope, but it does not go through the point $(1,3)$. Put the point in to find the constant.
+-c--wc :: f(x)=x^3+2x ;; f'(1)=5 ;; y=5x+b ;; 3=5+b ;; b=2 ;; y=5x+2 ## Mind the order: $5$ is subtracted from $3$, so it is $3-5$.
+-cw :: f(x)=x^3+2x ;; f'(1)=5 ;; m_n=\frac15 ## Slopes at a right angle multiply to $-1$: turn $5$ upside down and change its sign.
+w :: \lim_{x\to0^+}x^x=0^0=0 ## Putting the value in gives $0^{0}$, which says nothing yet. Take the logarithm: find the limit of $x\ln x$ first. It is the exponent of $e$.
+w :: \lim_{x\to\infty}\left(1+\frac{2}{x}\right)^x=1^\infty=1 ## Putting the value in gives $1^{\infty}$, which says nothing yet. Take the logarithm: find the limit of $x\ln\left(1+\frac{2}{x}\right)$ first. It is the exponent of $e$.
+w :: \lim_{x\to2}\frac{x^2-4}{x-2}=\frac00=0 ## Putting the value in gives $\frac{0}{0}$, which says nothing yet. Cancel the common factor $x-2$ first.
+-cw :: f(x)=x^5 ;; f^{(3)}(x)=60x^2 ;; f^{(5)}(x)=60 ## Differentiate $120x$ again.
+-cw :: f(x)=\sin2x ;; f'=2\cos2x ;; f''=-2\sin2x ## Chain rule: multiply by the derivative of the inside $2x$.
+-cw :: f(x)=\sin2x ;; f'=2\cos2x ;; f''=4\sin2x ## The derivative of $\cos x$ is $-\sin x$, with a minus.
+-cw :: f(x)=e^{-x}\sin x ;; f'(x)=e^{-x}(\cos x-\sin x) ;; f''(x)=-2e^{-x}\sin x ## Chain rule: multiply by the derivative of the exponent $-x$.
+-w :: f(x)=e^{-x}\sin x ;; f'(x)=e^{-x}(\cos x+\sin x) ## Chain rule: multiply by the derivative of the exponent $-x$.
+-w :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\ B=\begin{pmatrix}1&2&3\end{pmatrix} ;; AB=\begin{pmatrix}1&4&9\end{pmatrix} ## A $2\times 2$ matrix cannot be multiplied by a $1\times 3$ one: the columns of the first must match the rows of the second.
+
+# A line that goes on from a wrong slope of the normal
+-ccw--cc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=\frac19 ;; y=\frac19x+b ;; 2=\frac29+b ;; b=\frac{16}{9} ;; y=\frac19x+\frac{16}{9} ## Slopes at a right angle multiply to $-1$: turn $9$ upside down and change its sign.
+-ccwc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=\frac19 ;; n(x)=\frac19x+\frac{16}{9} ## Slopes at a right angle multiply to $-1$: turn $9$ upside down and change its sign.
+-ccw- :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=-9 ;; n(x)=-9(x-2)+2 ## Slopes at a right angle multiply to $-1$: turn $9$ upside down and change its sign.
+-ccw- :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=-9 ;; n(x)=-9(x-2)+3 ## Slopes at a right angle multiply to $-1$: turn $9$ upside down and change its sign.
+-cccw :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=-\frac19 ;; n(x)=-\frac19(x-2)+3 ## Check the number $3$: it does not fit the lines above.
+-cccw :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=-\frac19 ;; n(x)=\frac19(x-2)+2 ## The slope of the tangent is $9$. The normal is at a right angle to it, so its slope is $-\frac{1}{9}$.
+-cccc :: f(x)=x^3-3x ;; f(2)=2 ;; f'(2)=9 ;; m_n=-\frac19 ;; n(x)=-\frac19(x-2)+2

@@ -6,6 +6,7 @@ extension Algebra {
     func neat(_ e: Expr) -> Expr {
         if let number = e.numberInLogarithm, form(e)?.constant == nil { return e.with(e.children.dropLast() + [Expr(number)]) }
         guard let f = form(e) else { return e }
+        if let root = rootOverPi(f) { return root }
         var plain = joined(expr(f))
         // \frac{\sqrt{y}}{\sqrt{x}} rather than \frac{\sqrt{x}\sqrt{y}}{x}
         if let short = withRootBelow(f), short.size(limit: 120) <= plain.size(limit: 120) { plain = short }
@@ -17,6 +18,20 @@ extension Algebra {
         return e.with(e.children.map { asFraction(neat($0)) })
     }
 
+    /// `\sqrt{\frac{50}{\pi}}` for `\frac{5\sqrt{2\pi}}{\pi}`, the radius of a circle
+    func rootOverPi(_ f: Fraction) -> Expr? {
+        let pi = atom(.pi)
+        guard f.top.terms.count == 1, f.bottom.terms.count == 1, f.bottom.degree(in: pi) > 0, f.top.leading.key.degree > 0 else { return nil }
+        for n in 2...3 {
+            guard let power = try? (1..<n).reduce(f, { result, _ in try multiply(result, f) }), power.atoms.isSubset(of: [pi]) else { continue }
+            let inside = expr(power).unsigned.1
+            var root = Expr.root(inside, index: Expr(n))
+            if case .quotient(.one, let below) = inside { root = .quotient(.one, .root(below, index: Expr(n))) }
+            return f.top.content.isNegative || f.top.leading.value.isNegative ? .negative(root) : root
+        }
+        return nil
+    }
+
     /// `\frac{1}{2}x` as `\frac{x}{2}`
     private func asFraction(_ e: Expr) -> Expr {
         guard case .product(let all) = e, let c = all[0].rational, !c.isInteger, all[0].decimalPlaces == 0 else { return e }
@@ -25,7 +40,7 @@ extension Algebra {
 
     /// The value of a letter in a formula, short: `\frac{5}{9}(F-32)`, `\sqrt{\frac{2E}{m}}`.
     func solved(_ e: Expr) -> Expr {
-        guard !e.variables.isEmpty else { return neat(e).withPlainSign }
+        guard !e.variables.isEmpty else { return neat(e).withPlainSign.withTurnedLogarithm }
         if case .root(let u, let n) = e { return .root(solved(u), index: n) }
         if e.unsigned.isNegative, case .root = e.unsigned.1 { return .negative(solved(e.unsigned.1)) }
         if case .product(let all) = e, all.contains(.plusMinus) { return .multiply([.plusMinus, solved(.times(all.filter { $0 != .plusMinus }))]) }
@@ -78,6 +93,7 @@ extension Algebra {
 
     /// `\frac{3\ln 2}{2}` as `\frac{\ln 8}{2}`, the way it comes out of `e^{2x} = 8`
     func underOneLogarithm(_ e: Expr) -> Expr {
+        if case let turned = e.withTurnedLogarithm, turned != e { return turned }
         guard case .quotient(let a, let b) = e.unsigned.1, b.rational != nil, let (count, inside, make) = Self.logarithm(a), count > 1, let power = inside.raised(to: count), power <= 1000 else { return e }
         let whole = Expr.quotient(make(Expr(power)), b)
         return e.unsigned.isNegative ? .negative(whole) : whole
@@ -98,6 +114,12 @@ extension Algebra {
 }
 
 extension Expr {
+    /// `\frac{\ln 3}{\ln\frac{5}{3}}` for `-\frac{\ln 3}{\ln\frac{3}{5}}`
+    var withTurnedLogarithm: Expr {
+        guard unsigned.isNegative, case .quotient(let a, .function(let name, let u)) = unsigned.1, name == .ln || name == .log, let value = u.rational, !value.isNegative, value < .one, !u.hasDecimals, let turned = value.inverse else { return self }
+        return .quotient(a, .function(name, Expr(turned)))
+    }
+
     /// One of the two cases of `\pm`, written without a 1 in front: `-3+1` for `\pm 3+1`.
     func branch(_ sign: Int) -> Expr {
         guard hasPlusMinus else { return self }

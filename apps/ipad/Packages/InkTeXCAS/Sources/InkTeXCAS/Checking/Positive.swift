@@ -96,8 +96,10 @@ extension Judge {
 
     /// Why solutions may be missing: `c = 5` for `c^{2} = 25`, or `t = 4` for `-5t^{2}+20t = 0`.
     func positiveNote(_ x: String, _ lost: [Root], _ new: Claim) -> String? {
-        guard isSolved(new), !lost.isEmpty, let kept = region(x).stretches(new)?.compactMap(\.root), !kept.isEmpty else { return nil }
+        guard !lost.isEmpty, let kept = region(x).stretches(new)?.compactMap(\.root), !kept.isEmpty else { return nil }
         let other = "\(text(x, lost, like: new)) \(lost.count == 1 ? "solves" : "solve") it as well."
+        if let reason = senselessNote(x, lost, kept, new) { return other + reason }
+        guard isSolved(new) || state.sizes.contains(x) else { return nil }
         if let start = lowerBound(below: x), lost.allSatisfy({ $0.value <= start.number() }), kept.allSatisfy({ $0.value > start.number() }) { return other + " Leaving it out is fine if the upper bound is greater than \(start.inline)." }
         if let name = nameOfNothing(x, lost, kept) { return other + " Leaving it out is fine, for $\(name)$ is not positive there." }
         guard lost.allSatisfy({ $0.value <= 0 }), kept.allSatisfy({ $0.value > 0 }) else { return nil }
@@ -110,9 +112,21 @@ extension Judge {
         return lost.allSatisfy({ $0.value < 0 }) && (isPositive(x, new) || isOptimum(x) || x == "I" && state.hasBounds) ? other + " Leaving it out is fine for a positive quantity." : nil
     }
 
+    /// The solutions in place of `new`. For `c = 17` below `c^{2} = 169`, it is `c = 13` alone if `c` is a length.
+    func worked(_ claim: Claim, _ x: String, _ new: Claim) -> String? {
+        var claim = claim
+        if let roots = region(x).stretches(claim)?.compactMap(\.root), roots.count > 1, roots.contains(where: { $0.value > 0 }), roots.contains(where: { $0.value < 0 }), case .values(_, let all) = target(new).asValues, all.allSatisfy({ !$0.hasPlusMinus && number($0) > 0 }), isPositive(x, new) {
+            claim = .all([claim, .chain(Chain(.variable(x), .greater, .zero))])
+        }
+        return solutions(claim, x, like: new.hasDecimals ? new : nil)
+    }
+
     /// Whether `P' = 0` is solved for a perimeter `P = 4x+\frac{100}{x}` that had another side `y = \frac{50}{x}` in it.
     private func isOptimum(_ x: String) -> Bool {
-        guard let slope = state.slopes.entries.last, slope.path.first == x, slope.name.first?.isUppercase == true else { return false }
+        guard let slope = state.slopes.entries.last, slope.path.first == x else { return false }
+        // k(x) = \frac{K(x)}{x}: costs for each piece
+        if slope.name == "k", state.scope.functions["K"] != nil { return true }
+        guard slope.name.first?.isUppercase == true else { return false }
         return state.scope.values.contains { name, value in name != slope.name && name != x && value.variables == [x] }
     }
 

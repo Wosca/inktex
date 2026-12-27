@@ -10,6 +10,8 @@ extension EquationDiagnosis {
         let written: Expr
         /// What stands inside.
         let base: Expr
+        /// The number in front of `x` in there.
+        let slope: Rational
 
         /// The number that it adds to `c\cdot x^{2}+\ldots`
         var added: Rational { factor * shift * shift }
@@ -30,6 +32,7 @@ extension EquationDiagnosis {
             guard c.count == 3, n.count == 3, let b = c[1].constant.map({ $0 * scale }), !b.isZero, let lead = c[2].constant.map({ $0 * scale }), lead == n[2].constant, let should = b.divided(by: Rational(2) * square.factor) else { return }
             right.append(should)
         }
+        if !scale.isOne, all.count == 1, let start = firstTerm(first, old.top, new) { return search.note(start.mistake, 3, start.right) }
         let correct = arranged(all, right, old.top.scaled(by: scale), new)
         func note(_ hint: String, _ weight: Int = 9) { search.note(Mistake(.completingSquare, hint, weight: weight), 3, correct) }
         for (square, should) in zip(all, right) where square.shift != should {
@@ -37,7 +40,7 @@ extension EquationDiagnosis {
             let middle = algebra.expr(Poly(Monomial(atom: algebra.atom(x), power: 1), Rational(2) * square.factor * square.shift)), needed = algebra.expr(Poly(Monomial(atom: algebra.atom(x), power: 1), Rational(2) * square.factor * should))
             if square.shift == -should { return note("Check the sign in the bracket: multiplied out, \(square.written.inline) has the middle term \(middle.inline), not \(needed.inline).") }
             if square.shift == should * Rational(2), square.factor.isOne { return note("\(half). Multiplied out, \(square.written.inline) has the middle term \(middle.inline), not \(needed.inline).") }
-            return note("Multiply \(square.written.inline) out to check: the middle term is \(middle.inline), but the line above has \(needed.inline).", 8)
+            return note("Multiply \(square.written.inline) out to check: the middle term is \(middle.inline), but \(scale.isOne ? "the line above has" : "it has to be") \(needed.inline).", 8)
         }
         // The brackets are right, so it is about the numbers outside.
         guard let is_ = now.top.terms[.one] ?? Optional(.zero), let was = Optional((old.top.terms[.one] ?? .zero) * scale), now.top - Poly(is_) == old.top.scaled(by: scale) - Poly(was) else { return }
@@ -102,9 +105,18 @@ extension EquationDiagnosis {
                       let front = form(.times(size.factors.enumerated().filter { $0.offset != k }.map(\.element)))?.constant, let x = base.variables.first, base.variables.count == 1,
                       let c = form(base)?.top.coefficients(in: algebra.atom(.variable(x))).map(\.constant), form(base)?.isPolynomial == true, c.count == 2, let b = c[0], let a = c[1], let shift = b.divided(by: a) else { return nil }
                 let factor = front * a * a * (isNegative != (side == 1) ? Rational(-1) : .one)
-                return Square(factor: factor, name: x, shift: shift, side: side, term: term, written: t, base: base)
+                return Square(factor: factor, name: x, shift: shift, side: side, term: term, written: t, base: base, slope: a)
             }
         }
+    }
+
+    /// `(4x+5)^{2} = 0` for `4x^{2}+20x+25 = 0`, where the bracket starts with `2x`
+    private func firstTerm(_ square: Square, _ old: Poly, _ new: Chain) -> EquationDiagnosis.Found? {
+        let x = Expr.variable(square.name), c = old.coefficients(in: algebra.atom(x)).map(\.constant)
+        guard c.count == 3, let lead = c[2], let b = c[1], let root = lead.root(2), !root.isOne, square.factor == square.slope * square.slope, square.slope != root, let shift = b.divided(by: Rational(2) * lead), shift != square.shift else { return nil }
+        func term(_ n: Rational) -> String { algebra.expr(Poly(Monomial(atom: algebra.atom(x), power: 2), n)).inline }
+        let right = Square(factor: lead, name: square.name, shift: square.shift, side: square.side, term: square.term, written: square.written, base: square.base, slope: root)
+        return Found(mistake: Mistake(.completingSquare, "Check the first term: \(square.written.inline) starts with \(term(square.factor)), but the line above has \(term(lead)).", weight: 9), right: arranged([right], [shift], old, new))
     }
 
     /// The line with the right brackets, and the right number where the student has one.
@@ -112,8 +124,9 @@ extension EquationDiagnosis {
         var sides = new.exprs.map(\.terms), rest = old
         for (square, shift) in zip(all, shifts) {
             let x = Expr.variable(square.name), sign: Rational = square.side == 1 ? Rational(-1) : .one, c = square.factor * sign
-            let bracket = Expr.power(algebra.expr(Poly(atom: algebra.atom(x)) + Poly(shift)), .two)
-            if square.shift != shift { sides[square.side][square.term] = c.isOne ? bracket : c == Rational(-1) ? .negative(bracket) : .multiply([algebra.number(c), bracket]) }
+            // 3x-2 is written like the bracket 3x-4 that was there.
+            let a = square.slope, bracket = Expr.power(algebra.expr((Poly(atom: algebra.atom(x)) + Poly(shift)).scaled(by: a)), .two)
+            if square.shift != shift, let c = c.divided(by: a * a) { sides[square.side][square.term] = c.isOne ? bracket : c == Rational(-1) ? .negative(bracket) : .multiply([algebra.number(c), bracket]) }
             guard let whole = form(sides[square.side][square.term])?.top else { return nil }
             rest = rest - whole.scaled(by: sign)
         }

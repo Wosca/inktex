@@ -30,6 +30,14 @@ struct ScalarSlips {
         func walk(_ e: Expr, _ rebuild: @escaping (Expr) -> Expr) {
             // The distance of two points with their coordinates added
             if case .function(.abs, .sum(let all)) = e, all.count == 2, let i = all.firstIndex(where: \.unsigned.isNegative), let ends = rows(.sum([all[1 - i], all[i].unsigned.1])), ends[0].count == 1 {
+                // \sqrt{(4-2)^{2}+\ldots} for 4 and -2
+                if let gaps = rows(e.children[0]), case let own = [all[1 - i], all[i].unsigned.1].compactMap(rows), own.count == 2 {
+                    for k in ends.indices {
+                        guard let lost = own.map({ $0[k][0] }).first(where: \.unsigned.isNegative) else { continue }
+                        let squares = ends.indices.map { square($0 == k ? ends[$0][0] : gaps[$0][0]) }
+                        result.append((expanded(rebuild(.sqrt(.total(squares)))), Mistake(.vectorLength, "Subtracting $\(lost.latex)$ means adding $\(lost.unsigned.1.latex)$. Write the coordinate in brackets first.", weight: 7)))
+                    }
+                }
                 result.append((expanded(rebuild(.sqrt(.total(ends.map { square($0[0]) })))), Mistake(.vectorLength, "Take the coordinates of the two points away from each other. Do not add them.", weight: 6)))
             }
             if let parts = parts(e) {
@@ -146,7 +154,8 @@ struct ScalarSlips {
             turned[i] = terms[i].negated
             fewer.remove(at: i)
             let factors = Expr.sum([.product([u[i], v[i]])])
-            all.append((.total(turned), Mistake(.dotProduct, "Check the sign of \(factors.inline) in the dot product.", weight: 5)))
+            // In 2\cdot 3+a\cdot(-4), only the second product has a sign to get wrong.
+            all.append((.total(turned), Mistake(.dotProduct, "Check the sign of \(factors.inline) in the dot product.", weight: u[i].unsigned.isNegative || v[i].unsigned.isNegative ? 6 : 5)))
             all.append((.total(fewer), Mistake(.dotProduct, rule + ". Here \(factors.inline) is missing.", weight: 5)))
         }
         if u.count == 2 {

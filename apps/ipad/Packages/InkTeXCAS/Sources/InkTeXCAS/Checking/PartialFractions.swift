@@ -96,7 +96,7 @@ extension Judge {
             let own = parts.filter { part in part.1.factors.contains { $0.base.0 == base } }
             if n > 1, own.count < n { return Mistake(.addedFractions, "The factor \(base.inline) comes \(n == 2 ? "twice" : "\(n) times"), so there has to be a fraction for every power: \((1...n).map { Expr.raise(base, Expr($0)).inline }.joined(separator: ", ")).", weight: 6) }
             if own.isEmpty { return Mistake(.addedFractions, "There is no fraction with the denominator \(base.inline).", weight: 6) }
-            if d == 2, algebra.factored(algebra.form(base)!) == nil, own.allSatisfy({ !$0.0.depends(on: x) }) { return Mistake(.addedFractions, "Above the quadratic \(base.inline) there has to be a term with \(Expr.variable(x).inline) as well: $B\(x)+C$.", weight: 6) }
+            if d == 2, let form = algebra.form(base), algebra.factored(form) == nil, own.allSatisfy({ !$0.0.depends(on: x) }) { return Mistake(.addedFractions, "Above the quadratic \(base.inline) there has to be a term with \(Expr.variable(x).inline) as well: $B\(x)+C$.", weight: 6) }
         }
         return nil
     }
@@ -105,7 +105,7 @@ extension Judge {
 
     /// `3x+5 = A(x+2)+B(x+1)`, `A+B = 3`, `A = 2`
     private mutating func numbers(_ chain: Chain, at point: Expr?) -> Finding? {
-        guard let ansatz = state.ansatz, chain.sides.count == 2 else { return nil }
+        guard let ansatz = state.ansatz, chain.sides.count == 2, chain.exprs.count == 2 else { return nil }
         let whole = chain.exprs[0] - chain.exprs[1], isValue = chain.solvedName.map { ansatz.letters.contains($0) && !chain.right!.expr.depends(on: ansatz.x) && chain.right!.expr.variables.isDisjoint(with: ansatz.letters) } ?? false
         func holds(_ values: [String: Expr]) -> Bool? {
             let e = whole.replacing(values), at = point.map { e.replacing(ansatz.x, with: $0) } ?? e
@@ -179,7 +179,7 @@ extension Judge {
 
     /// `\frac{3x+5}{(x+1)(x+2)} = \frac{2}{x+1}+\frac{1}{x+2}`
     private mutating func filled(_ chain: Chain, _ ansatz: PartialFractions) -> Finding? {
-        guard chain.sides.count == 2, chain.variables.contains(ansatz.x), algebra.form(chain.exprs[0]) == algebra.form(ansatz.fraction), let own = algebra.form(chain.exprs[1]) else { return nil }
+        guard chain.sides.count == 2, chain.exprs.count == 2, chain.variables.contains(ansatz.x), algebra.form(chain.exprs[0]) == algebra.form(ansatz.fraction), let own = algebra.form(chain.exprs[1]) else { return nil }
         if own == algebra.form(ansatz.fraction) { return .correct() }
         if let fault = ansatz.fault, own == algebra.form(ansatz.sum.replacing(ansatz.values.merging(ansatz.found) { $1 })) { return .correct(follows: fault) }
         guard chain.exprs[1].terms.count == ansatz.sum.terms.count else { return nil }

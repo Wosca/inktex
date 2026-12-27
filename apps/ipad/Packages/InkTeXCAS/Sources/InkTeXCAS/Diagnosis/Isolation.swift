@@ -158,7 +158,7 @@ struct Isolation {
             }
             // T_{2}-T_{1} = v \to T_{1} = v+T_{2}
             if inner.unsigned.isNegative, !v.isZero { result.append((.add((v.terms + rest).map(\.negated)), Mistake(.signOnMoving, EquationDiagnosis.signHint(shown(v)), weight: 7))) }
-            for t in rest where !t.isZero {
+            for t in rest where !(t.variables.isEmpty && t.number() == 0) {
                 let (isNegative, size) = t.unsigned
                 // \frac{1}{2}at instead of \frac{1}{2}at^{2}
                 for case .power(let base, let n) in size.factors where !base.variables.isEmpty && n.int ?? 0 > 1 {
@@ -191,6 +191,8 @@ struct Isolation {
             return quotient(side, isNegative ? top.negated : top, below)
         }
         let size = Expr.times(rest), c = isNegative ? Expr.negative(size) : size
+        // (1-e^{2\pi i})J = r says nothing about J.
+        if size.variables.isEmpty, size.complex([:]).size < 1e-12 { return nil }
         return Step(before: side, after: inner, undo: { .divide($0, c) }) { v in
             var result: [(Expr, Mistake)] = []
             func note(_ wrong: Expr, _ kind: MistakeKind, _ hint: String, _ weight: Int) { result.append((wrong, Mistake(kind, hint, weight: weight))) }
@@ -208,6 +210,10 @@ struct Isolation {
                 note(v + c, .wrongInverse, hint + ". Do not add it.", 5)
                 note(.quotient(c, v), .wrongInverse, hint + ": \(shown(v).inline) goes above and \(c.inline) below.", size.rational == nil ? 5 : 6)
             }
+            // x = \frac{\ln 5}{\ln 2} for 2x = \ln 5
+            if let value = size.rational, value > .one, let log = v.unsigned.1.factors.first(where: { $0.numberInLogarithm != nil }), case .function(let name, _) = log {
+                note(.divide(v, .function(name, size)), .wrongInverse, "\(hint), not by \(Expr.function(name, size).inline).", 7)
+            }
             // h = \frac{3V}{\pi r} for a factor r^{2}
             for case .power(let base, let n) in rest where n.int ?? 0 > 1 {
                 note(.multiply([right, .power(base, n - .one)]), .wrongInverse, "\(inner.inline) is multiplied by \(Expr.power(base, n).inline), not only by \(base.inline).", 6)
@@ -223,7 +229,7 @@ struct Isolation {
             }
             for (k, t) in v.terms.enumerated() where v.terms.count > 1 {
                 let wrong = Expr.sum(v.terms.enumerated().map { $0.offset == k ? $0.element : .divide($0.element, c) })
-                let back = size.rational.flatMap { $0.isInteger ? nil : $0.inverse }
+                let back = size.rational.flatMap { $0.isInteger || c.hasDecimals ? nil : $0.inverse }
                 note(wrong, .partOfSideDivided, back.map { "Put \(v.inline) in brackets: \(Expr(isNegative ? -$0 : $0).inline) multiplies all of it, also \(t.unsigned.1.inline)." } ?? "Divide every term by \(c.inline), also \(t.unsigned.1.inline).", v.variables.isEmpty && back != nil ? 5 : 7)
             }
             // x = \frac{c}{a}-b for x(a-b) = c
@@ -243,8 +249,8 @@ struct Isolation {
             case .function(.log, _): early(.power(10, v), "$\\log$") { .function(.log, $0) }
             case .log(let base, _): early(.power(base, v), "the logarithm") { .log(base: base, $0) }
             case .root(let u, let n) where n.int != nil:
-                let whole = Expr.power(side, n)
-                note(.root(.divide(.power(v, n), c), index: n), .powerOfProduct, "Square the factor \(size.inline) as well: \(whole.inline) is \(tidy(.multiply([.power(c, n), u])).inline). Or divide by \(c.inline) first.", 7)
+                let mistake = EquationDiagnosis.squaredFactor(size, side, tidy(.multiply([.power(c, n), u])), n.int!)
+                note(.root(.divide(.power(v, n), c), index: n), mistake.kind, mistake.hint, 7)
             case .power(_, let n) where n.int.map { $0 > 1 } == true:
                 note(.power(.root(v, index: n) - c, n), .wrongInverse, hint + ". Do not subtract it.", 6)
                 note(.power(.divide(.root(v, index: n), c), n), .rootOfProduct, "Divide by \(c.inline) first, then take the root. Or take the root of \(size.inline) as well.", 7)
@@ -338,7 +344,7 @@ struct Isolation {
             let all = "The root belongs to all of \(v.inline)"
             if case .quotient(let p, let q) = v {
                 result.append((signed(.quotient(.root(p, index: n), q)), Mistake(.rootOfProduct, all + ", also to the denominator \(q.inline).", weight: 7)))
-                result.append((signed(.quotient(p, .root(q, index: n))), Mistake(.rootOfProduct, all + ", also to the numerator \(p.inline).", weight: 7)))
+                if algebra.form(q)?.constant != .one { result.append((signed(.quotient(p, .root(q, index: n))), Mistake(.rootOfProduct, all + ", also to the numerator \(p.inline).", weight: 7))) }
             } else if v.unsigned.1.factors.count > 1 {
                 for (k, f) in v.unsigned.1.factors.enumerated() {
                     let rest = v.unsigned.1.factors.enumerated().filter { $0.offset != k }.map(\.element)
@@ -487,7 +493,7 @@ struct Isolation {
             result.append((logarithm(base, v).negated, Mistake(.negativeExponent, "\(Expr.power(base, n).inline) is $\(Expr.power(Expr(Rational(b.bottom)), .negative(n)).latex)$. Mind the minus in this exponent.", weight: 7)))
         }
         if base != .e {
-            result.append((.quotient(ln(base), ln(v)), Mistake(.logBase, "Turn the fraction over: \(n.inline) is $\\frac{\(ln(shown(v)).latex)}{\(ln(base).latex)}$.", weight: 6)))
+            result.append((.quotient(ln(base), ln(v)), Mistake(.logBase, "\(n.inline) is the logarithm of \(shown(v).inline) to the base \(base.inline), so it is $\\frac{\(ln(shown(v)).latex)}{\(ln(base).latex)}$ and not the other way round.", weight: 6)))
             result.append((ln(v), Mistake(.logBase, "The base is \(base.inline), so divide by $\\ln \(base.latex)$ as well.", weight: 6)))
             result.append((.function(.log, v), Mistake(.logBase, "The base is \(base.inline), so divide by $\\log \(base.latex)$ as well.", weight: 6)))
             for name in [MathFunction.ln, .log] { result.append((.function(name, .quotient(v, base)), Mistake(.logQuotient, "$\\frac{\\\(name.rawValue) a}{\\\(name.rawValue) b}$ is neither $\\\(name.rawValue)\\frac{a}{b}$ nor $\\\(name.rawValue) a-\\\(name.rawValue) b$.", weight: 6))) }
@@ -534,9 +540,10 @@ struct Isolation {
     static func angle(_ name: MathFunction, _ u: Expr, _ v: Expr) -> [(Expr, Mistake)] {
         guard let undo = inverse[name] else { return [] }
         let hint = "$\\\(name.rawValue)$ is a function, not a factor. Undo it with $\\\(undo.rawValue)$."
-        var result = [(Expr.quotient(v, .function(name, .one)), Mistake(.functionIsNotFactor, hint, weight: 5)), (.function(name, v), Mistake(.wrongInverse, hint, weight: 5))]
+        // x = 0 for \cos x = 0 comes from anywhere.
+        var result = (v.isZero ? [] : [(Expr.quotient(v, .function(name, .one)), Mistake(.functionIsNotFactor, hint, weight: 5))]) + [(.function(name, v), Mistake(.wrongInverse, hint, weight: 5))]
         if v.terms.count > 1 { result += parts(of: v) { .function(undo, $0) }.map { ($0.1, Mistake(.functionOfSum, "$\\\(undo.rawValue)$ belongs to the whole side: \(EquationDiagnosis.equation(u, .function(undo, v))).", weight: 7)) } }
-        for (other, inner) in inverse where other != name { result.append((.function(inner, v), Mistake(.trigValue, "This angle belongs to $\\\(other.rawValue)$, not to $\\\(name.rawValue)$.", weight: 4))) }
+        for (other, inner) in inverse.sorted(by: { $0.key.rawValue < $1.key.rawValue }) where other != name && !v.isZero { result.append((.function(inner, v), Mistake(.trigValue, "This angle belongs to $\\\(other.rawValue)$, not to $\\\(name.rawValue)$.", weight: 4))) }
         return result
     }
 }

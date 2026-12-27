@@ -27,6 +27,11 @@ extension Judge {
     /// Whether the page works with complex numbers: `z` is their usual letter, or `i` stands in one of the lines.
     func isComplexPage(_ x: String) -> Bool { link(x) == nil && (["z", "w"].contains(x) || state.trail.claims.contains { $0.written.exprs.contains(where: \.isComplex) }) }
 
+    /// `z=-2\pm 3i` for `z^{2}+4z+13 = 0`, if the page works with complex numbers
+    func complexPair(_ claim: Claim, _ x: String) -> String? {
+        isComplexPage(x) ? claim.chain.flatMap { formula($0, x) }?.solution.latex : nil
+    }
+
     /// `z^{2} = -1` after `z^{4}+5z^{2}+4 = 0`: the others are still missing.
     func lostComplex(_ new: Claim, _ current: Strand<Claim>, _ x: String) -> Finding? {
         guard isComplexPage(x), let whole = solver.complexValues(current.written, x), let own = solver.complexValues(new, x), own.count < whole.count else { return nil }
@@ -54,6 +59,15 @@ extension Judge {
         return .correct()
     }
 
+    /// `z = -1\pm 2` for `z^{2}+2z+5 = 0`
+    private func missingUnit(_ new: Claim, _ current: Strand<Claim>, _ x: String) -> (Mistake, String)? {
+        guard let chain = new.chain, chain.solvedName == x, let value = chain.right?.expr, value.hasPlusMinus, value.variables.isEmpty, !value.isComplex, let whole = solver.complexValues(current.written, x), whole.count == 2 else { return nil }
+        let middle = tidy((value.branch(1) + value.branch(-1)) / 2), size = tidy((value.branch(1) - value.branch(-1)) / 2), (a, b) = (number(middle), number(size))
+        guard b != 0, a.isFinite, b.isFinite, whole.allSatisfy({ abs($0.re - a) < 1e-9 * max(1, abs(a)) && abs(abs($0.im) - abs(b)) < 1e-9 * max(1, abs(b)) }) else { return nil }
+        let root = Expr.product([.plusMinus, tidy(.multiply([size, .i]))])
+        return (Mistake(.imaginarySquare, "The number under the root is negative, so its root has a factor $i$.", weight: 8), Chain(.variable(x), .equal, middle.isZero ? root : .sum([middle, root])).latex)
+    }
+
     /// `z+1 = \pm 3` for `(z+1)^{2} = -9`, or `z = \pm 1, z = \pm 2` for `z^{2} = -1, z^{2} = -4`
     mutating func imaginarySlip(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
         guard let x = single(new), isComplexPage(x), let squares = view(current.written, x)?.chains, !squares.isEmpty else { return nil }
@@ -67,6 +81,7 @@ extension Judge {
             }
             if !right.contains(line) { right.append(line) }
         }
+        if mistake == nil, let found = missingUnit(new, current, x) { (mistake, right) = (found.0, [found.1]) }
         guard let mistake else { return nil }
         fail(new, current)
         return .wrong(mistake, correction: right.joined(separator: "\\text{ or }"), follows: current.fault)

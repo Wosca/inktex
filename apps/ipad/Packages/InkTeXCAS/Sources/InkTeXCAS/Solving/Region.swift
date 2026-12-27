@@ -21,6 +21,8 @@ struct Disagreement: Equatable {
     var isCoarse = false
     /// The two only agree after rounding.
     var isRounded = false
+    /// Digits are gone that could have been written down.
+    var shortened = Shortened.no
 
     var isEqual: Bool { missing.isEmpty && extra.isEmpty }
 }
@@ -76,7 +78,8 @@ struct Region {
     }
 
     private func critical(_ claim: Claim, _ rough: Set<Rational>) -> [Critical]? {
-        if claim.contains(where: \.isMatrixNode) { return nil }
+        // Where 2xy'-x^{2}y'' = 6x is true depends on y.
+        if claim.contains(where: { (e: Expr) in if case .apply = e { return e.depends(on: x) } else { return e.isMatrixNode } }) { return nil }
         switch claim {
         case .chain(let chain):
             // \sin x = 1 has solutions without end, even where only few are found.
@@ -209,6 +212,7 @@ struct Region {
                 env.push(x, values)
                 env.sign = sign
                 let sides = chain.exprs.map { $0.lanes(&env) }
+                if let holds = closely(chain, sides, values, &env) { return holds }
                 var holds = Mask(repeating: true)
                 for (i, relation) in chain.relations.enumerated() { holds = holds .& Self.compare(relation, sides[i], sides[i + 1]) }
                 result = isExclusion ? result .& holds : result .| holds
@@ -223,6 +227,68 @@ struct Region {
         case .noSolution, .undefined: return Self.none
         case .allReals: return Mask(repeating: true)
         }
+    }
+
+    /// The truth where a `Double` has too few digits: `x+10^{17} = 10^{17}+5` looks true for every small `x`, and
+    /// `x^{2}-2000000x+999999999996 = 0` for all values near a million. `nil` if the digits are enough.
+    private func closely(_ chain: Chain, _ sides: [Lanes], _ values: Lanes, _ env: inout Env) -> Mask? {
+        guard sides.count == 2, chain.relations.count == 1 else { return nil }
+        let (a, b) = (sides[0], sides[1]), size = Lanes.magnitude(a.v) + Lanes.magnitude(b.v), gap = Lanes.magnitude(a.v - b.v)
+        let noise = size * 5e-10 + (a.e + b.e) * 2e3, isLoose = noise .> size * 1e-3
+        let isOpen = (gap .<= noise) .& ((noise .> (Lanes.magnitude(values.v) + 1) * 1e-6) .| isLoose)
+        guard any(isOpen), !chain.exprs.contains(where: \.hasPlusMinus), !chain.exprs.contains(where: \.hasDecimals) || solver.algebra.rough.isEmpty,
+              let rest = solver.algebra.form(chain.exprs[0] - chain.exprs[1]), rest.bottom.isOne else { return nil }
+        let known = a.isFinite .& b.isFinite
+        let all = rest.top.coefficients(in: solver.algebra.atom(.variable(x))), numbers = all.compactMap(\.constant)
+        if all.count < 14, numbers.count == all.count, let y = exactly(numbers, at: values.v) { return known .& Self.compare(chain.relations[0], y, Lanes(0)) }
+        // What both sides share is gone from the difference, so its terms may be small enough.
+        var sum = Lanes(0), parts = Eight.zero
+        for term in solver.algebra.expr(rest).terms {
+            let part = term.lanes(&env)
+            (sum, parts) = (sum + part, parts + Lanes.magnitude(part.v))
+        }
+        guard any(isOpen .& (parts .< size * 1e-5)) else { return any(isOpen .& isLoose) ? putIn(chain, sides, values, where: isOpen) : nil }
+        // As much noise as `compare` allows next to the size of a side.
+        return known .& Self.compare(chain.relations[0], Lanes(v: sum.v, e: sum.e + parts * 5e-13), Lanes(0))
+    }
+
+    /// `\sqrt{3600000000x+9000000000} = 20` at -2.5, where there is zero under the root and any noise makes it look like 20.
+    /// Places that are simple fractions are put in as such.
+    private func putIn(_ chain: Chain, _ sides: [Lanes], _ values: Lanes, where isOpen: Mask) -> Mask {
+        var (a, b) = (sides[0], sides[1]), env = Env()
+        for i in 0..<8 where isOpen[i] {
+            guard let place = Rational(near: values.v[i], largestDivisor: 100_000, tolerance: 1e-14) else { continue }
+            let put = chain.exprs.compactMap { solver.algebra.form($0.replacing(x, with: Expr(place))) }.map { solver.algebra.expr($0).lanes(&env) }
+            if put.count == 2 { (a.v[i], a.e[i], b.v[i], b.e[i]) = (put[0].v[0], put[0].e[0], put[1].v[0], put[1].e[0]) }
+        }
+        return a.isFinite .& b.isFinite .& Self.compare(chain.relations[0], a, b)
+    }
+
+    /// A polynomial at eight places, worked out with whole numbers. The error is only what the last digits of a place leave open.
+    private func exactly(_ parts: [Rational], at places: Eight) -> Lanes? {
+        let shared = parts.reduce(BigInt.one) { $0 / BigInt.gcd($0, $1.bottom) * $1.bottom }, whole = parts.map { $0.top * (shared / $0.bottom) }
+        var result = Lanes(0)
+        for i in 0..<8 {
+            let x = places[i]
+            if i > 0, x == places[i - 1] {
+                (result.v[i], result.e[i]) = (result.v[i - 1], result.e[i - 1])
+                continue
+            }
+            guard abs(x) < 1e100, abs(x) > 1e-100 || x == 0 else { return nil }
+            // x = digits\cdot 2^{power}
+            var digits = 0, power = 0, y = BigInt.zero
+            if x != 0 {
+                digits = Int(x.significand * 0x1p52) * (x < 0 ? -1 : 1)
+                let zeros = digits.trailingZeroBitCount
+                (digits, power) = (digits >> zeros, Int(x.exponent) - 52 + zeros)
+            }
+            let number = power > 0 ? BigInt(digits) << power : BigInt(digits), shift = max(0, -power)
+            for (k, part) in whole.reversed().enumerated() { y = y * number + part << (shift * k) }
+            guard y.bitWidth < 1000, shared.bitWidth < 1000 else { return nil }
+            let slope = parts.enumerated().dropFirst().reversed().reduce(0) { $0 * x + Double($1.offset) * $1.element.double }
+            (result.v[i], result.e[i]) = (scalbn(y.double / shared.double, -shift * (whole.count - 1)), abs(slope * x) * 5e-13)
+        }
+        return result
     }
 
     /// The bounds of the error of the two sides only cover noise in the last digits of a `Double`, unless something is `rough`.
@@ -280,6 +346,13 @@ struct Region {
         var first: Critical?
     }
 
+    /// `x = -2.50` for -2.49996 is the solution of `\sqrt{3600000000x+9000000000} = 20`, and not the edge of the domain at -2.5. If a value
+    /// fits one solution and also places that are none, those places are left out.
+    private func withoutEdges(_ spots: [Spot], fits: (Spot) -> Bool, holds: (Spot) -> Bool) -> [Spot] {
+        guard spots.count > 1, case let all = spots.indices.filter({ fits(spots[$0]) }), all.count > 1, case let edges = all.filter({ !holds(spots[$0]) }), edges.count == all.count - 1 else { return spots }
+        return spots.indices.filter { !edges.contains($0) }.map { spots[$0] }
+    }
+
     /// `nil` if one of them is out of reach. Numbers that are new in `b` may be rounded values of something in `a`.
     func compare(_ a: Claim, _ new: Claim) -> Disagreement? {
         var b = new, rough = solver.algebra.rough
@@ -300,8 +373,15 @@ struct Region {
         }
         for c in first where !spots.contains(where: { isSame($0, c) }) { spots.append(Spot(root: c.root, a: c.root.value, b: c.root.value, first: c)) }
         for c in second {
+            if a.chain?.isEquation == true, b.chain?.relations.allSatisfy({ $0 == .equal || $0 == .approximately }) == true, c.isApproximate || c.written?.hasDecimals == true {
+                spots = withoutEdges(spots, fits: { spot in isSame(spot, c) || spot.first.map { agreement($0, c, hasDecimals: hasDecimals) != .different } == true }, holds: { holds(a, at: $0.a) })
+            }
             if let i = spots.indices.min(by: { gap(spots[$0], c) < gap(spots[$1], c) }) {
-                if isSame(spots[i], c) { continue }
+                if isSame(spots[i], c) {
+                    // 87847.54 for 87847.5397: each claim is tried at its own value.
+                    if spots[i].first != nil, spots[i].b == spots[i].a, gap(spots[i], c) > 5e-10 * abs(c.root.value) { (spots[i].b, result.isRounded) = (c.root.value, true) }
+                    continue
+                }
                 // 12345678901234567 and 12345678901234568 are one and the same sample.
                 if spots.count == 1, second.count == 1, let p = spots[i].root.plain, let q = c.root.plain, spots[i].first?.error == 0, c.error == 0, b.chain?.isEquation == true, abs((p - q).double) <= 1e-12 * abs(p.double), (p - q).magnitude >= .one {
                     (result.missing, result.extra) = ([.point(spots[i].root)], [.point(c.root)])
@@ -311,29 +391,37 @@ struct Region {
                 if match == .tooCoarse { result.isCoarse = true }
                 if match != .different {
                     result.isRounded = true
+                    if let new = c.written, !c.isApproximate, let old = spots[i].first, old.error == 0 {
+                        if let exact = old.written.flatMap({ WrittenNumber($0)?.exact }) ?? old.root.plain {
+                            result.shortened = max(result.shortened, Shortened(exact, as: new, isWritten: old.written != nil, isMeasured: hasDecimals))
+                        } else if !hasDecimals, let chain = a.chain, chain.isEquation || b.isBound {
+                            result.shortened = max(result.shortened, Shortened(old.root.value, as: new))
+                        }
+                    }
                     if spots[i].b == spots[i].a { spots[i].b = c.root.value }
                     continue
                 }
             }
             spots.append(Spot(root: c.root, a: c.root.value, b: c.root.value, first: nil))
         }
-        // Next to 10^{-19} everything looks like zero.
-        if let largest = spots.map({ abs($0.root.value) }).max(), largest > 0, largest < 1e-7 { return nil }
+        // Next to 10^{-19} everything looks like zero, unless the solutions are known exactly.
+        if let largest = spots.map({ abs($0.root.value) }).max(), largest > 0, largest < 1e-7, !spots.allSatisfy(\.root.isExact) { return nil }
         spots.sort { $0.root.value < $1.root.value }
         // One value between each two, and one on either side.
         var points: [(a: Double, b: Double, part: Stretch)] = []
         // Far enough out to make a difference next to 10^{12}
         func outside(_ value: Double, _ direction: Double) -> Double { value + direction * max(1.37, abs(value) * 1e-3) }
-        let below = outside(spots.first?.root.value ?? 0, -1), above = outside(spots.last?.root.value ?? 0, 1)
-        points.append((below, below, .open(nil, spots.first?.root)))
+        // 3.3\cdot 10^{3} for 3333.3: around an end, each claim is tried next to its own value.
+        let own = zip(spots, spots.dropFirst()).allSatisfy { $0.b < $1.b } ? spots.map(\.b) : spots.map(\.root.value)
+        points.append((outside(spots.first?.root.value ?? 0, -1), outside(own.first ?? 0, -1), .open(nil, spots.first?.root)))
         for (i, spot) in spots.enumerated() {
             points.append((spot.a, spot.b, .point(spot.root)))
             if i + 1 < spots.count {
-                let next = spots[i + 1], middle = (spot.root.value + next.root.value) / 2
-                points.append((middle, middle, .open(spot.root, next.root)))
+                let next = spots[i + 1]
+                points.append(((spot.root.value + next.root.value) / 2, (own[i] + own[i + 1]) / 2, .open(spot.root, next.root)))
             }
         }
-        if !spots.isEmpty { points.append((above, above, .open(spots.last?.root, nil))) }
+        if let last = spots.last { points.append((outside(last.root.value, 1), outside(own[own.count - 1], 1), .open(last.root, nil))) }
         for start in stride(from: 0, to: points.count, by: 8) {
             var p = Lanes(points[0].a), q = p
             for i in 0..<8 where start + i < points.count {
@@ -461,6 +549,10 @@ extension Solver {
         func holds(_ ratio: Double, at scale: Double) -> Bool {
             var env = Env()
             for (name, value) in zip(names, Env.sample(names, integers: whole, in: .near).values) { env.push(name, Lanes(v: value.v * scale, e: .zero)) }
+            return holds(ratio, in: env)
+        }
+        func holds(_ ratio: Double, in sample: Env) -> Bool {
+            var env = sample
             let p = a[0].lanes(&env) + -a[1].lanes(&env), q = b[0].lanes(&env) + -b[1].lanes(&env)
             return (0..<8).allSatisfy { i in
                 let noise = 1e3 * (q.e[i] + abs(ratio) * p.e[i])
@@ -468,6 +560,7 @@ extension Solver {
             }
         }
         func isMultiple(_ ratio: Double) -> Bool {
+            if let env = Env.focused(on: a + b, names, whole), !holds(ratio, in: env) { return false }
             guard whole.isEmpty, holds(ratio, at: 0) else { return !whole.isEmpty }
             var env = Env()
             for name in names { env.push(name, Lanes(0)) }
@@ -548,7 +641,8 @@ extension Solver {
         var isNarrower = false, isWider = false, isPartly = false, hadShared = false, negativeOnly = true, isExcluded = false, seen = 0, endless = 0, roots: Set<Double>?, isFixed = true
         func look(_ sample: Env, _ lanes: [Int], until limit: Int = 4) {
             // \sin(kL) = 0 has no end of solutions for k, whatever L is: no need to look at that many times.
-            for lane in lanes where seen < limit && (seen > 0 || endless < 3) {
+            // Two samples that say no are enough.
+            for lane in lanes where seen < limit && (seen > 0 || endless < 3) && !(seen > 1 && (isPartly || isWider && isNarrower)) {
                 let env = sample.lane(lane)
                 func branches(_ sides: [Expr]) -> [Double]? {
                     if !sides.contains(where: \.hasPlusMinus) { return Self.numericRoots(sides[0], sides[1], for: v, env) }
@@ -583,6 +677,7 @@ extension Solver {
                 if isNarrower, isWider { isPartly = true }
             }
         }
+        if let env = Env.focused(on: a + b, Set(letters), whole) { look(env, [0, 3, 5], until: 2) }
         let positive = Env.sample(letters, integers: whole)
         look(positive, [0, 3, 5])
         look(Env.sample(letters, integers: whole, in: .small), [1, 4])

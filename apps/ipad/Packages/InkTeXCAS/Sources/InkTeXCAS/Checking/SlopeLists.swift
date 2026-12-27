@@ -13,7 +13,7 @@ extension Judge {
         for values in step.conditions.map(plainValues) { state.given.merge(values) { $1 } }
         // x = 3, y' = 6
         var step = step
-        if let i = chains.firstIndex(where: { isRate($0.left!.expr) }), i > 0, chains.filter({ isRate($0.left!.expr) }).count == 1 { step.conditions += chains[..<i].filter { $0.sides.count == 2 && $0.solvedName != nil && $0.exprs[1].variables.isEmpty }.map { .chain($0) } }
+        if chains.filter({ isRate($0.left!.expr) }).count == 1 { step.conditions += chains.filter { !isRate($0.left!.expr) && $0.sides.count == 2 && $0.solvedName != nil && $0.exprs[1].variables.isEmpty }.map { .chain($0) } }
         var results: [Finding?] = []
         for chain in chains {
             let left = chain.left!.expr
@@ -38,7 +38,9 @@ extension Judge {
         }
         (state.usedAt, isCalculus) = (line, true)
         let worst = judged.reduce(.silent, Finding.worse)
-        if case .correct = worst, judged.contains(.silent) { return .silent }
+        // r = 5, \frac{dr}{dt} = 2, \frac{dA}{dt} = 20\pi: the second is given, the last follows.
+        let given = zip(chains, results).filter { chain, result in result == .silent && chain.sides.count == 2 && state.slopes.facts.values.contains { $0.line == line && $0.value == chain.right?.expr } }.count
+        if case .correct = worst, judged.last == .silent || judged.filter({ $0 == .silent }).count > given { return .silent }
         guard case .wrong(let mistake, _, let follows) = worst else { return worst }
         let parts = zip(chains, results).map { chain, result -> String in
             guard case .wrong(_, let right?, _)? = result else { return chain.latex }

@@ -49,7 +49,7 @@ final class Memo<Value>: @unchecked Sendable {
     }
 }
 
-private let sums = Memo<Lanes>(capacity: 600), roots = Memo<[Double]?>(capacity: 600)
+private let sums = Memo<Lanes>(capacity: 600), roots = Memo<[Double]?>(capacity: 2000)
 
 extension Memo where Value == Lanes {
     /// A sum or an integral of `body` over `name`. Inside of another one, every point is a new one.

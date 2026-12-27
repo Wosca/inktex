@@ -17,7 +17,8 @@ extension Judge {
     private func neverEqual(_ chain: Chain) -> Finding? {
         for (i, relation) in chain.relations.enumerated() where relation == .equal {
             let (a, b) = (chain.exprs[i], chain.exprs[i + 1]), whole = a - b
-            guard !whole.usesCalculus, !whole.hasPlusMinus, !whole.hasMatrix, !whole.isComplex, !whole.hasUnknownFunction, !whole.hasDecimals, let form = algebra.form(whole), isPlain(form), form.top.terms.count == 1, form.top.constant == nil else { continue }
+            // \frac{x^{2}}{x} = 0 is a question.
+            guard !a.isZero, !b.isZero, !whole.usesCalculus, !whole.hasPlusMinus, !whole.hasMatrix, !whole.isComplex, !whole.hasUnknownFunction, !whole.hasDecimals, let form = algebra.form(whole), isPlain(form), form.top.terms.count == 1, form.top.constant == nil else { continue }
             // Every letter of the difference stands below a fraction bar.
             let letters = algebra.expr(form.top).variables, below = whole.divisors.flatMap(\.factors).compactMap { factor -> String? in if case .power(let base, _) = factor { return base.name } else { return factor.name } }
             guard letters.isSubset(of: below), case .different(let found) = identity.compare(a, b) else { continue }

@@ -51,7 +51,16 @@ struct Eigen: Equatable {
     var system: VectorEquation?
     /// No solution stands below the equation yet.
     var isOpen = false
+    var isSystemOpen = false
+    /// There is one solution. Another vector may be a second one, or belong to the next equations.
+    var isSystemSolved = false
+    /// `Mx = x` is about what stays the same, and `x_{0}, x_{1}` may be the states before.
+    var hasStates = false
+    /// The last vector was given below equations for its entries. The next equations belong to another one.
+    var hasVector = false
     var place: Place?
+    /// Every `\lambda` on the page, by its name if it has one of its own
+    var values: [String: Expr] = [:]
     var placeOfEquations: Place?
 }
 
@@ -67,23 +76,60 @@ extension Judge {
             state.eigen.isOpen = true
             return .silent
         }
-        guard let equation = state.eigen.equation, state.eigen.isOpen, conditions.allSatisfy({ plainValues($0).isEmpty }), let name = chain.left?.expr.name, name.prefix(while: { $0 != "_" }) == equation.name.prefix(while: { $0 != "_" }), let last = chain.exprs.last,
+        guard conditions.allSatisfy({ plainValues($0).isEmpty }), let equation = openEquation(for: chain), let last = chain.exprs.last,
               case .matrix(let v)? = try? algebra.value(state.scope.resolve(last)), v.count == equation.rows.count, v[0].count == 1, !v.allSatisfy(\.[0].isZero), case .matrix(let result)? = try? algebra.value(.product([.matrix(equation.rows.map { $0.map { Expr($0) } }), .matrix(v.map { [algebra.expr($0[0])] })])) else { return nil }
-        state.eigen.isOpen = false
+        let wrong = result.firstIndex { !$0[0].isZero }
+        if wrong != nil, !state.eigen.isOpen, state.eigen.isSystemSolved || state.eigen.hasStates && chain.left?.expr.name?.contains("_") == true { return nil }
+        (state.eigen.isOpen, state.eigen.isSystemSolved) = (false, true)
         define(.chain(chain))
-        guard let i = result.firstIndex(where: { !$0[0].isZero }) else { return .correct() }
+        guard let i = wrong, !isRounded(last, solving: equation) else { return .correct() }
         let values = v.compactMap(\.[0].constant)
         guard values.count == v.count else { return .silent }
         let terms = zip(equation.rows[i], values).filter { !$0.0.isZero }.map { Expr.product([Expr($0), Expr($1)]) }
+        let names = equation.name.components(separatedBy: ","), entries = Claim.all(zip(names, values).map { .chain(Chain(.variable($0), .equal, Expr($1))) })
         let mistake = Mistake(.matrixProduct, "Put the vector into the equation above: row \(i + 1) gives $\(Expr.total(terms).latex)=\(algebra.expr(result[i][0]).latex)$, not $0$.", weight: 5)
-        return .wrong(mistake, correction: equation.solution(like: values).map { Chain(chain.exprs[0], .equal, .matrix($0.map { [Expr($0)] })).latex })
+        return .wrong(misfit(entries, state.known) ?? mistake, correction: equation.solution(like: values).map { Chain(chain.exprs[0], .equal, .matrix($0.map { [Expr($0)] })).latex })
+    }
+
+    /// The equation that the vector of this line is to solve: `(A-2I)v = 0` for the same letter, or the last one for the entries `x` and `y`.
+    private func openEquation(for chain: Chain) -> VectorEquation? {
+        guard let letter = chain.left?.expr.name?.prefix(while: { $0 != "_" }) else { return nil }
+        if state.eigen.isOpen, let equation = state.eigen.equation, letter == equation.name.prefix(while: { $0 != "_" }) { return equation }
+        return state.eigen.isSystemOpen && chain.sides.count == 2 && ["v", "u", "w", "\\vec{v}", "\\vec{u}", "\\vec{w}", "\\vec{x}"].contains(String(letter)) ? state.eigen.system : nil
+    }
+
+    /// `\begin{pmatrix}0.67\\0.33\end{pmatrix}` solves `0.1p = 0.2q` up to the digits that are written.
+    private func isRounded(_ vector: Expr, solving equation: VectorEquation) -> Bool {
+        guard case .matrix(let v) = vector, v.joined().contains(where: \.hasDecimals) else { return false }
+        let entries = v.map { $0[0].number() }, units = v.map { $0[0].hasDecimals ? WrittenNumber($0[0])?.unit ?? 0 : 0 }
+        return equation.rows.allSatisfy { row in
+            let gap = zip(row, entries).reduce(0) { $0 + $1.0.double * $1.1 }, room = zip(row, units).reduce(1e-9) { $0 + abs($1.0.double) * $1.1 }
+            return abs(gap) <= room
+        }
+    }
+
+    /// `-x+y = 0` below `v_{1} = \begin{pmatrix}1\\-2\end{pmatrix}`, which came from `2x+y = 0`: the equation for the next vector.
+    mutating func enterNextVector(_ claim: Claim) {
+        if isVector(claim), isHomogeneous(state.known.filter { !isSolved(.chain($0)) }) { return state.eigen.hasVector = true }
+        guard let chain = claim.chain, chain.isEquation, chain.exprs.count == 2, chain.variables.count > 1 else { return }
+        defer { state.eigen.hasVector = false }
+        guard state.eigen.hasVector, state.claim?.written.variables == chain.variables, isHomogeneous([chain]), !state.known.contains(where: { Solver.isMultiple($0, chain) }) else { return }
+        startOver()
+        (state.ownLine, state.eigen.isSystemOpen) = (line, false)
+    }
+
+    /// `v = \begin{pmatrix}1\\-2\end{pmatrix}` or `x = 1, y = -2`
+    private func isVector(_ claim: Claim) -> Bool {
+        if let chain = claim.chain, chain.left?.expr.name != nil, case .matrix(let rows)? = chain.right?.expr { return rows.count > 1 && rows[0].count == 1 && rows.joined().allSatisfy(\.variables.isEmpty) }
+        let values = plainValues(claim)
+        return values.count > 1 && values.keys.contains { state.claim?.written.variables.contains($0) == true }
     }
 
     /// `(A-2I)v = 0` or `Av = 2v` with numbers for everything but `v`
     private func vectorEquation(_ chain: Chain, as title: String? = nil) -> VectorEquation? {
-        guard chain.sides.count == 2, case .product(let all) = chain.exprs[0], let v = all.last, let name = v.name, name.first?.isLowercase == true || name.first == "\\", !name.hasPrefix("\\lambda"), !name.hasPrefix("\\mu"), !all.dropLast().contains(where: { $0.depends(on: name) }) else { return nil }
+        guard chain.sides.count == 2, chain.exprs.count == 2, case .product(let all) = chain.exprs[0], let v = all.last, let name = v.name, name.first?.isLowercase == true || name.first == "\\", !name.hasPrefix("\\lambda"), !name.hasPrefix("\\mu"), !all.dropLast().contains(where: { $0.depends(on: name) }) else { return nil }
         let right = chain.exprs[1]
-        guard right.isZero || right.name == "\\vec{0}" || right == v || right.factors.last == v && right.factors.dropLast().allSatisfy({ !$0.hasMatrix }) || isZeroColumn(right) else { return nil }
+        guard right.isZero || right.name == "\\vec{0}" || right.unsigned.1 == v || right.factors.last == v && right.factors.dropLast().allSatisfy({ !$0.hasMatrix }) || isZeroColumn(right) else { return nil }
         var own = self
         own.state.scope.values[name] = nil
         let values = conditions.map(plainValues).reduce(into: [:]) { $0.merge($1) { $1 } }
@@ -108,10 +154,12 @@ extension Judge {
 
     /// `\begin{pmatrix}-1&1\\2&-2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix} = 0` after the same with another matrix is about another vector.
     mutating func nextSystem(_ chain: Chain) {
-        guard chain.sides.count == 2, chain.exprs[1].isZero || isZeroColumn(chain.exprs[1]), case .product(let all) = chain.exprs[0], case .matrix(let names)? = all.last, names.allSatisfy({ $0.count == 1 && $0[0].name != nil }),
-              let equation = vectorEquation(Chain(.product(all.dropLast() + [.variable("\\vec{v}")]), .equal, chain.exprs[1]), as: names.compactMap(\.[0].name).joined(separator: ",")) else { return }
+        guard chain.sides.count == 2, chain.exprs.count == 2, case .product(let all) = chain.exprs[0], let column = all.last, case .matrix(let names) = column, names.allSatisfy({ $0.count == 1 && $0[0].name != nil }) else { return }
+        // Av = v, Av = -v and Av = 2v
+        let v = Expr.variable("\\vec{v}"), right = chain.exprs[1].map { $0 == column ? v : $0 }
+        guard let equation = vectorEquation(Chain(.product(all.dropLast() + [v]), .equal, right), as: names.compactMap(\.[0].name).joined(separator: ",")) else { return }
         if let old = state.eigen.system, old.name == equation.name, !old.isLike(equation) { startOver() }
-        state.eigen.system = equation
+        (state.eigen.system, state.eigen.isSystemOpen, state.eigen.isSystemSolved, state.eigen.hasStates, state.eigen.hasVector) = (equation, true, false, right == v, false)
     }
 
     private func isZeroColumn(_ e: Expr) -> Bool {
@@ -122,6 +170,9 @@ extension Judge {
     mutating func enterCase(_ claim: Claim, _ step: Step) {
         func base(_ name: String) -> String { String(name.prefix { $0 != "_" }) }
         let named = isSolved(claim) ? plainValues(claim) : [:], values = step.conditions.map(plainValues).reduce(into: named) { $0.merge($1) { $1 } }
+        let places = ([claim] + step.conditions).flatMap(\.chains).filter { $0.isEquation && $0.solvedName?.hasPrefix("\\lambda") == true && $0.exprs[1].variables.isEmpty }
+        // \lambda = 1, 3 says nothing about their order.
+        for (i, chain) in places.enumerated() { state.eigen.values[places.filter { $0.solvedName == chain.solvedName }.count > 1 ? "\(i)" : chain.solvedName!] = chain.exprs[1] }
         if values.count == 1, let (name, value) = values.first {
             let new = Eigen.Place(name: base(name), value: value)
             if new != state.eigen.place { state.eigen.isOpen = false }

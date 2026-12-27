@@ -108,7 +108,8 @@ struct Style {
         var result: Expr?
         if isStandard {
             guard let m = Rational(size / pow(10, Double(n)), places: digits - 1), let power = Rational(10).raised(to: n) else { return nil }
-            result = standardForm(m * power, largestPlaces: digits) ?? .number(m)
+            // 1.07\cdot 10^{301} is too long for the exact way.
+            result = standardForm(m * power, largestPlaces: digits) ?? (n == 0 ? .number(m) : .product([.decimal(m, places: m.decimalPlaces ?? digits - 1), .power(.number(10), Expr(n))]))
         } else if let short = Rational(size, places: min(places, 12)) {
             // 15.0 for 15.04 says that it is rounded.
             let isRounded = places > 0 && abs(size - short.double) > size * 1e-9
@@ -191,10 +192,14 @@ struct Style {
         return result
     }
 
+    private static func withoutWords(_ text: String) -> String {
+        text.contains("\\text") ? text.replacingOccurrences(of: "\\\\text\\{[^{}]*\\}", with: "", options: .regularExpression) : text
+    }
+
     /// Quotients that were written with a sign, such as `12\div 3`.
     var divisions: Set<Expr> {
         // The slash in \text{m/s} divides units, not numbers.
-        let texts = texts.map { $0.contains("\\text") ? $0.replacingOccurrences(of: "\\\\text\\{[^{}]*\\}", with: "", options: .regularExpression) : $0 }
+        let texts = texts.map(Self.withoutWords)
         guard texts.contains(where: { text in ["\\div", "/", ":"].contains(where: text.contains) }) else { return [] }
         let hasBars = texts.contains { $0.contains("frac") }
         // \frac{x^2}{y}, \frac{x^{2}}{y} and \frac23
@@ -218,9 +223,10 @@ struct Style {
     func written(_ text: String) -> String {
         var text = text
         if text.contains("\\frac") {
-            for division in divisions.sorted(by: { $0.size() > $1.size() }) { text = Self.replacing(division.latex, in: text, with: written(division)) }
+            let divisions = divisions
+            for division in divisions.sorted(by: { $0.size() > $1.size() }) { text = Self.replacing(division.latex, in: text, with: written(division, divisions)) }
         }
-        if text.contains("numerator") || text.contains("denominator"), !text.contains("\\frac"), texts.contains(where: { $0.contains(":") || $0.contains("\\div") }), !texts.contains(where: { $0.contains("frac") }) { text = Self.withoutFractionBar(text) }
+        if text.contains("numerator") || text.contains("denominator"), !text.contains("\\frac"), texts.contains(where: { Self.withoutWords($0).contains(":") || $0.contains("\\div") }), !texts.contains(where: { $0.contains("frac") }), !divisions.isEmpty { text = Self.withoutFractionBar(text) }
         let hasDots = texts.contains { $0.contains("\\cdot") }
         if !hasDots, text.contains("\\cdot"), texts.contains(where: { $0.contains("\\times") }) { text = text.replacingOccurrences(of: "\\cdot", with: "\\times") }
         // 250\cdot(1-0.2)
@@ -247,7 +253,7 @@ struct Style {
     var hasRemainders: Bool { texts.contains { $0.range(of: "[0-9 {}](R|r)", options: .regularExpression) != nil } }
 
     /// `12\div 3`, with brackets around a sum.
-    private func written(_ division: Expr) -> String {
+    private func written(_ division: Expr, _ divisions: Set<Expr>) -> String {
         guard case .quotient(let a, let b) = division else { return division.latex }
         let sign = texts.contains { $0.contains("\\div") } ? "\\div " : texts.contains { $0.contains(":") } ? ":" : "/"
         func part(_ e: Expr, isBelow: Bool) -> String {
@@ -258,7 +264,7 @@ struct Style {
             case .quotient: isOpen = isBelow && divisions.contains(e)
             default: isOpen = false
             }
-            let text = divisions.contains(e) ? written(e) : e.latex
+            let text = divisions.contains(e) ? written(e, divisions) : e.latex
             return isOpen ? "\\left(\(text)\\right)" : text
         }
         return part(a, isBelow: false) + sign + part(b, isBelow: true)

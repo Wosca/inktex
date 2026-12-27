@@ -36,6 +36,8 @@ extension Judge {
         guard name.hasPrefix("\\vec{n"), new.count == 3, before.scope.values.values.allSatisfy({ numbers($0)?.count != 3 }) else { return nil }
         var planes: [(chain: Chain, normal: [Expr])] = []
         for chain in above where chain.isEquation && chain.sides.count == 2 && !planes.contains(where: { $0.chain == chain }) {
+            // y = x+1 is a line in the plane of x and y.
+            if chain.solvedName != nil, chain.variables.count < 3 { continue }
             for names in [["x", "y", "z"], ["x_{1}", "x_{2}", "x_{3}"]] where chain.variables.isSubset(of: names) && chain.variables.count > 1 {
                 guard let whole = algebra.form(chain.exprs[0] - chain.exprs[1]), whole.isPolynomial else { continue }
                 let all = names.map { whole.top.coefficients(in: algebra.atom(.variable($0))) }
@@ -54,9 +56,11 @@ extension Judge {
     private func unitVector(_ name: String, _ new: [Expr], _ before: Derivation) -> Finding? {
         guard name.hasPrefix("\\vec{e") || name.hasPrefix("\\hat{") || name.hasSuffix("_{0}") || name.hasSuffix("_{0}}"), name != "\\vec{e_{1}}" else { return nil }
         let size = new.map(number).reduce(0) { $0 + $1 * $1 }.squareRoot()
-        guard let (v, own) = before.scope.values.sorted(by: { $0.key < $1.key }).lazy.compactMap({ key, value in numbers(value).map { (key, $0) } }).first(where: { key, value in key != name && isParallel(value, new) }) else { return nil }
+        guard let (v, own) = before.scope.values.sorted(by: { $0.key < $1.key }).lazyCompactMap({ key, value in numbers(value).map { (key, $0) } }).first(where: { key, value in key != name && isParallel(value, new) }) else { return nil }
         if abs(size - 1) < 1e-9 || new.contains(where: \.hasDecimals) && abs(size - 1) < 0.02 { return .correct() }
         let length = own.map(number).reduce(0) { $0 + $1 * $1 }.squareRoot()
+        // With the length from above, which was wrong
+        if let old = before.carried.last(where: { if case .function(.abs, .variable(v)) = $0.whole { return true } else { return false } }), abs(size * number(old.value) - length) < 1e-9 * length { return .correct(follows: old.line) }
         guard abs(size - length) > 1e-9 * length, let form = algebra.form(.sqrt(.sum(own.map { .power($0, .two) }))) else { return nil }
         let root = algebra.expr(form)
         return .wrong(Mistake(.vectorLength, "A unit vector has the length $1$: divide $\(v)$ by its length $\\left|\(v)\\right|=\(root.latex)$.", weight: 7), correction: "\(name)=\(Expr.quotient(.one, root).latex)\(column(own).latex)")

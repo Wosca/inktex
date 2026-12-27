@@ -21,18 +21,18 @@ enum Lexer {
         "\\implies": "\\Rightarrow", "\\Longrightarrow": "\\Rightarrow", "\\iff": "\\Leftrightarrow", "\\Longleftrightarrow": "\\Leftrightarrow",
         "\\dots": "\\ldots", "\\cdots": "\\ldots", "\\hdots": "\\ldots", "\\dotsc": "\\ldots", "\\dotsb": "\\ldots", "\\degree": "\\degree", "\\varnothing": "\\emptyset",
         "\\epsilon": "\\epsilon", "\\varepsilon": "\\epsilon", "\\vartheta": "\\theta", "\\varphi": "\\phi", "\\varrho": "\\rho", "\\varsigma": "\\sigma", "\\varpi": "\\pi",
-        "\\mod": "\\bmod", "\\triangleq": "=", "\\coloneqq": "=", "\\tg": "\\tan", "\\ctg": "\\cot", "\\cotg": "\\cot", "\\cotan": "\\cot", "\\arctg": "\\arctan", "\\sen": "\\sin", "\\arcsen": "\\arcsin", "\\arcsinh": "\\arsinh", "\\arccosh": "\\arcosh", "\\arctanh": "\\artanh", "\\textdegree": "\\degree",
+        "\\mod": "\\bmod", "\\triangleq": "=", "\\coloneqq": "=", "\\tg": "\\tan", "\\ctg": "\\cot", "\\cotg": "\\cot", "\\cotan": "\\cot", "\\arctg": "\\arctan", "\\sen": "\\sin", "\\arcsen": "\\arcsin", "\\arcsinh": "\\arsinh", "\\arccosh": "\\arcosh", "\\arctanh": "\\artanh", "\\textdegree": "\\degree", "\\textperthousand": "\\permil", "\\sphericalangle": "\\angle", "\\measuredangle": "\\angle", "\\perthousand": "\\permil",
         "\\qquad": "\\quad", "\\lg": "\\log", "\\slash": "/", "\\colon": ":", "\\ddx": "\\ddx", "\\cup": "\\cup", "\\bigcup": "\\cup", "\\bigcap": "\\cap",
     ]
     private static let unicode: [Character: String] = [
         "−": "-", "–": "-", "—": "-", "×": "\\times ", "÷": "\\div ", "·": "\\cdot ", "⋅": "\\cdot ", "∙": "\\cdot ", "±": "\\pm ", "∓": "\\mp ", "≤": "\\leq ", "≥": "\\geq ",
         "≠": "\\neq ", "≈": "\\approx ", "≡": "\\equiv ", "→": "\\rightarrow ", "⇒": "\\Rightarrow ", "⇔": "\\Leftrightarrow ", "∞": "\\infty ", "π": "\\pi ", "θ": "\\theta ",
-        "α": "\\alpha ", "β": "\\beta ", "γ": "\\gamma ", "δ": "\\delta ", "Δ": "\\Delta ", "λ": "\\lambda ", "μ": "\\mu ", "σ": "\\sigma ", "φ": "\\phi ", "ω": "\\omega ",
+        "α": "\\alpha ", "β": "\\beta ", "γ": "\\gamma ", "δ": "\\delta ", "Δ": "\\Delta ", "λ": "\\lambda ", "μ": "\\mu ", "µ": "\\mu ", "σ": "\\sigma ", "φ": "\\phi ", "ω": "\\omega ",
         "√": "\\sqrt", "∫": "\\int ", "∑": "\\sum ", "∏": "\\prod ", "∂": "\\partial ", "∈": "\\in ", "∉": "\\notin ", "∅": "\\emptyset ", "∪": "\\cup ", "∩": "\\cap ",
         "°": "\\degree ", "′": "'", "″": "''", "½": "\\frac{1}{2}", "⅓": "\\frac{1}{3}", "⅔": "\\frac{2}{3}", "¼": "\\frac{1}{4}", "¾": "\\frac{3}{4}", "⅕": "\\frac{1}{5}", "⅖": "\\frac{2}{5}", "⅗": "\\frac{3}{5}", "⅘": "\\frac{4}{5}", "⅙": "\\frac{1}{6}", "⅚": "\\frac{5}{6}",
         "⅛": "\\frac{1}{8}", "⅜": "\\frac{3}{8}", "⅝": "\\frac{5}{8}", "⅞": "\\frac{7}{8}",
         "∴": "\\therefore ", "∵": "\\because ", "…": "\\ldots ", "∨": "\\vee ", "∧": "\\wedge ",
-        "①": "(1)", "②": "(2)", "③": "(3)", "④": "(4)", "⑤": "(5)", "⑥": "(6)", "’": "'", "ℝ": "\\mathbb{R}", "ℤ": "\\mathbb{Z}", "ℕ": "\\mathbb{N}", "€": "\\text{ EUR}", "£": "",
+        "①": "(1)", "②": "(2)", "③": "(3)", "④": "(4)", "⑤": "(5)", "⑥": "(6)", "’": "'", "ℝ": "\\mathbb{R}", "ℤ": "\\mathbb{Z}", "ℕ": "\\mathbb{N}", "€": "\\text{ EUR}", "£": "", "¥": "", "‰": "\\permil ",
     ]
     /// Wrappers whose content is read as if they were not there.
     private static let transparent: Set<String> = ["\\boxed", "\\underline", "\\fbox", "\\cancel", "\\bcancel", "\\xcancel", "\\mathstrut", "\\mathop", "\\mathbin", "\\mathrel", "\\ensuremath", "\\mathnormal", "\\mathring"]
@@ -64,18 +64,21 @@ enum Lexer {
 
     /// The tokens with every point, and with commas inside numbers: `2.y`, `3,5`.
     static func raw(_ latex: String) -> [String]? {
+        let latex = Verdicts.spelledOut(latex)
         var source = latex
-        if !latex.utf8.allSatisfy({ $0 < 128 }) {
-            let scripted = ShortForms.scripts(latex)
+        if latex.contains("euro") || !latex.utf8.allSatisfy({ $0 < 128 }) {
+            let scripted = ShortForms.scripts(ShortForms.euros(latex))
             // €5 is read like \$5.
             let plain = zip(scripted, scripted.dropFirst() + " ").filter { $0 != "€" || !$1.isNumber }.map(\.0)
             source = plain.reduce(into: "") { $0 += unicode[$1] ?? narrow($1) }
         }
         var text = Array(source.utf8)[...]
-        // Real lines are far shorter. A cap keeps nonsense from taking long.
-        guard text.count <= 6000 else { return nil }
+        // The longest real lines have some 300 characters. A cap keeps nonsense from taking long.
+        guard text.count <= 1500 else { return nil }
         var tokens: [String] = []
         guard read(&text, into: &tokens, depth: 0) else { return nil }
+        // \text{I}\ x+y = 6 has a name in front, \text{I}R = U does not.
+        if tokens.count > 3, tokens[0] == "I", latex.hasPrefix("\\text{I}"), tokens[1].first?.isLowercase == true, tokens[1] != "d", !tokens[1...].contains("I") { tokens[0] = "\"i" }
         return tidy(tokens)
     }
 
@@ -178,6 +181,11 @@ enum Lexer {
             }
         }
         if hasPlaces {
+            // 0.000\,001
+            while digits.first == 48, let point = digits.lastIndex(where: { !isDigit($0) }), (digits.count - 1 - point) % 3 == 0, text.starts(with: Self.thinSpace), case let group = text.dropFirst(2).prefix(while: isDigit), group.count == 3 || (1...2).contains(group.count) && digits.allSatisfy({ !isDigit($0) || $0 == 48 }) {
+                digits += group
+                text = text.dropFirst(2 + group.count)
+            }
             if let (period, rest) = repeating(text) {
                 text = rest
                 return string(digits[...]) + "(\(period))"
@@ -192,6 +200,7 @@ enum Lexer {
         return string(digits[...])
     }
 
+    private static let thinSpace = Array("\\,".utf8)
     private static let groupSeparators = ["\\,", " ", "~", "\\ ", "\\;", "'", "."].map { Array($0.utf8) }
 
     /// `0.1666` before three dots goes on with 6: how long the part is that repeats, once and as far as it is written.
@@ -309,6 +318,14 @@ enum Lexer {
             let plain = string(inner).trimmingCharacters(in: .whitespaces)
             if tokens.isEmpty, isNote(plain, before: text) { return read(&inner, into: &tokens, depth: depth + 1) }
             if isAboutRounding(plain) { return true }
+            // Std., Min., Fr.
+            if inner.last == 46, PhysicalUnit.atoms[String(plain.dropLast())] != nil { inner.removeLast() }
+            // 5\,\mu\text{m}
+            if tokens.last == "\\mu", tokens.count > 1, ExpressionParser.isNumber(tokens[tokens.count - 2]), let unit = unit(Array("\\mu\\!".utf8) + inner.drop(while: isSpace), after: Array(tokens.dropLast()), depth) {
+                tokens.removeLast()
+                tokens += unit
+                return true
+            }
             // \mathrm{A} may be a matrix, \text{ A} behind a number is a current.
             if plain.utf8.count > 1 || !["\\mathrm", "\\operatorname", "\\mathit", "\\textit"].contains(token), let unit = unit(inner, after: tokens, depth) {
                 tokens += unit
@@ -339,6 +356,9 @@ enum Lexer {
             let isSingle = plain.utf8.count == 1 && (plain.utf8.first.map(isLetter) == true || plain == "1" && token != "\\hat" && token != "\\bar") || plain.first == "\\" && plain.utf8.dropFirst().allSatisfy(isLetter)
             if isSingle || token == "\\overrightarrow" && plain.utf8.allSatisfy(isLetter) || token == "\\vec" && plain.utf8.allSatisfy(isLetter) {
                 tokens.append("\(token == "\\bm" || token == "\\boldsymbol" ? "\\mathbf" : token){\(plain)}")
+            } else if token == "\\vec" || token == "\\overrightarrow", case let ends = Scope.points(plain[...]), ends.count == 2, ends.allSatisfy({ $0.first!.isUppercase }) {
+                // \vec{P_1P_2}
+                tokens.append("\(token){\(ends.joined())}")
             } else {
                 // A decoration around more than a letter changes nothing here.
                 var inner = inner
@@ -425,7 +445,12 @@ enum Lexer {
     /// A colon behind the words tells that they are only an introduction: `\text{Total: }5+3`.
     private static func appendWords(_ text: String, to tokens: inout [String]) {
         let isFront = tokens.allSatisfy { $0.first == "\"" || $0 == ":" }
-        tokens.append("\"" + Words.joint(Words.normal(text)))
+        // x\text{ must be positive, so }x = 2
+        if !isFront, let comma = text.lastIndex(of: ","), case let first = Words.normal(String(text[..<comma])), first.contains(" "), Words.joint(first) == first, ["so", "also", "donc", "luego"].contains(Words.normal(String(text[text.index(after: comma)...]))) {
+            tokens += ["\"" + first, "\"so"]
+            return
+        }
+        tokens.append("\"" + Words.joint(Words.withoutRows(text)))
         if text.hasSuffix(":") { tokens.append(isFront ? ":" : Statements.colon) }
     }
 
@@ -491,7 +516,7 @@ enum Lexer {
         }
         while let last = result.last, [".", ",", ";", "?"].contains(last) { result.removeLast() }
         while let first = result.first, [".", ",", ";"].contains(first) { result.removeFirst() }
-        return ShortForms.spelledOut(Moduli.joined(Statements.plain(result)))
+        return ShortForms.spelledOut(Moduli.joined(Statements.plain(SpokenNumbers.named(SpokenNumbers.shares(result)))))
     }
 
     /// LaTeX again, for showing what was written.
@@ -505,9 +530,15 @@ enum Lexer {
             }
             if primes > 0 { text += marks(primes) }
             primes = 0
-            text += token.first == "\"" ? "\\text{ \(token.dropFirst()) }" : UnitReader.isUnit(token) ? UnitReader.latex(token) : endsApart(text, token)
+            text += token.first == "\"" ? "\\text{ \(token.dropFirst()) }" : UnitReader.isUnit(token) ? UnitReader.latex(token) : endsApart(text, repeating(token) ?? token)
         }
         return text + (primes > 0 ? marks(primes) : "")
+    }
+
+    /// `0.\overline{3}`, which is read as `0.(3)`
+    private static func repeating(_ token: String) -> String? {
+        guard token.last == ")", token.first?.isNumber == true, let open = token.firstIndex(of: "(") else { return nil }
+        return token[..<open] + "\\overline{" + token[token.index(after: open)...].dropLast() + "}"
     }
 
     private static func marks(_ primes: Int) -> String { "^{" + String(repeating: "\\prime", count: primes) + "}" }
@@ -553,6 +584,7 @@ enum Words {
         "to", "from", "at", "both sides", "again", "this", "it", "and so", "so that", "square units", "exactly", "only",
         "add", "adding", "add the equations", "adding the equations", "add both equations", "adding both equations", "subtract", "subtracting", "subtract the equations", "subtracting the equations",
         "in", "into", "insert", "inserting", "plug in", "plugging in", "sub back", "back substitution", "back substitute", "elimination", "by elimination", "substitution", "by substitution", "equate", "equating", "the point", "intersection",
+        "aus", "einsetzen in", "eingesetzt", "eingesetzt in", "gleichsetzen", "gleichgesetzt", "gleichsetzungsverfahren", "einsetzungsverfahren", "additionsverfahren", "schnittpunkt", "schnitt", "dans", "on remplace dans", "par substitution", "par combinaison",
     ]
 
     /// In front of a value that is only tried: `\text{try } x = -2`.
@@ -601,16 +633,20 @@ enum Words {
             return .noSolution
         case "allrealnumbers", "allreals", "allreal", "alwaystrue", "infinitelymanysolutions", "infinitesolutions", "allx", "allvalues", "anyrealnumber", "trueforall", "trueforallx", "allvaluesofx", "infinitelymany", "identity":
             return .allReals
-        case "undefined", "dne", "doesnotexist", "diverges", "divergent", "notdefined", "limitdoesnotexist", "undef", "isundefined", "isnotdefined", "indeterminate", "doesntexist", "existiertnicht", "nichtdefiniert", "error", "matherror", "domainerror":
+        case "undefined", "dne", "doesnotexist", "diverges", "divergent", "notdefined", "limitdoesnotexist", "undef", "isundefined", "isnotdefined", "indeterminate", "isindeterminate", "indeterminateform", "anindeterminateform", "isanindeterminateform", "unbestimmt", "unbestimmterausdruck", "doesntexist", "existiertnicht", "nichtdefiniert", "istnichtdefiniert", "undefiniert", "istundefiniert", "nichtmöglich", "notpossible", "isnotpossible", "cannotbedone", "error", "matherror", "domainerror":
             return .undefined
         default: return nil
         }
     }
 
+    /// "Indeterminate" is said about a form such as `\frac{0}{0}`, not about the limit.
+    static func namesForm(_ latex: String) -> Bool { latex.contains("ndetermin") || latex.contains("nbestimmt") }
+
     /// Endings such as `cm`, which the checker leaves out.
     static let units: Set<String> = [
         "mm", "cm", "m", "km", "in", "ft", "yd", "mi", "mg", "g", "kg", "lb", "oz", "s", "sec", "secs", "seconds", "second", "min", "mins", "minutes", "h", "hr", "hrs", "hours", "days", "years", "ml", "l", "n", "j", "w", "kw", "v",
-        "a", "pa", "kpa", "hz", "mol", "k", "c", "f", "rad", "radians", "units", "unit", "units squared", "square units", "cubic units", "cm squared", "metres", "meters", "metre", "meter", "apples", "ms", "mph", "kmh", "ohm", "ohms", "people",
-        "dollars", "cents", "percent", "joules", "newtons", "watts", "volts", "amps", "litres", "liters", "inches", "feet", "miles", "degrees celsius",
+        "a", "pa", "kpa", "hz", "mol", "k", "c", "f", "rad", "radians", "units", "unit", "fe", "ve", "le", "flächeneinheiten", "volumeneinheiten", "längeneinheiten", "units squared", "units cubed", "square units", "cubic units", "cm squared", "metres", "meters", "metre", "meter", "apples", "ms", "mph", "kmh", "ohm", "ohms", "people",
+        "dollars", "cents", "percent", "joules", "newtons", "watts", "volts", "amps", "litres", "liters", "inches", "feet", "miles", "degrees celsius", "kr", "zł", "kč",
+        "person", "persons", "students", "children", "guests", "pieces", "items", "tickets", "bottles", "boxes", "stück", "stk", "personen", "leute", "kinder", "schüler", "schülerinnen", "gäste", "karten", "flaschen", "packungen", "äpfel", "brötchen",
     ]
 }

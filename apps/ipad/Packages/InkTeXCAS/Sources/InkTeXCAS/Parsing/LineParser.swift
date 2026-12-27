@@ -3,7 +3,7 @@ import Foundation
 /// Reads one written line: claims in order, joined by arrows.
 struct LineParser {
     let context: NameContext
-    private let reading: Reading
+    let reading: Reading
     private var seen: Reading = []
     private var number: Int?
     /// Whether `(2, 4)` is an interval because the line is about sets.
@@ -12,7 +12,7 @@ struct LineParser {
     static func parse(_ latex: String, context: NameContext = .init(), reading: Reading = []) throws -> Line {
         guard let raw = Lexer.raw(latex) else { throw ParseFailure.incomplete }
         var notation = Notation(context: context, reading: reading)
-        let tokens = notation.plain(raw)
+        let tokens = Verdicts.plain(notation.plain(Verdicts.withSides(raw)))
         var line: Line
         do { line = try parse(tokens, context: context, reading: reading) } catch ParseFailure.remark(let isLabel) { throw ParseFailure.remark(isLabel: isLabel || notation.isLabelled) }
         if notation.isLabelled, !line.steps.isEmpty { line.steps[0].isLabelled = true }
@@ -53,7 +53,9 @@ struct LineParser {
 
     private static func steps(_ tokens: [String], context: NameContext, reading: Reading) throws -> Line {
         var context = context
-        let plain = Points.normal(Labels.trimmed(Remarks.paired(Words.withoutCounted(tokens))))
+        let named = Remarks.paired(Words.withoutCounted(OtherNotations.plain(tokens, context))), name = LetteredEquations.name(named, context.equations) ?? Labels.equation(named)
+        let plain = withoutFormNames(Points.normal(Labels.trimmed(LetteredEquations.plain(named, context.equations))))
+        if let parts = SeriesVerdict.apart(plain) { return try line(parts, context, reading) }
         if Labels.isNote(plain, hasEquation: context.hasEquation) || Labels.isRowOperation(plain) || Labels.isAside(plain, hasEquation: context.hasEquation) { return Line(steps: []) }
         var reader = UnitReader(intervals(primed(try spaced(plain), context)), context, reading)
         let tokens = reader.read()
@@ -87,9 +89,10 @@ struct LineParser {
         context.hasImaginary = context.hasImaginary || ExpressionParser.hasPairWithImaginary(tokens)
         context.hasEngineersUnit = !tokens.contains("i") && zip(tokens, tokens.dropFirst()).contains { $0 == ("j", "\\omega") }
         context.hasVectors = tokens.contains { $0 == "\\nabla" || $0.hasPrefix("\\vec{") }
-        if ["\\lim", "\\ln", "\\exp"].contains(where: tokens.contains) || zip(tokens, tokens.dropFirst()).contains(where: { $0 == ("e", "^") }) { context.hasEuler = true }
+        if OrdinaryLetters.isLength(tokens, context) { context.variables.insert("e") } else if ["\\lim", "\\ln", "\\exp"].contains(where: tokens.contains) || !context.variables.contains("e") && zip(tokens, tokens.dropFirst()).contains(where: { $0 == ("e", "^") }) { context.hasEuler = true }
         // `i = 5` and `L\frac{di}{dt}` make it a letter like any other.
         if tokens.count > 2, tokens[0] == "i" && tokens[1] == "=" || changing.isSuperset(of: ["i", "t"]) || !context.hasImaginary && ExpressionParser.isSolvedForI(tokens) { context.variables.insert("i") }
+        if OrdinaryLetters.isRate(tokens, context) { context.variables.insert("i") }
         // So does `e = 1.6`, but not `e = 2.718`.
         if tokens.count > 2, tokens[0] == "e", tokens[1] == "=", !context.hasEuler, ExpressionParser.isNumber(tokens[2]) || ["-", "\\frac", "\\sqrt"].contains(tokens[2]), !tokens[2].hasPrefix("2.7") { context.variables.insert("e") }
         // V = IR, P = UI: next to these letters it is a current, not the unit matrix.
@@ -103,6 +106,7 @@ struct LineParser {
         if let modulus = steps.flatMap(\.claim.moduli).first, steps.flatMap(\.claim.moduli).allSatisfy({ $0 == modulus }) { steps.indices.forEach { steps[$0].claim = steps[$0].claim.filled(with: modulus) } }
         // Between du and dx there is no doubt about the d.
         if parser.seen.contains(.dIsVariable), steps.contains(where: { step in step.claim.variables.filter(Expr.isDifferential).count > 1 || step.claim.exprs.contains { $0.name.map(Expr.isDifferential) == true } }) { parser.seen.remove(.dIsVariable) }
+        steps[0].name = name
         var line = Line(steps: steps, number: parser.number), seen = parser.seen
         if !reader.found.units.isEmpty { line.resolveUnits(reader.found, context.units, reading, seen: &seen) }
         if reader.found.hasPlain { seen.insert(.unitIsProduct) }
@@ -111,7 +115,31 @@ struct LineParser {
         return line
     }
 
-    private init(context: NameContext, reading: Reading) { (self.context, self.reading) = (context, reading) }
+    /// `\lim_{x\to 0}\frac{\sin x}{x} = \frac{0}{0}\text{ undefined}`: the word is about this form, not about the limit.
+    private static func withoutFormNames(_ tokens: [String]) -> [String] {
+        guard let last = tokens.last, verdict([last]) == .undefined, !last.contains("xist"), tokens.first == "=" || tokens.contains("\\lim"), case let rest = Array(tokens.dropLast(tokens.dropLast().last == "," ? 2 : 1)), rest.suffix(7) == ["\\frac", "{", "0", "}", "{", "0", "}"] else { return tokens }
+        return rest
+    }
+
+    /// `\sum\frac{1}{n}\text{ diverges, }p = 1`: the words are a step of their own between the other two.
+    private static func line(_ parts: (before: [String], verdict: SeriesVerdict, after: [String]), _ context: NameContext, _ reading: Reading) throws -> Line {
+        var line = Line(steps: [])
+        if !parts.before.isEmpty { do { line = try steps(parts.before, context: context, reading: reading) } catch ParseFailure.remark {} }
+        var step = Step(claim: .undefined)
+        step.verdict = parts.verdict
+        guard !parts.after.isEmpty, let rest = try? steps(parts.after, context: context, reading: reading) else {
+            line.steps.append(step)
+            return line
+        }
+        if parts.verdict.hasValue, rest.steps.count == 1, let chain = rest.steps[0].claim.chain, chain.sides.count == 1 {
+            step.claim = .chain(Chain([nil] + chain.sides, [.equal]))
+            line.steps.append(step)
+        } else { line.steps += [step] + rest.steps }
+        line.ambiguities.formUnion(rest.ambiguities)
+        return line
+    }
+
+    init(context: NameContext, reading: Reading) { (self.context, self.reading) = (context, reading) }
 
     /// Notes a choice and tells which way it goes.
     mutating func choose(_ choice: Reading) -> Bool {
@@ -126,8 +154,12 @@ struct LineParser {
             if at + 3 < tokens.count, tokens[at] == "^", tokens[at + 1] == "{", tokens[at + 2] == "\\prime", tokens[at + 3] == "}" { return 4 }
             return at + 1 < tokens.count && tokens[at] == "^" && tokens[at + 1] == "\\prime" ? 2 : nil
         }
+        /// A letter with a prime and without brackets behind it
+        func isMarked(_ i: Int) -> Bool { length(i + 1).map { i + 1 + $0 >= tokens.count || tokens[i + 1 + $0] != "(" } == true }
+        // \alpha' = 180^{\circ}-30^{\circ} is another angle.
+        let isAngle = (tokens.contains("\\circ") || tokens.contains("\\degree")) && tokens.indices.contains { ["\\alpha", "\\beta", "\\gamma", "\\delta", "\\epsilon", "\\theta", "\\phi"].contains(tokens[$0]) && isMarked($0) }
         // x' = \gamma(x-vt), t' = ...: no derivative, for nothing is differentiated by itself. After t = \frac{y}{x} it is one.
-        if !context.dependent.contains("t") || context.dependent.contains(where: { $0.hasPrefix("\\primed") }), let t = tokens.indices.dropLast().first(where: { tokens[$0] == "t" && ($0 == 0 || tokens[$0 - 1] != "d") && length($0 + 1) != nil }), t + 1 + length(t + 1)! >= tokens.count || tokens[t + 1 + length(t + 1)!] != "(" {
+        if isAngle || (!context.dependent.contains("t") || context.dependent.contains { $0.hasPrefix("\\primed") }) && tokens.indices.first(where: { tokens[$0] == "t" && ($0 == 0 || tokens[$0 - 1] != "d") && length($0 + 1) != nil }).map(isMarked) == true {
             var result: [String] = [], i = 0
             while i < tokens.count {
                 if ExpressionParser.isName(tokens[i]), let n = length(i + 1) { result.append("\\primed{\(tokens[i])}"); i += 1 + n } else { result.append(tokens[i]); i += 1 }
@@ -183,6 +215,12 @@ struct LineParser {
         return tokens.first != "+" && tokens.allSatisfy { signs.contains($0) || ExpressionParser.isNumber($0) } && tokens.contains(where: ExpressionParser.isNumber) && tokens.contains(where: signs.contains)
     }
 
+    /// `\text{when }x = 3: y = 2\cdot 3+5 = 11` for the same with a comma
+    private static func withColon(_ tokens: [String]) -> [String] {
+        guard tokens.count > 6, ["\"when", "\"for", "\"if", "\"at", "\"where"].contains(tokens[0]), ExpressionParser.isName(tokens[1]), tokens[2] == "=", let end = tokens.firstIndex(of: ","), end > 3, tokens[3..<end].allSatisfy({ ExpressionParser.isNumber($0) || ["-", "\\frac", "{", "}"].contains($0) }), tokens[(end + 1)...].contains("="), !tokens[(end + 1)...].contains(","), !tokens.contains(":") else { return tokens }
+        return tokens[1..<end] + [":"] + tokens[(end + 1)...]
+    }
+
     // MARK: Rows and arrows
 
     private static let layouts: Set<String> = ["aligned", "align", "alignedat", "gathered", "gather", "split", "eqnarray", "array", "equation"]
@@ -190,20 +228,21 @@ struct LineParser {
 
     private mutating func rows(_ tokens: [String]) throws -> [Step] {
         guard !tokens.isEmpty else { throw ParseFailure.incomplete }
-        let tokens = Remarks.overReals(tokens)
+        let tokens = Self.withColon(Self.braced(Remarks.overReals(tokens)))
         // A layout around the whole line, or plain line breaks: rows are steps.
         if let name = Self.environment(tokens[0], "\\begin{"), Self.layouts.contains(name), tokens.last == "\\end{\(name)}", tokens.count > 2,
            name != "array" || tokens.contains(where: { Relation(rawValue: $0) != nil }) {
             return try steps(ofRows: Array(tokens[1..<(tokens.count - 1)]))
         }
         if Self.split(tokens, at: ["\\\\"]).count > 1 { return try steps(ofRows: tokens) }
-        if let system = try system(tokens) { return [Step(claim: .all(system), latex: Lexer.latex(tokens))] }
+        if let system = try systems(tokens) { return [Step(claim: system, latex: Lexer.latex(tokens))] }
 
         var result: [Step] = [], isDerived = false
         let sets = tokens.contains(where: Self.arrows.contains) ? nil : SetNames.apart(tokens)
         areSets = sets != nil
         defer { areSets = false }
-        for piece in Self.split(sets ?? solved(spread(concluded(tokens))), at: Self.arrows, words: Words.conclusions) {
+        let pieces = Self.split(sets ?? solved(spread(concluded(tokens))), at: Self.arrows, words: Words.conclusions)
+        for piece in pieces {
             let isThin = piece.separator == "\\rightarrow" || piece.separator == "\\leftrightarrow"
             // `x \rightarrow 2` is where something goes, not a conclusion.
             if isThin {
@@ -217,10 +256,12 @@ struct LineParser {
             if piece.separator != nil, !isThin || !result.isEmpty { isDerived = true }
             // (1)+(2) \Rightarrow 2x = 6
             if piece.tokens.isEmpty || Labels.isNote(piece.tokens, hasEquation: context.hasEquation) { continue }
-            var step = try self.step(piece.tokens)
+            if result.isEmpty, pieces.count > 1, context.hasEquation, Labels.isName(piece.tokens) { continue }
+            var step = try systems(piece.tokens).map { Step(claim: $0, latex: Lexer.latex(piece.tokens)) } ?? self.step(piece.tokens)
             step.isDerived = step.isDerived || isDerived
             step.isListed = piece.separator == Self.listed
             step.isLoose = isThin && !result.isEmpty
+            step.isEquivalent = piece.separator == "\\Leftrightarrow"
             // f(x) = \sqrt{x-3}, D_{f} = [3, \infty)
             if case .all(let all) = step.claim, let last = all.last, DomainNames.isDomain(last), all.dropLast().allSatisfy({ $0.chain?.isEquation == true }) {
                 var first = step
@@ -294,11 +335,35 @@ struct LineParser {
         token.hasPrefix(prefix) ? String(token.dropFirst(prefix.count).dropLast()) : nil
     }
 
+    /// `\left\{\begin{array}{l}...\end{array}\right.` between arrows, written as `\begin{cases}...\end{cases}`: no closing brace follows, so that the next arrow is no longer inside.
+    private static func braced(_ tokens: [String]) -> [String] {
+        func parts(_ token: String) -> Bool { arrows.contains(token) || token == "\\vee" || token.first == "\"" && Words.or.contains(String(token.dropFirst())) }
+        guard tokens.contains(where: parts), !tokens.contains("\\}") else { return tokens }
+        var result: [String] = [], isOpen = false
+        for (i, token) in tokens.enumerated() {
+            if token == "\\{", i + 1 < tokens.count, tokens[i + 1] == "\\begin{array}", i == 0 || parts(tokens[i - 1]) { isOpen = true; continue }
+            guard isOpen else { result.append(token); continue }
+            result.append(token.replacingOccurrences(of: "{array}", with: "{cases}"))
+            if token == "\\end{array}" { isOpen = false }
+        }
+        return result
+    }
+
+    /// One system, or several with "or" between them: `\begin{cases}x = 2\\y = 3\end{cases}\text{ or }\begin{cases}x = 3\\y = 2\end{cases}`
+    private mutating func systems(_ tokens: [String]) throws -> Claim? {
+        let parts = Self.split(tokens, at: ["\\vee"], words: Words.or).map(\.tokens)
+        guard parts.count > 1 else { return try system(tokens).map { .all($0) } }
+        guard parts.allSatisfy({ $0.first == "\\begin{cases}" }) else { return nil }
+        let all = try parts.compactMap { try system($0) }
+        return all.count == parts.count ? .any(all.map { .all($0) }) : nil
+    }
+
     /// `\begin{cases}...\end{cases}` with a relation in every row, or an open brace before an array.
     private mutating func system(_ tokens: [String]) throws -> [Claim]? {
         var inner = tokens[...]
         if inner.first == "\\{", let second = inner.dropFirst().first, Self.environment(second, "\\begin{") != nil, !inner.contains("\\}") { inner.removeFirst() }
-        guard let first = inner.first, let name = Self.environment(first, "\\begin{"), inner.last == "\\end{\(name)}", name == "cases" || inner.startIndex > 0 else { return nil }
+        // Two systems with an arrow between them end twice.
+        guard let first = inner.first, let name = Self.environment(first, "\\begin{"), inner.firstIndex(of: "\\end{\(name)}") == inner.indices.last, name == "cases" || inner.startIndex > 0 else { return nil }
         let rows = Self.split(Array(inner.dropFirst().dropLast()), at: ["\\\\"]).map(\.tokens).filter { !$0.isEmpty }
         guard !rows.isEmpty, rows.allSatisfy({ $0.contains { Relation(rawValue: $0) != nil } }) else { return nil }
         return try rows.map { try step($0.filter { $0 != "&" }).claim }
@@ -315,7 +380,7 @@ struct LineParser {
     }
 
     private mutating func step(_ tokens: [String]) throws -> Step {
-        var tokens = RegionIntegrals.opened(DomainNames.normal(Remarks.described(Remarks.opened(tokens)), context)), step = Step(claim: .noSolution)
+        var tokens = RegionIntegrals.opened(RangeNames.normal(DomainNames.normal(Remarks.described(Remarks.opened(tokens)), context), context)), step = Step(claim: .noSolution)
         let words = tokens.filter { $0.first == "\"" }.map { String($0.dropFirst()) }
         step.isPositive = Remarks.wantsPositive(words, beside: tokens)
         step.isPicked = words.contains(where: Remarks.picks)
@@ -324,7 +389,7 @@ struct LineParser {
             step.isRefusal = true
             return step
         }
-        step.count = words.lazy.compactMap(RootCount.init).first
+        step.count = words.lazyCompactMap(RootCount.init).first
         if step.count != nil, tokens.count == words.count {
             step.isCountOnly = true
             return step
@@ -343,7 +408,7 @@ struct LineParser {
             if isDotted || isNext || !isProduct && reading.contains(.labelAtEnd) { tokens.removeSubrange((isDotted ? label.start - 1 : label.start)...) }
         }
         if tokens.count > 4, tokens[0] == "(", tokens[2] == ")", ExpressionParser.isLetter(tokens[1]) || ExpressionParser.isNumber(tokens[1]) {
-            let isNext = isNextNumber(Int(tokens[1])) && (ExpressionParser.isName(tokens[3]) || ExpressionParser.isNumber(tokens[3]) || tokens[3] == "-")
+            let isNext = isNextNumber(Int(small: tokens[1])) && (ExpressionParser.isName(tokens[3]) || ExpressionParser.isNumber(tokens[3]) || tokens[3] == "-")
             if !isNext { seen.insert(.labelAtStart) }
             if isNext || reading.contains(.labelAtStart) {
                 tokens.removeFirst(3)
@@ -353,7 +418,7 @@ struct LineParser {
         // 3.14 (2 d.p.)
         if tokens.count > 5, case let end = Array(tokens.suffix(5)), end[0] == "(", ExpressionParser.isNumber(end[1]), end[4] == ")", ["dp", "sf", "DP", "SF"].contains(end[2] + end[3]) { tokens.removeLast(5) }
         guard !tokens.isEmpty else { throw ParseFailure.remark(isLabel: step.isLabelled) }
-        if let (kept, refused) = Remarks.sorted(tokens) {
+        if !Self.isWithoutValue(tokens), let (kept, refused) = Remarks.sorted(tokens) {
             step.refused = try refused.map { try claim($0).0 }
             if kept.isEmpty, let only = step.refused.first {
                 (step.claim, step.isRefusal) = (step.refused.count == 1 ? only : .any(step.refused), true)
@@ -366,6 +431,7 @@ struct LineParser {
         if tokens[0].first == "\"", !tokens.contains(where: { Relation(rawValue: $0) != nil || $0 == "\\in" }), Self.verdict(tokens) == nil, DomainNames.exceptions(tokens) == nil { throw ParseFailure.remark(isLabel: step.isLabelled) }
         // `0 \leq t < 1: y(t) = ...` holds for these values only. In `x = 15:3 = 5` the colon divides.
         var before: [Claim] = []
+        if tokens.contains(":"), let kept = withoutHeading(tokens) { tokens = kept }
         let parts = Self.split(tokens, at: [":"])
         if parts.count == 2, parts.allSatisfy({ $0.tokens.contains { Relation(rawValue: $0) != nil } }), !divides(parts[0].tokens, parts[1].tokens) {
             before = [try claim(parts[0].tokens).0]
@@ -437,20 +503,22 @@ struct LineParser {
         // m = (7+3):(4-2) = 2
         if b.first == "(", a.last == ")", a.contains("="), b.contains("="), let at = a.firstIndex(of: "="), a.dropFirst(at + 1).first == "(", !(a[at...] + b).contains(where: ExpressionParser.isName) { return true }
         guard let first = b.first, let last = a.last, a.contains("="), !(a + b).contains(where: { Relation(rawValue: $0)?.isInequality == true }), !ExpressionParser.isName(first), ExpressionParser.isNumber(last) || ["}", ")"].contains(last) else { return false }
-        // `x = 1: 6 = 3A`, `x = 0: 0 = 0` and `x = \frac{1}{2}: 3y = 12`
-        if a.count > 2, ExpressionParser.isName(a[0]), a[1] == "=", a[2...].allSatisfy({ ExpressionParser.isNumber($0) || ["-", "\\frac", "{", "}"].contains($0) }), first == "0" || b.contains(where: { ExpressionParser.isName($0) || UnitReader.isUnit($0) }) { return false }
+        // `x = 1: 6 = 3A`, `x = 0: 0 = 0` and `x = \frac{1}{2}: 3y = 12`, but `I = 12:4 = 3\text{ A}`
+        let isUnknown = ["x", "y", "z", "n", "k", "t"].contains(a[0])
+        func isLetter(_ token: String) -> Bool { ExpressionParser.isName(token) || isUnknown && UnitReader.isUnit(token) }
+        if a.count > 2, ExpressionParser.isName(a[0]), a[1] == "=", a[2...].allSatisfy({ ExpressionParser.isNumber($0) || ["-", "\\frac", "{", "}"].contains($0) }), first == "0" || b.contains(where: isLetter) { return false }
         // `n = 2: 3 = \frac{2\cdot 3}{2}` starts an induction. `x = 15:3 = 5` divides, `n = 0: 1 = 1` and `x = -3: 2 = -2` compare two sides.
         let isCounted = a.count == 3 && ["n", "k", "m", "N"].contains(a[0])
         func value(_ tokens: ArraySlice<String>) -> Double? { tokens.first == "-" ? value(tokens.dropFirst()).map { -$0 } : tokens.count == 1 ? Double(tokens.first!) : nil }
         if ExpressionParser.isName(a[0]), a[1] == "=", Relation(rawValue: b[1]) != nil, let p = value(a[2...]), let q = value(b[..<1]), let r = value(b[2...]), q != 0 {
             if p != q * r, abs(q) == abs(r) { return false }
-            return p.remainder(dividingBy: q) == 0 || !choose(.colonIsPunctuation)
+            return abs((p / q).rounded() - p / q) < 1e-9 || !choose(.colonIsPunctuation)
         }
         // `x = 2: 3\cdot 2+1 = 7` puts in a value.
         return isCounted ? choose(.colonIsPunctuation) : !choose(.colonIsPunctuation)
     }
 
-    private mutating func claim(_ tokens: [String]) throws -> (Claim, [Claim]) {
+    mutating func claim(_ tokens: [String]) throws -> (Claim, [Claim]) {
         if let left = DomainNames.exceptions(tokens) { return (.solutionSet(.without(.reals, .finite(try numbers(left)))), []) }
         let alternatives = Self.split(tokens, at: ["\\vee"], words: Words.or)
         if alternatives.count > 1 {
@@ -507,17 +575,6 @@ struct LineParser {
         return (.all(claims), conditions)
     }
 
-    /// `x, y, z > 0` is said about all three.
-    private static func shared(_ condition: Claim, by others: [Claim]) -> [Claim] {
-        let names = others.compactMap { claim in claim.chain.flatMap { $0.sides.count == 1 ? $0.left : nil } }.filter { $0.expr.name != nil }
-        guard names.count == others.count else { return [condition] }
-        switch condition {
-        case .chain(let chain) where chain.left?.expr.name != nil: return names.map { .chain(Chain([$0] + chain.sides.dropFirst(), chain.relations)) } + [condition]
-        case .member(let side, let set, let isNot) where side.expr.name != nil: return names.map { .member($0, set, isNot: isNot) } + [condition]
-        default: return [condition]
-        }
-    }
-
     private static func isCondition(_ claim: Claim) -> Bool {
         switch claim {
         case .chain(let chain): return !chain.relations.isEmpty && chain.relations.allSatisfy { $0 == .unequal || $0.isInequality }
@@ -556,10 +613,7 @@ struct LineParser {
         if tokens.count == words.count, let verdict = Words.verdict(words.map { $0.dropFirst() }.joined()) {
             return verdict == .noSolution ? .noSolution : verdict == .allReals ? .allReals : .undefined
         }
-        // \lim_{x\to 0}\frac{1}{x} \text{ does not exist}
-        if tokens.first == "\\lim", tokens.count > 2, words.count == 1, tokens.last == words[0], tokens[tokens.count - 2] != "=", Self.verdict(words) == .undefined {
-            return .chain(try chain(tokens.dropLast() + ["=", words[0]]))
-        }
+        if Self.isWithoutValue(tokens) { return .chain(try chain(tokens.dropLast() + ["=", words[0]])) }
         if tokens == ["\\emptyset"] || tokens == ["\\{", "\\}"] { return .noSolution }
         let parts = Self.split(tokens, at: ["\\in", "\\notin", "\\ni"])
         if parts.count == 2 {
@@ -629,7 +683,7 @@ struct LineParser {
             } else if pieces.count > 1, let verdict = Self.verdict(piece.tokens) {
                 // `= \text{undefined}`
                 guard verdict == .undefined, at == pieces.count - 1 else { throw ParseFailure.unsupported }
-                sides.append(Side(.quotient(.one, .zero), latex: Lexer.latex(piece.tokens)))
+                sides.append(Side(.noValue, latex: Lexer.latex(piece.tokens)))
             } else if at > 0, let mixed = try Self.withRemainder(piece.tokens, dividing: pieces[0].tokens.isEmpty ? context.divisor.map { ["1", ":", $0] } ?? [] : pieces[0].tokens) {
                 sides.append(Side(try side(mixed).expr, latex: Lexer.latex(piece.tokens)))
             } else {
@@ -655,6 +709,12 @@ struct LineParser {
         } else if !ExpressionParser.isName(last), !ExpressionParser.isNumber(last) { return nil }
         guard start > 0, !["+", "-", "\\cdot", "\\times", "/", "\\div", "^", "_", "\\sqrt", "\\frac", "d"].contains(tokens[start - 1]), !ExpressionParser.opening.contains(tokens[start - 1]) else { return nil }
         return start
+    }
+
+    /// `\lim_{x\to 0}\frac{1}{x} \text{ does not exist}`, `A^{-1}\text{ is undefined}`
+    private static func isWithoutValue(_ tokens: [String]) -> Bool {
+        guard tokens.count > 2, let last = tokens.last, verdict([last]) == .undefined else { return false }
+        return !tokens.dropLast().contains { $0.first == "\"" || $0 == "," || Relation(rawValue: $0) != nil }
     }
 
     private static func verdict(_ tokens: [String]) -> Words.Verdict? {
@@ -710,9 +770,9 @@ struct LineParser {
         return result
     }
 
-    /// `D = [-4, 4]` next to a function. `D = (2, 3)` may be a point, `D_{f} = (2, 3)` is none.
+    /// `D = [-4, 4]` and `W = [0, 2]` next to a function. `D = (2, 3)` may be a point, `D_{f} = (2, 3)` is none.
     private func isInterval(_ tokens: [String], of name: [String]) -> Bool {
-        guard name[0] == "D", !context.functions.isEmpty, name.count > 1 || tokens.first == "[", let first = tokens.first, let last = tokens.last, ["(", "["].contains(first), [")", "]"].contains(last) else { return false }
+        guard name[0] == "D" || RangeNames.function(of: name[0]) != nil, !context.functions.isEmpty, name.count > 1 || tokens.first == "[", let first = tokens.first, let last = tokens.last, ["(", "["].contains(first), [")", "]"].contains(last) else { return false }
         let inner = Array(tokens.dropFirst().dropLast())
         return Self.split(inner, at: inner.contains(";") ? [";"] : [","]).filter { !$0.tokens.isEmpty }.count == 2
     }
@@ -878,9 +938,10 @@ extension Words {
         if text == "of", let last = before.last, let next = after.first, ["}", "\\%"].contains(last) || ExpressionParser.isNumber(last), ExpressionParser.isNumber(next) || ["(", "\\frac", "\\pounds"].contains(next) { return ["\"of"] }
         // `2x+3=11forx`
         if text.hasPrefix("for"), run.count == 4, after.isEmpty, hasRelation(before) { return ["\"for", run[3]] }
-        for word in ["therefore", "because", "hence", "since", "where", "thus", "then", "with", "when", "for", "and", "so", "or", "if"] {
+        let isBehindRelation = hasRelation(before)
+        for word in ["therefore", "because", "hence", "since", "where", "thus", "then", "with", "when", "for", "and", "so", "or", "if"] where isBehindRelation {
             // Between two statements, as in `x=1orx=2`, or at least `x=1or2`.
-            guard hasRelation(before), let range = text.range(of: word) else { continue }
+            guard let range = text.range(of: word) else { continue }
             let at = text.distance(from: text.startIndex, to: range.lowerBound), length = word.count
             let hasNumberNext = at + length == run.count && after.first.map { ExpressionParser.isNumber($0) || $0 == "-" || $0 == "\\frac" || $0 == "\\sqrt" } == true
             let startsStatement = at + length < run.count && hasRelation(after)

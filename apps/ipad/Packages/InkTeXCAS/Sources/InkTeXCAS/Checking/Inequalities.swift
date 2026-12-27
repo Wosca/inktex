@@ -212,7 +212,7 @@ extension Judge {
         if raw.isSet { notation.isOutward = step.latex.contains("\\rbrack") || step.latex.contains("\\lbrack") }
         let raw = raw.isEmptySet ? .noSolution : raw
         if let result = allButGaps(raw) ?? domain(raw, step) { return result }
-        if let x = single(raw), let result = isTooWide(raw, x) { return result }
+        if let x = single(raw), let result = isTooWide(raw, x) ?? hasOtherSign(raw, x) { return result }
         guard var current = recent, raw.isBound || current.written.isBound || state.bounds.question != nil || raw == .noSolution else { return nil }
         if let result = calculated(raw, current) { return result }
         // u < 4 \to x^{2} < 4, and a_{n} > 0.9 \to n > 9
@@ -896,7 +896,7 @@ extension Judge {
         }
         switch claim {
         case .member(_, let set, _), .solutionSet(let set): return isClosed(set) ? Mistake(.inequalityStrictness, "Infinity is not a number that can be reached, so \(notation.isOutward ? "the bracket always turns away from it" : "it always gets a round bracket").", weight: 8) : nil
-        case .any(let all), .all(let all): return all.lazy.compactMap { closedInfinity($0) }.first
+        case .any(let all), .all(let all): return all.lazyCompactMap { closedInfinity($0) }.first
         default: return nil
         }
     }
@@ -924,11 +924,14 @@ extension Judge {
                 return .correct(follows: current.fault)
             }
             // n \geq 7
-            guard new.isBound, wrong.count == 1, let first = right.first, let last = right.last, right.count == Int(last - first) + 1, first == range.first || last == range.last else { return nil }
+            guard new.isBound, wrong.count == 1, let first = right.first, let last = right.last, right.count == Int(clamped: last - first) + 1, first == range.first || last == range.last else { return nil }
             fail(new, current)
             return .wrong(Mistake(.inequalityRegion, "$\(x)=\(Difference.text(off))$ \(right.contains(off) ? "fits the line above as well" : "does not fit the line above").", weight: 5), correction: last == range.last ? "\(x)\\geq \(Difference.text(first))" : "\(x)\\leq \(Difference.text(last))", follows: current.fault)
         }
-        guard let old = region.edges(current.written), let ends = region.edges(new), let low = old.min(), let high = old.max(), !ends.isEmpty, ends.allSatisfy(isWhole), high - low < 100, ends.allSatisfy({ $0 > low - 100 && $0 < high + 100 }) else { return nil }
+        guard let old = region.edges(current.written), let ends = region.edges(new), let low = old.min(), let high = old.max(), !ends.isEmpty, ends.allSatisfy(isWhole), high - low < 100 else { return nil }
+        // n \geq 10^{25}+1 for n > 10^{25}
+        if isCounter, max(-low, high) > Double(Int.small), ends.allSatisfy({ abs($0 - low) <= 100 + 1e-9 * abs(low) }) { return .silent }
+        guard ends.allSatisfy({ $0 > low - 100 && $0 < high + 100 }), max(-low, high) <= Double(Int.small) else { return nil }
         guard isCounter || !old.allSatisfy(isWhole) && !leavesCase(new, x) else { return nil }
         let range = Array(stride(from: min(low, ends[0]).rounded(.down) - 2, through: max(high, ends[ends.count - 1]).rounded(.up) + 2, by: 1))
         let numbers = range.filter { region.holds(current.written, at: $0) }, others = range.filter { region.holds(new, at: $0) }
@@ -948,6 +951,11 @@ extension Judge {
             return .wrong(Mistake(.inequalityRegion, "$\(x)=\(Difference.text(first))$ fits the line above as well.", weight: 5))
         }
         guard start == ends[0] else { return nil }
+        // n \geq 8.00 for n \geq 8.004: rounded, and not yet the answer
+        if let end = new.chain?.exprs.last.flatMap(WrittenNumber.init), end.hasPoint, abs(old[0] - end.value) <= 0.5 * end.unit * (1 + 1e-9) {
+            advance(new, current)
+            return .correct(follows: current.fault)
+        }
         fail(new, current)
         return .wrong(Mistake(.inequalityRegion, "$\(x)=\(Difference.text(ends[0]))$ does not fit the line above. Round \(isUp ? "up" : "down") to the next whole number that does.", weight: 5))
     }
@@ -963,9 +971,10 @@ extension Judge {
             return .wrong(Mistake(.inequalityRegion, "$\(x)=\(all[i].latex)$ does not fit the line above.", weight: 5), follows: current.fault)
         }
         let isOpen = region.holds(current.written, at: low - 1000)
-        guard !region.holds(current.written, at: high + 1000), high - low < 1000, isNatural || !isOpen else { return nil }
-        let start = isNatural ? (isOpen ? 0 : max(0, low.rounded(.down))) : low.rounded(.down)
-        let numbers = stride(from: min(start, first), through: max(high, last), by: 1).filter { region.holds(current.written, at: $0) }
+        let start = isNatural ? (isOpen ? 0 : max(0, low.rounded(.down))) : low.rounded(.down), bottom = min(start, first), top = max(high, last)
+        // \{1, 2, 3, \dots\} for x < 10^{20} is not looked through.
+        guard !region.holds(current.written, at: high + 1000), top - bottom < 2000, isNatural || !isOpen else { return nil }
+        let numbers = stride(from: bottom, through: top, by: 1).filter { region.holds(current.written, at: $0) }
         guard let lost = numbers.first(where: { !values.contains($0) && !(isNatural && $0 == 0) }) else {
             advance(current.written, current)
             return .correct(follows: current.fault)
@@ -1211,10 +1220,14 @@ extension Judge {
         let plain = algebra.neat(root.expr).withRootsOutsideLogarithms
         // 12\sin 40^{\circ}\sqrt{6}-12\sin 40^{\circ}\sqrt{2} for \frac{12\sin 40^{\circ}}{\sin 75^{\circ}}
         if plain.hasAngleFunction, plain.terms.count > 1, let short = short(root.value, like: written ?? plain) { return (short.latex, false) }
+        // \frac{1000000\ln 3}{121} from e^{-0.000121t} = 0.3 says little.
+        if hasFunction, plain.contains(where: { $0.rational.map { $0.magnitude >= 100_000 } ?? false }) { return (written.flatMap { short(root.value, like: $0)?.latex } ?? Difference.text(root.value), false) }
         guard plain.rational == nil, let claim else { return algebra.shown(root.expr).map { ($0.expr.withRootsOutsideLogarithms.latex, $0.isExact) } ?? (plain.latex, true) }
         // \sqrt{2} next to 1.41
         if let written, let short = short(root.value, like: written) { return (short.latex, false) }
-        if claim.exprs.contains(where: \.hasDecimals), plain.contains(where: { if case .function = $0 { return true } else { return false } }) { return (Difference.text(root.value), false) }
+        if claim.exprs.contains(where: \.hasDecimals), hasFunction || plain.contains(where: { $0.rational.map { $0.top.magnitude >= 100 || $0.bottom >= 100 } ?? false }) { return (Difference.text(root.value), false) }
+        // \frac{\sqrt{314\pi}}{2\pi} next to r \approx 5
+        if plain.size(limit: 20) > 6, claim.chains.contains(where: { $0.relations.contains(.approximately) }) { return (Difference.text(root.value), false) }
         return (algebra.underOneLogarithm(plain).latex, true)
     }
 
@@ -1224,15 +1237,24 @@ extension Judge {
         return Style.rounded(value, digits: max(3, written.significantDigits), isStandardForm: false)
     }
 
+    /// `\frac{\ln 100}{\ln 5}` or `\log_{5}100` for `5^{x} = 100`, not `2+2\log_{5}2`.
+    private func isolatedLogarithm(_ claim: Claim, _ x: String, _ root: Root, like new: Claim?) -> Expr? {
+        guard root.expr.hasLogarithm, !root.expr.hasDecimals, new?.hasDecimals != true, let chain = claim.chain, chain.isEquation, let right = Isolation(chain.exprs[0], chain.exprs[1], for: x, algebra)?.rights.last, right.hasLogarithm, !right.hasPlusMinus, abs(number(right) - root.value) <= 1e-9 * max(1, abs(root.value)) else { return nil }
+        let isQuotient = new?.exprs.contains { e in e.contains { if case .quotient(_, let q) = $0 { return q.hasLogarithm } else { return false } } } == true
+        guard isQuotient || algebra.neat(root.expr).terms.count > right.terms.count else { return nil }
+        return !isQuotient ? right : right.map { node in if case .log(let base, let v) = node { return .quotient(.function(.ln, v), .function(.ln, base)) } else { return node } }
+    }
+
     /// All solutions, written out.
     func solutions(_ claim: Claim, _ x: String, like new: Claim? = nil) -> String? {
         guard !claim.exprs.contains(where: \.isComplex), let spans = region(x).spans(claim)?.filter({ !$0.isPoint || !isBeyondPole($0.from!.value, x) }) else { return nil }
-        if spans.isEmpty { return "\\text{no solution}" }
+        if spans.isEmpty { return complexPair(claim, x) ?? "\\text{no solution}" }
         func written(_ root: Root) -> String { shown(root, like: new).text }
         // a = \frac{5\sin 40^{\circ}}{\sin 60^{\circ}} and not \frac{10\sin 40^{\circ}\sqrt{3}}{3}
         if spans.count == 1, spans[0].isPoint, let root = spans[0].from, root.expr.hasAngleFunction, new?.hasDecimals != true, let chain = claim.chain, chain.isEquation, let right = Isolation(chain.exprs[0], chain.exprs[1], for: x, algebra)?.rights.last?.asOneFraction, right.hasAngleFunction, !right.hasPlusMinus, abs(number(right) - root.value) <= 1e-9 * abs(root.value) {
             return "\(x)=\(right.latex)"
         }
+        if spans.count == 1, spans[0].isPoint, let root = spans[0].from, let right = isolatedLogarithm(claim, x, root, like: new) { return "\(x)=\(right.latex)" }
         if spans.allSatisfy(\.isPoint) {
             return spans.count > 4 ? nil : spans.map { span in
                 let value = shown(span.from!, like: new)

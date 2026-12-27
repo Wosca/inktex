@@ -9,9 +9,16 @@ extension Identity {
         func plain(_ value: Algebra.Value) -> Algebra.Value { if case .matrix(let rows) = value, rows.count == 1, rows[0].count == 1 { return .scalar(rows[0][0]) } else { return value } }
         let a: Algebra.Value
         do { a = plain(try algebra.value(old)) } catch AlgebraFailure.undefined {
+            // \begin{pmatrix}1&2\\2&4\end{pmatrix}^{-1} = \text{undefined}
+            if new == .noValue { return old.variables.isEmpty ? .equal : .unknown }
             guard explains, new.hasMatrix && old.variables.isEmpty || new.variables.isEmpty && old.variables.isEmpty, let mistake = MatrixDiagnosis(algebra: algebra, budget: budget).impossible(old) else { return .unknown }
             return .different(Diagnosis(mistake: mistake))
         } catch { return .unknown }
+        if new == .noValue {
+            guard old.variables.isEmpty, old.steps > 0 else { return .unknown }
+            let check = MatrixDiagnosis(algebra: algebra, budget: budget)
+            return .different(Diagnosis(mistake: check.possible(old), right: check.right(a)))
+        }
         guard let b = (try? algebra.value(new)).map(plain) else { return .unknown }
         if a == b { return .equal }
         // Ax = 0 means the zero vector.

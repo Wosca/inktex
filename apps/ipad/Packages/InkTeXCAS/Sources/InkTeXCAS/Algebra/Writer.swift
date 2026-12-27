@@ -178,7 +178,7 @@ extension Algebra {
 extension Rational {
     /// Digits behind the point if the value can be written with finitely many.
     var decimalPlaces: Int? {
-        guard var n = bottom.int else { return nil }
+        guard var n = bottom.word else { return nil }
         var twos = 0, fives = 0
         while n % 2 == 0 { (n, twos) = (n / 2, twos + 1) }
         while n % 5 == 0 { (n, fives) = (n / 5, fives + 1) }

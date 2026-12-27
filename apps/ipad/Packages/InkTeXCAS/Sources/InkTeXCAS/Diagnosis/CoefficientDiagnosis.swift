@@ -29,7 +29,7 @@ struct CoefficientDiagnosis {
             return Mistake(.series, "The power belongs to all of \(inner.inline): \(Expr.power(inner, Expr(k)).inline), not only to \(Expr.variable(x).inline).", weight: 6)
         }
         if k > 1, isTimes(factorial) { return Mistake(.series, "The coefficient of \(power) is the \(Self.ordinal(k)) derivative at \(center.inline), divided by $\(k)!$. Here the division is missing.", weight: 6) }
-        if k > 2, hasFactorials, isTimes(factorial / Double(k)) { return Mistake(.series, "The term with \(power) is divided by $\(k)!=\(Int(factorial))$, not by $\(k)$.", weight: 6) }
+        if k > 2, k < 19, hasFactorials, isTimes(factorial / Double(k)) { return Mistake(.series, "The term with \(power) is divided by $\(k)!=\(Int(factorial))$, not by $\(k)$.", weight: 6) }
         if k > 2, !hasFactorials, isTimes(Double(k) / factorial) { return Mistake(.series, "In this series, \(power) is divided by $\(k)$, not by $\(k)!$.", weight: 6) }
         if k > 1, !hasFactorials, isTimes(1 / factorial) { return Mistake(.series, "There are no factorials in this series.", weight: 5) }
         return Mistake(.series, "The coefficient of \(power) should be \(Self.written(wanted).inline), not \(Self.written(own).inline).", weight: 4)

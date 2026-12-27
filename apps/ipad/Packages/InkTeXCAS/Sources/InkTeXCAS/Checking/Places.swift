@@ -69,12 +69,15 @@ extension Judge {
     /// `y' = 6`, `\frac{dy}{dx} = 6`, `m = 6`, `y' = 2x = 2\cdot 3 = 6` or `y'' = 2` if that is so at the place on the page. `nil` if it is not, because it may ask for another place.
     mutating func slopeHere(_ chain: Chain) -> Finding? {
         guard chain.relations.allSatisfy({ $0 == .equal || $0 == .approximately }), let left = chain.left?.expr, let side = chain.right, case let m = side.expr, m.variables.isEmpty, !m.hasMatrix, !m.hasPlusMinus, let rate = rate(left) else { return nil }
+        // f'(x) = 0 and f'(x) = 2x = 0 ask for the place, also below S(0|-4).
+        let isOpen = m.isZero && chain.exprs.dropLast().allSatisfy { !$0.variables.isEmpty }
+        if case .apply(let name, _, _) = left, isOpen, name != "y" { return nil }
         var (y, x, path) = (rate.y, rate.x, Array(repeating: rate.x, count: rate.order))
         // s' = 20 for s = 5t^{2}
         if case .apply = left, x == "x", state.scope.values[x] == nil, state.scope.functions[x] == nil, let names = curveValue(y)?.variables, names.count == 1 { (x, path) = (names.first!, path.map { _ in names.first! }) }
         let body = curveValue(y).flatMap { $0.variables == [x] ? $0 : nil }
         guard body != nil || state.slopes.source != nil else { return nil }
-        for (a, b) in places(x, y, chain) where budget.check() {
+        for (a, b) in places(x, y, chain) where budget.check() && (!isOpen || a == known(x)) {
             if let body {
                 let value = body.replacing(x, with: a), right = path.reduce(body) { $0.differentiated(by: $1) }.replacing(x, with: a), own = state.slopes.last(y, path, of: body)
                 let isRight = Compare.values(right, m).isEqual

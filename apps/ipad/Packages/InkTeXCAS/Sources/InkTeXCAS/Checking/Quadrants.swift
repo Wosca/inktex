@@ -14,6 +14,12 @@ extension Judge {
         return sign * size > 0
     }
 
+    /// `\sin^{2}\alpha+\cos^{2}\alpha = 1` stands on the page, so that one ratio is worked out from the other.
+    private func isFromSquares(_ u: Expr, _ before: Derivation) -> Bool {
+        let squares = [MathFunction.sin, .cos].map { Expr.power(.function($0, u), .two) }
+        return before.bounds.identity?.written.exprs.contains { e in squares.allSatisfy(e.terms.contains) } == true
+    }
+
     /// Which sign `\cos\theta = \frac{4}{5}` has after `\cos^{2}\theta = \frac{16}{25}` depends on the angle, not on the equation.
     mutating func knowingTheAngle(_ finding: Finding, _ claim: Claim, _ before: Derivation) -> Finding {
         guard finding.rank < 3, let (f, u, value) = claim.chain.flatMap(ratio) else { return finding }
@@ -22,7 +28,7 @@ extension Judge {
             state.claim = Strand(written: claim, truth: .chain(Chain(name, .equal, value.negated)), fault: line, line: line)
             return .wrong(Mistake(.trigValue, "In the quadrant where this angle lies, \(name.inline) is \(value.number() < 0 ? "positive" : "negative").", weight: 7), correction: "\(name.latex)=\(value.negated.latex)")
         }
-        guard case .incomplete(let mistake, _) = finding, [.lostSolution, .missingPlusMinus].contains(mistake.kind), before.trail.claims.flatMap(\.written.chains).contains(where: { chain in ratio(chain).map { $0.1 == u && $0.0 != f } == true }) else { return finding }
+        guard case .incomplete(let mistake, _) = finding, [.lostSolution, .missingPlusMinus].contains(mistake.kind), before.trail.claims.flatMap(\.written.chains).contains(where: { chain in ratio(chain).map { $0.1 == u && $0.0 != f } == true }) || isFromSquares(u, before) else { return finding }
         return isRight == true ? .correct() : .correct(note: "The other sign is possible as well: $\(name.latex)=\(value.negated.latex)$. It depends on the quadrant of the angle.")
     }
 }

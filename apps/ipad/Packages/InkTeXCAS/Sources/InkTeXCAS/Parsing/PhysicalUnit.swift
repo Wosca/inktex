@@ -2,14 +2,14 @@ import Foundation
 
 /// A unit of measurement: `cm`, `km/h`, `ms^{-2}`.
 struct PhysicalUnit: Hashable, Sendable {
-    /// Powers of metre, kilogram, second, ampere, kelvin, mole, foot, pound, degree Celsius, electronvolt, dollar, euro and month.
+    /// Powers of metre, kilogram, second, ampere, kelvin, mole, foot, pound, degree Celsius, electronvolt, dollar, euro, month and Swiss franc.
     var powers: [Int]
     /// The size in these units.
     var scale: Rational
     /// LaTeX with the space in front: `\text{ km/h}`.
     var latex: String
 
-    static let count = 13
+    static let count = 14
     static let none = PhysicalUnit(powers: Array(repeating: 0, count: count), scale: .one, latex: "")
 
     /// A length, an area, a volume, a mass or a time: nothing that is negative as a rule.
@@ -101,19 +101,23 @@ extension PhysicalUnit {
         // How many days a month has, and what a euro costs, differs.
         add("week weeks Woche Wochen", [0, 0, 1], 604_800)
         add("Tag Tage", [0, 0, 1], 86400)
-        add("Stunde Stunden", [0, 0, 1], 3600)
-        add("Minute Minuten", [0, 0, 1], 60)
-        add("Sekunde Sekunden", [0, 0, 1], .one)
+        add("Std Stunde Stunden", [0, 0, 1], 3600)
+        add("Min Minute Minuten", [0, 0, 1], 60)
+        add("Sek Sekunde Sekunden", [0, 0, 1], .one)
         add("dollar dollars", zeros + [1], .one)
         add("cent cents", zeros + [1], ten(-2))
         add("euro euros Euro Euros EUR", zeros + [0, 1], .one)
-        add("Cent Cents", zeros + [0, 1], ten(-2))
+        add("ct Ct Cent Cents", zeros + [0, 1], ten(-2))
+        add("CHF Fr SFr Franken", zeros + [0, 0, 0, 1], .one)
+        add("Rp Rappen", zeros + [0, 0, 0, 1], ten(-2))
         add("month months Monat Monate", zeros + [0, 0, 1], .one)
         add("year years Jahr Jahre", zeros + [0, 0, 1], 12)
         add("rad radians radian", [], .one)
         add("gm", [0, 1], ten(-3))
+        add("Pfund", [0, 1], Rational(1, 2)!)
         return result
     }()
+
 
     /// Letters that stand for a unit and for next to nothing else once they are behind a number.
     static let certain: Set<String> = [

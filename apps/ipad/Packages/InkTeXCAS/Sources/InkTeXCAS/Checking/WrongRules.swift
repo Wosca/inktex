@@ -23,7 +23,7 @@ extension Judge {
             let ends = [g, h].map { form in form.top.terms.sorted { $0.key.degree < $1.key.degree } }
             return ends[0].count > 2 && ends[0].first?.value == ends[1].first?.value && ends[0].last?.value == ends[1].last?.value
         }
-        if isHalfFactored(a, b) { return true }
+        if isHalfFactored(a, b) || isPartlyFactored(a, b) { return true }
         guard diagnosis.isExplained else { return false }
         if a.terms.count == 1, b.terms.count == 1 {
             // 2x\cdot 5x = 10x
@@ -59,6 +59,25 @@ extension Judge {
         guard !front.variables.isEmpty, a.terms.allSatisfy({ algebra.form($0)?.top.terms.count == 1 }) else { return false }
         let kept = pairs.filter { $0 == $1 }.count
         return kept > 0 && kept < a.terms.count && pairs.allSatisfy { $0 == $1 || algebra.form($0) == algebra.form(front * $1) }
+    }
+
+    /// `2x^{2}y-6xy^{2} = 2xy(x-3)`: one term in the brackets is right, and the others lack a letter or a number.
+    /// `x^{3}-8 = (x-2)(x^{2}+4x+4)`: one factor is right, and the other one starts and ends as it should.
+    private func isPartlyFactored(_ a: Expr, _ b: Expr) -> Bool {
+        guard a.terms.count > 1, a.terms.count < 5, b.terms.count == 1, !b.isFractional, let whole = algebra.form(a), whole.bottom.isOne, whole.top.terms.count == a.terms.count else { return false }
+        let sums = b.factors.filter { $0.terms.count > 1 }, front = Expr.times(b.factors.filter { $0.terms.count == 1 })
+        if a.variables.count > 1, sums.count == 1, !front.variables.isEmpty, sums[0].terms.count == a.terms.count {
+            let ratios = zip(a.terms, sums[0].terms).map { algebra.form(.quotient($0, front * $1)) }
+            return ratios.contains { $0?.constant?.isOne == true } && ratios.allSatisfy { $0?.top.terms.count == 1 && $0?.bottom.terms.count == 1 }
+        }
+        // x^{3}-8 = (x-2)(x^{2}+x+4) may be an equation, but nobody poses one in which so much agrees by chance.
+        guard a.terms.count == 2, sums.count == 2, a.variables == b.variables, let i = sums.firstIndex(where: { $0.terms.count == 2 && algebra.form(.quotient(a, front * $0))?.bottom.isOne == true }),
+              let right = algebra.form(.quotient(a, front * sums[i])), right.top.terms.count > 2, let written = algebra.form(sums[1 - i]) else { return false }
+        func ends(_ p: Poly) -> [Rational?] {
+            let sorted = p.terms.sorted { $0.key.degree < $1.key.degree }
+            return [sorted.first?.value, sorted.last?.value]
+        }
+        return a.variables.count == 1 && Set(written.top.terms.keys).isSubset(of: right.top.terms.keys) && ends(written.top) == ends(right.top) && written.top.leading.key == right.top.leading.key
     }
 
     /// `a` has brackets, and `b` has the same terms as `a` multiplied out, but for signs and numbers.

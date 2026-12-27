@@ -45,11 +45,12 @@ enum Moduli {
     static func hasClasses(_ latex: String) -> Bool {
         for mark in ["\\bar{", "\\overline{"] {
             for part in latex.components(separatedBy: mark).enumerated().dropFirst() {
-                let inner = part.element.prefix(while: \.isNumber), before = latex.components(separatedBy: mark)[part.offset - 1].last
-                if !inner.isEmpty, part.element.dropFirst(inner.count).first == "}", before.map({ $0.isNumber || $0 == "." || $0 == "," }) != true { return true }
+                let inner = part.element.prefix(while: \.isNumber), before = latex.components(separatedBy: mark)[part.offset - 1]
+                if !inner.isEmpty, part.element.dropFirst(inner.count).first == "}", before.last.map({ $0.isNumber || $0 == "." || $0 == "," }) != true, !before.hasSuffix("{,}") { return true }
             }
         }
-        guard latex.contains("["), let tokens = Lexer.tokens(latex) else { return false }
+        // \int_{1}^{3}5\,dx = [5]_{1}^{3}
+        guard latex.contains("["), !latex.contains("\\int"), let tokens = Lexer.tokens(latex) else { return false }
         return tokens.indices.dropLast(2).contains { i in
             tokens[i] == "[" && ExpressionParser.isNumber(tokens[i + 1]) && tokens[i + 2] == "]" && (i == 0 || tokens[i - 1] != "\\sqrt" && tokens[i - 1] != "}" && !ExpressionParser.isName(tokens[i - 1]) && !ExpressionParser.isNumber(tokens[i - 1]))
         }

@@ -140,7 +140,7 @@ final class GraphCheckerTests: XCTestCase {
             GraphChecker.check(ink: axes + branches + [line], labels: [label(1, "y=\\frac{1}{x-1}", 3, 2.6), label(2, latex, x, 4)]).marks[2]
         }
         XCTAssertEqual(mark("x=1", upright(1), 1.6)?.level, .correct)
-        XCTAssertEqual(mark("x=2", upright(1), 1.6)?.hint, "$y=\\frac{1}{x-1}$ has a value at $x=2$. The upright asymptote is where the function is not defined.")
+        XCTAssertEqual(mark("x=2", upright(1), 1.6)?.hint, "$y=\\frac{1}{x-1}$ has a value at $x=2$. The vertical asymptote is where the function is not defined.")
         XCTAssertEqual(mark("x=2", upright(1), 1.6)?.correction, "x=1")
         XCTAssertEqual(mark("x=-1", upright(1), 1.6)?.hint, "This line is right of the $y$ axis, so $x$ is positive on it.")
 

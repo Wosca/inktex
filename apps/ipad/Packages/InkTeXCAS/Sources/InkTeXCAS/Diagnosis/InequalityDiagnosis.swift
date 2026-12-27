@@ -145,7 +145,7 @@ struct InequalityDiagnosis {
     /// `2^{x} < 8 \to x > 3`
     private func turned() -> Found? {
         let right = Self.turned(new)
-        guard right != new, compare(old, .all([right] + (old.requirements(on: x) ?? []).map(\.claim))), let base = (old.exprs.lazy.compactMap { exponentialBase($0) }.first) else { return nil }
+        guard right != new, compare(old, .all([right] + (old.requirements(on: x) ?? []).map(\.claim))), let base = (old.exprs.lazyCompactMap { exponentialBase($0) }.first) else { return nil }
         var env = Env()
         let isGrowing = base.lanes(&env).v[0] > 1, isLog = old.contains { (e: Expr) in if case .power(base, _) = e { return false } else { return exponentialBase(e) == base && e.children.allSatisfy { exponentialBase($0) == nil } } }
         let name = base == .e ? "$e$" : base.inline
@@ -161,7 +161,7 @@ struct InequalityDiagnosis {
         case .log(let base, let u) where u.depends(on: x) && base.variables.isEmpty: return base
         case .function(.ln, let u) where u.depends(on: x): return .e
         case .function(.log, let u) where u.depends(on: x): return 10
-        default: return e.children.lazy.compactMap { exponentialBase($0) }.first
+        default: return e.children.lazyCompactMap { exponentialBase($0) }.first
         }
     }
 

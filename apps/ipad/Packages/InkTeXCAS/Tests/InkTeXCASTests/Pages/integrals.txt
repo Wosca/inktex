@@ -717,7 +717,7 @@ w :: \int_0^4(f(x)+1)dx=\int_0^4f(x)dx+1 ## The part without the unknown functio
 w :: \int_0^{\pi/2}x\cos x\,dx=\frac\pi2+1 ## Subtract the value at the lower bound
 -w :: \int_{v_0}^{v}dv=a\int_0^tdt ;; v+v_0=at ## the two sides are not equal
 --w :: s'=3t^2 ;; s(0)=5 ;; s(2)=\int_0^23t^2dt ## The integral says how much
--cw :: \int_0^t(2s+1)ds ;; =[s^2+s]_0^t ;; =t^2+1 ## the value before is
+-cw :: \int_0^t(2s+1)ds ;; =[s^2+s]_0^t ;; =t^2+1 ## For $s=t$ the term $s$ is $t$, not $1$.
 w :: V=\pi\int_0^4(\sqrt{x})^2dx=\pi\int_0^4x^2dx ## and multiply the exponents
 -w :: V=\pi\int_0^1(e^x)^2dx ;; V=\pi\int_0^1e^{x^2}dx ## A power of a power multiplies the exponents
 -cw :: \int_{0}^{1}xe^x\,dx ;; =[xe^x-e^x]_0^1 ;; =e-e-1 ## The minus sign belongs to the whole value at the lower
@@ -916,7 +916,7 @@ cw :: F(x)=\int_0^xf(t)dt ;; F'(x)=f(x)-f(0) ## is a constant, so nothing comes 
 -ccccc :: \frac{dP}{dt}=kP,\ P(0)=100,\ P(2)=400 ;; P=100e^{kt} ;; 400=100e^{2k} ;; e^{2k}=4 ;; k=\ln2 ;; P=100\cdot2^t
 -ccccc :: y'=-\frac{y}{x} ;; \frac{dy}{y}=-\frac{dx}{x} ;; \ln|y|=-\ln|x|+C ;; \ln|xy|=C ;; xy=K ;; y=\frac{K}{x}
 -cc-cc :: \frac{dy}{dx}=1+y^2 ;; \arctan y=x+C ;; y=\tan(x+C) ;; y(0)=1 ;; C=\frac{\pi}{4} ;; y=\tan\left(x+\frac{\pi}{4}\right)
---c-cc :: L=\int_0^1\sqrt{1+(y')^2}dx ;; y=\frac23x^{3/2} ;; y'=\sqrt{x} ;; L=\int_0^1\sqrt{1+x}dx ;; =\left[\frac23(1+x)^{3/2}\right]_0^1 ;; =\frac23(2\sqrt2-1)
+--cccc :: L=\int_0^1\sqrt{1+(y')^2}dx ;; y=\frac23x^{3/2} ;; y'=\sqrt{x} ;; L=\int_0^1\sqrt{1+x}dx ;; =\left[\frac23(1+x)^{3/2}\right]_0^1 ;; =\frac23(2\sqrt2-1)
 -cc-cc :: y'=y^2 ;; -\frac1y=x+c ;; y=-\frac1{x+c} ;; y(0)=1 ;; c=-1 ;; y=\frac1{1-x}
 -cccc :: y^{\prime}+2y=6 ;; \mu=e^{\int 2dx}=e^{2x} ;; (e^{2x}y)^{\prime}=6e^{2x} ;; e^{2x}y=3e^{2x}+C ;; y=3+Ce^{-2x}
 --cc- :: y'=3x^2 ;; y=\int 3x^2\,dx ;; y=x^3+C ;; y'=3x^2 ;; 0=0
@@ -1164,10 +1164,10 @@ w :: \sum_{n=1}^{\infty}\frac{1}{n}=1 ## this sum grows without bound
 w :: \sum_{n=1}^{\infty}\frac{n}{n+1}=1 ## so this sum has no value
 w :: \sum_{n=1}^{\infty}\frac{1}{2^n}=2 ## The first term, for
 w :: 1+\frac12+\frac14+\frac18+\cdots=1 ## This is a geometric series
-w :: \sum_{n=1}^{\infty}x^n=\frac{1}{1-x} ## The sum has to start at
+w :: \sum_{n=1}^{\infty}x^n=\frac{1}{1-x} ## This sum starts at $n=1$
 w :: e^{-x^2}=1-x^2+\frac{x^2}{2!}-\cdots ## The coefficient of
 w :: \sum_{k=1}^{\infty}\frac{1}{k(k+1)}=2
-w :: \sum_{k=0}^{\infty}x^{k}=\frac{x}{1-x} ## This sum starts at
+w :: \sum_{k=0}^{\infty}x^{k}=\frac{x}{1-x} ## This sum starts with
 w :: \sum_{n=1}^{\infty}\frac{1}{n^2}=\infty ## get small fast enough, so this sum is a number
 w :: \frac{1}{1-2x}=\sum_{n=0}^{\infty}2x^{n} ## the function is
 w :: \sum_{k=1}^{100}k=\frac{100\cdot99}{2}=4950 ## The last term, for
@@ -1698,8 +1698,8 @@ c :: \int_1^e\frac{\ln x}{x}dx=\left[\frac12\ln^2x\right]_1^e=\frac12
 c :: S=\sum_{k=0}^\infty\left(\frac23\right)^k=\frac1{1-\frac23}=3
 c :: 0.\overline{36}=\frac{36}{100}\cdot\frac{1}{1-\frac1{100}}=\frac{36}{99}=\frac4{11}
 c :: \sum_{n=1}^{N}\ln\frac{n+1}{n}=\ln(N+1)
----c :: a_1=3, d=5 ;; a_n=5n-2 ;; S_n=\frac n2(5n+1) ;; S_{10}=5\cdot51=255
---c :: a_1=2, q=3 ;; S_5=2\cdot\frac{3^5-1}{3-1} ;; =242
+-c-c :: a_1=3, d=5 ;; a_n=5n-2 ;; S_n=\frac n2(5n+1) ;; S_{10}=5\cdot51=255
+-cc :: a_1=2, q=3 ;; S_5=2\cdot\frac{3^5-1}{3-1} ;; =242
 --cc :: \int_0^1x(1-x)^4dx ;; u=1-x ;; =\int_0^1(1-u)u^4du ;; =\frac15-\frac16=\frac1{30}
 c :: \int\sin3x\cos3x\,dx=\frac16\sin^23x+C
 c :: \int\sin3x\cos3x\,dx=\frac12\int\sin6x\,dx=-\frac1{12}\cos6x+C
@@ -1711,3 +1711,505 @@ c :: \int\arcsin x\,dx=x\arcsin x-\int\frac{x}{\sqrt{1-x^2}}dx=x\arcsin x+\sqrt{
 c :: \int_{-3}^3x^3\cos x\,dx=0
 c :: \int_{-1}^1(x^3+x^2)dx=2\int_0^1x^2dx=\frac23
 c :: \int_0^{2}|x-1|dx=\int_0^1(1-x)dx+\int_1^2(x-1)dx=\frac12+\frac12=1
+# Whether an infinite sum has a value, in words
+c :: \sum_{n=1}^{\infty}\frac{1}{n}\text{ diverges}
+c :: \sum_{n=1}^{\infty}\frac{1}{n}=\text{undefined}
+c :: \sum_{n=1}^{\infty}\frac{1}{n}\Rightarrow\text{diverges}
+c :: \sum_{k=1}^{\infty}\frac{1}{k}\text{ ist divergent}
+-c :: \sum_{n=1}^{\infty}\frac{1}{n} ;; \therefore\text{ diverges}
+-w :: \sum_{n=1}^{\infty}\frac{1}{n} ;; \text{converges} ## go to $0$ too slowly
+c :: \sum_{n=1}^{\infty}\frac{1}{n^2}\text{ converges}
+w :: \sum_{n=1}^{\infty}\frac{1}{n^2}\text{ diverges} ## get small fast enough
+w :: \sum_{n=1}^{\infty}\frac{1}{n^2}=\infty ## get small fast enough
+--c :: \sum_{n=1}^{\infty}\frac{1}{\sqrt{n}} ;; p=\frac{1}{2}<1 ;; \text{diverges}
+--c :: \sum_{n=1}^{\infty}\frac{1}{n^{3/2}} ;; p=\frac32>1 ;; \text{konvergiert}
+--w :: \sum_{n=1}^{\infty}\frac{1}{n^{3/2}} ;; p=\frac32>1 ;; \text{Reihe divergiert} ## get small fast enough
+--c :: \sum_{n=0}^{\infty}(\frac{3}{2})^{n} ;; r=\frac{3}{2}>1 ;; \text{diverges}
+--c :: \sum_{n=0}^{\infty}5\cdot 2^{n} ;; a=5,\ r=2 ;; \text{diverges}
+--w :: \sum_{n=0}^{\infty}2\left(-\frac{3}{2}\right)^n ;; |r|=\frac32>1 ;; \text{converges} ## only has a value if the ratio lies between
+--cc :: \sum_{n=0}^{\infty}2\left(-\frac{2}{3}\right)^n ;; |r|=\frac23<1 ;; \text{converges} ;; S=\frac{2}{1+\frac23}=\frac65
+-c :: \sum_{n=0}^{\infty}\frac{3}{4^n} ;; \text{converges to }4
+-w :: \sum_{n=0}^{\infty}\frac{3}{4^n} ;; \text{converges to }5 ## \frac{a}{1-r}
+c :: \sum_{n=2}^{\infty}\frac{1}{n\ln n}\text{ diverges}
+w :: \sum_{n=2}^{\infty}\frac{1}{n(\ln n)^2}\text{ diverges} ## get small fast enough
+c :: \sum_{n=1}^{\infty}\sin\frac{1}{n}\text{ diverges}
+c :: \sum_{n=1}^{\infty}\frac{n!}{n^n}\text{ converges}
+w :: \sum_{n=1}^{\infty}\frac{n!}{n^n}\text{ diverges} ## get small fast enough
+c :: \sum_{n=1}^{\infty}\frac{n^3}{3^n}\text{ converges}
+c :: \sum_{n=1}^{\infty}\frac{(n!)^2}{(2n)!}\text{ converges}
+c :: \sum_{n=1}^{\infty}\frac{(-1)^n}{\sqrt n}\text{ converges conditionally}
+w :: \sum_{n=1}^{\infty}\frac{(-1)^n}{\sqrt n}\text{ converges absolutely} ## $\frac{1}{\sqrt{n}}$ go to $0$ too slowly
+w :: \sum_{n=1}^{\infty}\frac{(-1)^n}{n^2}\text{ converges conditionally} ## converges absolutely
+-w :: \sum_{n=1}^{\infty}\frac{(-1)^{n+1}n}{n+1} ;; \text{converges by the alternating series test} ## do not go to $0$
+w :: \sum_{n=1}^{\infty}\frac{(-1)^n}{n}\text{ diverges} ## The signs alternate
+-c-c :: \sum_{n=1}^{\infty}\frac{1}{n^2} ;; \text{converges} ;; \sum_{n=1}^{\infty}\frac{1}{n} ;; \text{diverges}
+-c :: \sum_{n=1}^{\infty}\frac{1}{n^2+1}<\sum_{n=1}^{\infty}\frac{1}{n^2} ;; \text{converges by comparison}
+--cc :: \sum_{n=2}^{\infty}\frac{1}{\sqrt{n}-1} ;; \frac{1}{\sqrt n-1}>\frac{1}{\sqrt n} ;; \sum_{n=2}^{\infty}\frac{1}{\sqrt n}\text{ diverges} ;; \text{diverges by comparison}
+# These say nothing that could be checked, or are about more than one sum.
+-- :: \sum_{n=1}^{\infty}\frac{1}{n^2}\text{ and }\sum_{n=1}^{\infty}\frac{1}{n} ;; \text{converges}
+- :: \text{Determine whether }\sum_{n=1}^{\infty}\frac{1}{n^2}\text{ converges or diverges}
+-c :: \sum_{n=0}^{\infty}x^n ;; \text{converges for }|x|<1
+-- :: a_n=\frac{n}{n+1} ;; \text{converges}
+-- :: r=\frac{3}{2}>1 ;; \text{diverges}
+-- :: r=\frac{3}{2}>1 ;; \text{undefined}
+# Term test, ratio test and root test below a sum
+--cc :: \sum_{n=1}^{\infty}\frac{n}{n+1} ;; \lim_{n\to\infty}\frac{n}{n+1} ;; =1\neq 0 ;; \text{diverges}
+--c :: \sum_{n=1}^{\infty}\frac{1}{n} ;; \lim_{n\to\infty}\frac{1}{n} ;; =0
+-cw :: \sum_{n=1}^{\infty}\frac{1}{n} ;; \lim_{n\to\infty}\frac{1}{n}=0 ;; \text{therefore the series converges} ## go to $0$ too slowly
+--c :: \sum_{n=1}^{\infty}\frac{n!}{10^{n}} ;; \lim_{n\to\infty}\frac{n+1}{10} ;; =\infty
+--wc :: \sum_{n=1}^{\infty}\frac{2n+1}{3n-1} ;; \lim_{n\to\infty}\frac{2n+1}{3n-1} ;; =\frac13 ;; \text{diverges} ## Compare their coefficients
+-cc :: \sum_{n=1}^{\infty}\frac{1}{2^n} ;; \lim_{n\to\infty}\left(1-\frac{1}{2^n}\right) ;; =1
+-wc :: \sum_{n=1}^{\infty}\frac{1}{2^n} ;; =\lim_{n\to\infty}\frac{1}{2^n} ;; =0
+-cc :: \sum_{n=1}^{\infty}\frac{3^n}{n^3} ;; \lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right|=\lim_{n\to\infty}\frac{3n^3}{(n+1)^3}=3>1 ;; \therefore\text{ the series diverges by the ratio test}
+--cc :: \sum_{n=1}^{\infty}\frac{n}{2^n} ;; \lim_{n\to\infty}\frac{n+1}{2^{n+1}}\cdot\frac{2^n}{n} ;; =\lim_{n\to\infty}\frac{n+1}{2n}=\frac12<1 ;; \text{converges by the ratio test}
+---cw :: \sum_{n=1}^{\infty}\left(\frac{2n+3}{3n+2}\right)^n ;; \lim_{n\to\infty}\sqrt[n]{a_n} ;; =\lim_{n\to\infty}\frac{2n+3}{3n+2} ;; =\frac23 ;; \text{diverges} ## get small fast enough
+# Sequences
+-cc :: a_n=\frac{2n^2}{n^2+1} ;; \lim_{n\to\infty}a_n=2 ;; \text{the sequence converges to }2
+-cw :: a_n=\frac{2n^2}{n^2+1} ;; \lim_{n\to\infty}a_n=2 ;; \text{the sequence diverges} ## This limit exists
+-c :: a_n=(-1)^n ;; \text{diverges}
+-w :: \lim_{n\to\infty}\frac{1}{n} ;; \text{diverges} ## This limit exists
+# Integrals without an end
+-cc :: \int_{1}^{\infty}\frac{1}{x}dx ;; =[\ln x]_{1}^{\infty} ;; =\infty
+-cc :: \int_{1}^{\infty}\frac{1}{x}dx ;; =[\ln x]_{1}^{\infty} ;; =\ln\infty-\ln 1=\infty
+-cc :: \int_{0}^{1}\frac{1}{x}dx ;; =[\ln x]_{0}^{1} ;; =\infty
+c :: \int_{0}^{\pi/2}\tan x\,dx=[-\ln\cos x]_{0}^{\pi/2}=\infty
+-ccc :: \int_0^3\frac{1}{x-3}dx ;; =[\ln|x-3|]_0^3 ;; =\ln 0-\ln 3 ;; =-\infty
+-cw :: \int_0^3\frac{1}{x-3}dx ;; =[\ln|x-3|]_0^3 ;; =0-\ln 3 ## so it has no finite value
+-cc :: \int_{-\infty}^{0}e^{-x} dx ;; =[-e^{-x}]_{-\infty}^{0} ;; =\infty
+w :: \int_0^\infty e^{-x}dx=[-e^{-x}]_0^\infty=\infty ## goes to $0$ for $x\to \infty$
+-cccc :: \int_1^\infty\frac{1}{x}dx ;; =\lim_{b\to\infty}[\ln x]_1^b ;; =\lim_{b\to\infty}\ln b ;; =\infty ;; \text{diverges}
+-ccc :: \int_1^\infty\frac{1}{x^2}dx ;; =\lim_{b\to\infty}\left[-\frac1x\right]_1^b ;; =1 ;; \text{converges}
+--c :: \int_{1}^{\infty}\frac{1}{\sqrt{x}}dx ;; p=\frac{1}{2}<1 ;; \text{diverges}
+w :: \int_1^\infty\frac{1}{x^2}dx\text{ diverges} ## fast enough for large $x$
+-w :: \int_0^4\frac{1}{\sqrt{x}}dx ;; \text{diverges} ## grows only slowly near the bound
+c :: \int_{-1}^1\frac{1}{x^2}dx\text{ does not exist}
+c :: \int_0^\infty\sin x\,dx=\text{DNE}
+# What cannot be worked out
+-c :: A=\begin{pmatrix}1&2\\2&4\end{pmatrix} ;; A^{-1}=\text{undefined}
+-c :: A=\begin{pmatrix}1&2\\2&4\end{pmatrix} ;; A^{-1}\text{ does not exist}
+-w :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; A^{-1}\text{ does not exist} ## not $0$, so there is an inverse
+c :: \begin{pmatrix}1&2\end{pmatrix}+\begin{pmatrix}1&2&3\end{pmatrix}=\text{undefined}
+c :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1&2&3\end{pmatrix}=\text{undefined}
+-w :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\ B=\begin{pmatrix}1\\2\end{pmatrix} ;; AB=\text{undefined} ## the columns of the first match the rows of the second
+-c :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\ B=\begin{pmatrix}1\\2\end{pmatrix} ;; BA=\text{undefined}
+c :: 0^{0}=\text{undefined}
+c :: \frac{5}{0}\text{ is undefined}
+w :: \frac{0}{7}\text{ is undefined} ## Only dividing by $0$ is undefined
+c :: \sqrt{-4}\text{ is undefined}
+-c :: f(x)=\frac{1}{x-2} ;; f(2)\text{ is undefined}
+-w :: f(x)=\frac{1}{x-2} ;; f(3)=\text{undefined} ## has a value
+-- :: f(x)=x^2,\ x>0 ;; f(-1)=\text{undefined}
+-c- :: f(x)=\frac{x^2-4}{x-2} ;; f(x)=x+2 ;; f(2)=\text{undefined}
+- :: f(2)\text{ is undefined}
+cc :: m=\frac{5-2}{3-3}=\frac{3}{0} ;; \text{undefined}
+- :: \lim_{x\to0}\frac{\sin x}{x}=\frac{0}{0}\text{ undefined}
+--c :: \lim_{x\to0}\frac{\sin x}{x} ;; =\frac{0}{0}\text{ indeterminate} ;; =\lim_{x\to0}\frac{\cos x}{1}=1
+--w :: \lim_{x\to2}\frac{x^2-4}{x-2} ;; =\frac{0}{0} ;; =\text{DNE} ## This limit exists
+
+# A power series that is given: which function belongs to it, also below a sum with dots
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; =\frac{1}{1-x} ## The factorials in the denominator belong to an exponential function.
+w :: \sum_{n=0}^{\infty}\frac{x^n}{n!}=\frac{1}{1-x} ## The factorials in the denominator belong to an exponential function.
+w :: \frac{1}{1-x}=\sum_{n=0}^{\infty}\frac{x^n}{n!} ## There are no factorials in this series.
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; =e^x
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; =\sin x ## The factorials in the denominator belong to an exponential function.
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; =e^{-x} ## The signs do not alternate here, but they do in the series of $e^{-x}$.
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^n}{n!} ;; =e^{x} ## The signs alternate here, but not in the series of $e^{x}$.
+-c :: \sum_{n=0}^{\infty}\frac{(-1)^nx^n}{n!} ;; =e^{-x}
+-w :: \sum_{n=0}^{\infty}\frac{x^{2n}}{n!} ;; =e^{2x} ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{n=0}^{\infty}\frac{x^{2n}}{n!} ;; =e^{x^2}
+-w :: \sum_{n=0}^{\infty}\frac{2^nx^n}{n!} ;; =2e^{x} ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{n=0}^{\infty}\frac{2^nx^n}{n!} ;; =e^{2x}
+-w :: \sum_{n=0}^{\infty}\frac{(2x)^n}{n!} ;; =2e^{x} ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-w :: \sum_{n=1}^{\infty}\frac{x^n}{n!} ;; =e^x ## This sum starts at $n=1$, so the first term $1$ of the series of $e^{x}$ is not in it.
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n!} ;; =e^x-1
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{(2n)!} ;; =\sin x ## The factorials of even numbers, with signs that alternate, belong to a cosine.
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!} ;; =\cos x ## The factorials of odd numbers, with signs that alternate, belong to a sine.
+-c :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!} ;; =\sin x
+-w :: \sum_{n=0}^{\infty}\frac{x^{2n+1}}{(2n+1)!} ;; =\sin x ## The signs do not alternate here, but they do in the series of $\sin x$.
+-w :: \sum_{n=0}^{\infty}\frac{x^{2n}}{(2n)!} ;; =\cos x ## The signs do not alternate here, but they do in the series of $\cos x$.
+-c :: \sum_{n=0}^{\infty}\frac{x^{2n}}{(2n)!} ;; =\cosh x
+-w :: \sum_{n=0}^{\infty}x^n ;; =e^x ## This is a geometric series with the first term $1$ and the ratio $x$. Its sum is $\frac{a}{1-r}$.
+-c :: \sum_{n=0}^{\infty}x^n ;; =\frac{1}{1-x}
+-w :: \sum_{n=0}^{\infty}x^n ;; =\frac{1}{1+x} ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+-w :: \sum_{n=0}^{\infty}(-1)^nx^n ;; =\frac{1}{1-x} ## The signs alternate here, but not in the series of $\frac{1}{1-x}$.
+-c :: \sum_{n=0}^{\infty}(-x)^n ;; =\frac{1}{1+x}
+-w :: \sum_{n=0}^{\infty}x^{2n} ;; =\frac{1}{1-x} ## This is a geometric series with the first term $1$ and the ratio $x^{2}$. Its sum is $\frac{a}{1-r}$.
+-w :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; =\ln(1-x) ## Compare the terms with $\ln(1+u)=u-\frac{u^{2}}{2}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; =-\ln(1-x)
+-w :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; =e^x ## The denominators $1, 2, 3$ without factorials belong to a logarithm.
+-c :: \sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n} ;; =\ln(1+x)
+-w :: \sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n} ;; =\ln(1-x) ## The signs alternate here, but not in the series of $\ln\left(1-x\right)$.
+-w :: \sum_{n=1}^{\infty}nx^{n-1} ;; =\frac{1}{1-x} ## The numbers $1, 2, 3$ in front come from a derivative: differentiate the geometric series term by term.
+-c :: \sum_{n=1}^{\infty}nx^{n-1} ;; =\frac{1}{(1-x)^2}
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{2n+1} ;; =\sin x ## Odd numbers without factorials in the denominator, with signs that alternate, belong to an arctangent.
+-c :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{2n+1} ;; =\arctan x
+-w :: \sum_{n=0}^{\infty}\frac{x^{n+1}}{n!} ;; =e^x ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{n=0}^{\infty}\frac{x^{n+1}}{n!} ;; =xe^x
+-c :: \sum_{n=0}^{\infty}\frac{2^n}{n!} ;; =e^2
+w :: 1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots=\frac{1}{1-x} ## The factorials in the denominator belong to an exponential function.
+c :: 1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots=e^x
+w :: 1+x+x^2+x^3+\cdots=e^x ## Every term is the one before times the same factor, so this is a geometric series. Its sum is $\frac{a}{1-r}$.
+w :: \frac{1}{1-x}=1+x+\frac{x^2}{2}+\frac{x^3}{6}+\cdots ## There are no factorials in this series.
+-w :: f(x)=\sum_{n=0}^{\infty}\frac{x^n}{n!} ;; f(x)=\frac{1}{1-x} ## The factorials in the denominator belong to an exponential function.
+w :: f(x)=\sum_{n=0}^{\infty}\frac{x^n}{n!}=\frac{1}{1-x} ## The factorials in the denominator belong to an exponential function.
+w :: 1-x+x^2-x^3+\cdots=\frac{1}{1-x} ## The signs alternate here, but not in the series of $\frac{1}{1-x}$.
+w :: 1+x+x^2+\cdots=\frac{1}{1+x} ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+w :: x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots=\cos x ## The factorials of odd numbers, with signs that alternate, belong to a sine.
+w :: x-\frac{x^3}{3}+\frac{x^5}{5}-\cdots=\sin x ## Odd numbers without factorials in the denominator, with signs that alternate, belong to an arctangent.
+w :: x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots=\ln(1-x) ## The signs alternate here, but not in the series of $\ln\left(1-x\right)$.
+w :: 1+2x+\frac{(2x)^2}{2!}+\frac{(2x)^3}{3!}+\cdots=2e^x ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+w :: 1+2x+3x^2+4x^3+\cdots=\frac{1}{1-x} ## The numbers $1, 2, 3$ in front come from a derivative: differentiate the geometric series term by term.
+w :: 1+x^2+x^4+x^6+\cdots=\frac{1}{1-x} ## Every term is the one before times the same factor, so this is a geometric series. Its sum is $\frac{a}{1-r}$.
+-w :: 1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots ;; =\frac{1}{1-x} ## The factorials in the denominator belong to an exponential function.
+w :: \frac{1}{1-x}=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots=e^x ## There are no factorials in this series.
+-w :: \sum_{n=0}^{\infty}\frac{(x-1)^n}{n!} ;; =e^x ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{n=0}^{\infty}\frac{(x-1)^n}{n!} ;; =e^{x-1}
+-w :: \sum_{n=0}^{\infty}\frac{(x-2)^n}{3^n} ;; =\frac{1}{1-x} ## This is a geometric series with the first term $1$ and the ratio $\frac{1}{3}x-\frac{2}{3}$. Its sum is $\frac{a}{1-r}$.
+-w :: \sum_{n=0}^{\infty}n^2x^n ;; =\frac{1}{1-x} ## This is not the series of $\frac{1}{1-x}$: its first term would be $1$, and here it is $0$.
+-w :: \sum_{n=0}^{\infty}\frac{3x^n}{n!} ;; =e^{3x} ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{n!} ;; =e^{x^2} ## The signs alternate here, but not in the series of $e^{x^{2}}$.
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n}}{n!} ;; =\cos x ## The factorials in the denominator belong to an exponential function.
+-w :: \sum_{k=0}^{\infty}\frac{(-1)^k(3x)^{2k}}{(2k)!} ;; =\cos x ## Compare the terms with $\cos u=1-\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{k=0}^{\infty}\frac{(-1)^k(3x)^{2k}}{(2k)!} ;; =\cos 3x
+-w :: \sum_{k=0}^{\infty}\frac{(-1)^kx^{2k+1}}{(2k)!} ;; =\sin x ## The factorials of even numbers, with signs that alternate, belong to a cosine.
+-c :: \sum_{k=0}^{\infty}\frac{(-1)^kx^{2k+1}}{(2k)!} ;; =x\cos x
+-w :: \sum_{k=0}^{\infty}\left(\frac{x}{2}\right)^k ;; =\frac{1}{1-2x} ## This is a geometric series with the first term $1$ and the ratio $\frac{x}{2}$. Its sum is $\frac{a}{1-r}$.
+-c :: \sum_{k=0}^{\infty}\left(\frac{x}{2}\right)^k ;; =\frac{2}{2-x}
+-c :: \sum_{k=0}^{\infty}\left(\frac{x}{2}\right)^k ;; =\frac{1}{1-\frac{x}{2}}
+-w :: \sum_{k=1}^{\infty}\frac{x^k}{k\cdot2^k} ;; =\ln(1-\frac{x}{2}) ## Compare the terms with $\ln(1+u)=u-\frac{u^{2}}{2}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-c :: \sum_{k=1}^{\infty}\frac{x^k}{k\cdot2^k} ;; =-\ln(1-\frac{x}{2})
+-w :: \sum_{n=1}^{\infty}x^n ;; =\frac{1}{1-x} ## This sum starts at $n=1$, so the first term $1$ of the series of $\frac{1}{1-x}$ is not in it.
+-c :: \sum_{n=1}^{\infty}x^n ;; =\frac{x}{1-x}
+-w :: \sum_{n=2}^{\infty}x^n ;; =\frac{1}{1-x} ## The first term, for $n=2$, is $x^{2}$, not $1$. The sum is $\frac{a}{1-r}$ with the first term $a$.
+-w :: \sum_{n=0}^{\infty}x^n ;; =\frac{x}{1-x} ## This sum starts with $1$ for $n=0$, but the series of $\frac{x}{1-x}$ has no such term.
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; =x^2 ## The factorials in the denominator belong to an exponential function.
+-c :: 1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots ;; =e^x
+-c :: 1+x+x^2+x^3+\cdots ;; =\frac{1}{1-x}
+-w :: 1+x+x^2+x^3+\cdots ;; =\frac{1}{1+x} ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+-c :: S=1+x+x^2+x^3+\cdots ;; =\frac{1}{1-x}
+-c :: S=1+x+x^2+x^3+\cdots ;; S=\frac{1}{1-x}
+-c :: f(x)=1+x+x^2+x^3+\cdots ;; f(x)=\frac{1}{1-x}
+-w :: f(x)=1+x+x^2+x^3+\cdots ;; f(x)=\frac{1}{1+x} ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+-c :: 1+\frac12+\frac14+\cdots ;; =2
+-w :: 1+\frac12+\frac14+\cdots ;; =3 ## This is a geometric series: the first term is $1$, and every term is $\frac{1}{2}$ times the one before. Its sum is $\frac{a}{1-r}$.
+-c :: S=1+\frac12+\frac14+\cdots ;; S=\frac{1}{1-\frac12}=2
+-w :: S=1+\frac12+\frac14+\cdots ;; S=\frac{1}{1-\frac12}=3 ## Check $\frac{1}{1-\frac{1}{2}}$: it is $2$, not $3$.
+-w :: S=1+\frac12+\frac14+\cdots ;; S=3 ## This is a geometric series: the first term is $1$, and every term is $\frac{1}{2}$ times the one before. Its sum is $\frac{a}{1-r}$.
+-w :: \sum_{n=1}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!} ;; =\sin x ## This sum starts at $n=1$, so the first term $x$ of the series of $\sin x$ is not in it.
+-c :: \sum_{n=1}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!} ;; =\sin x-x
+-c :: S=1+\frac12+\frac14+\cdots ;; S=2
+-w :: S=1+\frac12+\frac14+\cdots ;; S=1 ## This is a geometric series: the first term is $1$, and every term is $\frac{1}{2}$ times the one before. Its sum is $\frac{a}{1-r}$.
+--c :: a=1,\ r=\frac12 ;; S=1+\frac12+\frac14+\cdots ;; S=\frac{a}{1-r}=2
+ccc :: 0.\overline{3}=0.3+0.03+0.003+\cdots ;; =\frac{0.3}{1-0.1} ;; =\frac13
+-cc :: 0.3+0.03+0.003+\cdots ;; =\frac{0.3}{1-0.1} ;; =\frac13
+- :: S=1+\frac12+\frac14+\cdots=\frac{a}{1-r}=2
+--cc :: a=1,\ r=\frac12 ;; S=1+\frac12+\frac14+\cdots ;; S=\frac{a}{1-r} ;; S=2
+--w :: a=1,\ r=\frac12 ;; S=1+\frac12+\frac14+\cdots ;; S=\frac{a}{1-r}=3 ## Check $\frac{1}{1-\frac{1}{2}}$: it is $2$, not $3$.
+---c :: S=1+\frac12+\frac14+\cdots ;; S=\frac{a}{1-r} ;; =\frac{1}{1-\frac12} ;; =2
+---c :: S=1+\frac12+\frac14+\cdots ;; \frac12S=\frac12+\frac14+\frac18+\cdots ;; S-\frac12S=1 ;; S=2
+--cc :: S=1+\frac12+\frac14+\cdots ;; \frac12S=\frac12+\frac14+\frac18+\cdots ;; \frac12S=1 ;; S=2
+--c :: S=1+\frac12+\frac14+\cdots ;; S=1+\frac12S ;; S=2
+---cc :: S=1+\frac12+\frac14+\cdots ;; S=1+\frac12\left(1+\frac12+\frac14+\cdots\right) ;; S=1+\frac12S ;; \frac12S=1 ;; S=2
+-w :: S=2+6+18+\cdots ;; S=\frac{2}{1-3}=-1 ## Every term is $3$ times the one before. So the terms do not get small, and the sum has no value.
+-- :: S=1+2+3+\cdots ;; S=-\frac{1}{12}
+-c :: S=1+2+3+\cdots+n ;; S=\frac{n(n+1)}{2}
+-c :: S=1+2+3+\cdots+100 ;; S=\frac{100\cdot101}{2}=5050
+-c :: S=1+2+3+\cdots+100 ;; S=5050
+-c :: S_n=1+3+5+\cdots+(2n-1) ;; =n^2
+-w :: S_n=1+3+5+\cdots+(2n-1) ;; =n^2+1 ## Try $n=1$: the sum is $1$, but this gives $2$.
+cc :: \pi=3.14159\ldots ;; \pi=3.14
+-ccc :: x=0.333\ldots ;; 10x=3.333\ldots ;; 9x=3 ;; x=\frac13
+-c :: x=0.333\ldots ;; =\frac13
+cc :: \frac13=0.333\ldots ;; \frac23=0.666\ldots
+-c :: 1+\frac13+\frac19+\cdots ;; =\frac{1}{1-\frac13}=\frac32
+-cc :: 1+\frac13+\frac19+\cdots ;; =\frac{1}{1-\frac13} ;; =\frac32
+-cc :: 1-\frac13+\frac19-\cdots ;; =\frac{1}{1+\frac13} ;; =\frac34
+-w :: 1-\frac13+\frac19-\cdots ;; =\frac{1}{1-\frac13} ## This is a geometric series: the first term is $1$, and every term is $-\frac{1}{3}$ times the one before. Its sum is $\frac{a}{1-r}$.
+-c :: f(x)=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots ;; f(x)=\sin x
+--c :: f(x)=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots ;; f'(x)=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots ;; =\cos x
+--c :: f(x)=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots ;; f'(x)=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots ;; f'(x)=\cos x
+-- :: \ln 2=1-\frac12+\frac13-\frac14+\cdots ;; =0.693
+-- :: 1-\frac12+\frac13-\frac14+\cdots ;; =\ln 2
+-- :: 1-\frac13+\frac15-\frac17+\cdots ;; =\frac{\pi}{4}
+-w :: \sum_{k=0}^{\infty}\left(-\frac{x}{2}\right)^k ;; =\frac{1}{1-\frac{x}{2}} ## The signs alternate here, but not in the series of $\frac{1}{1-\frac{x}{2}}$.
+-w :: \sum_{k=0}^{\infty}3\left(\frac{x}{2}\right)^k ;; =\frac{1}{1-\frac{x}{2}} ## The first term, for $k=0$, is $3$, not $1$. The sum is $\frac{a}{1-r}$ with the first term $a$.
+-w :: \sum_{k=0}^{\infty}\frac{(-1)^kx^k}{2^kk!} ;; =e^{\frac{x}{2}} ## The signs alternate here, but not in the series of $e^{\frac{x}{2}}$.
+-w :: \sum_{k=0}^{\infty}\frac{x^{k+2}}{k!} ;; =e^x ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+-w :: \sum_{k=0}^{\infty}\frac{x^{k}}{(k+1)!} ;; =e^x ## This is not the series of $e^{x}$: its coefficient of $x$ would be $1$, and here it is $\frac{1}{2}$.
+-w :: \sum_{k=0}^{\infty}\frac{x^{k+1}}{(k+1)!} ;; =e^x ## Compare the terms with $e^{u}=1+u+\frac{u^{2}}{2!}+\cdots$. What stands for $u$ here, and is there a factor in front?
+
+# Radius and interval of convergence, a sum with the range for which it holds
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; R=2
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; R=\frac12 ## This is upside down. The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-cc :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; |x|<2 ;; R=2
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{converges for }|x|<2
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{converges for }|x|\leq2 ## Look at the end $x=-2$ on its own: the sum has no value there.
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{converges for }|x|<3 ## Try $x=2.5$: there the terms do not go to $0$, so the sum has no value.
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{converges for }-2<x<2
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{converges for }|x|<2,\text{ diverges for }|x|>2
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{diverges for }|x|<2 ## Try $x=0$: there the terms get small fast enough, so the sum is a number.
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{interval of convergence: }(-2,2)
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{radius of convergence }R=2
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{radius of convergence: }2
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \text{Konvergenzradius: }\frac12 ## This is upside down. The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+c :: \sum_{n=0}^{\infty}\frac{x^n}{2^n}\text{ converges for }|x|<2
+w :: \sum_{n=0}^{\infty}\frac{x^n}{2^n}\text{ converges for }|x|<4 ## Try $x=3$: there the terms do not go to $0$, so the sum has no value.
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; R=\infty
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; R=1 ## The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-w :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; R=0 ## The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; \text{converges for all }x
+-c :: \sum_{n=0}^{\infty}\frac{x^n}{n!} ;; \text{converges for all }x\in\mathbb{R}
+-c :: \sum_{n=0}^{\infty}n!x^n ;; R=0
+-w :: \sum_{n=0}^{\infty}n!x^n ;; R=\infty ## The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-w :: \sum_{n=0}^{\infty}n!x^n ;; R=1 ## The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; R=1
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; |x|<1
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; \text{interval of convergence }[-1,1)
+-w :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; \text{interval of convergence }[-1,1] ## Look at the end $x=1$ on its own: the sum has no value there.
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n^2} ;; \text{interval of convergence }[-1,1]
+-c :: \sum_{n=1}^{\infty}\frac{(x-3)^n}{n\cdot2^n} ;; R=2
+-cc :: \sum_{n=1}^{\infty}\frac{(x-3)^n}{n\cdot2^n} ;; |x-3|<2 ;; 1<x<5
+-cw :: \sum_{n=1}^{\infty}\frac{(x-3)^n}{n\cdot2^n} ;; |x-3|<2 ;; -1<x<5 ## One case is $x-3=-2$. Check the sign of $-2+3$.
+-w :: \sum_{n=1}^{\infty}\frac{(x-3)^n}{n\cdot2^n} ;; R=\frac12 ## This is upside down. The ratio of two terms in a row has to go to a number below $1$: solve that for $|x-3|$.
+-c :: \sum_{n=1}^{\infty}\frac{(x-3)^n}{n\cdot2^n} ;; \text{converges for }1<x<5
+-w :: \sum_{n=1}^{\infty}\frac{(x-3)^n}{n\cdot2^n} ;; \text{converges for }-2<x<2 ## Try $x=0$: there the terms do not go to $0$, so the sum has no value.
+-c :: \sum_{n=0}^{\infty}(2x)^n ;; R=\frac12
+-w :: \sum_{n=0}^{\infty}(2x)^n ;; R=2 ## This is upside down. The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-c :: \sum_{n=0}^{\infty}\frac{x^{2n}}{4^n} ;; R=2
+-w :: \sum_{n=0}^{\infty}\frac{x^{2n}}{4^n} ;; R=4 ## The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-c :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!} ;; R=\infty
+-w :: \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!} ;; R=1 ## The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-c :: \sum_{n=1}^{\infty}\frac{n!}{n^n}x^n ;; R=e
+-w :: \sum_{n=1}^{\infty}\frac{n!}{n^n}x^n ;; R=\frac1e ## This is upside down. The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+-c :: \sum_{n=1}^{\infty}n^2x^n ;; R=1
+-ccc :: \sum_{n=1}^{\infty}n^2x^n ;; \lim_{n\to\infty}\left|\frac{(n+1)^2x^{n+1}}{n^2x^n}\right|=|x| ;; |x|<1 ;; R=1
+--cc :: \sum_{n=1}^{\infty}\frac{3^nx^n}{\sqrt{n}} ;; \lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right|=3|x| ;; |x|<\frac13 ;; R=\frac13
+--cw :: \sum_{n=1}^{\infty}\frac{3^nx^n}{\sqrt{n}} ;; \lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right|=3|x| ;; |x|<\frac13 ;; R=3 ## This is upside down. The ratio of two terms in a row has to go to a number below $1$: solve that for $|x|$.
+--c :: \sum_{n=1}^{\infty}\frac{3^nx^n}{\sqrt{n}} ;; a_n=\frac{3^n}{\sqrt n} ;; R=\lim_{n\to\infty}\left|\frac{a_n}{a_{n+1}}\right|=\frac13
+w :: \sum_{n=0}^{\infty}x^n=\frac{1}{1+x} ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+w :: \sum_{n=0}^{\infty}x^n=\frac{1}{1+x},\ |x|<1 ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+-cc :: \sum_{n=0}^{\infty}x^n ;; =\frac{1}{1-x} ;; |x|<1
+-w :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; \text{converges for }-1\leq x\leq1 ## Look at the end $x=1$ on its own: the sum has no value there.
+-c :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; \text{converges for }-1<x<1
+-w :: \sum_{n=0}^{\infty}x^n ;; \text{interval of convergence }[-1,1] ## Look at the end $x=-1$ on its own: the sum has no value there.
+-w :: \sum_{n=0}^{\infty}x^n ;; \text{converges for all }x ## Try $x=2$: there the terms do not go to $0$, so the sum has no value.
+c :: \sum_{n=0}^{\infty}x^n\text{ converges for }|x|<1
+w :: \sum_{n=0}^{\infty}x^n\text{ converges for }|x|<2 ## Try $x=1.5$: there the terms do not go to $0$, so the sum has no value.
+c :: \sum_{n=0}^{\infty}x^n\text{ diverges for }|x|>1
+c :: \sum_{n=0}^{\infty}x^n\text{ diverges for }|x|\geq1
+-c :: \sum_{n=0}^{\infty}x^n ;; \text{diverges for }|x|\geq1
+-cc :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; x=1: \sum_{n=1}^{\infty}\frac1n\text{ diverges} ;; x=-1: \sum_{n=1}^{\infty}\frac{(-1)^n}{n}\text{ converges}
+-cw :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; R=1 ;; x=1: \sum_{n=1}^{\infty}\frac1n\text{ converges} ## The terms $\frac{1}{n}$ go to $0$ too slowly: this sum grows without bound.
+w :: \sum_{n=0}^{\infty}x^n=\frac{1}{1+x}, |x|<1 ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+w :: \sum_{n=0}^{\infty}x^n=\frac{1}{1+x}\text{ for }|x|<1 ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+w :: \sum_{n=0}^{\infty}x^n=\frac{x}{1-x}\text{ for }|x|<1 ## This sum starts with $1$ for $n=0$, but the series of $\frac{x}{1-x}$ has no such term.
+w :: \sum_{n=0}^{\infty}2x^n=\frac{1}{1-2x}\text{ for }|x|<1 ## This is a geometric series with the first term $2$ and the ratio $x$. Its sum is $\frac{a}{1-r}$.
+c :: \sum_{n=0}^{\infty}q^n=\frac{1}{1-q},\ |q|<1
+c :: \sum_{n=0}^{\infty}aq^n=\frac{a}{1-q},\ |q|<1
+w :: \sum_{n=0}^{\infty}aq^n=\frac{a}{1+q},\ |q|<1 ## The ratio is $q$, and the sum is $\frac{a}{1-r}$ with a minus sign.
+-cc :: \sum_{n=0}^{\infty}\frac{x^n}{2^n} ;; \left|\frac{x}{2}\right|<1 ;; |x|<2
+-cc :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; \lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right|=\lim_{n\to\infty}\frac{n}{n+1}|x|=|x| ;; |x|<1
+-cc :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; \lim_{n\to\infty}\left|\frac{x^{n+1}}{n+1}\cdot\frac{n}{x^n}\right|=|x| ;; R=1
+c :: \sum_{n=0}^{\infty}x^n=\frac{1}{1-x}\text{ for }|x|<1
+c :: \sum_{n=0}^{\infty}x^n=\frac{1}{1-x},\quad|x|<1
+w :: \sum_{n=0}^{\infty}x^n=\frac{1}{1+x},\quad|x|<1 ## The signs do not alternate here, but they do in the series of $\frac{1}{1+x}$.
+c :: \sum_{n=1}^{\infty}x^n=\frac{x}{1-x},\ |x|<1
+w :: \sum_{n=1}^{\infty}x^n=\frac{1}{1-x},\ |x|<1 ## This sum starts at $n=1$, so the first term $1$ of the series of $\frac{1}{1-x}$ is not in it.
+c :: \sum_{n=1}^{\infty}nx^{n-1}=\frac{1}{(1-x)^2}
+c :: \sum_{n=1}^{\infty}nx^{n}=\frac{x}{(1-x)^2}
+w :: \sum_{n=1}^{\infty}nx^{n}=\frac{1}{(1-x)^2} ## The numbers $1, 2, 3$ in front come from a derivative: differentiate the geometric series term by term.
+c :: \lim_{x\to0}\frac{\sin x}{x}=\lim_{x\to0}\frac{\cos x}{1}=1
+w :: \lim_{x\to0}\frac{\sin x}{x}=\lim_{x\to0}\frac{\cos x}{1}=0 ## Check the value of $\cos 0$. This is $\sin 0$.
+-ccc :: \lim_{x\to0}\frac{e^x-1-x}{x^2} ;; =\lim_{x\to0}\frac{e^x-1}{2x} ;; =\lim_{x\to0}\frac{e^x}{2} ;; =\frac12
+-ccw :: \lim_{x\to0}\frac{e^x-1-x}{x^2} ;; =\lim_{x\to0}\frac{e^x-1}{2x} ;; =\lim_{x\to0}\frac{e^x}{2} ;; =1 ## The division by $2$ is missing.
+-ww :: \lim_{x\to0}\frac{e^x-1-x}{x^2} ;; =\lim_{x\to0}\frac{e^x}{2x} ;; =\infty ## Look at both sides of $0$: from the left, $\frac{e^{x}}{2x}$ goes to $-\infty$, and from the right to $\infty$.
+-cw :: \lim_{x\to\infty}\frac{\ln x}{x} ;; =\lim_{x\to\infty}\frac{1/x}{1} ;; =1 ## For $x\to \infty$, $1/x$ goes to $0$. Look at what is left.
+-cccc :: \lim_{x\to0^+}x\ln x ;; =\lim_{x\to0^+}\frac{\ln x}{1/x} ;; =\lim_{x\to0^+}\frac{1/x}{-1/x^2} ;; =\lim_{x\to0^+}(-x) ;; =0
+--cc :: \lim_{x\to2}\frac{x^2-4}{x-2} ;; \left[\frac00\right] ;; =\lim_{x\to2}\frac{2x}{1} ;; =4
+-cw :: \lim_{x\to2}\frac{x^2-4}{x-2} ;; =\lim_{x\to2}\frac{2x}{1} ;; =2 ## Put $x=2$ into $\frac{2x}{1}$ again: $\frac{2\cdot 2}{1}$.
+-w :: \lim_{x\to1}\frac{x^2+1}{x+1} ;; =\lim_{x\to1}\frac{2x}{1}=2 ## L'Hôpital's rule only works for $\frac{0}{0}$ and $\frac{\infty}{\infty}$. Here the numerator goes to $2$ and the denominator to $2$.
+-c :: \lim_{x\to1}\frac{x^2+1}{x+1} ;; =1
+-ccc :: \lim_{x\to\infty}x e^{-x} ;; =\lim_{x\to\infty}\frac{x}{e^x} ;; =\lim_{x\to\infty}\frac{1}{e^x} ;; =0
+c :: \lim_{x\to\infty}\left(1+\frac1x\right)^x=e
+c :: \lim_{x\to\infty}\left(1+\frac2x\right)^x=e^2
+w :: \lim_{x\to\infty}\left(1+\frac2x\right)^x=2e ## Putting the value in gives $1^{\infty}$, which says nothing yet. Take the logarithm: find the limit of $x\ln\left(1+\frac{2}{x}\right)$ first. It is the exponent of $e$.
+w :: \lim_{x\to\infty}\left(1+\frac1x\right)^x=1 ## Putting the value in gives $1^{\infty}$, which says nothing yet. Take the logarithm: find the limit of $x\ln\left(1+\frac{1}{x}\right)$ first. It is the exponent of $e$.
+-cc :: \lim_{x\to\infty}\sqrt{x^2+x}-x ;; =\lim_{x\to\infty}\frac{x}{\sqrt{x^2+x}+x} ;; =\frac12
+-w :: \lim_{x\to\infty}\sqrt{x^2+x}-x ;; =\infty-\infty=0 ## Putting the value in gives $\infty-\infty$, which says nothing yet. Multiply and divide by the sum of the two parts.
+-w :: \lim_{x\to\infty}\sqrt{x^2+x}-x ;; =0 ## Putting the value in gives $\infty-\infty$, which says nothing yet. Multiply and divide by the sum of the two parts.
+-c :: \sum_{n=0}^{\infty}x^n ;; \text{interval of convergence }(-1,1)
+
+# Areas as sums of strips: rectangles, trapeziums, Simpson's rule
+c :: \int_0^1x^2\,dx\approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)=\frac{15}{32}
+c :: \int_0^1x^2\,dx\approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)
+c :: \int_0^1x^2\,dx\approx\frac14\left(0+\frac{1}{16}+\frac14+\frac{9}{16}\right)=\frac{7}{32}
+w :: \int_0^1x^2\,dx\approx\frac14\left(0+\frac{1}{16}+\frac14+\frac{9}{16}\right)=\frac{9}{32} ## Check $\frac{1}{4}\left(0+\frac{1}{16}+\frac{1}{4}+\frac{9}{16}\right)$: it is $\frac{7}{32}$, not $\frac{9}{32}$.
+- :: \int_0^1x^2\,dx\approx0.47
+c :: \int_0^1x^2\,dx\approx0.33
+- :: \int_0^1x^2\,dx\approx0.34
+c :: \int_0^1x^2\,dx\approx0.3
+c :: \int_0^2x^3\,dx\approx\frac{1}{2}(0+2\cdot1+8)=5
+c :: \int_0^2x^3\,dx\approx1\cdot(0+1)=1
+c :: \int_0^2x^3\,dx\approx1\cdot(1+8)=9
+- :: \int_0^2x^3\,dx\approx9
+c :: \int_0^2x^3\,dx\approx\frac{0+8}{2}\cdot2=8
+cc :: \int_0^4x^2\,dx\approx1\cdot(0+1+4+9)=14 ;; \int_0^4x^2\,dx\approx1\cdot(1+4+9+16)=30
+--c- :: f(x)=x^2 ;; \Delta x=1 ;; L_4=f(0)+f(1)+f(2)+f(3)=14 ;; \int_0^4x^2\,dx\approx14
+--c- :: f(x)=x^2 ;; \Delta x=1 ;; R_4=f(1)+f(2)+f(3)+f(4)=30 ;; \int_0^4f(x)\,dx\approx30
+c :: \int_0^{\pi}\sin x\,dx\approx\frac{\pi}{4}(0+2\cdot1+0)=\frac\pi2\approx1.57
+c :: \int_0^{\pi}\sin x\,dx\approx\frac{\pi/2}{3}(0+4\cdot1+0)=2.09
+- :: \int_0^{\pi}\sin x\,dx\approx1.57
+- :: \int_0^{\pi}\sin x\,dx\approx3.14
+c :: \int_0^1e^{-x^2}\,dx\approx\frac12\cdot0.5(1+2\cdot0.7788+0.3679)=0.7314
+- :: \int_0^1e^{-x^2}\,dx\approx0.7314
+c :: \int_1^2\frac1x\,dx=\ln2\approx0.693
+w :: \int_1^2\frac1x\,dx=\ln2\approx0.963 ## Check $\ln 2$: it is about $0.693$, not $0.963$.
+w :: \int_1^2\frac1x\,dx\approx0.963 ## Work out $\int_{1}^{2} \frac{1}{x}\,dx$ again: it is about $0.693$, not $0.963$.
+- :: T_4=\frac{0.25}{2}\left(f(0)+2f(0.25)+2f(0.5)+2f(0.75)+f(1)\right)
+-c :: f(x)=x^2 ;; T_2=\frac{0.5}{2}\left(f(0)+2f(0.5)+f(1)\right)=0.375
+-w :: f(x)=x^2 ;; T_2=\frac{0.5}{2}\left(f(0)+2f(0.5)+f(1)\right)=0.75 ## $0.5^{2}$ means $0.5\cdot 0.5$, not $0.5\cdot 2$.
+ccc :: \int_0^1x^2\,dx\approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right) ;; =\frac{15}{32} ;; \approx0.47
+-cc :: \int_0^1x^2\,dx ;; \approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right) ;; =\frac{15}{32}
+-cw :: \int_0^1x^2\,dx ;; \approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right) ;; =\frac{17}{32} ## Check $\frac{1}{4}\left(\frac{1}{16}+\frac{1}{4}+\frac{9}{16}+1\right)$: it is $\frac{15}{32}$, not $\frac{17}{32}$.
+-c :: A=\int_0^1x^2\,dx ;; A\approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)=\frac{15}{32}
+c :: A=\int_0^1x^2\,dx\approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)=\frac{15}{32}
+w :: A=\int_0^1x^2\,dx\approx\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)=\frac{19}{32} ## Check $\frac{1}{4}\left(\frac{1}{16}+\frac{1}{4}+\frac{9}{16}+1\right)$: it is $\frac{15}{32}$, not $\frac{19}{32}$.
+c :: \int_0^1x^2\,dx=\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)=\frac{15}{32}
+w :: \int_0^2x^3\,dx=\frac{2^4}{4}-0=8 ## Check $\frac{2^{4}}{4}-0$: it is $4$, not $8$.
+w :: \int_0^2x^3\,dx=8-0=8 ## Put the bounds into an antiderivative, not into $x^{3}$ itself.
+w :: \int_0^2(x^2+x+1)\,dx=4+2+1=7 ## Work out $\int_{0}^{2} \left(x^{2}+x+1\right)\,dx$ again: it is $\frac{20}{3}$, not $4+2+1$.
+w :: \int_0^2(x^2+x+1)\,dx=\frac83+2+1=\frac{17}{3} ## $\int x^{n}\,dx=\frac{x^{n+1}}{n+1}+C$. The exponent goes up by one.
+- :: \int_0^1x^2\,dx\approx\frac14(f(0.25)+f(0.5)+f(0.75)+f(1))
+-c :: f(x)=x^2 ;; \int_0^1f(x)\,dx\approx\frac14(f(0.25)+f(0.5)+f(0.75)+f(1))=0.46875
+-w :: f(x)=x^2 ;; \int_0^1f(x)\,dx\approx\frac14(f(0.25)+f(0.5)+f(0.75)+f(1))=0.64875 ## Check $\frac{1}{4}\left(0.25^{2}+0.5^{2}+0.75^{2}+1^{2}\right)$: it is $0.46875$, not $0.64875$.
+-c :: f(x)=x^2 ;; \int_0^1f(x)\,dx\approx\frac14(f(0.125)+f(0.375)+f(0.625)+f(0.875))=0.328
+-c :: f(x)=x^2 ;; \int_0^1f(x)\,dx\approx\frac{0.25}{2}(f(0)+2f(0.25)+2f(0.5)+2f(0.75)+f(1))\approx0.344
+- :: \int_0^1x^2\,dx\approx S_4=\frac14\left(\frac{1}{16}+\frac14+\frac{9}{16}+1\right)
+c :: \pi\int_0^2x^4\,dx\approx\pi\cdot1\cdot(1+16)=17\pi
+c :: \int_0^4\sqrt{x}\,dx\approx1+\sqrt2+\sqrt3+2\approx6.15
+c :: \int_0^4\sqrt{x}\,dx\approx0+1+\sqrt2+\sqrt3\approx4.15
+c :: \int_1^3\frac1x\,dx\approx\frac12\left(\frac1{1.25}+\frac1{1.75}+\frac1{2.25}+\frac1{2.75}\right)\approx1.09
+w :: \int_1^3\frac1x\,dx\approx\frac12\left(\frac1{1.25}+\frac1{1.75}+\frac1{2.25}+\frac1{2.75}\right)\approx1.90 ## Check $\frac{1}{2}\left(\frac{1}{1.25}+\frac{1}{1.75}+\frac{1}{2.25}+\frac{1}{2.75}\right)$: it is about $1.09$, not $1.90$.
+c :: \int_0^1\sin(x^2)\,dx\approx\frac{1}{6}(0+4\cdot0.2474+0.8415)=0.3052
+- :: \int_0^1\sin(x^2)\,dx\approx0.305
+c :: \int_0^1\sin(x^2)\,dx\approx0.310
+c :: \int_0^1x^2\,dx\approx\frac{0.25}{2}\left(0+2\cdot\frac{1}{16}+2\cdot\frac14+2\cdot\frac{9}{16}+1\right)=\frac{11}{32}
+w :: \int_0^1x^2\,dx\approx\frac{0.25}{2}\left(0+\frac{1}{16}+\frac14+\frac{9}{16}+1\right) ## In the trapezium rule every value but the first and the last counts twice.
+w :: \int_0^1x^2\,dx\approx\frac{0.25}{2}\left(0+\frac{1}{16}+\frac14+\frac{9}{16}+1\right)=0.234 ## In the trapezium rule every value but the first and the last counts twice.
+w :: \int_0^1x^2\,dx\approx0.25\left(0+2\cdot\frac{1}{16}+2\cdot\frac14+2\cdot\frac{9}{16}+1\right)=0.6875 ## In the trapezium rule only half the width of a strip stands in front of the brackets.
+c :: \int_0^1x^2\,dx\approx\frac{0.25}{3}\left(0+4\cdot\frac{1}{16}+2\cdot\frac14+4\cdot\frac{9}{16}+1\right)=\frac13
+w :: \int_0^1x^2\,dx\approx\frac{0.25}{3}\left(0+2\cdot\frac{1}{16}+4\cdot\frac14+2\cdot\frac{9}{16}+1\right) ## In Simpson's rule the values between the ends count four times and twice in turn, beginning with four.
+c :: \int_0^4\sqrt{x}\,dx\approx\frac12(0+2\cdot1+2\sqrt2+2\sqrt3+2)\approx5.15
+c :: \int_0^4\sqrt{x}\,dx\approx\frac12(0+2\cdot1+2\sqrt2+2\sqrt3+4)
+c :: \int_0^4\sqrt{x}\,dx\approx\frac12(0+2\cdot1+2\cdot1.41+2\cdot1.73+2)\approx5.14
+w :: \int_0^4\sqrt{x}\,dx\approx\frac12(0+2\cdot1+2\cdot1.41+2\cdot1.37+2)\approx4.78 ## Check the part of the sum for $x=3$.
+c :: \int_1^3\frac1x\,dx\approx\frac12\left(1+\frac23+\frac12+\frac25\right)
+c :: \int_1^3\frac1x\,dx\approx\frac12\left(1+\frac23+\frac12+\frac25\right)=\frac{77}{60}
+w :: \int_1^3\frac1x\,dx\approx1\cdot\left(1+\frac23+\frac12+\frac25\right) ## Check the number in front of the brackets: each strip is $0.5$ wide.
+w :: \int_1^3\frac1x\,dx\approx\frac12\left(1+\frac23+\frac12+\frac25+\frac13\right) ## These are 5 values, but only 4 strips. Leave out the value at one of the ends.
+w :: \int_1^3\frac1x\,dx\approx\frac12\left(1+\frac32+\frac12+\frac25\right) ## Check the part of the sum for $x=1.5$.
+c :: \int_1^3\frac1x\,dx\approx\frac12\left(\frac12+\frac23+\frac12+\frac25+\frac16\right)
+c :: \int_1^3\frac1x\,dx\approx\frac14\left(1+2\cdot\frac23+2\cdot\frac12+2\cdot\frac25+\frac13\right)\approx1.117
+w :: \int_1^3\frac1x\,dx\approx\frac14\left(1+2\cdot\frac23+2\cdot\frac12+\frac25+\frac13\right) ## Check the part of the sum for $x=2.5$.
+c :: \int_1^3\frac1x\,dx=\frac14\left(1+2\cdot\frac23+2\cdot\frac12+2\cdot\frac25+\frac13\right)
+w :: \int_1^3\frac1x\,dx=\frac14\left(1+\frac23+\frac12+\frac25+\frac13\right) ## Work out $\int_{1}^{3} \frac{1}{x}\,dx$ again: it is $\ln 3$.
+c :: \int_0^2e^{x}\,dx\approx\frac{0.5}{2}(1+2\cdot1.649+2\cdot2.718+2\cdot4.482+7.389)=6.522
+c :: \int_0^2e^{x}\,dx\approx\frac{0.5}{2}(1+2(1.649+2.718+4.482)+7.389)=6.522
+c :: \int_0^2e^{x}\,dx\approx\frac{0.5}{2}(1+7.389+2(1.649+2.718+4.482))=6.522
+w :: \int_0^2e^{x}\,dx\approx\frac{0.5}{2}(1+7.389+(1.649+2.718+4.482)) ## In the trapezium rule every value but the first and the last counts twice.
+c :: \int_0^2e^{x}\,dx\approx0.5\left(\frac{1+7.389}{2}+1.649+2.718+4.482\right)=6.52
+- :: \int_0^1e^{x}\,dx\approx1+1+\frac12\cdot\frac13=\frac{13}{6}
+- :: \int_0^1e^{-x^2}\,dx\approx1-\frac13+\frac1{10}=\frac{23}{30}
+w :: \int_0^1e^{-x^2}\,dx\approx1-\frac13+\frac1{10}=\frac{21}{30} ## Check $1-\frac{1}{3}+\frac{1}{10}$: it is $\frac{23}{30}$, not $\frac{21}{30}$.
+c :: \int_0^{0.5}\frac{1}{1+x^4}\,dx\approx0.5-\frac{0.5^5}{5}=0.49375
+-w :: A=\int_0^4\sqrt{x}\,dx ;; A\approx\frac12(0+1+\sqrt2+\sqrt3+2) ## In the trapezium rule every value but the first and the last counts twice.
+-w :: A=\int_0^4\sqrt{x}\,dx ;; A\approx\frac12(0+1+\sqrt2+\sqrt3+2)=3.07 ## In the trapezium rule every value but the first and the last counts twice.
+-c :: A=\int_0^4\sqrt{x}\,dx ;; A\approx\frac12(0+2\cdot1+2\sqrt2+2\sqrt3+2)=5.15
+-- :: A=\int_0^4\sqrt{x}\,dx ;; A\approx5.15
+--c :: f(x)=\sqrt{x} ;; h=1 ;; \int_0^4f(x)\,dx\approx\frac{h}{2}(f(0)+2f(1)+2f(2)+2f(3)+f(4))\approx5.15
+--w :: f(x)=\sqrt{x} ;; h=1 ;; \int_0^4f(x)\,dx\approx\frac{h}{2}(f(0)+f(1)+f(2)+f(3)+f(4)) ## In the trapezium rule every value but the first and the last counts twice.
+c :: \int_0^4x^2\,dx\approx\sum_{i=1}^4i^2=30
+c :: \int_0^4x^2\,dx\approx\sum_{i=0}^3i^2=14
+w :: \int_0^4x^2\,dx\approx\sum_{i=0}^3i^2=41 ## Check $\sum_{i=0}^{3}i^{2}$: it is $14$, not $41$.
+c :: \int_0^4x^2\,dx=\sum_{i=1}^4i^2=30
+c :: \int_1^2x^2\,dx\approx\frac{2-1}{6}\left(1+4\cdot1.5^2+4\right)=\frac{7}{3}
+w :: \int_1^2x^2\,dx\approx\frac{2-1}{6}\left(1+4\cdot1.5+4\right)=\frac{11}{6} ## Check the part of the sum for $x=1.5$.
+c :: \int_1^2\ln x\,dx\approx\frac{1}{4}(\ln1+2\ln1.5+\ln2)\approx0.376
+w :: \int_1^2\ln x\,dx\approx\frac{1}{4}(\ln1+2\ln1.5+\ln2)\approx0.736 ## Check $\frac{1}{4}\left(\ln 1+2\ln 1.5+\ln 2\right)$: it is about $0.376$, not $0.736$.
+c :: \int_0^2e^{x}\,dx\approx\frac{0.5}{2}(1+7.389+2(1.649+2.718+4.482))\approx6.52
+w :: \int_0^2e^{x}\,dx\approx\frac{0.5}{2}(1+7.389+2(1.649+2.718+4.842))\approx6.70 ## Check the part of the sum for $x=1.5$.
+c :: \int_0^2e^{x}\,dx\approx\frac{0.5}{3}(1+7.389+4(1.649+4.482)+2\cdot2.718)\approx6.39
+w :: \int_0^2e^{x}\,dx\approx\frac{0.5}{3}(1+7.389+2(1.649+4.482)+4\cdot2.718)\approx5.25 ## In Simpson's rule the values between the ends count four times and twice in turn, beginning with four.
+c :: A=\int_0^4\sqrt{x}\,dx\approx\frac12\left[0+2+2(1+1.414+1.732)\right]=5.146
+w :: A=\int_0^4\sqrt{x}\,dx\approx\frac12\left[0+2+2(1+1.414+1.732)\right]=5.416 ## Check $\frac{1}{2}\left(0+2+2\left(1+1.414+1.732\right)\right)$: it is $5.146$, not $5.416$.
+c :: \int_0^3(x+1)^2\,dx\approx1\cdot(1+4+9)=14
+c :: \int_0^3(x+1)^2\,dx\approx1\cdot(4+9+16)=29
+w :: \int_0^3(x+1)^2\,dx\approx1\cdot(4+9+15)=28 ## Check the part of the sum for $x=3$.
+w :: \int_0^3(x+1)^2\,dx\approx1\cdot(1+4+9+16)=30 ## These are 4 values, but only 3 strips. Leave out the value at one of the ends.
+c :: \int_0^3(x+1)^2\,dx\approx(1.5)^2+(2.5)^2+(3.5)^2=20.75
+c :: \int_0^2e^{x}\,dx\approx\frac{0.5}{3}(1+4(1.649+4.482)+2\cdot2.718+7.389)\approx6.39
+c :: \int_0^4x^2\,dx\approx\sum_{i=0}^4i^2=30
+w :: \int_0^4x^2\,dx\approx\frac12\sum_{i=1}^4i^2=15 ## Check the number in front of the brackets: each strip is $1$ wide.
+c :: \int_0^2x^2\,dx\approx\frac12\sum_{i=1}^4\left(\frac{i}{2}\right)^2=3.75
+c :: \int_0^1x\,e^x\,dx\approx\frac12(0+0.8244)=0.4122
+c :: \int_0^1x\,e^x\,dx\approx\frac12(0.8244+2.718)=1.771
+-w :: \int_0^4 x^2 dx ;; T_4=\frac{1}{2}(0+1+4+9+16)=15 ## In the trapezium rule every value but the first and the last counts twice.
+-wc :: \int_0^4 x^2 dx ;; T_4=\frac{1}{2}(0+1+4+9+16) ;; =15 ## In the trapezium rule every value but the first and the last counts twice.
+-w :: \int_0^4 x^2 dx ;; T_4=1\cdot(0+2\cdot1+2\cdot4+2\cdot9+16)=44 ## In the trapezium rule only half the width of a strip stands in front of the brackets.
+-c :: \int_0^4 x^2 dx ;; S_4=\frac{1}{3}(0+4\cdot1+2\cdot4+4\cdot9+16)=\frac{64}{3}
+-w :: \int_0^4 x^2 dx ;; S_4=\frac{1}{3}(0+2\cdot1+4\cdot4+2\cdot9+16)=\frac{52}{3} ## In Simpson's rule the values between the ends count four times and twice in turn, beginning with four.
+-ccc :: \int_0^4 x^2 dx ;; L_4=0+1+4+9=14 ;; R_4=1+4+9+16=30 ;; M_4=0.25+2.25+6.25+12.25=21
+-cccc :: \int_0^4 x^2 dx ;; M_2=2(1+9)=20 ;; L_2=2(0+4)=8 ;; R_2=2(4+16)=40 ;; T_2=\frac{8+40}{2}=24
+-ccc :: \int_0^4 x^2 dx ;; M_2=2(1+9)=20 ;; T_2=\frac{2}{2}(0+2\cdot4+16)=24 ;; S_4=\frac{2\cdot20+24}{3}=\frac{64}{3}
+--c :: \int_1^3 \frac{1}{x}dx ;; h=0.5 ;; T_4=\frac{0.5}{2}\left(1+2\cdot0.6667+2\cdot0.5+2\cdot0.4+0.3333\right)=1.1167
+--w :: \int_1^3 \frac{1}{x}dx ;; h=0.5 ;; T_4=\frac{0.5}{2}\left(1+0.6667+0.5+0.4+0.3333\right)=0.725 ## In the trapezium rule every value but the first and the last counts twice.
+--c :: f(x)=\frac1x ;; \int_1^3 f(x)dx ;; T_4=\frac{0.5}{2}\left(f(1)+2f(1.5)+2f(2)+2f(2.5)+f(3)\right)\approx1.117
+--w :: f(x)=\frac1x ;; \int_1^3 f(x)dx ;; T_4=\frac{0.5}{2}\left(f(1)+f(1.5)+f(2)+f(2.5)+f(3)\right)\approx0.725 ## In the trapezium rule every value but the first and the last counts twice.
+cc :: \int_0^1 e^xdx=\left[e^x\right]_0^1=e-1 ;; S_3=1+1+\frac12+\frac16=2.667
+w :: \int_{-1}^{1}e^{-x^2/2}\,dx\approx\frac{1}{3}(0.6065+2\cdot1+0.6065)=1.071 ## In Simpson's rule the value in the middle counts four times.
+w :: \int_{-1}^{1}e^{-x^2/2}\,dx\approx\frac{1}{3}(0.6065+1+0.6065) ## In Simpson's rule the value in the middle counts four times.
+w :: \int_0^{\pi/2}\sin x\,dx\approx\frac{\pi}{12}\left(0+2\sin\frac{\pi}{4}+1\right)\approx0.632 ## In Simpson's rule the value in the middle counts four times.
+c :: \int_0^2x^3\,dx\approx\frac13(0+4\cdot1+8)=4
+w :: \int_0^2x^3\,dx\approx\frac13(0+2\cdot1+8)=\frac{10}{3} ## In Simpson's rule the value in the middle counts four times.
+-cc :: \int_0^4x^2\,dx ;; \Delta x=\frac{4-0}{4}=1 ;; M_4=0.5^2+1.5^2+2.5^2+3.5^2=21
+---c :: f(x)=x^2 ;; \int_0^4f(x)\,dx\approx\Delta x\left(f(0.5)+f(1.5)+f(2.5)+f(3.5)\right) ;; =1(0.25+2.25+6.25+12.25) ;; =21
+-ccc :: f(x)=x^2 ;; \int_0^4f(x)\,dx\approx1\cdot\left(f(0.5)+f(1.5)+f(2.5)+f(3.5)\right) ;; =0.25+2.25+6.25+12.25 ;; =21
+ccc :: \int_0^4x^2\,dx\approx21 ;; \int_0^4x^2\,dx=\left[\frac{x^3}{3}\right]_0^4=\frac{64}{3} ;; \frac{64}{3}-21=\frac13
+cc :: \int_0^4x^2\,dx\approx0.25+2.25+6.25+12.25=21 ;; \int_0^4x^2\,dx=\left[\frac{x^3}{3}\right]_0^4=\frac{64}{3}\approx21.3
+cw :: \int_0^4x^2\,dx\approx0.25+2.25+6.25+12.25=21 ;; \int_0^4x^2\,dx=\left[\frac{x^3}{3}\right]_0^4=\frac{16}{3} ## Check the upper bound: for $x=4$, $\frac{x^{3}}{3}$ is $\frac{64}{3}$, not $\frac{16}{3}$.
+cc :: \int_0^1\sqrt{1-x^2}\,dx\approx\frac{0.25}{2}(1+2(0.968+0.866+0.661)+0)=0.749 ;; \frac{\pi}{4}\approx0.785
+cc :: \int_0^1\sqrt{1-x^2}\,dx\approx\frac{0.25}{2}(1+2(0.968+0.866+0.661)+0)=0.749 ;; \pi\approx4\cdot0.749=2.996
+-c :: \int_0^4x^2\,dx\approx22 ;; \int_0^4x^2\,dx=\frac{64}{3}
+cwc :: \int_0^4x^2\,dx\approx\frac12(0+2+8+18+16) ;; =\frac12\cdot42 ;; =21 ## Check $0+2+8+18+16$: it is $44$, not $42$.
+wcc :: \int_0^4x^2\,dx\approx\frac12(0+1+4+9+16) ;; =\frac12\cdot30 ;; =15 ## In the trapezium rule every value but the first and the last counts twice.
+ww :: \int_0^4x^2\,dx\approx\frac12(0+1+4+9+16)=15 ;; \int_0^4x^2\,dx\approx15 ## Work out $\int_{0}^{4} x^{2}\,dx$ again: it is $\frac{64}{3}$, not $15$.
+--c :: \text{Trapezium rule with 4 strips} ;; h=0.25 ;; \int_0^1\frac{1}{1+x^2}\,dx\approx\frac{0.25}{2}\left[1+0.5+2(0.9412+0.8+0.64)\right]=0.7828
+--c :: \int_0^1\frac{1}{1+x^2}\,dx\approx\frac{h}{2}\left[y_0+y_4+2(y_1+y_2+y_3)\right] ;; =\frac{0.25}{2}\left[1+0.5+2(0.9412+0.8+0.64)\right] ;; =0.7828
+--c :: \int_0^1\frac{1}{1+x^2}\,dx\approx\frac{h}{2}\left[y_0+y_4+2(y_1+y_2+y_3)\right] ;; =\frac{0.25}{2}\left[1+0.5+(0.9412+0.8+0.64)\right] ;; =0.485
+c :: \text{Area}\approx\frac{0.25}{2}\left[1+0.5+2(0.9412+0.8+0.64)\right]=0.7828
+c :: \int_0^{\pi/2}\sin x\,dx\approx\frac{\pi}{8}\left(0+2\sin\frac{\pi}{4}+1\right)=0.948
+c :: \int_0^{\pi/2}\sin x\,dx\approx\frac{\pi}{8}\left(0+2\sin\frac{\pi}{4}+1\right)\approx0.95
+c :: \int_0^{\pi/2}\sin x\,dx\approx\frac{\pi}{4}\left(\sin\frac{\pi}{4}+1\right)\approx1.34
+c :: \int_0^{\pi/2}\sin x\,dx\approx\frac{\pi}{4}\left(\sin\frac{\pi}{8}+\sin\frac{3\pi}{8}\right)\approx1.026
+c :: \int_0^{\pi/2}\sin x\,dx\approx\frac{\pi}{12}\left(0+4\sin\frac{\pi}{4}+1\right)\approx1.002
+c :: U_4=\int_0^4x^2dx\approx0+1+4+9=14
+- :: \int_0^4x^2\,dx\approx O_4=1+4+9+16=30
+c :: \int_{-1}^{1}e^{-x^2/2}\,dx\approx\frac{1}{3}(0.6065+4\cdot1+0.6065)=1.738
+c :: \frac{1}{\sqrt{2\pi}}\int_{-1}^{1}e^{-x^2/2}\,dx\approx0.6827
+w :: \frac{1}{\sqrt{2\pi}}\int_{-1}^{1}e^{-x^2/2}\,dx\approx0.6287 ## Check this calculation: it is about $0.6827$, not $0.6287$.
+c :: P=\frac{1}{\sqrt{2\pi}}\int_{0}^{1}e^{-x^2/2}\,dx\approx0.3989\cdot\frac{0.5}{3}(1+4\cdot0.8825+0.6065)=0.3415
+w :: \int_1^\infty\frac{1}{x^2}\,dx\approx0.99 ## $\int_{1}^{\infty} \frac{1}{x^{2}}\,dx$ is about $1$, which rounds to $1.00$.
+c :: \int_0^1\frac{1}{\sqrt x}\,dx\approx\frac14(2+1.414+1.155+1)=1.39
+c :: \int_1^5\frac{1}{x}\,dx\approx1+\frac12+\frac13+\frac14=\frac{25}{12}
+c :: \int_1^5\frac{1}{x}\,dx\approx\frac12+\frac13+\frac14+\frac15=\frac{77}{60}
+w :: \int_1^5\frac{1}{x}\,dx\approx1+\frac12+\frac13+\frac14+\frac15=\frac{137}{60} ## These are 5 values, but only 4 strips. Leave out the value at one of the ends.
+c :: \int_1^5\frac{1}{x}\,dx=\ln5\approx1.609
+- :: \int_0^{10}v(t)\,dt\approx2(3+5+8+9+7)=64
+-c :: v(t)=t^2 ;; s=\int_0^3t^2\,dt\approx0.5(0+0.25+1+2.25+4+6.25)=6.875
+c :: V=\pi\int_0^2(4-x^2)^2\,dx\approx\pi\cdot0.5(16+14.06+9+3.06)\approx66.2
+c :: \int_0^1 4x^3\,dx\approx\frac{1}{5}\sum_{i=1}^{5}4\left(\frac{i}{5}\right)^3=1.44
+w :: \int_0^1 4x^3\,dx\approx\frac{1}{5}\sum_{i=1}^{5}4\left(\frac{i}{5}\right)^3=1.77 ## Check $\frac{1}{5}\sum_{i=1}^{5}4\left(\frac{i}{5}\right)^{3}$: it is $1.44$, not $1.77$.
+- :: \int_0^2x^2\,dx\approx\frac{2}{n}\sum_{i=1}^{n}\left(\frac{2i}{n}\right)^2
+c :: \int_0^2x^2\,dx=\lim_{n\to\infty}\frac{2}{n}\sum_{i=1}^{n}\left(\frac{2i}{n}\right)^2=\frac83
+-c :: \int_0^4 x^2 dx ;; T_4=\frac{1}{2}(0+2\cdot1+2\cdot4+2\cdot9+16)=22
+ccc :: \int_0^4x^2\,dx\approx\frac12(0+2+8+18+16) ;; =\frac12\cdot44 ;; =22

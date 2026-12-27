@@ -20,7 +20,7 @@ extension Judge {
     }
 
     /// Whether the two sides are equal once a root, or a whole side, changes its sign.
-    private func isTurned(_ l: Expr, _ r: Expr, _ x: String, _ value: Double) -> Bool {
+    func isTurned(_ l: Expr, _ r: Expr, _ x: String, _ value: Double) -> Bool {
         var roots: [Expr] = []
         for side in [l, r] {
             side.visit { e in
@@ -68,7 +68,7 @@ extension Judge {
 
     /// `\cos x = \frac{5}{\sqrt{5}\sqrt{10}}`, and below it `\cos x = \frac{1}{2}`: only the number was worked out.
     func isWorkedOut(_ old: Chain, _ new: Chain) -> Bool {
-        guard old.sides.count == 2, new.sides.count == 2, old.exprs[0] == new.exprs[0], !old.exprs[0].variables.isEmpty, old.exprs[1].variables.isEmpty, new.exprs[1].variables.isEmpty, old.exprs[1] != new.exprs[1], !isPlain(old.exprs[1]), let f = algebra.form(old.exprs[1]) else { return false }
+        guard old.sides.count == 2, new.sides.count == 2, old.exprs.count == 2, new.exprs.count == 2, old.exprs[0] == new.exprs[0], !old.exprs[0].variables.isEmpty, old.exprs[1].variables.isEmpty, new.exprs[1].variables.isEmpty, old.exprs[1] != new.exprs[1], !isPlain(old.exprs[1]), let f = algebra.form(old.exprs[1]) else { return false }
         // P(A) = \frac{3}{6} and P(A) = \frac{2}{6} belong to two experiments.
         if case .quotient(let a, let b) = old.exprs[1].unsigned.1, a.int != nil, let below = b.int, case .quotient(_, let new) = new.exprs[1].unsigned.1, new.int ?? 0 >= below { return false }
         return algebra.expr(f) != old.exprs[1]

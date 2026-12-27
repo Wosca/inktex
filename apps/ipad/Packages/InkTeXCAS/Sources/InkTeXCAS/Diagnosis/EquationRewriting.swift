@@ -22,6 +22,8 @@ extension EquationDiagnosis {
         // 10^{x+1} and not 10\cdot 2^{x}\cdot 5^{x}
         if case .power(let base, let n) = value, base.variables.isEmpty, n.terms.count > 1, !n.variables.isEmpty { return value }
         guard search.values.count == 1, !value.variables.isEmpty || value.hasLogarithm else { return algebra.solved(value) }
+        // \frac{F-32}{1.8} rather than \frac{5}{9}(F-32)
+        if value.hasDecimals, value.terms.count == 1, case let (short, plain) = (value.neat, algebra.solved(value)), !plain.hasDecimals, short.hasDecimals, short.size(limit: 40) <= plain.size(limit: 40) { return short }
         return resigned(search.values[0], as: value) ?? mended(value, like: search.values[0], isFormula: true) ?? algebra.solved(value)
     }
 
@@ -30,15 +32,15 @@ extension EquationDiagnosis {
         let rights = path.rights, lefts = path.lefts, count = path.steps.count
         func line(_ j: Int, from k: Int = 0, after mistake: Mistake? = nil) -> Chain? {
             guard let new = search.open else {
-                return Chain(.variable(name), search.relation, answer(path, search))
+                return Chain(.variable(name), search.relation, turned(rights[count], search, after: mistake) ?? answer(path, search))
             }
             if rights[j].hasPlusMinus {
                 if factor(from: lefts[j], to: new.exprs[0]) == .one { return Chain([new.sides[0], Side(algebra.neat(rights[j]))], new.relations) }
                 return rights[k].hasPlusMinus ? nil : Chain(lefts[k], new.relations[0], algebra.neat(rights[k]))
             }
             // 2x = -1 for 4x = -1, not 4x = -2
-            if k > 0, mistake?.kind == .signOnMoving, let i = (k - 1...j).last(where: { form(rights[$0]) == form(new.exprs[1]) }), let found = shaped((lefts[i], rights[i]), search, moved: mistake?.moved) { return found }
-            return shaped((lefts[j], rights[j]), search, moved: mistake?.moved)
+            if k > 0, mistake?.kind == .signOnMoving, let i = (k - 1...j).last(where: { form(rights[$0]) == form(new.exprs[1]) }), let found = shaped((lefts[i], rights[i]), search, after: mistake) { return found }
+            return shaped((lefts[j], rights[j]), search, after: mistake)
         }
         // t = \frac{\ln 0.8}{0.1}: everything up to \ln 0.8 was right.
         let reached = search.values.count != 1 ? nil : (0..<count).last { j in rights[j].hasLogarithm && search.values[0].contains { form($0) == form(rights[j]) } }
@@ -50,9 +52,13 @@ extension EquationDiagnosis {
                 for j in (k + 1)...count {
                     if let likeness = fits(lefts[j], value, search, isLast: j == count) {
                         if likeness == 1, isUndone(lefts[j], value, mistake, search) { break }
+                        // x-10 = 3 for \frac{x-2}{5} = 3: the 2 has not moved at all.
+                        if likeness == 0, mistake.kind == .signOnMoving, k > 0, case .quotient = path.steps[0].before, let new = search.open?.exprs, new.contains(where: { $0.depends(on: name) && $0.terms.contains { !$0.depends(on: name) } }), new.allSatisfy({ !$0.isZero }), !new.contains(where: { $0.terms.contains { mistake.hint == Self.signHint($0.unsigned.1) } }) { break }
                         let whole = squared(step, rights[k], mistake, search), isApart = whole.map { !$0.isShared } ?? false
                         // ax-cx = b from ax+b = cx is about the sign of b, not about the order of ax and cx.
                         let isTurned = mistake.kind == .wrongSign && search.open?.exprs[0].depends(on: name) == false
+                        // y = 10-6 for 6+4y = 10 has the right sign.
+                        let isElsewhere = mistake.kind == .signOnMoving && search.values.first.map { $0.variables.isEmpty && $0.contains { $0.terms.count > 1 } && !$0.hasPlusMinus } == true && !rights[count].hasPlusMinus && resigned(search.values[0], as: rights[count]) == nil
                         // -3x = -9 \to 3x = -9
                         var shown = placed(mistake, search)
                         // 3(x-2)^{2} = 27 \to (3x-6)^{2} = 27
@@ -62,7 +68,7 @@ extension EquationDiagnosis {
                             break
                         }
                         if mistake.kind == .wrongSign, let m = search.open?.exprs[0], form(m) == form(step.before.negated) { shown.hint = "If \(step.before.inline) becomes \(m.inline), the other side changes its sign as well." }
-                        search.note(shown, (likeness == 0 ? -3 : likeness) - (isApart ? 1 : 0) - (isTurned ? 2 : 0), isApart ? line(j, from: k + 1) : whole?.line ?? line(j, from: k + 1, after: mistake))
+                        search.note(shown, (likeness == 0 ? -3 : likeness) - (isApart ? 1 : 0) - (isTurned ? 2 : 0) - (isElsewhere ? 3 : 0), isApart ? line(j, from: k + 1) : whole?.line ?? line(j, from: k + 1, after: mistake))
                         break
                     }
                     if j < count { value = path.steps[j].undo(value) }
@@ -186,7 +192,7 @@ extension EquationDiagnosis {
     func worked(_ old: Expr, _ new: Expr, isAnswer: Bool = false) -> Diagnosis? {
         guard form(old) != form(new) || form(old) == nil else { return nil }
         if let mistake = lostLetter(old, new) { return Diagnosis(mistake: mistake) }
-        if let c = factor(from: old, to: new), form(old)!.top.terms.count == 1, abs(form(old)!.top.content.double) == 1, !new.variables.isEmpty, c.isInteger, !c.isNegative {
+        if let c = factor(from: old, to: new), let top = form(old)?.top, top.terms.count == 1, abs(top.content.double) == 1, !new.variables.isEmpty, c.isInteger, !c.isNegative {
             return Diagnosis(mistake: Mistake(.coefficient, "The factor \(algebra.number(c).inline) does not come from the line above: it is just \(tidy(old).inline).", weight: 4))
         }
         var found = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(old, new)
@@ -262,6 +268,7 @@ extension EquationDiagnosis {
             all += zip(path.lefts, path.rights).dropFirst().filter { !$0.1.hasPlusMinus }
         }
         guard let p = form(m), let q = form(s) else { return slipsInside(search) }
+        let slips = Slips(algebra: algebra, budget: budget)
         if let a = OpenedSquares(search.left, algebra), let b = OpenedSquares(search.right, algebra), a.results.contains(where: { form($0) == p }), b.results.contains(where: { form($0) == q }) {
             search.note(a.mistake, 3, Chain(tidy(search.left), new.relations[0], tidy(search.right)))
         }
@@ -274,7 +281,7 @@ extension EquationDiagnosis {
                 let (l, r) = isTurned ? (b, a) : (a, b)
                 guard let f = form(l), let g = form(r) else { continue }
                 let isSame = k == 0 && !isTurned
-                if let (wrong, mistake) = everyBracket(l, atLeast: 1), let (other, _) = everyBracket(r, atLeast: 1), form(wrong) == p, form(other) == q { search.note(mistake, 3, Chain(tidy(l), new.relations[0], tidy(r))) }
+                if let left = slips.everyBracket(l, atLeast: 1), let right = slips.everyBracket(r, atLeast: 1), form(left.wrong) == p, form(right.wrong) == q { search.note(left.mistake, 3, Chain(tidy(l), new.relations[0], tidy(r))) }
                 if g == q, f != p, !g.isZero || k == 0 || r.isZero { compare(l, m, s, isSame, search, isLeft: true) }
                 if f == p, g != q, !f.isZero || k == 0 || l.isZero { compare(r, s, m, isSame, search, isLeft: false) }
             }
@@ -299,7 +306,10 @@ extension EquationDiagnosis {
         // A plain number or term that came along as it was
         if let (mistake, right) = oneTerm(side, written, from: side.isZero ? [] : search.left.terms + search.right.terms, isInPlace: isSame || side.terms.count == 1 && (search.left.terms + search.right.terms).contains(side)) { search.note(mistake, isSame ? 3 : 2, right.flatMap(chain) ?? line(side)) }
         if let (mistake, right) = takenOut(side, written) { search.note(mistake, isSame ? 3 : 2, right.flatMap(chain)) }
-        if let (wrong, mistake) = everyBracket(side), form(wrong) == form(written) { search.note(mistake, isSame ? 3 : 2, line(side)) }
+        let slips = Slips(algebra: algebra, budget: budget), hasBrackets = written.terms.contains { $0.unsigned.1.factors.contains { $0.terms.count > 1 } }
+        for turnsSigns in [true, false] where !hasBrackets {
+            if let found = slips.everyBracket(side, turnsSigns: turnsSigns), form(found.wrong) == form(written), !slips.isAnotherSum(found.wrong, than: written) { search.note(found.mistake, isSame ? 3 : 2, line(side)) }
+        }
         guard written.variables.isSubset(of: side.variables), var found = worked(side, written, isAnswer: other.name != nil && written.variables.isEmpty) else { return }
         if found.mistake.kind == .notEqual, found.mistake.hint.hasPrefix("Not equal. ") {
             guard isSame else { return }
@@ -325,11 +335,11 @@ extension EquationDiagnosis {
 
     /// A rule that is wrong, applied to some part of the line above.
     private func slipsInside(_ search: Search) {
-        let slips = Slips(algebra: algebra), brackets: Set<MistakeKind> = [.partialDistribution, .minusNotDistributed, .crossTerm, .powerOfSum]
+        let slips = Slips(algebra: algebra, budget: budget), brackets: Set<MistakeKind> = [.partialDistribution, .minusNotDistributed, .crossTerm, .powerOfSum]
         func hasBrackets(_ e: Expr) -> Bool { e.contains { node in if case .product(let all) = node { return all.contains { $0.terms.count > 1 } } else if case .power(let base, _) = node { return base.terms.count > 1 } else { return false } } }
         let isOpened = search.open.map { !$0.exprs.contains(where: hasBrackets) } ?? true
         for (side, other, isLeft) in [(search.left, search.right, true), (search.right, search.left, false)] where !side.children.isEmpty {
-            slips.visit(side, isWanted: budget.check) { wrong, correct, mistake in
+            slips.visit(side) { wrong, correct, mistake in
                 if mistake.isLiteral, search.open?.exprs.contains(where: { wrong.looksLike($0, algebra) }) != true { return }
                 // Brackets that are gone were multiplied out, so that is where to look first.
                 let bonus = brackets.contains(mistake.kind) && isOpened ? 2 : 0

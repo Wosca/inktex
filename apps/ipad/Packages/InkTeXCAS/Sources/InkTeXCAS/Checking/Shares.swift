@@ -37,10 +37,11 @@ extension Judge {
         let right = p * whole * Rational(1, 100)!
         if isRounded(right, to: n, part.expr) {
             state.page.shares.append(p)
+            state.page.shareLine = line
             return .correct()
         }
-        guard p != 100 || state.page.shares.last == .one && !state.page.shares.contains(100), isShifted(right, n) || n == whole.divided(by: p) else {
-            // The next problem has another whole.
+        guard p != 100 || state.page.shares.last == .one && !state.page.shares.contains(100), isShifted(right, n) || n == whole.divided(by: p) || state.page.shares.last == .one && state.page.shareLine == line - 1 && p != 100 else {
+            // The next problem has another whole, unless one per cent has just been worked out.
             (state.page.whole, state.page.shares) = (own, [p])
             return .silent
         }
@@ -63,4 +64,9 @@ extension Judge {
         guard case .decimal(_, let places) = written, let unit = Rational(10).raised(to: -places) else { return false }
         return (exact - value).magnitude * 2 <= unit
     }
+}
+
+extension Chain {
+    /// `25\% = 30`
+    var isShareRow: Bool { sides.count == 2 && relations[0].claimsEquality && sides.filter { $0?.latex.hasSuffix("%") == true }.count == 1 && variables.isEmpty }
 }

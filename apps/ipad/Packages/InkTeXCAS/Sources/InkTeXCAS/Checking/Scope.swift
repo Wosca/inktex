@@ -16,6 +16,8 @@ struct Scope: Equatable {
     var sequences: [String: NumberSequence] = [:]
     /// The number of the last equation that has one.
     var number = 0
+    /// What the equations of the page are called.
+    var equations: Set<String> = []
     /// Functions whose formula could not be read, such as `p(t) = \text{sinc}(t/T)`, with the letter of their variable.
     var unknownFunctions: [String: String] = [:]
     /// Letters that are numbers on this page although they often mean something else: `h` in `h^{2}+2hx`, `e` in `3e = 12`.
@@ -26,6 +28,8 @@ struct Scope: Equatable {
     var hasEuler = false
     /// `x+iy` stands on the page.
     var hasImaginary = false
+    /// `C`, or `C_{1}` with an index, is a letter of the page.
+    var hasConstants = false
 
     var context: NameContext {
         var several = functions.filter { $0.value.parameters.count > 1 }.mapValues(\.parameters)
@@ -34,6 +38,8 @@ struct Scope: Equatable {
             if letters.count > 1, letters.isSubset(of: Self.places) { several[name] = letters.sorted() }
         }
         var context = NameContext(functions: unknownFunctions.merging(functions.mapValues(\.parameter)) { $1 }, variables: letters, several: several, hasEuler: hasEuler, number: number)
+        context.equations = equations
+        context.hasConstants = hasConstants
         context.hasImaginary = hasImaginary || values.contains { ($0.key.first == "z" || $0.key.first == "w") && $0.value.isComplex }
         context.matrices = Set(values.filter(\.value.hasMatrix).keys)
         context.columns = Set(values.filter { if case .matrix(let rows) = $0.value { return rows.count == 3 && rows[0].count == 1 } else { return false } }.keys)
@@ -47,12 +53,13 @@ struct Scope: Equatable {
 
     /// Notes what the letters of a line are used for.
     mutating func note(_ line: Line, _ latex: String) {
-        if !hasEuler, latex.contains("e^") || latex.contains("\\ln") || latex.contains("\\exp") || latex.contains("\\lim") { hasEuler = true }
+        if !hasEuler, latex.contains("e^") && !line.steps.flatMap(\.claim.exprs).variables.contains("e") || latex.contains("\\ln") || latex.contains("\\exp") || latex.contains("\\lim") { hasEuler = true }
         if !hasImaginary, latex.contains("i"), let tokens = Lexer.tokens(latex), ExpressionParser.hasPairWithImaginary(tokens) { hasImaginary = true }
         let exprs = line.steps.flatMap(\.claim.exprs), names = exprs.variables
+        if !hasConstants, names.contains(where: { $0 == "C" || $0.hasPrefix("C_") }) { hasConstants = true }
         // L\frac{di}{dt}+Ri = 0 is about a current.
         if latex.contains("i"), names.contains("di") || exprs.contains(where: { $0.contains { if case .apply("i", _, _) = $0 { return true } else { return false } } }) { letters.insert("i") }
-        for name in names where name == "e" || name == "i" && names.count == 1 || ExpressionParser.defaultFunctions.contains(name) { letters.insert(name) }
+        for name in names where name == "e" || name == "i" && (names.count == 1 || latex.contains("1+i")) || ExpressionParser.defaultFunctions.contains(name) { letters.insert(name) }
     }
 
     /// Notes the function that a line defines although nobody can read its formula.

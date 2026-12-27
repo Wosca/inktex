@@ -16,6 +16,9 @@ extension Judge {
         isWork(old) && isWork(new) && (isPart(new, of: old) || isSimilar(old, new) || isOpen && Self.numbers(old) == Self.numbers(new) || !mistake.isAboutRule && isMixed(old, new))
     }
 
+    /// `2^{3}\cdot 2^{3}` below `2^{3}\cdot 2^{2} =`
+    func isSameKindOfTask(_ old: Expr, _ new: Expr) -> Bool { isWork(old) && isWork(new) && isSimilar(old, new) }
+
     /// Something with numbers that is still to be worked out
     private func isWork(_ e: Expr) -> Bool { e.variables.isEmpty && e.steps > 0 && !Self.isNumber(e) && !e.usesCalculus && !e.hasOpenPart && !e.hasMatrix && !e.isComplex }
 

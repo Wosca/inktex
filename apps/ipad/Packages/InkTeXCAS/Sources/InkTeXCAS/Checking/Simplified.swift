@@ -28,12 +28,19 @@ extension Finding {
 }
 
 extension Derivation {
+    /// `1234:12 = 102\text{ R }10` is finished as it is.
+    static func hasRemainder(_ latex: String) -> Bool {
+        latex.contains("{") && latex.range(of: #"\\(?:text|mathrm)\{ *(?:[Rr]|[Rr]est[eo]?|rem|remainder) *\}"#, options: .regularExpression) != nil
+    }
+
     /// The end result in a simpler form, if there is one.
     func simplified() -> String? {
         // A^{-1}XA is not X.
         if letters.areMatrices, latex.contains(where: \.isUppercase) { return nil }
         // The numbers are counted in another unit than the one that was written.
         if units.conversion != nil || !reading.isDisjoint(with: [.unitsInSI, .unitsOfDay, .unitsSmall]) { return nil }
+        // s = 100\text{ m} is 100\cdot\frac{18}{5} next to v = 72\text{ km/h} and t = 5\text{ s}.
+        if !units.basis.isEmpty, let value = claim?.written.chain?.right?.expr, value.numbersInside.contains(where: { !latex.contains("\($0.top)") }) { return nil }
         // 8\cdot 3 becomes a remainder, not 24.
         if congruences != nil { return nil }
         if let claim, let chain = claim.written.chain, let name = chain.solvedName, !name.hasPrefix("\\text") && !name.hasPrefix("\\mathbf"), let value = chain.right?.expr {

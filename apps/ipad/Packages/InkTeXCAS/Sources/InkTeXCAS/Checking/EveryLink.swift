@@ -2,6 +2,8 @@ import Foundation
 
 /// Many rules look at the first link of a chain only: `y' = -\csc^{2}x = 7(-\csc^{2}x)`. Before the line gets its tick, the links behind it have to hold as well.
 private extension Expr {
+    var hasPlainTerms: Bool { !(usesCalculus || hasOpenPart || hasUnknownFunction || hasPlusMinus || hasMatrix || hasDecimals) }
+
     /// `(2e^{2\pi i})^{0.5}` has two values.
     var isRootOfComplex: Bool {
         switch self {
@@ -20,13 +22,14 @@ private extension Expr {
 
 extension Judge {
     mutating func checkedToTheEnd(_ line: Line, _ finding: Finding, below above: Strand<Claim>?) -> Finding {
-        guard case .correct = finding else { return finding }
+        guard case .correct(_, let fault) = finding else { return finding }
         var isOpen = false
         for chain in line.steps.flatMap(\.claim.chains) where chain.sides.count > 2 && chain.modulus == nil {
             if let step = line.steps.first, let result = strayRate(chain, step) { return result }
             for i in 1..<(chain.sides.count - 1) where chain.relations[i] == .equal && !Deadline.isOver {
-                guard let a = chain.sides[i]?.expr, let b = chain.sides[i + 1]?.expr, a != b else { continue }
-                isOpen = isOpen || isOff(a, b, below: above)
+                // m = f'(3) = 10 below a wrong f'(x) = 2x+4 was compared with that line.
+                guard let a = chain.sides[i]?.expr, let b = chain.sides[i + 1]?.expr, a != b, fault == nil || slope(a)?.point.isEmpty != false else { continue }
+                isOpen = isOpen || isOff(a, b, below: above) || isShortened(a, b, in: chain)
                 guard let slip = slip(a, b) else { continue }
                 guard case .wrong = slip else {
                     isOpen = true
@@ -40,15 +43,22 @@ extension Judge {
         return isOpen ? .silent : finding
     }
 
+    /// `\frac{8.2}{2} = 4`, but not `\frac{1}{3}+\frac{2}{3} = 0.33+0.67 = 1`
+    private func isShortened(_ a: Expr, _ b: Expr, in chain: Chain) -> Bool {
+        guard b.steps == 0 || b.unsigned.1.steps == 0, let exact = a.fractionValue, Shortened(exact, as: b, isWritten: WrittenNumber(a) != nil, isMeasured: a.hasDecimals) == .yes else { return false }
+        return !chain.exprs.contains { $0 != b && $0.fractionValue == b.fractionValue }
+    }
+
     /// `y' = \frac{18-54}{27-18} = -1`: nothing can be said about the first link, but the last one is plain arithmetic.
     func falseNumbers(_ line: Line) -> Finding? {
         if let finding = falseTurn(line) { return finding }
         // x = 0:\ \sqrt{1} = -1 \text{ false}
         guard !state.hasOtherArithmetic, !state.hasMatrixLetters, !line.steps.contains(where: { $0.isNoted || Remarks.refuses($0.latex) }) else { return nil }
         for chain in line.steps.flatMap(\.claim.chains) where chain.sides.count > 2 && chain.modulus == nil {
+            if let finding = falseTerms(chain) { return finding }
             for i in 1..<(chain.sides.count - 1) where chain.relations[i] == .equal && !Deadline.isOver {
                 guard let a = chain.sides[i]?.expr, let b = chain.sides[i + 1]?.expr, a != b, a.variables.isEmpty, b.variables.isEmpty else { continue }
-                if let finding = offBranches(a, b) { return finding }
+                if let finding = offBranches(a, b) ?? unequal(a, b, in: chain, at: i, line.units) { return finding }
                 guard !a.hasDecimals, !b.hasDecimals, !a.hasMatrix, !b.hasMatrix, !a.hasUnknownFunction, !b.hasUnknownFunction, let p = algebra.form(a)?.constant, let q = algebra.form(b)?.constant, p != q else { continue }
                 // \frac{61}{2} = 30 may be rounded.
                 if q.isInteger, !p.isInteger, abs(p.double - q.double) < 1 { continue }
@@ -57,6 +67,27 @@ extension Judge {
             }
         }
         return nil
+    }
+
+    /// `3x+2x = 5x+1 = 6x`: three sides with the same letter are one expression, not an equation.
+    private func falseTerms(_ chain: Chain) -> Finding? {
+        guard chain.sides.count == chain.exprs.count, chain.relations.allSatisfy({ $0 == .equal }), let names = chain.exprs.first?.variables, names.count == 1, chain.exprs.allSatisfy({ $0.variables == names && $0.name == nil && $0.hasPlainTerms }) else { return nil }
+        for (a, b) in zip(chain.exprs, chain.exprs.dropFirst()) {
+            guard let gap = algebra.form(.sum([a, .multiply([.minusOne, b])]))?.constant, !gap.isZero else { continue }
+            var other = self
+            other.state = state.broken()
+            if case .wrong(let mistake, let correction, _) = other.rewrite(Strand(written: a, line: line), b, isCertain: true) { return .wrong(mistake, correction: correction) }
+        }
+        return nil
+    }
+
+    /// `x = 3 = 4`, or `2x+1 = 7 = 6 = 3` with every step in one line
+    private func unequal(_ a: Expr, _ b: Expr, in chain: Chain, at i: Int, _ units: UnitUse?) -> Finding? {
+        guard WrittenNumber(a) != nil || a.rational != nil, WrittenNumber(b) != nil || b.rational != nil, Compare.values(a, b) == .different else { return nil }
+        // v = 20 = 72\text{ km/h}
+        if let units, units.sides.count != chain.sides.count || units.sides[i]?.isPlain != units.sides[i + 1]?.isPlain { return nil }
+        let isRunning = chain.left.map { !$0.expr.variables.isEmpty && $0.expr.name == nil } ?? false
+        return .wrong(Mistake(.arithmetic, "$\(a.latex)$ and $\(b.latex)$ are different numbers, so there is no equals sign between them" + (isRunning ? ": start a new line for the next step." : "."), weight: 5))
     }
 
     /// `\frac{-4\pm2i}{2} = -1\pm i`
@@ -74,6 +105,8 @@ extension Judge {
             for (i, relation) in chain.relations.enumerated() where relation == .equal && i + 1 < chain.sides.count {
                 guard let a = chain.sides[i]?.expr, let b = chain.sides[i + 1]?.expr, a.contains(where: { if case .power(.e, let n) = $0 { return n.isComplex } else { return false } }), !a.contains(where: \.isRootOfComplex), !b.hasUnknownFunction, !a.hasUnknownFunction, !a.hasMatrix, !b.hasMatrix, case let (p, q) = (a.complex([:]), b.complex([:])), p.isFinite, q.isFinite else { continue }
                 guard hypot(p.re - q.re, p.im - q.im) > 0.05 * max(1, hypot(p.re, p.im)), case let right = tidy(a), right != a, !line.steps.contains(where: { $0.isNoted || Remarks.refuses($0.latex) }) else { continue }
+                // \log(e^{2\pi i}) = 2\pi i is another value of the logarithm.
+                if a.hasLogarithm, case let turns = (q.im - p.im) / (2 * .pi), abs(q.re - p.re) < 1e-9, abs(turns - turns.rounded()) < 1e-9 { return nil }
                 return .wrong(Mistake(.complexNumber, "Check \(a.inline): $e^{i\\varphi}=\\cos\\varphi+i\\sin\\varphi$, so it is \(right.inline), not \(b.inline).", weight: 6), correction: Chain(a, .equal, right).latex)
             }
         }

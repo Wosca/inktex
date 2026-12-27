@@ -134,7 +134,8 @@ extension Algebra {
     /// The value of numbers among which `\infty` stands, such as `\frac{1}{\infty}`. It may be infinite.
     func extended(_ e: Expr) -> Expr? {
         guard e.variables.isEmpty, !e.usesCalculus, !e.hasMatrix else { return nil }
-        if case .function(let name, let a) = e, name == .ln || name == .log, extended(a)?.isZero == true { return .negative(.infinity) }
+        let e = e.map { $0.isLogOfZero ? .negative(.infinity) : $0 }
+        if e.isInfinite { return e }
         guard e.hasInfinity else { return form(e).map(expr) }
         return e.map { $0 == .infinity ? .variable("t") : $0 }.exactLimit(by: "t", to: .infinity, side: 0, self)
     }
@@ -365,6 +366,8 @@ struct Limits {
 }
 
 extension Expr {
+    /// `\ln 0`, which stands for `-\infty`
+    var isLogOfZero: Bool { if case .function(.ln, .zero) = self { return true } else if case .function(.log, .zero) = self { return true } else { return false } }
     var isInfinite: Bool { self == .infinity || self == .negative(.infinity) }
     var hasInfinity: Bool { contains { $0 == .infinity } }
     var hasLimit: Bool { contains { if case .limit = $0 { return true } else { return false } } }

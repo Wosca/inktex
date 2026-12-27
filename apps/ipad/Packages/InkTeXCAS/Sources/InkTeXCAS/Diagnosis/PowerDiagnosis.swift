@@ -96,8 +96,8 @@ struct PowerDiagnosis {
         if Self.isBase(a) { return [Part(base: a, exponent: n)] }
         var result: [Part] = []
         for factor in a.unsigned.1.factors {
-            guard let inner = parts(factor), inner.allSatisfy({ !$0.isNested }) else { return nil }
-            result += inner.map { $0.exponent.isOne ? Part(base: $0.base, exponent: n, isInside: $0.base.rational == nil && n.rational != nil && a.unsigned.1.factors.count > 1) : Part(base: $0.base, exponent: .product([$0.exponent, n]), isNested: true, isRoot: $0.isRoot) }
+            guard let inner = parts(factor), inner.allSatisfy({ !$0.isNested || !$0.isRoot }) else { return nil }
+            result += inner.map { $0.exponent.isOne ? Part(base: $0.base, exponent: n, isInside: $0.base.rational == nil && n.rational != nil && a.unsigned.1.factors.count > 1) : Part(base: $0.base, exponent: .product($0.isNested ? $0.exponent.factors + [n] : [$0.exponent, n]), isNested: true, isRoot: $0.isRoot) }
         }
         return result
     }

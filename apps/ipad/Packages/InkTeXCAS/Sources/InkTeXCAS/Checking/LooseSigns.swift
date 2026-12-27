@@ -30,7 +30,7 @@ extension Expr {
     }
 
     /// `\frac{12}{80}\cdot 100`, also with the 100 on the fraction.
-    fileprivate var hasFactorHundred: Bool {
+    var hasFactorHundred: Bool {
         switch self {
         case .number(100): return true
         case .product(let all): return all.contains(where: \.hasFactorHundred)

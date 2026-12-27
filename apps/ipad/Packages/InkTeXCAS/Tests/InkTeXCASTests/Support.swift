@@ -81,7 +81,12 @@ struct Page {
         let texts = marks.compactMap { $0 }.flatMap { [$0.hint, $0.correction, $0.note, $0.kind?.title].compactMap { $0 } }
         if found != self.marks { return "\(text) gives \(found), not \(self.marks): \(texts.joined(separator: " / "))" }
         if let words, !texts.contains(where: { $0.contains(words) }) { return "\(text) says \(texts), not \(words)" }
-        return nil
+        return oddWording(marks)
+    }
+
+    /// A text that looks broken, whatever it says.
+    func oddWording(_ marks: [CheckMark?]) -> String? {
+        zip(marks, lines).lazy.compactMap { mark, line in mark.flatMap { Wording.fault($0, line: line.latex, page: text) } }.first.map { "\(text): \($0)" }
     }
 
     static func letters(_ marks: [CheckMark?]) -> String {

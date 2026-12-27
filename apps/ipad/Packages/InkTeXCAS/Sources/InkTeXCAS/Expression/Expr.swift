@@ -106,6 +106,8 @@ public enum Relation: String, Hashable, Sendable {
 extension Expr {
     static let zero = Expr.number(.zero)
     static let one = Expr.number(.one)
+    /// What `\text{undefined}`, `\text{DNE}` and the like stand for behind `=`.
+    static let noValue = Expr.quotient(.one, .zero)
     static let two = Expr.number(2)
     static let minusOne = Expr.negative(.one)
     static let i = Expr.constant(.i)

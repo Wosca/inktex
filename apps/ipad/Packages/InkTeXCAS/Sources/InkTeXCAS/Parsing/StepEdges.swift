@@ -65,6 +65,9 @@ extension LineParser {
                 if Words.isArithmetic(text), !tokens.isEmpty, tokens.allSatisfy({ ExpressionParser.isNumber($0) || ExpressionParser.isName($0) || $0.first == "\"" }) { tokens = [] }
             } else if isIntroduced, let count = Self.targets(tokens) ?? Self.wanted(tokens) {
                 tokens.removeFirst(count)
+            } else if let (name, length) = Self.testedName(tokens, isIntroduced: isIntroduced) {
+                step.tested = name
+                tokens.removeFirst(length)
             } else if let length = Self.labelLength(tokens) {
                 tokens.removeFirst(length)
                 step.isLabelled = true
@@ -113,6 +116,14 @@ extension LineParser {
         return Words.role(String(tokens[end].dropFirst())) == .remark ? end + 1 : nil
     }
 
+    /// `x_{1}:` in front of `\sqrt{4} = 2`. In `x_{1}:2 = 3` it is divided.
+    private static func testedName(_ tokens: [String], isIntroduced: Bool) -> (String, Int)? {
+        guard tokens.count > 5, ExpressionParser.isLetter(tokens[0]), tokens[1] == "_", let end = tokens.prefix(6).firstIndex(of: ":") else { return nil }
+        let index = tokens[2..<end].filter { $0 != "{" && $0 != "}" }, rest = tokens[(end + 1)...]
+        guard index.count == 1, Int(index[0]) != nil, let relation = rest.firstIndex(where: { Relation(rawValue: $0) != nil }), !rest.contains(where: { ExpressionParser.isName($0) || $0 == ":" }) else { return nil }
+        return isIntroduced || relation > end + 2 || tokens[relation] != "=" ? ("\(tokens[0])_{\(index[0])}", end + 1) : nil
+    }
+
     /// `a)`, `1)`, `ii)`: a bracket that was never opened.
     static func labelLength(_ tokens: [String]) -> Int? {
         guard tokens.count > 1, let end = tokens.prefix(4).firstIndex(of: ")"), end > 0, tokens.prefix(end).allSatisfy({ ExpressionParser.isLetter($0) || ExpressionParser.isNumber($0) }) else { return nil }
@@ -122,7 +133,7 @@ extension LineParser {
     // MARK: Behind
 
     mutating func takeBack(_ tokens: inout [String], _ step: inout Step) throws {
-        step.hasOperation = cutNote(&tokens)
+        step.hasOperation = cutNote(&tokens, &step.factor)
         while let last = tokens.last, tokens.count > 1 {
             if last.first == "\"" {
                 let text = String(last.dropFirst())
@@ -151,7 +162,7 @@ extension LineParser {
                 // `x > 0:` opens a case.
                 step.isCase = true
                 tokens.removeLast()
-            } else if last == "," || last == ";" || last == "\\square" || last == "\\ldots" && tokens[tokens.count - 2] == ")" {
+            } else if last == "," || last == ";" || last == "\\square" || last == "\\ldots" && (tokens[tokens.count - 2] == ")" || Self.isListOfNumbers(tokens.dropLast())) {
                 tokens.removeLast()
             } else if ExpressionParser.isName(last), let at = tokens.lastIndex(where: { $0.first == "\"" }), at > 0, Words.namesFollow.contains(String(tokens[at].dropFirst())), tokens[(at + 1)...].allSatisfy({ ExpressionParser.isName($0) || $0 == "," }) {
                 // `\text{ for }x`
@@ -164,6 +175,12 @@ extension LineParser {
                 return
             }
         }
+    }
+
+    /// `4, 7, 10,` in front of dots
+    private static func isListOfNumbers(_ tokens: ArraySlice<String>) -> Bool {
+        guard tokens.last == "," || tokens.last == ";", tokens.filter({ $0 == "," || $0 == ";" }).count > 2 else { return false }
+        return tokens.allSatisfy { !ExpressionParser.isName($0) && Relation(rawValue: $0) == nil && !["(", "[", "\\{", "|"].contains($0) }
     }
 
     /// `5\text{ kHz}`: a unit with a size of its own. What the number means is not clear without it.
@@ -182,7 +199,7 @@ extension LineParser {
     private static let operators: Set<String> = ["+", "-", "\\cdot", "\\times", "\\div", ":", "/"]
 
     /// Takes off the note of what is done to both sides next: `2x+3 = 11 \quad |-3`, `2x = 8 \quad (:2)`, `x-3 = 4 \leftarrow +3`.
-    private mutating func cutNote(_ tokens: inout [String]) -> Bool {
+    private mutating func cutNote(_ tokens: inout [String], _ factor: inout Rational?) -> Bool {
         guard tokens.count > 4, let relation = tokens.firstIndex(where: { Relation(rawValue: $0) != nil }) else { return false }
         Self.joinBars(&tokens, behind: relation)
         var depth = 0, bars: [Int] = [], pairs: [Int] = [], groups: [Int] = [], start: Int?, end = tokens.count
@@ -215,9 +232,20 @@ extension LineParser {
         // Nothing is left to do for x = 15:3, and 5+3 = 8\cdot 2 is no equation.
         if start == nil, !isChain, relation > 1, tokens[..<relation].contains(where: ExpressionParser.isName), let at = Self.lastOperator(tokens) ?? Self.lastSign(tokens, relation), at > relation + 1, choose(.noteAtEnd) { start = at }
         let hasNote = start.map { $0 > relation + 1 } ?? false
-        if hasNote { tokens.removeSubrange(start!..<max(start!, end)) }
+        if hasNote {
+            factor = Self.factor(tokens[start!..<max(start!, end)])
+            tokens.removeSubrange(start!..<max(start!, end))
+        }
         tokens.removeAll { $0 == "\\quad" }
         return hasNote
+    }
+
+    /// 2 for `|\cdot 2`, -3 for `|\cdot(-3)`, and \frac{1}{2} for `|:2`
+    private static func factor(_ note: ArraySlice<String>) -> Rational? {
+        let all = note.filter { !["|", "\\|", "\\parallel", "\\leftarrow", "\\quad", "(", ")", "[", "]"].contains($0) }
+        guard let sign = all.first, all.count == 2 || all.count == 3 && all[1] == "-", let number = Rational(decimal: all.last!), !number.isZero else { return nil }
+        let value = all.count == 3 ? -number : number
+        return ["\\cdot", "\\times", "*"].contains(sign) ? value : [":", "/", "\\div"].contains(sign) ? Rational.one.divided(by: value) : nil
     }
 
     /// `7 ||-x ||-2` with one token for each double bar, unless it is `||-3||`.
@@ -229,8 +257,9 @@ extension LineParser {
 
     /// Whether a bar says "divides", as in `3 \mid 12`, and is not the one of `3x = 15 \mid :3`.
     static func hasDivides(_ latex: String) -> Bool {
-        guard latex.contains("\\mid"), !latex.contains("\\{") else { return false }
-        guard let tokens = Lexer.tokens(latex) else { return true }
+        guard latex.replacingOccurrences(of: "\\middle", with: "").contains("\\mid"), !latex.contains("\\{") else { return false }
+        // P(1 \mid 2) is a point.
+        guard let tokens = Lexer.tokens(latex).map(Points.normal) else { return true }
         let relation = tokens.firstIndex(where: { Relation(rawValue: $0) != nil }) ?? tokens.count
         return tokens.indices.contains { tokens[$0] == "|" && ($0 < relation || $0 + 1 == tokens.count || !(operators.contains(tokens[$0 + 1]) || ["(", "\\sqrt"].contains(tokens[$0 + 1]))) }
     }
@@ -279,11 +308,22 @@ extension LineParser {
 
     // MARK: Remainders
 
-    /// `17 : 5 = 3 R 2` as `3 + \frac{2}{5}`.
+    /// `17 : 5 = 3 R 2` as `3 + \frac{2}{5}`, and `(x^{2}+3x+5):(x+1) = x+2 R 3` as `x+2+\frac{3}{x+1}`.
     static func withRemainder(_ tokens: [String], dividing: [String]) throws -> [String]? {
-        guard tokens.count == 3, ExpressionParser.isNumber(tokens[0]), ExpressionParser.isNumber(tokens[2]), ["R", "r", "\"remainder", "\"rest", "\"rem", "\"reste", "\"resto"].contains(tokens[1]) else { return nil }
+        guard tokens.count > 2, let at = tokens.lastIndex(where: { ["R", "r", "\"r", "\"remainder", "\"rest", "\"rem", "\"reste", "\"resto"].contains($0) }), at > 0, at + 1 < tokens.count else { return nil }
         let parts = split(dividing, at: [":", "\\div", "/"])
-        guard parts.count == 2, let divisor = parts[1].tokens.first, parts[1].tokens.count == 1, ExpressionParser.isNumber(divisor) else { throw ParseFailure.unsupported }
+        // \frac{x^{2}+3x+5}{x+1} ends with the divisor as well.
+        let isWord = tokens[at].hasPrefix("\"") || dividing.contains(":") || dividing.contains("\\div"), isFraction = parts.count == 1 && dividing.first == "\\frac" && dividing.last == "}", ends = isFraction ? ["{", "}"] : ["(", ")"]
+        if isWord, let end = parts.last?.tokens, parts.count == 2 || isFraction, end.last == ends[1], let start = end.lastIndex(of: ends[0]), start + 3 < end.count, end.contains(where: ExpressionParser.isLetter), !dividing.contains(tokens[at]) {
+            let divisor = Array(end[(start + 1)...].dropLast()), rest = Array(tokens[(at + 1)...])
+            var sum = Array(tokens[..<at])
+            sum += ["+", "\\frac", "{"] + rest + ["}", "{"]
+            return sum + divisor + ["}"]
+        }
+        guard tokens.count == 3, ExpressionParser.isNumber(tokens[0]), ExpressionParser.isNumber(tokens[2]) else { return nil }
+        // \frac{17}{5}
+        let below = parts.count == 2 ? Array(parts[1].tokens) : isFraction && dividing.count == 7 ? [dividing[5]] : []
+        guard below.count == 1, let divisor = below.first, ExpressionParser.isNumber(divisor) else { throw ParseFailure.unsupported }
         // 17:5 = 2 R 7 is not finished.
         if let rest = Int(tokens[2]), let size = Int(divisor), rest >= size { throw ParseFailure.unsupported }
         return [tokens[0], "+", "\\frac", "{", tokens[2], "}", "{", divisor, "}"]

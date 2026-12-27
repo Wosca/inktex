@@ -1,5 +1,16 @@
 import Foundation
 
+extension Int {
+    /// The largest number that rules calculate with. Products of two of them still fit into a machine word, and so do sums of some products.
+    static let small = 1_000_000_000
+
+    /// Digits on the page, if the number is not above `small`.
+    init?(small digits: some StringProtocol) {
+        guard let value = Int(digits), value.magnitude <= Self.small.magnitude else { return nil }
+        self = value
+    }
+}
+
 /// A whole number of any size. It stays a machine word while it fits, which is nearly always in school maths.
 public struct BigInt: Hashable, Comparable, Sendable, ExpressibleByIntegerLiteral, CustomStringConvertible {
     /// Always `.small` if the value fits, so that equal numbers are stored equally.
@@ -69,7 +80,10 @@ public struct BigInt: Hashable, Comparable, Sendable, ExpressibleByIntegerLitera
     // MARK: Properties
 
     /// The value if it fits into a machine word.
-    public var int: Int? { if case .small(let value) = storage { return value } else { return nil } }
+    var word: Int? { if case .small(let value) = storage { return value } else { return nil } }
+
+    /// The value if it is not above `Int.small`, so that rules can calculate with it. A page may hold numbers of any length.
+    public var int: Int? { word.flatMap { $0.magnitude <= Int.small.magnitude ? $0 : nil } }
 
     public var isZero: Bool { storage == .small(0) }
     public var isOne: Bool { storage == .small(1) }
@@ -225,6 +239,7 @@ public struct BigInt: Hashable, Comparable, Sendable, ExpressibleByIntegerLitera
             while q != 0 { (p, q) = (q, p % q) }
             return p <= UInt(Int.max) ? BigInt(Int(p)) : -BigInt(.min)
         }
+        if a.isOne || b.isOne { return .one }
         var (p, q) = (a.magnitude, b.magnitude)
         while !q.isZero { (p, q) = (q, p % q) }
         return p

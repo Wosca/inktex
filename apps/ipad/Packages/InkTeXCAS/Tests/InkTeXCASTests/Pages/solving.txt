@@ -434,8 +434,8 @@ cccw :: 2(x+3)=2x+6 ;; 2x+6=2x+6 ;; 0=0 ;; x=0 ## every number is a solution
 -ccccc :: \frac{x}{x-2}+\frac{1}{x}=\frac{4}{x(x-2)} ;; D=\mathbb{R}\setminus\{0,2\} ;; x^{2}+x-2=4 ;; x^{2}+x-6=0 ;; x=2, x=-3 ;; x\in\{-3\}
 -cccw :: \frac{x}{x-2}+\frac{1}{x}=\frac{4}{x(x-2)} ;; D=\mathbb{R}\setminus\{0,2\} ;; x^{2}+x-2=4 ;; x^{2}+x-6=0 ;; L=\{2,-3\} ## makes the denominator $x-2$ zero
 --cccc :: \frac{x}{x-1}-\frac{1}{x}=\frac{1}{x(x-1)} ;; x\neq0, x\neq1 ;; x^{2}-(x-1)=1 ;; x^{2}-x=0 ;; x=0, x=1 ;; L=\emptyset
-c-ccc :: \frac{2}{x-1}-\frac{2}{x}=\frac{2}{x(x-1)} ;; x\neq0, x\neq1 ;; 2x-2(x-1)=2 ;; 2=2 ;; L=\mathbb{R}\setminus\{0,1\}
-c-ccw :: \frac{2}{x-1}-\frac{2}{x}=\frac{2}{x(x-1)} ;; x\neq0, x\neq1 ;; 2x-2(x-1)=2 ;; 2=2 ;; L=\mathbb{R} ## makes the denominator $x$ zero
+ccccc :: \frac{2}{x-1}-\frac{2}{x}=\frac{2}{x(x-1)} ;; x\neq0, x\neq1 ;; 2x-2(x-1)=2 ;; 2=2 ;; L=\mathbb{R}\setminus\{0,1\}
+ccccw :: \frac{2}{x-1}-\frac{2}{x}=\frac{2}{x(x-1)} ;; x\neq0, x\neq1 ;; 2x-2(x-1)=2 ;; 2=2 ;; L=\mathbb{R} ## makes the denominator $x$ zero
 cccc :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; x\in\mathbb{R}\setminus\{3\}
 ccci :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; L=\mathbb{R}\setminus\{3,-3\} ## $x=-3$ is a solution as well
 cccc :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; \text{infinitely many solutions} ## for which the first line has a value
@@ -693,7 +693,7 @@ cccw :: 2\ln x=\ln x^{2} ;; \ln x^{2}=\ln x^{2} ;; 0=0 ;; L=\mathbb{R} ## outsid
 -w :: A\cos\theta-B\sin\theta=0 ;; \tan\theta=\frac{B}{A}
 -c :: I(R+r)-E=0 ;; I=\frac{E}{R+r}
 -c :: \sin(x)(y-1)=0 ;; \sin(2x)(y-1)=0
--- :: x\ln y=0 ;; x=0\text{ or }y=1
+-c :: x\ln y=0 ;; x=0\text{ or }y=1
 -c :: (x-a)(y-b)=0 ;; xy-bx-ay+ab=0
 -w :: (x-a)(y-b)=0 ;; xy-bx-ay-ab=0
 -w :: (x-a)(y-b)=0 ;; xy+ab=0
@@ -759,7 +759,7 @@ cccw :: 2\ln x=\ln x^{2} ;; \ln x^{2}=\ln x^{2} ;; 0=0 ;; L=\mathbb{R} ## outsid
 -c :: 2x+2y\lambda=0 ;; x+y\lambda=0
 -- :: 2x+2y\lambda=0 ;; 2y+2x\lambda=0
 -cc- :: L(x,y,\lambda)=xy+\lambda(1-x^2-y^2) ;; L_x=y-2\lambda x=0 ;; L_y=x-2\lambda y=0 ;; L_\lambda=1-x^2-y^2=0
--cc--c :: L=xy-\lambda(x^2+y^2-1) ;; \frac{\partial L}{\partial x}=y-2\lambda x=0 ;; \frac{\partial L}{\partial y}=x-2\lambda y=0 ;; y^2=x^2 ;; 2x^2=1 ;; x=\pm\frac{1}{\sqrt2}
+-ccc-c :: L=xy-\lambda(x^2+y^2-1) ;; \frac{\partial L}{\partial x}=y-2\lambda x=0 ;; \frac{\partial L}{\partial y}=x-2\lambda y=0 ;; y^2=x^2 ;; 2x^2=1 ;; x=\pm\frac{1}{\sqrt2}
 ----cccc :: L=xy-\lambda(x^2+y^2-1) ;; y-2\lambda x=0 ;; x-2\lambda y=0 ;; x^2+y^2=1 ;; \lambda=\frac{y}{2x} ;; x-\frac{y^2}{x}=0 ;; x^2=y^2 ;; 2x^2=1
 -w :: L=xy-\lambda(x^2+y^2-1) ;; \frac{\partial L}{\partial x}=y-\lambda x=0
 ----cc :: f(x,y)=x^2+y^2 ;; g(x,y)=xy-4=0 ;; 2x=\lambda y ;; 2y=\lambda x ;; x^2=y^2 ;; x=2
@@ -970,7 +970,7 @@ c :: \sin(kL)=0\Rightarrow k=\frac{n\pi}{L}
 -- :: \frac{1}{f}=\frac{1}{g}+\frac{1}{b} ;; \frac{B}{G}=\frac{b}{g}
 -- :: a^2+b^2=c^2 ;; a^2+h^2=c^2
 --- :: h^2=pq ;; a^2=pc ;; b^2=qc
---- :: \sin\alpha=\frac{a}{c} ;; \cos\alpha=\frac{b}{c} ;; \tan\alpha=\frac{a}{b}
+--c :: \sin\alpha=\frac{a}{c} ;; \cos\alpha=\frac{b}{c} ;; \tan\alpha=\frac{a}{b}
 -- :: f_x=2xy+1 ;; f_y=x^2+2y
 -w :: y=x^2 ;; x=y^2
 -- :: y=x^3 ;; y^3=x
@@ -1404,3 +1404,410 @@ w :: 4\cdot 3=(13)
 -ci :: w(w+5)=84 ;; w^2+5w-84=0 ;; w=-12
 -cc :: \frac{b(b+4)}{2}=30 ;; b^2+4b-60=0 ;; b=6
 -w :: 0x+4x=8 ;; x=4
+# An equation to solve that looks like a false rule: no mark once the next line solves it
+-cc :: 4x-4=x-4 ;; 3x=0 ;; x=0
+-cc :: 2(x+3)=2x+3 ;; 6=3 ;; L=\emptyset
+-cc :: 3(x+2)=3x+2 ;; 3x+6=3x+2 ;; 6=2 ## no solution
+-cc :: 2(x+3)=2x+3 ;; 2x+6=2x+3 ;; \text{no solution}
+-cc :: (x+1)^2=x^2+1 ;; 2x=0 ;; x=0
+-cc :: (x+2)^2=x^2+4 ;; x^2+4x+4=x^2+4 ;; x=0
+-cc :: (x-3)^2=x^2-9 ;; -6x+9=-9 ;; x=3
+-cc :: (2x)^2=2x^2 ;; 4x^2=2x^2 ;; x=0
+-ccc :: \sqrt{x+9}=\sqrt{x}+3 ;; x+9=x+6\sqrt{x}+9 ;; \sqrt{x}=0 ;; x=0
+-cc :: \sqrt{x^2+9}=x+3 ;; x^2+9=x^2+6x+9 ;; x=0
+-cccc :: \frac{1}{x+1}=\frac{1}{x}+1 ;; x=x+1+x(x+1) ;; 0=x^2+x+1 ;; D=1-4<0 ;; \text{keine Lösung}
+-c :: \frac{1}{x}+\frac{1}{2}=\frac{1}{x+2} ;; 2(x+2)+x(x+2)=2x
+-cc :: \frac{x^2-9}{x-3}=x-3 ;; x+3=x-3 ;; \text{no solution}
+-cc :: 2x=x ;; 2x-x=0 ;; x=0
+-c :: -x=x ;; x=0
+-cc :: x+x=x^2 ;; 2x=x^2 ;; x=0\text{ or }x=2
+-ccc :: x^2\cdot x^3=x^6 ;; x^5=x^6 ;; x^5(1-x)=0 ;; x=0\text{ or }x=1
+-cc :: 2^{x+1}=2^x ;; x+1=x ;; L=\emptyset
+-cc :: e^{2x}=e^x ;; 2x=x ;; x=0
+-ccc :: 2^{x+1}=2^x+2 ;; 2\cdot 2^x-2^x=2 ;; 2^x=2 ;; x=1
+-cc :: \ln(x+2)=\ln x+\ln 2 ;; x+2=2x ;; x=2
+-cc :: |x-2|=x+2 ;; x-2=x+2\text{ or }x-2=-x-2 ;; x=0
+-cc :: (x+y)^2=x^2+y^2 ;; 2xy=0 ;; x=0\text{ or }y=0
+- :: 5x-5=x-5\quad|-x
+-- :: \text{Solve the equation} ;; (x+1)^2=x^2+1
+# On its own, or with a line below that uses it as a rule, it is one
+w :: (x+1)^2=x^2+1 ## middle term $2x$
+wc :: (x+1)^2=x^2+1 ;; (x+1)^2=x^2+2x+1
+ww :: (x+1)^2=x^2+1 ;; (x+2)^2=x^2+4 ## middle term $4x$
+www :: 2(x+3)=2x+3 ;; 3(x+4)=3x+4 ;; 5(x+1)=5x+1
+-w :: \text{Expand} ;; (x+1)^2=x^2+1 ## middle term $2x$
+-w :: 2(x+3)=2x+3 ;; 2x+6=2x+5 ## 2x+6=2x+3
+-w :: 2(x+3)=2x+3 ;; x=1 ## \text{no solution}
+-w :: (x+1)^2=x^2+1 ;; x=5 ## x=0
+# Rounded solutions of exponential equations, however steep they are
+-ccc :: e^{4x-7}=2 ;; 4x-7=\ln 2 ;; x=\frac{\ln 2+7}{4} ;; x\approx 1,92
+-cc :: e^{3x-1}=6 ;; 3x-1=\ln 6 ;; x=0,93
+-ccc :: 1,01^t=3 ;; t=\frac{\ln 3}{\ln 1,01} ;; t=110,41 ;; t\approx 110
+-ccc :: 0,98^t=0,1 ;; t=\frac{\ln 0,1}{\ln 0,98} ;; t=113,97 ;; t\approx 114
+-ccc :: 800\cdot 1,01^n=2400 ;; 1,01^n=3 ;; n=\frac{\ln 3}{\ln 1,01} ;; n=110,41
+-cc :: e^{4x-7}=2 ;; 4x-7=0,69 ;; x=1,92
+-ccc :: e^{9x+4}=20 ;; 9x+4=\ln 20 ;; 9x=2,996-4 ;; x=-0,11
+-cc :: 2000\cdot 1.01^t=500\cdot 1.02^t ;; 4=\left(\frac{1.02}{1.01}\right)^t ;; t=140.7
+-ccc :: e^{-0.000121t}=0.3 ;; -0.000121t=\ln 0.3 ;; t=\frac{\ln 0.3}{-0.000121} ;; t\approx 9950
+-c :: x+\ln x=300 ;; x=294.3
+-cw :: e^{4x-7}=2 ;; 4x-7=\ln 2 ;; x=1.93 ## rounds to $1.92$
+-w :: e^{4x-7}=2 ;; x=1.82 ## not $1.82$
+-w :: 1.01^t=3 ;; t\approx 120.4 ## $110.4$, not $120.4$
+-w :: e^{-0.000121t}=0.3 ;; t=9550 ## not $9550$
+-w :: x+\ln x=300 ;; x=284.3 ## x\approx 294.3
+-c :: 1.01^t=-3 ;; L=\emptyset
+# Roots of a product, one by one below one of its factors
+-ccccc :: x^3-5x^2+6x=0 ;; x(x^2-5x+6)=0 ;; x^2-5x+6=0 ;; x_1=0 ;; x_2=2 ;; x_3=3
+-ccccc :: x^3-5x^2+6x=0 ;; x(x^2-5x+6)=0 ;; x^2-5x+6=0 ;; x_1=2 ;; x_2=3 ;; x_3=0
+-cccccc :: x^3-5x^2+6x=0 ;; x(x^2-5x+6)=0 ;; x^2-5x+6=0 ;; x=\frac{5\pm 1}{2} ;; x_1=0 ;; x_2=2 ;; x_3=3
+-ccc :: 2x(x-5)=0 ;; x-5=0 ;; x_1=0 ;; x_2=5
+-ccc :: x(2x-6)=0 ;; 2x-6=0 ;; x=0 ;; x=3
+-ccc :: (x-4)(2x+6)=0 ;; 2x+6=0 ;; x_1=4 ;; x_2=-3
+-ccc :: (x+5)(x-5)=0 ;; x-5=0 ;; x_1=-5 ;; x_2=5
+-ccc :: x^2(x-3)=0 ;; x-3=0 ;; x_{1,2}=0 ;; x_3=3
+-ccccc :: x^3-4x=0 ;; x(x^2-4)=0 ;; x^2=4 ;; x_1=0 ;; x_2=2 ;; x_3=-2
+--ccc :: f(x)=x^3-6x^2+11x-6 ;; (x-1)(x^2-5x+6)=0 ;; x^2-5x+6=0 ;; x_1=1 ;; x_2=2,\ x_3=3
+-cccc :: (x+1)(x-2)(x-5)=0 ;; x-2=0 ;; x_1=-1 ;; x_2=2 ;; x_3=5
+-ccc :: \ln x\cdot(x-4)=0 ;; x-4=0 ;; x_1=1 ;; x_2=4
+-cccc :: xe^x-3x=0 ;; x(e^x-3)=0 ;; e^x-3=0 ;; x_1=0 ;; x_2=\ln 3
+-ccc :: \cos x(2\sin x-1)=0,\ 0\le x\le\pi ;; 2\sin x-1=0 ;; x_1=\frac{\pi}{2} ;; x_2=\frac{\pi}{6},\ x_3=\frac{5\pi}{6}
+-ccc :: 2\sin x\cos x=\cos x,\ 0^\circ\le x\le 180^\circ ;; 2\sin x=1 ;; x=30^\circ,\ 150^\circ ;; x=90^\circ
+-ic :: 2\sin x\cos x=\cos x,\ 0^\circ\le x\le 180^\circ ;; 2\sin x=1 ;; x=30^\circ,\ 150^\circ ## Look at $\cos x=0$ as well
+-ccccw :: x^3-5x^2+6x=0 ;; x(x^2-5x+6)=0 ;; x^2-5x+6=0 ;; x_1=0 ;; x_2=2 ;; x_3=4 ## $x=4$ does not solve
+-ciwcc :: x^3-5x^2+6x=0 ;; x(x^2-5x+6)=0 ;; x^2-5x+6=0 ;; x_1=1 ;; x_2=2 ;; x_3=3
+-ccw :: (x-4)(2x+6)=0 ;; 2x+6=0 ;; x_1=4 ;; x_2=3 ## $x=3$ does not solve
+-iwc :: \ln x\cdot(x-4)=0 ;; x-4=0 ;; x_1=0 ;; x_2=4
+-ic :: x^3-5x^2+6x=0 ;; x^2-5x+6=0 ;; x=2,\ x=3 ## when you divided by $x$
+
+# Tests that come out false: a point that is not on the line, a triangle without a right angle
+--- :: P(2|8):\ 8=2\cdot2+3 ;; 8=7 ;; P\notin g
+c-- :: P(2|7):\ 7=2\cdot2+3 ;; 7=7 ;; P\in g
+-- :: P(3|6):\ 6=3\cdot3-4 ;; 6=5\ \text{falsch}
+---- :: y=3x-4 ;; P(3|6) ;; 6=3\cdot3-4 ;; 6=5
+---- :: g: y=2x+3 ;; P(2|8)\in g? ;; 8=2\cdot2+3 ;; 8=7\ \lightning
+--c- :: g: y=2x+3 ;; P(2|7)\in g? ;; 7=2\cdot2+3 ;; 7=7\ \checkmark
+------ :: y=x^2-3x ;; (4,5) ;; 5=4^2-3(4) ;; 5=16-12 ;; 5=4 ;; \text{no}
+---w- :: y=x^2-3x ;; (4,5) ;; 5=4^2-3(4) ;; 5=16-12 ;; 5=5 ## Check $16-12$: it is $4$, not $5$.
+---- :: x^2+y^2=25 ;; P(3|5) ;; 3^2+5^2=25 ;; 34=25
+-w :: x^2+y^2=25 ;; 3^2+5^2=25 ## Check $3^{2}+5^{2}$: it is $34$, not $25$.
+----- :: 2x-y=5 ;; (4,2) ;; 2(4)-2=5 ;; 6=5 ;; \text{not on the line}
+-w- :: P(2|8):\ 8=2\cdot2+3 ;; 8=4+5 ;; 8=9 ## Check $4+5$: it is $9$, not $8$.
+--- :: 3^2+4^2=6^2 ;; 25=36 ;; \text{not right-angled}
+---- :: a=3,\ b=4,\ c=6 ;; a^2+b^2=c^2 ;; 9+16=36 ;; 25=36\ \lightning
+-- :: 3^2+4^2\overset{?}{=}6^2 ;; 25\neq36
+-w- :: 6^2+8^2=11^2 ;; 36+64=110 ;; 100=110 ## Check $36+64$: it is $100$, not $110$.
+c-- :: 5^2+12^2=13^2 ;; 169=169 ;; \text{rechtwinklig}
+--- :: \frac{3}{4}=\frac{9}{13} ;; 39=36 ;; \text{not proportional}
+wc :: 12+5=18 ;; 18-3=15 ## Check $12+5$: it is $17$, not $18$.
+----- :: 2x+3=11 ;; x=5 ;; 2\cdot5+3=11 ;; 13=11 ;; \text{falsch}
+
+# Values that the student tries and throws out, in any wording
+-cccc :: \lg(x+3)+\lg x=1 ;; x^2+3x-10=0 ;; x_1=2 ;; x_2=-5 ;; L=\{2\}
+-ccw :: \lg(x+3)+\lg x=1 ;; x^2+3x-10=0 ;; x_1=2 ;; x_2=-5 ## $x=-5$ is outside the domain of $\lg\left(x+3\right)$, so it is not a solution.
+-ccccc :: \lg(x+3)+\lg x=1 ;; x^2+3x-10=0 ;; x=\frac{-3\pm7}{2} ;; x_1=2 ;; x_2=-5 ;; L=\{2\}
+-ccc :: \lg(x+3)+\lg x=1 ;; x^2+3x-10=0 ;; x_1=2 ;; (x_2=-5)
+-ccc :: \lg(x+3)+\lg x=1 ;; x^2+3x-10=0 ;; x_1=2 ;; x_2=-5\notin D
+-ccc--c :: \sqrt{x+7}=x-5 ;; x+7=x^2-10x+25 ;; x^2-11x+18=0 ;; x_1=9,\ x_2=2 ;; x=9:\ 4=4\ \checkmark ;; x=2:\ 3=-3\ \text{f} ;; L=\{9\}
+-ccc--c :: \sqrt{x+7}=x-5 ;; x+7=x^2-10x+25 ;; x^2-11x+18=0 ;; x_1=9,\ x_2=2 ;; x=9:\ 4=4\ (w) ;; x=2:\ 3=-3\ (f) ;; L=\{9\}
+-cc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=9\ (\checkmark),\ x=2\ (\times)
+-cc :: \sqrt{x}=x-2 ;; x^2-5x+4=0 ;; x_1=4\ \text{(w)},\ x_2=1\ \text{(f)}
+-cccc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=9,\ x=2 ;; \text{LHS}=\sqrt{9}=3,\ \text{RHS}=-3 ;; x=9
+-cccc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=9,\ x=2 ;; \text{Check: LHS}=\sqrt{9}=3,\ \text{RHS}=-3 ;; x=9
+-ccccc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=9,\ x=2 ;; \text{LS: }\sqrt{9}=3 ;; \text{RS: }2-5=-3 ;; L=\{9\}
+-ccwcc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=9,\ x=2 ;; \text{LS: }\sqrt{9}=4 ;; \text{RS: }2-5=-3 ;; L=\{9\} ## Check $\sqrt{9}$: it is $3$, not $4$.
+-ccccc :: \sqrt{x+2}=x ;; x+2=x^2 ;; x_1=2,\ x_2=-1 ;; x_1:\ \sqrt{4}=2 ;; x_2:\ \sqrt{1}\neq-1 ;; L=\{2\}
+-cccc :: \sqrt{x+2}=x ;; x+2=x^2 ;; x_1=2,\ x_2=-1 ;; \sqrt{1}=1\neq-1 ;; L=\{2\}
+-cwc- :: \sqrt{x+2}=x ;; x+2=x^2 ;; x_1=2,\ x_2=-1 ;; \text{Probe: }x_1:\ \sqrt{4}=2 ;; x_2:\ \sqrt{1}=-1 ## $x=-1$ does not solve $\sqrt{x+2}=x$: the left side is $1$ and the right side $-1$.
+-cc :: \sqrt{x+2}=x ;; x+2=x^2 ;; x=2\text{ (valid)}\vee x=-1\text{ (invalid)}
+-cc :: \sqrt{x+2}=x ;; x+2=x^2 ;; x=2\text{ (stimmt)}, x=-1\text{ (stimmt nicht)}
+-ccc :: \sqrt{x+2}=x ;; x+2=x^2 ;; x^2-x-2=0 ;; x=2\text{ (voldoet)}\vee x=-1\text{ (voldoet niet)}
+-cc :: \sqrt{x+2}=x ;; x^2-x-2=0 ;; x_1=2,\ x_2=-1\text{ (Scheinlösung)}
+-cwc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=2 ;; x=9 ## $x=2$ does not solve $\sqrt{x+7}=x-5$: the left side is $3$ and the right side $-3$.
+-cccc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=2 ;; x=9 ;; L=\{9\}
+-ccw :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; x=9 ;; x=2 ## $x=2$ does not solve $\sqrt{x+7}=x-5$: the left side is $3$ and the right side $-3$.
+-cc :: t^2-3t-10=0 ;; t_1=5 ;; t_2=-2<0
+-cc :: \frac{x}{x-2}=\frac{2}{x-2} ;; x=2 ;; \text{keine Lösung, da }x\neq2
+-cc :: \frac{x}{x-2}=\frac{2}{x-2} ;; x=2 ;; \text{no solution since the denominator is 0}
+-w :: \frac{x}{x-2}=\frac{2}{x-2} ;; x=2 ## $x=2$ makes the denominator $x-2$ zero, so it is not a solution.
+
+# Both cases of |...|, the first one with a written plus
+-cccccc :: |2x+1|=9 ;; +(2x+1)=9 ;; 2x=8 ;; x=4 ;; -(2x+1)=9 ;; -2x=10 ;; x=-5
+-cccc :: |x-3|=5 ;; +(x-3)=5 ;; x=8 ;; -(x-3)=5 ;; x=-2
+-cccc :: |x-3|=5 ;; +x-3=5 ;; x=8 ;; -x+3=5 ;; x=-2
+-cc :: |x-3|=5 ;; +(x-3)=5\text{ or }-(x-3)=5 ;; x=8\text{ or }x=-2
+-ccccc :: |3-x|=4 ;; +(3-x)=4 ;; -x=1 ;; x=-1 ;; -(3-x)=4 ;; x=7
+-ccccc :: \left|2x-4\right|=6 ;; +\left(2x-4\right)=6 ;; 2x=10 ;; x=5 ;; -\left(2x-4\right)=6 ;; x=-1
+-ccccc :: |x-3|<5 ;; +(x-3)<5 ;; x<8 ;; -(x-3)<5 ;; x>-2 ;; -2<x<8
+-iw :: |3-x|=4 ;; +(3-x)=4 ;; x=1
+-c :: y=x^2+2x ;; +1=(x+1)^2
+-c :: (a+b)^3=a^3+3a^2b ;; +3ab^2+b^3
+
+# The second root of an even power makes no sense for growth factors, rates, probabilities and lengths
+-cc :: 1000\cdot q^{10}=2000 ;; q^{10}=2 ;; q=\sqrt[10]{2}\approx1,072 ## solves it as well. Leaving it out is fine for a positive quantity.
+--cc :: K=2000\cdot q^2 ;; 2420=2000\cdot q^2 ;; q^2=1,21 ;; q=1,1
+-cc :: 0,5=(1-p)^{10} ;; 1-p=0,933 ;; p=0,067 ## Leaving it out is fine if $1-p$ is positive.
+-cc :: (1-p)^2=0,64 ;; 1-p=0,8 ;; p=0,2 ## $p=1{,}8$ solves it as well. Leaving it out is fine if $1-p$ is positive.
+-ccc :: 1000\left(1+\frac{p}{100}\right)^2=1102,5 ;; \left(1+\frac{p}{100}\right)^2=1,1025 ;; 1+\frac{p}{100}=1,05 ;; p=5 ## Leaving it out is fine if $1+\frac{p}{100}$ is positive.
+-cc :: (1+r)^4=1.5 ;; 1+r=1.1067 ;; r=0.1067
+-ccc :: P=1-(1-p)^2=0,75 ;; (1-p)^2=0,25 ;; 1-p=0,5 ;; p=0,5
+-ccc :: p^2+2p(1-p)=0,64 ;; 2p-p^2=0,64 ;; p^2-2p+0,64=0 ;; p=1-0,6=0,4 ## $p=1{,}6$ solves it as well. Leaving it out is fine for a probability.
+-ic :: (1-p)^2=0.64 ;; 1-p=-0.8 ;; p=1.8 ## $p=0.2$ also works.
+-cc- :: 6a^2=150 ;; a^2=25 ;; a=5 ;; V=125
+--cc :: \text{Kante }a ;; 6a^2=54 ;; a^2=9 ;; a=3
+-c :: \text{Quadrat: }a^2=81 ;; a=9
+-c :: \text{square: }x^2=25 ;; x=5
+-cc :: 80=5t^2 ;; t^2=16 ;; t=4
+-cw :: 500q^2=605 ;; q^2=1.21 ;; q=1.2
+-i :: a^2=25 ;; a=5 ## $a=-5$ also works.
+-ci :: 3x^2=12 ;; x^2=4 ;; x=2 ## $x=-2$ also works.
+-ic :: (1+x)^2=9 ;; 1+x=3 ;; x=2 ## $x=-4$ also works.
+--cccc :: \log x+\log y=2 ;; y=4x ;; xy=100 ;; 4x^2=100 ;; x=5 ;; y=20 ## Leaving it out is right, for $\log x$ needs $x>0$.
+--ccc :: \ln x+\ln y=0 ;; y=4x ;; 4x^2=1 ;; x=\frac12 ;; y=2
+c-cc :: \sin^2\alpha+\cos^2\alpha=1 ;; 0,36+\cos^2\alpha=1 ;; \cos^2\alpha=0,64 ;; \cos\alpha=0,8 ## It depends on the quadrant of the angle.
+c-c :: \sin^2\theta+\cos^2\theta=1 ;; \cos^2\theta=1-\frac{9}{25} ;; \cos\theta=\frac{4}{5}
+-i :: \sin^2x=\frac14 ;; \sin x=\frac12 ## $\sin x=-\frac{1}{2}$ also works.
+-cc :: \pi r^2=78,5 ;; r^2=25 ;; r=5
+-w :: \pi r^2=78,5 ;; r^2=26 ## it is about $25{,}0$, not $26$.
+-w :: 3x=10 ;; x=3
+
+# Terms changed one by one: that one of the solutions still fits is chance
+--w :: 4^x-6\cdot2^x+8=0 ;; u=2^x ;; 2u-6u+8=0 ## With $u=2^{x}$ the line above has $u^{2}$ here, not $2u$.
+--w :: 9^x-4\cdot3^x+3=0 ;; u=3^x ;; 3u-4u+3=0
+-wcc :: u^2-6u+8=0 ;; 2u-6u+8=0 ;; -4u=-8 ;; u=2 ## The line above has $u^{2}$ here, not $2u$.
+-w :: e^{2x}-3e^x+2=0 ;; 2x-3x+\ln2=0 ## The logarithm of a sum is not the sum of the logarithms, so it cannot be taken term by term.
+-w :: x^2-3x+2=0 ;; x-3+2=0 ## Dividing by $x$ changes every term, also $2$.
+-wc :: x^2-3x+2=0 ;; x-3+2=0 ;; x=1
+-w :: x^3-3x^2+2x=0 ;; x-3+2=0
+-i :: x^2-5x+2x=0 ;; x-5+2=0 ## It got lost when you divided by $x$.
+-i :: x^2+x=2x+x ;; x+1=2+1
+-i :: x(x+2)-5x=0 ;; x+2-5=0
+-i :: (x-1)(x+2)-5(x-1)=0 ;; x+2-5=0 ## $x=1$ also works.
+-i :: (x+2)^2=16 ;; x+2=3+1 ## $x=-6$ also works.
+-i :: (x-1)^2=(2x-3)^2 ;; x-1=2x-3
+-c :: e^{2x}=3e^x ;; 2x=\ln3+x
+-c :: e^{2x}-3e^x=0 ;; 2x-\ln3-x=0
+
+# A line that ends with "or" or a comma is not finished
+-- :: x^{2}-5x+6=0 ;; x=2\text{ or }
+-- :: x^{2}-5x+6=0 ;; x=2,
+-- :: x^{2}-5x+6=0 ;; x=2\lor
+-- :: x^{2}-5x+6=0 ;; x_1=2,\ 
+-- :: x^{2}>4 ;; x>2\text{ oder }
+-cc :: x^{2}-5x+6=0 ;; x_1=2, ;; x_2=3
+-cc :: x^{2}-5x+6=0 ;; x=2\text{ or } ;; x=3
+-cc :: x^{2}>4 ;; x>2\text{ or } ;; x<-2
+-c :: 2x=6 ;; x=3,
+-w :: x^{2}-5x+6=0 ;; x=4\text{ or }
+-i :: x^{2}-5x+6=0 ;; x=2 ## $x=3$ also works.
+
+# Roots of squares, and values that only solve the squared equation
+-w :: x^{2}=9 ;; x=\pm\sqrt{3} ## Put it in to check: $\left(\sqrt{3}\right)^{2}$ is $3$, not $9$.
+-w :: x^{2}=9 ;; x=\pm4 ## Put it in to check: $4^{2}$ is $16$, not $9$.
+-w :: x^{2}-49=0 ;; x_{1,2}=\pm8 ## Put it in to check: $8^{2}-49$ is $15$, not $0$.
+-w :: x^2=0,25 ;; x=\pm0,05 ## Put it in to check: $0{,}05^{2}$ is $0{,}0025$, not $0{,}25$.
+-w :: x^2=16 ;; x_1=8,\ x_2=-8 ## Do not divide by $2$.
+-w :: \sqrt{x+6}=x ;; x=-2 ## the left side is $2$ and the right side $-2$. Squaring brings in such values, so try every solution in the first line.
+-w :: \sqrt{x+2}=x ;; x=-1 ## Squaring brings in such values
+-w :: \sqrt{2x+3}=x ;; x=-1,\ x=3
+-ccc :: \sqrt{2x+3}=x ;; x=-1 ;; x=3 ;; L=\{3\}
+-w :: \sqrt{2x+3}=x ;; x=4 ## Put $x=4$ into the line above to check
+
+# The zeros of a function or of its derivative, without = 0 written for it
+-- :: f(x)=x^2-7x+10 ;; (x-2)(x-5)=0
+-w :: f(x)=x^2-7x+10 ;; (x-1)(x-10)=0 ## they have to add up to
+-w :: f(x)=x^2-7x+10 ;; (x+2)(x+5)=0
+-w :: f(x)=x^2-7x+10 ;; x^2-7x-10=0 ## Check the sign in front of $10$
+-w :: f(x)=x^2-7x+10 ;; x^2+7x+10=0 ## Check the sign in front of $7x$
+-- :: f(x)=x^2-7x+10 ;; x=2\text{ or }x=5
+-w :: f(x)=x^2-7x+10 ;; x=1\text{ or }x=10
+-w :: f(x)=x^2-7x+10 ;; x=-2\text{ or }x=-5 ## Check the signs
+-- :: f(x)=x^2-7x+10 ;; x=\frac{7\pm\sqrt{49-40}}{2}
+-w :: f(x)=x^2-7x+10 ;; x=\frac{7\pm\sqrt{49+40}}{2} ## it is $-40$
+-w :: f(x)=x^2-7x+10 ;; x=\frac{-7\pm\sqrt{49-40}}{2} ## starts with $-b$
+-- :: f(x)=x^2-8x+7 ;; x_{1,2}=4\pm\sqrt{16-7}
+-w :: f(x)=x^2-8x+7 ;; x_{1,2}=4\pm\sqrt{16+7}
+-w :: f(x)=x^2-8x+7 ;; x_{1/2}=-4\pm\sqrt{16-7}
+-w :: f(x)=x^2-8x+7 ;; x_{1,2}=\frac{8\pm\sqrt{64+28}}{2}=\frac{8\pm\sqrt{92}}{2}
+-wc :: y=x^2-7x+10 ;; (x-1)(x-10)=0 ;; x=1,\ x=10
+--c :: y=x^2-7x+10 ;; (x-2)(x-5)=0 ;; x=2,\ x=5
+-wc :: h(t)=-5t^2+15t ;; -5t(t+3)=0 ;; t=0\text{ or }t=-3
+--c :: h(t)=-5t^2+15t ;; -5t(t-3)=0 ;; t=0\text{ or }t=3
+--c :: f(x)=x^3-5x ;; x(x^2-5)=0 ;; x=0,\ x=\pm\sqrt5
+-wc :: f(x)=x^3-5x ;; x(x^2+5)=0 ;; x=0
+-wcc :: f(x)=\frac12x^2-3x ;; x^2-3x=0 ;; x(x-3)=0 ;; x=0\vee x=3 ## Multiply every term by $2$
+--cc :: f(x)=\frac12x^2-3x ;; x^2-6x=0 ;; x(x-6)=0 ;; x=0\vee x=6
+-c-c :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; 3(x-1)(x-5)=0 ;; x=1\text{ or }x=5
+-cwc :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; 3(x-1)(x-15)=0 ;; x=1\text{ or }x=15
+-cw :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; x^2-6x+15=0 ## Divide every term by $3$
+-cw :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; x=1\text{ or }x=3
+-cwc :: f(x)=x^2-7x+4 ;; f'(x)=2x-7 ;; 2x+7=0 ;; x=-3.5 ## does not fit $f'(x)$
+-c-c :: f(x)=x^2-7x+4 ;; f'(x)=2x-7 ;; 2x-7=0 ;; x=3.5
+-cc-c :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; f''(x)=6x-18 ;; 6x-18=0 ;; x=3
+-ccwc :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; f''(x)=6x-18 ;; 6x+18=0 ;; x=-3 ## does not fit $f''(x)$
+-cc-c :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; f''(x)=6x-18 ;; 3(x-1)(x-5)=0 ;; x_1=1,\ x_2=5
+
+# An equation below a function that is about something else: another value, two curves, places for slopes
+-- :: f(x)=x^2-7x+10 ;; x^2-7x+6=0
+--cc :: f(x)=x^2-7x+10 ;; f(x)=20 ;; x^2-7x-10=0 ;; x=\frac{7\pm\sqrt{89}}{2}
+--cc :: f(x)=x^2-7x+10 ;; x^2-7x+10=4 ;; x^2-7x+6=0 ;; x=1,\ x=6
+--cc :: f(x)=x^2-3 ;; g(x)=2x ;; x^2-2x-3=0 ;; x=3,\ x=-1
+--c :: f(x)=x^2-3 ;; g(x)=2x ;; (x-3)(x+1)=0
+-c- :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; x=1,\ x=4
+-c-c :: f(x)=x^3-9x^2+15x ;; f'(x)=3x^2-18x+15 ;; x^2-6x=0 ;; x=0\text{ or }x=6
+--c :: f(x)=(x-3)e^x ;; x-3=0 ;; x=3
+
+# A value is tried in the equation, does not fit, and the next one is tried
+--ccc :: x^3-3x^2-x+3=0 ;; x=2 ;; 8-12-2+3=-3 ;; x=3 ;; 27-27-3+3=0
+--cccc :: x^3-3x^2-x+3=0 ;; x=2 ;; 8-12-2+3=-3\ne0 ;; x=1 ;; 1-3-1+3=0 ;; (x-1)(x^2-2x-3)=0
+--c-ccc :: x^3-3x^2-x+3=0 ;; x=2 ;; 8-12-2+3=-3 ;; x=4 ;; 64-48-4+3=15 ;; x=3 ;; 27-27-3+3=0
+--c :: x^3-3x^2-x+3=0 ;; x=2\Rightarrow8-12-2+3=-3 ;; x=1\Rightarrow1-3-1+3=0
+---ccc :: f(x)=x^3-3x^2-x+3 ;; f(x)=0 ;; x=2 ;; f(2)=-3 ;; x=1 ;; f(1)=0
+--ccc :: x^2+3x=28 ;; x=3 ;; 9+9=18<28 ;; x=4 ;; 16+12=28
+--c-ccc :: x^2+3x=28 ;; x=3 ;; 9+9=18<28 ;; x=5 ;; 25+15=40>28 ;; x=4 ;; 16+12=28
+----cc :: x^2+3x=28 ;; x=3 ;; 3^2+9=28 ;; 18=28 ;; x=4 ;; 16+12=28
+--ccc :: 5x-4=21 ;; x=4 ;; 5\cdot4-4=16 ;; x=5 ;; 5\cdot5-4=21
+--ccc :: 5x-4=21 ;; x=4 ;; 20-4=16\neq21 ;; 5x=25 ;; x=5
+--cwc :: 5x-4=21 ;; x=4 ;; 20-4=16\neq21 ;; 5x=17 ;; x=3.4
+-c-cc :: 5x-4=21 ;; 5x=25 ;; x=4 ;; 5\cdot4-4=16 ;; x=5
+-cc-cc- :: \sqrt{x+6}=x-6 ;; x+6=x^2-12x+36 ;; x^2-13x+30=0 ;; x=3 ;; 3\ne-3 ;; x=10 ;; 4=4
+------ :: x^2=40 ;; x=6 ;; 36 ;; x=7 ;; 49 ;; x\approx6.3
+--ccc :: x^2+3x=28 ;; x=3 ;; =9+9=18 ;; x=4 ;; 16+12=28
+# The page ends with a value that does not fit, or takes the next one without a test
+-wc :: x^2+3x=28 ;; x=5 ;; 25+15=40 ## the left side is $40$
+-wc :: x^2+3x=28 ;; x=5 ;; x=4
+-ww :: x^2+3x=28 ;; x=5 ;; 25+15=28 ## Check $25+15$
+--cw :: x^2+3x=28 ;; x=3 ;; 9+9=18 ;; x=5 ## the left side is $40$
+--wcc :: x^3-3x^2-x+3=0 ;; x=2 ;; 8-12-2+3=3 ;; x=3 ;; 27-27-3+3=0
+
+# The product has the number in it already
+-w :: x^2-9x+20=0 ;; (x-4)(x-5)=20 ## the other side is $0$
+-w :: x^2-9x=-20 ;; (x-4)(x-5)=-20 ## the other side is $0$
+-c :: x^2-9x=-20 ;; x(x-9)=-20
+-c :: x^2-9x=-20 ;; (x-4)(x-5)=0
+-w :: x^2=25 ;; (x-5)(x+5)=25 ## the other side is $0$
+-w :: 3x^2-15x+18=0 ;; 3(x-2)(x-3)=18 ## the other side is $0$
+
+# Like terms that were multiplied
+-w :: x+4x=30 ;; 4x^2=30 ## Adding like terms keeps the power
+-w :: 2x+3x=20 ;; 6x^2=20 ## Adding like terms keeps the power
+-w :: x+0.07x=214 ;; 0.07x^2=214 ## Adding like terms keeps the power
+-cc :: x+0.07x=214 ;; 1.07x=214 ;; x=200
+-cc :: 2x\cdot3x=54 ;; 6x^2=54 ;; x=\pm3
+
+# A guess that fits nothing gets no reason that is not on the page
+-w :: 3^x=x^4 ;; x=2 ## the left side is $9$ and the right side $16$
+-w :: x^2=4x ;; x=2 ## the left side is $4$ and the right side $8$
+
+# Squares of binomials with a number in front of x
+-w :: 4x^2+12x+9=0 ;; (4x+3)^2=0 ## starts with $16x^{2}$
+-w :: 9x^2-24x+16=25 ;; (9x-4)^2=25 ## starts with $81x^{2}$
+-w :: 9x^2-24x+16=0 ;; (3x-8)^2=0 ## \left(3x-4\right)^{2}=0
+-w :: 9x^2-24x+16=0 ;; (3x+4)^2=0 ## Check the sign in the bracket
+-cc :: 9x^2-24x+16=25 ;; (3x-4)^2=25 ;; x=3\text{ or }x=-\frac13
+-w :: 25x^2+10x=3 ;; (5x+1)^2=3 ## \left(5x+1\right)^{2}=4
+-w :: 25x^2+10x=3 ;; (5x+2)^2=7 ## \left(5x+1\right)^{2}=4
+-c :: 4x^2+12x+9=0 ;; (4x+6)^2=0
+-w :: 3x^2+18x+15=0 ;; 3(x+6)^2=12 ## the middle term is $36x$
+-c :: 3x^2+18x+15=0 ;; 3(x+3)^2=12
+
+# Equations solved in other ways: fractions, roots, powers, both cases of a modulus
+-w :: \frac{x}{x-4}=5 ;; x=5x-4
+-ccc :: \frac{x}{x-4}=5 ;; x=5(x-4) ;; -4x=-20 ;; x=5
+-w :: \frac{4}{x}+\frac13=3 ;; 12+x=3 ## Only one side was multiplied by $3x$
+-w :: \frac1x=\frac13+\frac14 ;; x=7
+-cw :: \frac1x=\frac13+\frac14 ;; \frac1x=\frac{7}{12} ;; x=\frac{7}{12} ## Turn both sides over
+-cc :: \frac{x^2-16}{x-4}=0 ;; x^2-16=0 ;; x=-4
+-cw :: \frac{x^2-16}{x-4}=8 ;; x+4=8 ;; x=4 ## makes the denominator
+-ccc :: \frac{x^2-16}{x-4}=8 ;; x+4=8 ;; x=4\text{ not allowed} ;; \text{no solution}
+-ccw :: \sqrt{3x+4}=x ;; 3x+4=x^2 ;; x^2-3x-4=0 ;; x=4\text{ or }x=-1 ## does not solve $\sqrt{3x+4}=x$
+-ccc :: \sqrt{3x+4}=x ;; 3x+4=x^2 ;; x=4\text{ or }x=-1 ;; x=4
+-w :: \sqrt{x+16}=5 ;; \sqrt{x}+4=5
+-cc :: 3\sqrt{x}=12 ;; 9x=144 ;; x=16
+-c :: \sqrt{x}=-3 ;; L=\{\}
+-c :: x^4=81 ;; x=\pm3
+-w :: x^4=81 ;; x=\pm9
+-w :: x^3=-64 ;; x=\pm4
+-c :: x^{\frac23}=9 ;; x=\pm27
+-w :: |x-2|=|3x+4| ;; x-2=3x+4\text{ or }x-2=-3x+4
+-cc :: |x-2|=|3x+4| ;; x-2=3x+4\text{ or }x-2=-3x-4 ;; x=-3\text{ or }x=-\frac12
+-w :: |x+7|=-2 ;; x=-9
+-cc :: (x-5)(x+1)=4(x-5) ;; x=3\text{ or }x=5 ;; L=\{3;5\}
+-ic :: (x-5)(x+1)=4(x-5) ;; x+1=4 ;; x=3 ## $x=5$ also works
+
+# Corrections for a length only have the positive value
+-w :: c^2=8^2+15^2 ;; c=8+15 ## c=17
+-cw :: c^2=8^2+15^2 ;; c^2=289 ;; c=144.5 ## c=17
+-w :: h^2=36 ;; h=18 ## h=6
+
+# Divided by something that may be zero
+-icc :: x(x+3)=x(x+5) ;; x+3=x+5 ;; 3=5 ;; \text{no solution} ## got lost when you divided by $x$
+-i :: x^2+4x=x^2+7x ;; x+4=x+7 ## got lost when you divided by $x$
+-ic :: (x-2)^2=x^2-4 ;; x-2=x+2 ;; \text{no solution} ## got lost when you divided by $x-2$
+-ccc :: (x-2)^2=x^2-4 ;; x^2-4x+4=x^2-4 ;; -4x=-8 ;; x=2
+-ic :: (x-4)(x+2)=(x-4)(2x+3) ;; x+2=2x+3 ;; x=-1 ## got lost when you divided by $x-4$
+-cc :: (x-4)(x+2)=(x-4)(2x+3) ;; x+2=2x+3\text{ or }x=4 ;; x=-1\text{ or }x=4
+-ic :: (x^2-4)(x+1)=6(x^2-4) ;; x+1=6 ;; x=5 ## They got lost when you divided by $x^{2}-4$
+-ic :: 3x(x-1)=9x ;; x-1=3 ;; x=4 ## got lost when you divided by $3x$
+-cc :: \frac{x+4}{x}=\frac{x+6}{x} ;; x+4=x+6 ;; \text{no solution}
+
+# A first line that looks like a false rule, solved below
+-ccc :: (x+5)^2=x^2+25 ;; x^2+10x+25=x^2+25 ;; 10x=0 ;; x=0
+-cc :: \sqrt{x^2+36}=x+6 ;; x^2+36=x^2+12x+36 ;; x=0
+-ccc :: \sqrt{x+16}=\sqrt{x}+4 ;; x+16=x+8\sqrt{x}+16 ;; \sqrt{x}=0 ;; x=0
+-cc :: \ln(x+3)=\ln x+\ln3 ;; x+3=3x ;; x=1.5
+-ccc :: (3x)^2=3x^2 ;; 9x^2=3x^2 ;; 6x^2=0 ;; x=0
+-ccc :: \frac{3x+6}{3}=x+6 ;; 3x+6=3x+18 ;; 6=18 ;; \text{no solution}
+-cc :: (x-3)^3=x^3-27 ;; -9x^2+27x=0 ;; x=0\text{ or }x=3
+-cc :: x^4\cdot x^2=x^8 ;; x^6=x^8 ;; x=0\text{ or }x=\pm1
+-ccc :: -(x-7)=-x-7 ;; -x+7=-x-7 ;; 7=-7 ;; L=\emptyset
+-ccc :: 2^x+2^x=2^{3x} ;; 2\cdot2^x=2^{3x} ;; x+1=3x ;; x=\frac12
+-wc :: \sqrt{x-3}+\sqrt{x+2}=5 ;; x-3+x+2=25 ;; x=13 ## Squaring a sum gives a middle term
+-cccc :: \sqrt{x-3}+\sqrt{x+2}=5 ;; \sqrt{x+2}=5-\sqrt{x-3} ;; x+2=25-10\sqrt{x-3}+x-3 ;; \sqrt{x-3}=2 ;; x=7
+
+# A value is thrown out with a reason
+-ccc :: \frac{x+4}{x-3}=\frac{7}{x-3} ;; x+4=7 ;; x=3 ;; \text{not possible because }x\ne3
+-ccc :: \frac{x+4}{x-3}=\frac{7}{x-3} ;; x+4=7 ;; x=3 ;; \text{not possible}
+-ccc :: \frac{x+4}{x-3}=\frac{7}{x-3} ;; x+4=7 ;; x=3 ;; \text{geht nicht, da }x\neq3
+-ccc :: \frac{2x}{x+5}=\frac{-10}{x+5} ;; 2x=-10 ;; x=-5 ;; \text{denominator }=0
+-ccc :: \frac{2x}{x+5}=\frac{-10}{x+5} ;; 2x=-10 ;; x=-5 ;; \text{Nenner wird }0
+-ccc :: \frac{2x}{x+5}=\frac{-10}{x+5} ;; 2x=-10 ;; x=-5 ;; \frac{-10}{0}\text{ undefined}
+-cccc :: \sqrt{x+12}=x ;; x+12=x^2 ;; x=4,\ x=-3 ;; \text{not possible because }x\ge0 ;; x=4
+-cw- :: \frac{x+4}{x-3}=\frac{9}{x-3} ;; x+4=9 ;; x=3 ;; \text{not possible} ## $9-4$
+-cc- :: \frac{x+4}{x-3}=\frac{9}{x-3} ;; x+4=9 ;; x=5 ;; \text{not possible}
+-c :: 3x^2=-12 ;; \text{not possible since }x^2\ge0
+-- :: x^2=16 ;; \text{not possible because }x^2<0
+
+# A note about the zeros of a denominator is no solution
+--cc :: \frac{x+3}{x-4}=8 ;; \text{Nenner }=0:\ x=4 ;; x+3=8x-32 ;; x=5
+--cc :: \frac{x+3}{x-4}=8 ;; \text{the denominator is }0\text{ when }x=4 ;; x+3=8x-32 ;; x=5
+--cw :: \frac{x+3}{x-4}=8 ;; \text{Nenner }=0:\ x=4 ;; x+3=8x-32 ;; x=4
+--c-c :: \frac{x+5}{x^2-9}=1 ;; \text{denominator zero: }x^2-9=0 ;; x=\pm3 ;; x+5=x^2-9 ;; x^2-x-14=0
+--w-c :: \frac{x+5}{x^2-9}=1 ;; \text{denominator zero: }x^2-9=0 ;; x=\pm9 ;; x+5=x^2-9 ;; x^2-x-14=0 ## square root
+-cc- :: \frac{x+5}{x^2-9}=1 ;; x+5=x^2-9 ;; x^2-x-14=0 ;; \text{denominator: }x^2-9=0
+-cc- :: \frac{x+5}{x^2-9}=1 ;; x+5=x^2-9 ;; x^2-x-14=0 ;; \text{Nenner }=0:\ x^2=9
+-wc :: \frac{x+5}{x^2-9}=1 ;; \text{multiply by the denominator: }x+5=x^2+9 ;; x^2-x+4=0 ## sign of $9$
+
+# Numbered solutions of a substitution: the second one of x need not go with the second one of z
+--ccc :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=4,\ z_2=25 ;; x_1=2,\ x_2=-2,\ x_3=5,\ x_4=-5
+--cccccc :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=4,\ z_2=25 ;; x_1=2 ;; x_2=-2 ;; x_3=5 ;; x_4=-5
+--ccccc :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=25 ;; z_2=4 ;; x_{1,2}=\pm5 ;; x_{3,4}=\pm2
+--cccc :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=4 ;; z_2=25 ;; \mathbb{L}=\{-5;-2;2;5\}
+--ccccc :: e^{2x}-7e^x+10=0 ;; u=e^x ;; u^2-7u+10=0 ;; u_1=2 ;; u_2=5 ;; x_1=\ln2 ;; x_2=\ln5
+--ccccc :: e^{2x}-7e^x+10=0 ;; u=e^x ;; u^2-7u+10=0 ;; u_1=2 ;; u_2=5 ;; x_1=\ln5 ;; x_2=\ln2
+--ccc :: (x^2+1)^2-7(x^2+1)+10=0 ;; u=x^2+1 ;; u^2-7u+10=0 ;; u_1=2,\ u_2=5 ;; x_1=1,\ x_2=-1,\ x_3=2,\ x_4=-2
+--cccccw :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=4 ;; z_2=25 ;; x_1=2 ;; x_2=-2 ;; x_3=6 ## $x=6$ does not solve
+
+# A list that answers several cases at once
+--ccci :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=4 ;; z_2=25 ;; x=2,\ x=5 ## $x=-5$ and $x=-2$ also work
+--ccccc :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z_1=4 ;; z_2=25 ;; x=2,\ x=5 ;; x=-2,\ x=-5
+-cci :: x^4-29x^2+100=0 ;; x^2=4 ;; x^2=25 ;; x=2,\ x=5 ## $x=-5$ and $x=-2$ also work
+-ccc :: x^4-29x^2+100=0 ;; x^2=4 ;; x^2=25 ;; x=\pm2,\ x=\pm5
+--cccw :: x-7\sqrt{x}+10=0 ;; u=\sqrt x ;; u^2-7u+10=0 ;; u_1=2 ;; u_2=5 ;; x_1=4,\ x_2=10 ## Undo the root
+--cccc :: x-7\sqrt{x}+10=0 ;; u=\sqrt x ;; u^2-7u+10=0 ;; u_1=2 ;; u_2=5 ;; x_1=4,\ x_2=25
+-ccw :: (x-2)(x-7)=0 ;; x-2=0 ;; x-7=0 ;; x=2,\ x=-7 ## sign of $7$ changes
+
+# The solution of the case before
+--ccccw :: e^{2x}-7e^x+10=0 ;; u=e^x ;; u^2-7u+10=0 ;; u=2 ;; x=\ln2 ;; u=5 ;; x=\ln2 ## belongs to the other case
+--ccccc :: e^{2x}-7e^x+10=0 ;; u=e^x ;; u^2-7u+10=0 ;; u=2 ;; x=\ln2 ;; u=5 ;; x=\ln5
+--ccccw :: x^4-29x^2+100=0 ;; z=x^2 ;; z^2-29z+100=0 ;; z=4 ;; x=\pm2 ;; z=25 ;; x=\pm2 ## $2^{2}$ is $4$
+-ci :: x^4-29x^2+100=0 ;; (x^2-25)(x^2-4)=0 ;; x=5 ## $x=-5$, $x=-2$ and $x=2$ also work

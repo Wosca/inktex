@@ -37,10 +37,10 @@ extension Judge {
     private func place(_ e: Expr) -> (String, Expr, Bool)? {
         switch e {
         case .apply(let name, let order, let all) where order < 2 && all.count == 1 && all[0].variables.isEmpty:
-            guard curve(name) != nil else { return nil }
+            guard order == 1 || curve(name) != nil else { return nil }
             return (name, all[0], order == 1)
         case .evaluated(let a, _, nil, let to) where to.variables.isEmpty:
-            guard let slope = slope(a), slope.path.count == 1, slope.pace == nil, curve(slope.name) != nil else { return nil }
+            guard let slope = slope(a), slope.path.count == 1, slope.pace == nil else { return nil }
             return (slope.name, to, true)
         default: return nil
         }
@@ -56,13 +56,19 @@ extension Judge {
     /// Judges the equation of a line after a point of a curve was looked at. `nil` if it is neither its tangent nor clearly meant as that.
     mutating func tangent(_ chain: Chain, _ step: Step) -> Finding? {
         guard let left = chain.left?.expr, let side = chain.sides[1]?.expr, chain.relations[0] == .equal else { return nil }
-        let isNamed = Self.isTangentName(left)
-        guard !state.slopes.touches.isEmpty || isPointForm(state.claim?.written.chain), isNamed || left.variables == ["y"] && !left.hasOpenPart || left.variables == ["x", "y"] else { return nil }
+        let isNormal = Self.isNormalName(left), isNamed = isNormal || Self.isTangentName(left)
+        guard !state.slopes.touches.isEmpty || isPointForm(state.claim?.written.chain) || (isNamed || left.name == "y") && !givenPlaces.isEmpty, isNamed || left.variables == ["y"] && !left.hasOpenPart || left.variables == ["x", "y"] else { return nil }
         let y = isNamed || left.name != nil ? Expr.variable("y") : left
         guard let own = straight(y, state.scope.resolve(side)) else { return nil }
         // A slip in rewriting the line above says more than that the point does not fit.
-        var found = tangent(own, isNamed)
+        var found = isNormal ? normal(own) : tangent(own, isNamed)
         if found?.isAccepted != true { found = rewritten(own) ?? found }
+        // y = 6x-9 next to P(3|9) on the graph
+        if found == nil, givenPlaces.contains(where: { place in values(at: place).map { y, m in same(at(own, place.x), y) && !m.isZero && (same(own.slope, m) || same(own.slope * m, .minusOne)) } ?? false }) { found = .correct() }
+        // y-2 = \frac{1}{9}(x-2) goes on from the slip in m_{n} = \frac{1}{9}.
+        if found?.isAccepted == false, ["m_{n}", "m_{N}", "m_{\\perp}"].contains(where: { state.scope.values[$0].map { $0.variables.isEmpty && same($0, own.slope) } ?? false }) {
+            found = state.slopes.touches.contains { place in values(at: place).map { y, _ in same(at(own, place.x), y) } ?? false } ? .correct() : .silent
+        }
         guard let result = found else { return nil }
         let isBroken = state.claim?.fault != nil
         let first = Chain([chain.sides[0], chain.sides[1]], [.equal])
@@ -80,9 +86,32 @@ extension Judge {
         return ["y_{t}", "y_{T}", "t_{x}"].contains(e.name)
     }
 
+    /// `n(x) = ...`, `y_{n} = ...`
+    private static func isNormalName(_ e: Expr) -> Bool {
+        if case .apply(let name, 0, [.variable("x")]) = e { return ["n", "N"].contains(name) }
+        return ["y_{n}", "y_{N}"].contains(e.name)
+    }
+
+    /// `x_{0} = 3`, which is read as `x = 3`, or a point of the page that lies on the graph
+    private var givenPlaces: [Touch] {
+        guard state.scope.functions.count == 1, let name = state.scope.functions.keys.first, let (x, body) = curve(name) else { return [] }
+        let start = [known(x)].compactMap { $0 }.filter { $0.variables.isEmpty }
+        let spots = state.spots.filter { $0.place.count == 2 && same(body.replacing(x, with: $0.place[0]), $0.place[1]) }.map { $0.place[0] }
+        return (start + spots).map { Touch(name: name, x: $0, line: line - 1) }
+    }
+
     private func isPointForm(_ chain: Chain?) -> Bool {
         guard let chain, chain.isEquation, chain.variables == ["x", "y"], let own = straight(chain.exprs[0], chain.exprs[1]) else { return false }
         return own.point != nil
+    }
+
+    /// `y = 4x-5` where a slope of 4 was worked out, or below `y-3 = 4(x-2)`: a tangent or a normal, not a function with the derivative above.
+    func isTangent(_ chain: Chain) -> Bool {
+        let open = chain.variables.subtracting(["x", "y"]), constants = Dictionary(uniqueKeysWithValues: open.map { ($0, Expr.zero) })
+        guard open.count < 2, chain.exprs.count == 2, let own = straight(chain.exprs[0].replacing(constants), chain.exprs[1].replacing(constants)) else { return false }
+        if isPointForm(state.claim?.written.chain) { return true }
+        let slopes = state.slopes.touches.compactMap(\.slope) + ["m", "k", "m_{t}", "m_{T}"].compactMap { state.scope.values[$0] }
+        return slopes.contains { $0.variables.isEmpty && (same(own.slope, $0) || same(own.slope * $0, .minusOne)) }
     }
 
     private func straight(_ left: Expr, _ right: Expr) -> Straight? {
@@ -117,7 +146,7 @@ extension Judge {
     private func at(_ own: Straight, _ x: Expr) -> Expr { own.slope * x + own.start }
 
     private func tangent(_ own: Straight, _ isNamed: Bool) -> Finding? {
-        let touches = state.slopes.touches.reversed()
+        let touches = isNamed ? givenPlaces + state.slopes.touches.reversed() : state.slopes.touches.reversed()
         var last: (touch: Touch, point: Expr, slope: Expr)?
         for touch in touches {
             guard let (y, m) = values(at: touch) else { continue }
@@ -151,6 +180,21 @@ extension Judge {
         }
         let isValue = same(own.slope, y)
         return .wrong(Mistake(.substitution, "The slope of the tangent is the derivative at $x=\(a.latex)$" + (isValue ? ", not the value of the function." : ": $\(name)^{\\prime}(\(a.latex))$."), weight: 5), correction: correction)
+    }
+
+    /// `n(x) = -\frac{1}{6}x+\frac{19}{2}`: at a right angle to the graph
+    private func normal(_ own: Straight) -> Finding? {
+        var near: (a: Expr, y: Expr, m: Expr, isSteep: Bool)?
+        for touch in givenPlaces + state.slopes.touches.reversed() {
+            guard let (y, m) = values(at: touch), !m.isZero else { continue }
+            let isSteep = same(own.slope * m, .minusOne)
+            if isSteep, same(at(own, touch.x), y) { return .correct() }
+            if near == nil, isSteep || same(own.slope * m, .one) || same(own.slope, m) { near = (touch.x, y, m, isSteep) }
+        }
+        guard let (a, y, m, isSteep) = near else { return nil }
+        let slope = algebra.form(.quotient(.minusOne, m)).map(algebra.expr) ?? .quotient(.minusOne, m), right = algebra.form(y - slope * a).map { "y=" + Expr.sum([.multiply([slope, .variable("x")]), algebra.expr($0)]).neat.latex }
+        let hint = isSteep ? "The line has the right slope, but it does not go through the point $\\left(\(a.latex),\(y.latex)\\right)$. Put the point in to find the constant." : "The slope of the tangent is \(m.neat.inline). The normal is at a right angle to it, so its slope is \(slope.inline)."
+        return .wrong(Mistake(.substitution, hint, weight: 5), correction: right)
     }
 
     /// The value and slope as they should be. For a curve without a formula for y they are taken as they stand on the page.

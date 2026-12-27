@@ -96,6 +96,15 @@ extension Judge {
         return Finding.wrong(diagnosis.mistake, correction: correction(diagnosis, p, q), follows: current.fault).naming(x)
     }
 
+    /// `x_{2} = 1.4142` below `x_{1} = 1.5-\frac{0.25}{3} = 1.4167`: with another number behind the letter it is another value.
+    func isNextNumber(_ new: Claim, _ before: Derivation) -> Bool {
+        guard let a = before.claim?.written.chain, let b = new.chain, let x = a.solvedName, x == b.solvedName, let old = a.right?.expr, let new = b.right?.expr, old.variables.isEmpty, new.variables.isEmpty else { return false }
+        let all = before.trail.values.filter { $0.key.hasPrefix(x + "_{") }, (p, q) = (number(old), number(new)), own = all.filter { number($0.value) == q }.keys
+        // The first one may have begun the page, and then only its value is known.
+        guard all.count > own.count else { return !own.isEmpty && !own.contains(x + "_{0}") && !own.contains(x + "_{1}") }
+        return !own.isEmpty && all.contains { !own.contains($0.key) && abs(number($0.value) - p) <= 1e-3 * max(1, abs(p)) }
+    }
+
     /// `x_{1} = \frac{-3-7}{4}` and `x_{2} = \frac{-3+7}{4}` are the two answers of one formula, so a slip in it stands in both of them.
     mutating func otherSign(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
         guard current.fault != nil, let a = current.written.chain, let b = new.chain, let x = a.solvedName, x == b.solvedName, let p = a.right?.expr, let q = b.right?.expr, p.variables.isEmpty, isOtherSign(p, q) else { return nil }
@@ -122,11 +131,16 @@ extension Judge {
     }
 
     /// `2x\approx 0.846` for `2x = \ln 2.33`, if the student went on with a decimal.
-    func asDecimal(_ right: Chain?, like new: Claim) -> String? {
-        guard let right, let chain = new.chain, right.isEquation, chain.isEquation, right.exprs.count == 2, chain.exprs.count == 2, right.exprs[0] == chain.exprs[0] else { return nil }
+    func asDecimal(_ right: Chain?, like new: Claim, after old: Claim) -> String? {
+        guard let right, var chain = new.chain else { return nil }
+        // x = \frac{40}{9.81}\approx 4.08, where a root is missing
+        if chain.sides.count > 2, old.hasDecimals, right.exprs.last?.hasDecimals == false, let last = chain.sides.last { chain = Chain([chain.sides[0], last], [.equal]) }
+        guard right.relations.count == 1, chain.relations.count == 1, right.relations[0].claimsEquality, chain.relations[0].claimsEquality, right.exprs.count == 2, chain.exprs.count == 2, right.exprs[0] == chain.exprs[0] else { return nil }
         // x = \pm 4.74 for x^{2} = 20
         let isDouble = [right, chain].allSatisfy { if case .product(let all) = $0.exprs[1] { return all.first == .plusMinus } else { return false } }
         let (value, written) = isDouble ? (right.exprs[1].branch(1), chain.exprs[1].branch(1)) : (right.exprs[1], chain.exprs[1])
+        // r^{2}\approx 24.99 instead of r^{2} = \frac{157}{2\pi}, where a whole number stood
+        if written.int != nil, value.variables.isEmpty, value.dividesByPi, let shown = Style.rounded(number(value), digits: 4, isStandardForm: false) { return Printer.join(right.exprs[0].latex + Relation.approximately.rawValue + " ", isDouble ? Expr.product([.plusMinus, shown]).latex : shown.latex) }
         guard written.hasDecimals, WrittenNumber(written) != nil, value.variables.isEmpty, algebra.form(value)?.constant == nil,
               let shown = algebra.shown(value, like: written), !shown.isExact else { return nil }
         return Printer.join(right.exprs[0].latex + Relation.approximately.rawValue + " ", isDouble ? Expr.product([.plusMinus, shown.expr]).latex : shown.expr.latex)

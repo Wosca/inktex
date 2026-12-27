@@ -3,7 +3,6 @@ import Foundation
 /// Lines with limits: remarks such as `\frac{0}{0}`, a `\lim` that is no longer written, and the value for what comes after.
 extension Judge {
     /// What the parser makes of "does not exist".
-    private static let undefinedMark = Expr.quotient(.one, .zero)
 
     /// Judges a line that has a limit in it or goes on from one. `nil` leaves it to the rules for any other line.
     mutating func limits(_ raw: Chain, _ step: Step) -> Finding? {
@@ -25,12 +24,13 @@ extension Judge {
         var kept = Chain([chain.sides[0]], []), isBehindForm = false, isGuess = false, bare: Finding?
         for (relation, side) in zip(chain.relations, chain.sides.dropFirst()) {
             guard var side else { return nil }
-            if last.hasLimit, relation.claimsEquality, side.expr != Self.undefinedMark || side.latex.contains("0"), let form = LimitForm(side.expr, algebra) {
+            if last.hasLimit, relation.claimsEquality, side.expr != .noValue || side.latex.contains("0"), let form = LimitForm(side.expr, algebra) {
                 if let mistake = misfit(side.expr, last) { return .wrong(mistake) }
                 isBehindForm = form != .pole
                 continue
             }
-            if last.hasLimit, side.expr == Self.undefinedMark {
+            if last.hasLimit, side.expr == .noValue {
+                if Words.namesForm(side.latex) { continue }
                 guard let finding = undefinedLimit(last) else { return nil }
                 return kept.sides.count == 1 ? finding : .worse(self.chain(kept, step), finding)
             }
@@ -78,11 +78,22 @@ extension Judge {
         return result
     }
 
-    /// `\lim_{n\to\infty}a_{n}` and `\lim_{x\to 0}y` with the formulas of `a_{n}` and `y`
-    private func withFormulas(_ e: Expr) -> Expr {
+    /// `= \lim_{h\to 0}\frac{h^{2}}{h}` and `= 0` below `\lim_{h\to 0}\frac{(x+h)^{2}-x^{2}}{h}` say what that limit is, although `x` is gone. `\lim_{x\to 2}(ax+1) = 5` asks for `a`.
+    func isMeantAsLimit(_ old: Expr, _ new: Expr) -> Bool {
+        guard let a = old.asLimit, new.variables.isSubset(of: old.variables), !old.hasUnknownFunction, !new.hasUnknownFunction else { return false }
+        if let b = new.asLimit { return a.x == b.x && a.to == b.to && a.side == b.side }
+        return a.x == "h" || a.x.hasPrefix("\\Delta")
+    }
+
+    /// `\lim_{n\to\infty}a_{n}`, `\sum_{n=1}^{\infty}a_{n}` and `\lim_{x\to 0}y` with the formulas of `a_{n}` and `y`
+    func withFormulas(_ e: Expr) -> Expr {
         guard !state.scope.values.isEmpty || !state.scope.sequences.isEmpty else { return e }
         return e.map { node in
-            guard case .limit(let a, let x, let to, let side) = node else { return node }
+            let a: Expr, x: String
+            switch node {
+            case .limit(let body, let name, _, _), .series(let body, let name, _, _, _): (a, x) = (body, name)
+            default: return node
+            }
             let known = a.variables.reduce(into: [String: Expr]()) { result, name in
                 guard name != x, let value = state.scope.formula(of: name) ?? state.scope.values[name], value.depends(on: x), !value.depends(on: name), !value.hasMatrix else { return }
                 result[name] = value
@@ -92,7 +103,7 @@ extension Judge {
                 guard case .apply(let name, 0, let index) = part, name.hasSuffix("_"), index.count == 1 else { return part }
                 return state.scope.formula(of: "\(name){\(index[0].latex)}") ?? part
             }
-            return .limit(body.replacing(known), by: x, to: to, side: side)
+            return node.with([body.replacing(known)] + node.children.dropFirst())
         }
     }
 

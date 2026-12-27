@@ -47,6 +47,20 @@ struct MatrixDiagnosis {
         return found
     }
 
+    /// Why something with matrices can be worked out.
+    func possible(_ e: Expr) -> Mistake {
+        switch e {
+        case .power(let a, let n) where n.int ?? 0 < 0:
+            if let p = rows(a), let value = try? algebra.determinant(p) { return Mistake(.determinant, "The determinant is \(algebra.expr(value).inline), not $0$, so there is an inverse.", weight: 6) }
+        case .product(let all):
+            if let a = all.first.flatMap(rows), let b = all.last.flatMap(rows), all.count == 2 { return Mistake(.matrixShape, "A \(size(a)) matrix can be multiplied by a \(size(b)) one: the columns of the first match the rows of the second.", weight: 6) }
+        case .sum(let all) where all.allSatisfy({ rows($0) != nil }): return Mistake(.matrixShape, "These matrices have the same size, so this can be worked out.", weight: 6)
+        case .determinant: return Mistake(.determinant, "This matrix is square, so it has a determinant.", weight: 6)
+        default: break
+        }
+        return Mistake(.matrixShape, "This can be worked out.", weight: 3)
+    }
+
     func explain(_ old: Expr, _ new: Expr, _ a: Algebra.Value, _ b: Algebra.Value) -> Diagnosis {
         func done(_ mistake: Mistake) -> Diagnosis { Diagnosis(mistake: mistake, right: right(a)) }
         if case .scalar(let p) = a, case .scalar(let q) = b {
@@ -87,12 +101,20 @@ struct MatrixDiagnosis {
             if n.int == -1, let d = try? algebra.determinant(m) {
                 if m.count == 2 {
                     let hint = "$\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$. "
-                    let adjoint = [[m[1][1], -m[0][1]], [-m[1][0], m[0][0]]]
+                    let adjoint = [[m[1][1], -m[0][1]], [-m[1][0], m[0][0]]], entries = adjoint.map { $0.map(algebra.expr) }
+                    // -\frac{1}{2}(4,-2;-3,1) if the factor stays in front
+                    func done(_ mistake: Mistake) -> Diagnosis {
+                        guard let n = d.constant, n.isInteger, n.magnitude != .one, entries.joined().allSatisfy({ $0.fractionValue?.isInteger != false }), adjoint == q || { if case .matrix = new { return false } else { return true } }() else { return Diagnosis(mistake: mistake, right: right(a)) }
+                        return Diagnosis(mistake: mistake, correction: algebra.neat(.quotient(.one, algebra.number(n))).latex + Expr.matrix(entries).latex, right: right(a))
+                    }
                     if adjoint == q { return done(Mistake(.determinant, hint + "The factor \(Expr.quotient(.one, algebra.expr(d)).inline) is missing.", weight: 6)) }
                     func over(_ rows: [[Fraction]]) -> [[Fraction]]? { try? rows.map { try $0.map { try algebra.divide($0, d) } } }
                     if over([[m[1][1], m[0][1]], [m[1][0], m[0][0]]]) == q { return done(Mistake(.wrongSign, hint + "Two signs have to change.", weight: 6)) }
                     if over([[m[0][0], -m[0][1]], [-m[1][0], m[1][1]]]) == q { return done(Mistake(.matrixEntry, hint + "Swap the entries on the diagonal.", weight: 6)) }
                     if over(adjoint)?.map({ $0.map { -$0 } }) == q { return done(Mistake(.determinant, hint + "Check the sign of $ad-bc$.", weight: 6)) }
+                    // \frac{1}{4+6} for \frac{1}{4-6}
+                    let ratios = zip(q.joined(), adjoint.joined()).filter { !$0.1.isZero || !$0.0.isZero }.map { try? algebra.divide($0.0, $0.1) }
+                    if let k = ratios.first??.constant, ratios.allSatisfy({ $0?.constant == k }), !k.isZero { return done(Mistake(.determinant, hint + "Here $ad-bc$ is $\(algebra.expr(d).latex)$.", weight: 6)) }
                 }
                 if let each = try? m.map({ try $0.map { try algebra.divide(.one, $0) } }), each == q { return done(Mistake(.matrixEntry, "The inverse is not found by inverting each entry.", weight: 6)) }
             }
@@ -108,6 +130,10 @@ struct MatrixDiagnosis {
         let wrong = p.indices.flatMap { i in p[0].indices.filter { p[i][$0] != q[i][$0] }.map { (i, $0) } }
         if case .sum(let all) = old, all.count == 2, all.contains(where: \.unsigned.isNegative), p.map({ $0.map { -$0 } }) == q { return done(Mistake(.wrongSign, "All signs are turned around. Check which of the two is taken away from the other.", weight: 5)) }
         let isVector = p[0].count == 1, isPoint = isVector && algebra.style.hasPoints, kind: MistakeKind = isPoint ? .coordinates : .matrixEntry
+        // (5,8) for \vec{PQ} with P(1|2) and Q(4|6)
+        if wrong.count > 1, case .sum(let all) = old, all.count == 2, all.filter(\.unsigned.isNegative).count == 1, let a = rows(all[0].unsigned.1), let b = rows(all[1].unsigned.1), a.count == b.count, let added = try? zip(a, b).map({ try zip($0, $1).map { try algebra.add($0, $1) } }), added == q {
+            return done(Mistake(kind, "The \(isPoint ? "coordinates" : "entries") are subtracted here, not added.", weight: 5))
+        }
         func place(_ at: (Int, Int)) -> String { isPoint ? "the \(["first", "second", "third", "fourth"][min(at.0, 3)]) coordinate" : isVector ? "entry \(at.0 + 1)" : "row \(at.0 + 1), column \(at.1 + 1)" }
         // The calculation behind each wrong entry
         if let work = entries(old), let result = entries(new), wrong.count <= 6 {
@@ -172,7 +198,7 @@ struct MatrixDiagnosis {
         return try? rows(.total(rest))?.map { try $0.map { try algebra.add($0, number) } }
     }
 
-    private func right(_ a: Algebra.Value) -> Expr {
+    func right(_ a: Algebra.Value) -> Expr {
         switch a {
         case .scalar(let value): return algebra.expr(value)
         case .matrix(let rows): return .matrix(rows.map { $0.map(algebra.expr) })

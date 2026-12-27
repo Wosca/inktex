@@ -9,11 +9,23 @@ extension Calculation {
         let p = old.lanes(&env).v[0], q = new.lanes(&env).v[0]
         guard p.isFinite, abs(q * 100 - p) <= 1e-9 * abs(p) || Compare.values(old, new.unsigned.isNegative ? share.negated : share).isEqual else { return nil }
         let meaning = "$\(Expr.percent(share).latex)$ means $\(Difference.text(abs(q), significant: 6))$."
-        if old.isAmount { return Mistake(.percentage, meaning + " Leave out the percent sign here.", weight: 5) }
+        if old.isAmount { return Mistake(.percentage, meaning + " Leave out the per cent sign here.", weight: 5) }
         let right = Difference.text(p * 100, significant: 5), isShort = old.size(limit: 24) < 20
         // 20\%+30\% = 0.5\%
         if old.contains(where: { $0.percentage != nil }) { return Mistake(.percentage, meaning + " \(isShort ? old.inline : "The value before") is $\(Difference.text(p, significant: 5))$, and that is $\(right)\\%$.", weight: 5) }
-        return Mistake(.percentage, meaning + " To write \(isShort ? old.inline : "a number") in percent, multiply it by $100$" + (isShort ? ": it is $\(right)\\%$." : "."), weight: 5)
+        return Mistake(.percentage, meaning + " To write \(isShort ? old.inline : "a number") in per cent, multiply it by $100$" + (isShort ? ": it is $\(right)\\%$." : "."), weight: 5)
+    }
+
+    /// `15\%\cdot 80 = 5.33`, which is `80:15`, and `20\%\cdot 50 = 40`, which is what is left.
+    func shareOf(_ old: Expr, _ new: Expr, _ q: Double) -> Mistake? {
+        guard case .product(let all) = old, all.count == 2, let i = all.firstIndex(where: { $0.percentage != nil }), let share = all[i].percentage, case let whole = all[1 - i], whole.percentage == nil, let n = whole.fractionValue?.double, let s = share.fractionValue?.double, n > 0, s > 0 else { return nil }
+        func isMeant(_ value: Double) -> Bool { abs(q - value) <= 1e-9 * abs(value) || WrittenNumber(new).map { [.exact, .rounded].contains(Rounding.fit(.init(value: value, hasDecimals: true), $0)) } == true }
+        let name = Expr.percent(share).inline, result = new.steps == 0 ? new.inline : "This"
+        if isMeant(n / s) { return Mistake(.arithmetic, "\(name) means $\\frac{\(share.latex)}{100}$, so multiply by $\(Difference.text(s / 100, significant: 6))$. Do not divide by \(share.inline).", weight: 5) }
+        if isMeant(n * (1 - s / 100)) { return Mistake(.arithmetic, "\(result) is what is left when \(name) of \(whole.inline) is taken away. Here the share itself is asked for.", weight: 5) }
+        if isMeant(n * (1 + s / 100)) { return Mistake(.arithmetic, "\(result) is \(whole.inline) with \(name) added. Here only the share itself is asked for.", weight: 5) }
+        if isMeant(n - s) || isMeant(n + s) { return Mistake(.arithmetic, "\(name) is not the number \(share.inline), but a part of \(whole.inline): multiply by $\(Difference.text(s / 100, significant: 6))$.", weight: 5) }
+        return nil
     }
 
     /// `\sqrt{2} = 1.42` and `3.14159 \approx 3.15`: only the last digit is wrong.
@@ -75,7 +87,7 @@ extension Calculation {
         // The denominator of the longest form: 9 for every digit that repeats, 0 for every digit before them.
         guard let (period, before) = value.period else { return nil }
         let scale = (Rational.ten(period) - 1) * Rational.ten(before), whole = (value * Rational(Rational.ten(period + before))).floor, start = (value * Rational(Rational.ten(before))).floor
-        let digits = "\(period == 1 ? "One digit repeats" : "\(period) digits repeat")\(before == 0 ? "" : ", behind \(before == 1 ? "one that does not" : "\(before) that do not")")"
+        let digits = "\(period == 1 ? "One digit repeats" : "\(period) digits repeat")\(before == 0 ? "" : ", after \(before == 1 ? "one that does not" : "\(before) that do not")")"
         let top = before == 0 && start.description == "0" ? "\(whole)" : "\(whole)-\(start)"
         return Diagnosis(mistake: Mistake(.arithmetic, "\(digits): the fraction is $\\frac{\(top)}{\(scale)}$.", weight: 5), correction: (old.unsigned.isNegative ? "-" : "") + correction, right: right)
     }

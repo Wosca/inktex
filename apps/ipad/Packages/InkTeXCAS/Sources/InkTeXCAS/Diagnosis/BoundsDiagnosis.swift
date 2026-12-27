@@ -87,11 +87,11 @@ struct BoundsDiagnosis {
         let terms = written.terms, hasBrackets = terms.contains { $0.unsigned.1.terms.count > 1 }, sum = Expr.add([p, q]), place = "$\(x)=\(lower.point.latex)$"
         guard !isSame(written, .add([p, q.negated])) else { return nil }
         let isNegative = q.variables.isEmpty && q.unsigned.isNegative
+        // 8-4-1-2 for (8-4)-(1-2)
+        if bottoms.count > 1, bottoms.dropFirst().contains(where: { !$0.isZero }), !hasBrackets, terms.count > tops.count, isSame(written, .add([p, bottoms[0].negated] + bottoms.dropFirst())) {
+            return Mistake(.wrongSign, "The minus sign belongs to the whole value at the lower bound. Put \(Expr.total(bottoms).inline) in brackets before you subtract it.", weight: 6)
+        }
         if !q.isZero {
-            // 8-4-1-2 for (8-4)-(1-2)
-            if bottoms.count > 1, !hasBrackets, terms.count > tops.count, isSame(written, .add([p, bottoms[0].negated] + bottoms.dropFirst())) {
-                return Mistake(.wrongSign, "The minus sign belongs to the whole value at the lower bound. Put \(Expr.total(bottoms).inline) in brackets before you subtract it.", weight: 6)
-            }
             let isAdded = isSame(written, sum), isSwapped = isSame(written, .add([q, p.negated]))
             if isSwapped, !(isAdded && (terms.count > 1 ? isSame(terms[0], p) : p.isZero)) { return Mistake(.boundsSwapped, "The upper bound comes first: $F(b)-F(a)$.", weight: 5) }
             if isAdded {
@@ -101,7 +101,7 @@ struct BoundsDiagnosis {
             if isSame(written, p) { return Mistake(.integral, "The value at the lower bound \(lower.point.inline) has to be subtracted. It is not $0$ here.", weight: 5) }
         }
         // 0-1 for 1-0
-        if q.isZero, terms.count > 1, terms[0].isZero, isSame(written, p.negated) { return Mistake(.boundsSwapped, "The upper bound comes first: $F(b)-F(a)$.", weight: 6) }
+        if q.isZero, terms.count > 1, isSame(terms[0], .zero), isSame(written, p.negated) { return Mistake(.boundsSwapped, "The upper bound comes first: $F(b)-F(a)$.", weight: 6) }
         // One of the two values is right.
         guard terms.count > 1 else { return isWritten && q.isZero ? slip(terms, upper, p, tops, false) : nil }
         for i in 1..<terms.count {
@@ -112,7 +112,11 @@ struct BoundsDiagnosis {
             let own = (isTop ? last : first).flatMap(\.terms)
             return isWritten ? slip(own, isTop ? lower : upper, isTop ? q : p, isTop ? bottoms : tops, isTop) : nil
         }
-        return nil
+        // 1+\frac{1}{3} for [x-\frac{x^{3}}{3}]_{0}^{1}: nothing comes from the lower bound.
+        guard isWritten, q.isZero, terms.count == tops.count else { return nil }
+        // 9-27 for 9-\frac{27}{3} lacks a division.
+        let isUndivided = zip(terms, tops).contains { own, right in !right.isZero && algebra.form(.quotient(own, right))?.constant.map { $0.isInteger && !$0.isNegative && !$0.isOne } == true }
+        return isUndivided ? nil : slip(terms, upper, p, tops, false)
     }
 
     /// The terms of one end next to what they should be.

@@ -23,6 +23,15 @@ struct FormulaMatch {
         return Mistake(clash.isExponent ? .powerOfProduct : .substitution, "The formula and the numbers do not match: \(what)\(clash.formula.inline) in the formula is \(clash.numbers.inline) where the numbers are put in.", weight: 5)
     }
 
+    /// The number that stands in for each letter. `nil` if the second is no copy of the first.
+    static func values(_ formula: Expr, _ numbers: Expr) -> [String: Double]? {
+        guard numbers.variables.isEmpty, !numbers.hasUnknownFunction, numbers.steps > 0 else { return nil }
+        var match = FormulaMatch()
+        match.compare(formula, numbers, false)
+        guard !match.isUnclear, match.clashes.isEmpty, match.signs.isEmpty else { return nil }
+        return Dictionary(uniqueKeysWithValues: match.values.compactMap { letter, value in letter.name.map { ($0, value) } })
+    }
+
     private mutating func compare(_ a: Expr, _ b: Expr, _ isExponent: Bool) {
         if isUnclear { return }
         if a.variables.isEmpty, !a.hasUnknownFunction {
@@ -74,13 +83,13 @@ extension Judge {
     /// `P(X=4) = \binom{5}{2}\cdot 0.3^{2}\cdot 0.7^{3}`: the number of successes in the name and in the formula
     func otherCount(_ latex: String, _ chain: Chain) -> Finding? {
         guard chain.relations.allSatisfy({ $0 == .equal || $0 == .approximately }), chain.exprs.count > 1, let match = latex.range(of: #"^\s*(\\event\{)?\s*[A-Z]\s*(\\left)?\(\s*[A-Z]\s*=\s*[0-9]+\s*(\\right)?\)\s*\}?\s*="#, options: .regularExpression),
-              let k = Int(latex[match].split(separator: "=")[1].filter(\.isNumber)) else { return nil }
+              let k = Int(small: latex[match].split(separator: "=")[1].filter(\.isNumber)) else { return nil }
         let factors = chain.exprs[1].factors.flatMap { factor -> [Expr] in if case .quotient(let a, let b) = factor { return a.factors + b.factors } else { return [factor] } }
         func power(_ n: Int) -> Bool { factors.contains { if case .power(let p, let m) = $0, p.number() < 1, m.int == n { return true } else { return false } } }
         if factors.count == 3, case .binomial(let n, let j)? = factors.first, let n = n.int, let j = j.int, j != k, n - j != k, k <= n, power(j), power(n - j) {
             return .wrong(Mistake(.counting, "The name says $\(k)$, but the formula is the one for $\(j)$: check $\\binom{\(n)}{\(j)}$ and the exponents.", weight: 6))
         }
-        if factors.count > 2, let j = factors.lazy.compactMap({ (e: Expr) -> Int? in if case .function(.factorial, let a) = e { return a.int } else { return nil } }).first, j != k, factors.contains(where: { if case .power(_, let m) = $0 { return m.int == j } else { return false } }), factors.contains(where: { if case .power(let e, _) = $0 { return e == .constant(.e) } else { return false } }) {
+        if factors.count > 2, let j = factors.lazyCompactMap({ (e: Expr) -> Int? in if case .function(.factorial, let a) = e { return a.int } else { return nil } }).first, j != k, factors.contains(where: { if case .power(_, let m) = $0 { return m.int == j } else { return false } }), factors.contains(where: { if case .power(let e, _) = $0 { return e == .constant(.e) } else { return false } }) {
             return .wrong(Mistake(.counting, "The name says $\(k)$, but the formula is the one for $\(j)$.", weight: 6))
         }
         return nil

@@ -23,7 +23,7 @@ extension Judge {
             guard !right.variables.isEmpty || isFunction else { return nil }
             result = .correct()
         } else {
-            guard isFunction, new.variables.contains("t") || right.variables.isEmpty, let mistake = explains.slip(lower, "t", new), mistake.weight >= 3 else { return nil }
+            guard isFunction, new.variables.contains("t") || right.variables.isEmpty, let mistake = new == lower ? explains.explain(lower, "t", new).mistake : explains.slip(lower, "t", new), mistake.weight >= 3 || new == lower else { return nil }
             result = .wrong(mistake, correction: right.latex)
         }
         let own = formula(chain, raw), body = own.usesCalculus ? right : state.scope.resolve(own)
@@ -59,6 +59,6 @@ extension Judge {
             return body.map(state.scope.resolve).flatMap { $0.depends(on: "t") && !$0.hasMatrix && !$0.usesCalculus && !$0.hasOpenPart && !$0.depends(on: "v") ? $0 : nil }
         }
         if name == "a", let v = formula("v") { return (v, 1) }
-        return Self.places.lazy.compactMap(formula).first.map { ($0, name == "a" ? 2 : 1) }
+        return Self.places.lazyCompactMap(formula).first.map { ($0, name == "a" ? 2 : 1) }
     }
 }

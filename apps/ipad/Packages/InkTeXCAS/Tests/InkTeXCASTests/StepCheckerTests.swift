@@ -8,7 +8,7 @@ final class StepCheckerTests: XCTestCase {
         let found = checker.check(lines.map { MathLine(latex: $0) })
         XCTAssertEqual(found.map { $0.map { String($0.level.rawValue.first!) } ?? "-" }.joined(), marks, lines.joined(separator: " / "), line: line)
         if let hint {
-            XCTAssertEqual(found.compactMap { $0?.hint }.first, hint, line: line)
+            XCTAssertEqual(found.compactMap { $0?.hint ?? $0?.note }.first, hint, line: line)
         }
     }
 
@@ -36,7 +36,7 @@ final class StepCheckerTests: XCTestCase {
         assert(["x^{2}=9", "x=3"], "-i", "$x=-3$ also works.")
         assert(["x^{2}=9", "x=3", "x=-3"], "-cc")
         assert(["x^{2}=4x", "x=4"], "-i", "$x=0$ also works.")
-        assert(["x=\\sqrt{x+6}", "x^{2}=x+6"], "-i", "$x=-2$ does not solve the line above. Squaring can bring in such values, so check the solutions at the end.")
+        assert(["x=\\sqrt{x+6}", "x^{2}=x+6"], "-c", "$x=-2$ does not solve the line above. Squaring can bring in such values, so check the solutions at the end.")
     }
 
     func testSimplifying() {

@@ -104,7 +104,7 @@ extension Words {
     }
 
     private static let joints: Set<String> = ["so", "then", "thus", "hence", "therefore", "follows", "means", "implies", "gives", "yields", "somit", "folgt", "folglich", "daher", "deshalb", "damit", "also", "ergibt", "donc", "alors", "luego", "entonces", "quindi", "allora", "portanto"]
-    private static let besideJoints: Set<String> = ["and", "it", "this", "that", "which", "we", "get", "have", "obtain", "from", "is", "must", "be", "us", "und", "es", "sich", "daraus", "hieraus", "ist", "gilt", "sind", "wir", "erhalten", "nun", "dass", "on", "a", "obtient", "que", "se", "tiene", "si", "ha"]
+    private static let besideJoints: Set<String> = ["and", "it", "this", "that", "which", "we", "get", "have", "obtain", "from", "is", "must", "be", "needed", "required", "necessary", "nötig", "erforderlich", "us", "und", "es", "sich", "daraus", "hieraus", "ist", "gilt", "sind", "wir", "erhalten", "nun", "dass", "on", "a", "obtient", "que", "se", "tiene", "si", "ha"]
 
     /// `\text{In 5 years: }12+5`, `\text{10\% of 50: }0.1\cdot 50`, `\text{Cost of 3 pens} = 3\cdot 2`: the number belongs to the words, as nothing is calculated or named in them.
     static func isIntroduction(_ text: String) -> Bool {
@@ -114,6 +114,13 @@ extension Words {
         return words.contains { $0.count > 2 } && words.allSatisfy { $0.count > 1 || $0 == "a" } && !rest.contains { cases.contains(String($0)) } && !words.contains { changes.contains(String($0)) }
     }
 
+    /// "aus" for "Aus II:" and "aus folgt" for "aus I folgt": which equation it was says no more than `(1)` in front of a line.
+    static func withoutRows(_ text: String) -> String {
+        let words = text.split { $0 == " " || $0 == ":" }.map(String.init), rest = words.filter { !["I", "II", "III", "IV"].contains($0) }
+        guard rest.count < words.count, !rest.isEmpty, rest.allSatisfy({ fillers.contains(normal($0)) || conclusions.contains(normal($0)) }) else { return normal(text) }
+        return normal(rest.joined(separator: " "))
+    }
+
     /// Quantities of a number of things. "The sum of 3 and 4" is calculated.
     private static let costs: Set<String> = ["cost", "costs", "price", "area", "volume", "perimeter", "weight", "mass", "length", "distance", "time", "money", "kosten", "preis", "fläche", "gewicht", "strecke", "prix", "aire", "precio", "costo"]
 
@@ -121,11 +128,14 @@ extension Words {
     static let sizes: Set<String> = [
         "width", "length", "height", "depth", "radius", "diameter", "side", "sides", "distance", "area", "perimeter", "volume", "mass", "weight", "age", "price", "cost", "breite", "länge", "höhe", "tiefe", "seite", "seiten", "abstand", "strecke",
         "fläche", "umfang", "volumen", "masse", "gewicht", "alter", "preis", "anzahl", "largeur", "longueur", "hauteur", "côté", "rayon", "âge", "prix", "ancho", "largo", "altura", "lado", "edad", "precio",
+        "edge", "kante", "kantenlänge", "seitenlänge", "seitenlängen", "arête", "arista",
     ]
+    /// Shapes with one size: `\text{Quadrat: }a^{2} = 81`
+    private static let shapes: Set<String> = ["square", "cube", "circle", "sphere", "quadrat", "würfel", "kreis", "kugel", "carré", "cercle", "cuadrado", "cubo", "quadrato", "vierkant", "kubus"]
 
     /// The letters that stand for a size: `\text{width }w`, `x\text{ be the length}`, `x = \text{Breite}`
     static func sizes(in tokens: [String]) -> Set<String> {
-        func isSize(_ i: Int) -> Bool { tokens.indices.contains(i) && tokens[i].first == "\"" && tokens[i].dropFirst().split(separator: " ").contains { sizes.contains(String($0)) } }
+        func isSize(_ i: Int) -> Bool { tokens.indices.contains(i) && tokens[i].first == "\"" && (shapes.contains(tokens[i].dropFirst().trimmingCharacters(in: CharacterSet(charactersIn: " :."))) || tokens[i].dropFirst().split(separator: " ").contains { sizes.contains(String($0)) }) }
         return Set(tokens.indices.filter { i in
             ExpressionParser.isLetter(tokens[i]) && (isSize(i - 1) || i > 1 && tokens[i - 1] == ":" && isSize(i - 2) || isSize(i + 1) && (i + 2 == tokens.count || Relation(rawValue: tokens[i + 2]) == nil) || i + 2 < tokens.count && tokens[i + 1] == "=" && isSize(i + 2) || i > 1 && tokens[i - 1] == "=" && isSize(i - 2) && i + 1 == tokens.count)
         }.map { tokens[$0] })
@@ -173,7 +183,10 @@ extension Words {
 
     /// How far a label such as `Q3`, `Ex. 2:`, `1.`, `b)`, `p. 24 ex. 3` or `Step 1:` at the start of a text goes, in bytes.
     static func label(_ text: String) -> (length: Int, isQuestion: Bool)? {
-        if text.hasPrefix("I.F") { return nil }
+        // \text{II: } is the name of an equation, ii) the number of an exercise.
+        if text.hasPrefix("I.F") || ["I", "II", "III", "IV"].contains(text.trimmingCharacters(in: [":", " ", "(", ")"])) { return nil }
+        // \text{(1) + (2): } adds two rows.
+        if text.hasPrefix("("), text.range(of: "^\\([0-9IV]{1,3}\\) ?[-+] ?[0-9]*[ ·*]*\\([0-9IV]{1,3}\\)", options: .regularExpression) != nil { return nil }
         // The page of a book, "zu a)"
         if let c = text.first, "SspPz".contains(c), let front = text.range(of: "^(([Ss]|[Pp]p?|[Pp]age|Seite)\\.? ?[0-9]{1,3}[ ,:]+|zu )", options: .regularExpression), let rest = label(String(text[front.upperBound...])) { return (text[..<front.upperBound].utf8.count + rest.length, true) }
         // "Ex 3.2 Q4:" and "Week 7, Ex. 2:" have two names.

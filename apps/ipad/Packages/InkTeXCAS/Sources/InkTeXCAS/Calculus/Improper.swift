@@ -89,25 +89,65 @@ extension Expr {
 extension Identity {
     /// `\int_{1}^{\infty}\frac{1}{x^{2}}\,dx = \infty`, although this area is a number
     func tooMuch(_ old: Expr, _ new: Expr) -> Verdict? {
-        guard new.isInfinite, case .integral(let a, let x, let from?, let to?) = old.unsigned.1, old.variables.isEmpty, !old.hasUnknownFunction, let value = result(old), !value.isInfinite, value.number().isFinite else { return nil }
-        let hint = from.isInfinite || to.isInfinite ? "This integral is a finite number: \(a.inline) goes to $0$ fast enough for large $\(x)$." : "This integral is a finite number: \(a.inline) grows only slowly near the bound."
-        return .different(Diagnosis(mistake: Mistake(.integral, hint, weight: 6), right: value))
+        guard new.isInfinite || new == .noValue, let (converges, reason) = areaEnds(old.unsigned.1), converges, let value = result(old) else { return nil }
+        return .different(Diagnosis(mistake: Mistake(.integral, reason, weight: 6), right: value))
+    }
+
+    /// Whether a definite integral has a value, with the reason. `nil` if that is not plain.
+    func areaEnds(_ e: Expr) -> (converges: Bool, reason: String)? {
+        guard case .integral(let a, let x, let from?, let to?) = e, e.variables.isEmpty, !e.hasUnknownFunction else { return nil }
+        if let (integrand, pole) = e.divergence ?? e.endlessArea(algebra) { return (false, reason(integrand, pole)) }
+        guard let value = result(e), !value.isInfinite, value.number().isFinite else { return nil }
+        return (true, from.isInfinite || to.isInfinite ? "This integral is a finite number: \(a.inline) goes to $0$ fast enough for large $\(x)$." : "This integral is a finite number: \(a.inline) grows only slowly near the bound.")
+    }
+
+    private func reason(_ integrand: Expr, _ pole: Pole) -> String {
+        if pole.isEndless { return "\(integrand.inline) \(pole.vanishes ? "goes to $0$ too slowly" : "does not go to $0$") as $\(pole.x)\\to \(pole.at < 0 ? "-" : "")\\infty$. So this integral has no finite value." }
+        let at = Solver.written(pole.at), place = "$\(pole.x)=\((algebra.form(at).map(algebra.expr) ?? at).latex)$"
+        return pole.isInside ? "\(integrand.inline) has no value at \(place), which lies between the bounds, and it grows too fast there. So this integral diverges, and $F(b)-F(a)$ says nothing."
+            : "\(integrand.inline) has no value at the bound \(place), and it grows too fast there. So this integral diverges."
     }
 
     /// An integral across a pole has no value, whatever an antiderivative gives at the bounds.
     func diverging(_ old: Expr, _ new: Expr) -> Verdict? {
         guard old.hasLongSum, let (integrand, pole) = old.divergence ?? old.endlessArea(algebra) else { return nil }
-        if new == .quotient(.one, .zero) { return .equal }
-        var new = new
-        if let (a, x, to, side) = new.asLimit, let value = a.exactLimit(by: x, to: to, side: side, algebra), value.isInfinite { new = value }
-        if new.isInfinite {
+        if new == .noValue { return .equal }
+        let value = endValue(new)
+        if let value, value.isInfinite {
             guard case .integral = old, let sign = pole.sign else { return .unknown }
-            return (sign > 0) == !new.unsigned.isNegative ? .equal : .unknown
+            return (sign > 0) == !value.unsigned.isNegative ? .equal : .unknown
         }
-        if new.hasLongSum || new.contains(where: { if case .limit = $0 { return true } else { return false } }) { return algebra.form(old) == algebra.form(new) && algebra.form(old) != nil ? .equal : .unknown }
-        let at = Solver.written(pole.at), place = "$\(pole.x)=\((algebra.form(at).map(algebra.expr) ?? at).latex)$"
-        let hint = pole.isEndless ? "\(integrand.inline) \(pole.vanishes ? "goes to $0$ too slowly" : "does not go to $0$") as $\(pole.x)\\to \(pole.at < 0 ? "-" : "")\\infty$. So this integral has no finite value." : pole.isInside ? "\(integrand.inline) has no value at \(place), which lies between the bounds, and it grows too fast there. So this integral diverges, and $F(b)-F(a)$ says nothing."
-            : "\(integrand.inline) has no value at the bound \(place), and it grows too fast there. So this integral diverges."
-        return .different(Diagnosis(mistake: Mistake(.integral, hint, weight: 6), isOpen: true))
+        if new.hasLongSum || value == nil && new.usesCalculus || new.contains(where: { if case .limit = $0 { return true } else { return false } }) { return algebra.form(old) == algebra.form(new) && algebra.form(old) != nil ? .equal : .unknown }
+        return .different(Diagnosis(mistake: Mistake(.integral, reason(integrand, pole), weight: 6), isOpen: true))
+    }
+
+    /// `[\ln x]_{1}^{\infty} = \infty` and `\ln\infty-\ln 1 = \infty`: numbers that are only reached as a limit
+    func endless(brackets old: Expr, _ new: Expr) -> Verdict? {
+        guard old.variables.isEmpty, new.variables.isEmpty, old.hasInfinity || old.usesCalculus || old.terms.count > 1 && old.contains(where: { $0.isLogOfZero }), !old.hasLongSum, !old.hasLimit, let a = endValue(old) else { return nil }
+        guard a.isInfinite else {
+            guard new.isInfinite, case .evaluated(let f, let x, _, let to) = old.unsigned.1, to.isInfinite, let end = f.exactLimit(by: x, to: to, side: 0, algebra), !end.isInfinite else { return nil }
+            return .different(Diagnosis(mistake: Mistake(.limitAtInfinity, "\(f.inline) goes to \(end.inline) for $\(x)\\to \(to.latex)$, so this is a number.", weight: 6), right: a))
+        }
+        if new == .noValue { return .equal }
+        // [q]_{-\infty}^{\infty} for a flow q(x)
+        if old.contains(where: { if case .evaluated(.variable(let name), _, _, _) = $0 { return !["x", "y", "z", "t", "r", "s"].contains(name) } else { return false } }) { return .unknown }
+        guard let b = endValue(new) else { return .unknown }
+        if a == b { return .equal }
+        if b.isInfinite { return .unknown }
+        return .different(Diagnosis(mistake: Mistake(old.hasInfinity ? .limitAtInfinity : .limit, "\(old.inline) grows without bound, so it has no finite value.", weight: 5), isOpen: true))
+    }
+
+    /// The value of brackets and of numbers with `\infty` among them, which may be infinite: `[\ln x]_{1}^{\infty}`, `\ln\infty-\ln 1`. `nil` if it is not known.
+    func endValue(_ e: Expr) -> Expr? {
+        if e.isInfinite { return e }
+        if let (a, x, to, side) = e.asLimit { return a.exactLimit(by: x, to: to, side: side, algebra) }
+        var isKnown = true
+        let open = e.map { node -> Expr in
+            guard case .evaluated(let f, let x, let from?, let to) = node else { return node }
+            let (a, b) = (from.isInfinite ? -.infinity : from.number(), to.isInfinite ? to == .infinity ? .infinity : -.infinity : to.number())
+            guard f.variables == [x], a != b, let low = f.exactLimit(by: x, to: from, side: a < b ? 1 : -1, algebra), let high = f.exactLimit(by: x, to: to, side: a < b ? -1 : 1, algebra), !(low.isInfinite && high.isInfinite && low == high) else { isKnown = false; return node }
+            return high.isInfinite ? high : low.isInfinite ? low.negated : high - low
+        }
+        return isKnown ? algebra.extended(open) : nil
     }
 }

@@ -8,6 +8,25 @@ extension Expr {
         let value = lanes(&env).v[0]
         return (!value.isFinite || value == 0) && PrimePowers(self) != nil
     }
+
+    /// `\frac{365!}{342!\cdot 365^{23}}` and `\frac{e^{1000}}{e^{998}}`: the parts are beyond numbers, but not the whole.
+    func beyond(_ env: inout Env) -> Lanes? {
+        func size(_ e: Expr) -> Double? { PrimePowers(e).map { $0.size * M_LN10 } ?? e.logarithm(&env) }
+        let result: Double
+        if let exact = PrimePowers(self) { result = exact.double } else {
+            guard case .quotient(let a, let b) = self, let p = size(a), let q = size(b), abs(p - q) < 700 else { return nil }
+            result = exp(p - q)
+        }
+        return result.isFinite && result != 0 ? Lanes(v: Eight(repeating: result), e: Eight(repeating: abs(result) * 1e-11)) : nil
+    }
+
+    /// How far a product may be off because of the last digits of its decimals: 0.0043 for `1.15\cdot 10^{602}`.
+    var decimalBlur: Double {
+        factors.reduce(0) { sum, factor in
+            guard case .decimal(let value, let places) = factor, !value.isZero else { return sum }
+            return sum + 0.501 * pow(10, -Double(places)) / abs(value.double)
+        }
+    }
 }
 
 /// A number by its prime factors, for those that no computer number can hold: `2^{100}\cdot 2^{50}`, `170!`, `10^{-400}`.
@@ -89,14 +108,14 @@ struct PrimePowers: Equatable {
         for (number, sign) in [(value.top.magnitude, 1), (value.bottom, -1)] {
             var number = number, p = 2
             // 10^{400}, written out
-            while number.int == nil {
+            while number.word == nil {
                 guard p < 100 else { return nil }
                 var count = 0
                 while case let (rest, over) = number.quotientAndRemainder(dividingBy: BigInt(p)), over.isZero { (number, count) = (rest, count + 1) }
                 if count > 0 { powers[p] = Rational(count * sign) }
                 p += p == 2 ? 1 : 2
             }
-            guard var n = number.int else { return nil }
+            guard var n = number.word else { return nil }
             p = 2
             while n > 1 {
                 if p * p > n || p > 100_000 {
@@ -132,14 +151,24 @@ struct PrimePowers: Equatable {
     func expr(like new: Expr?) -> Expr? {
         var bases = [Expr]()
         new?.visit { if case .power(let base, _) = $0, base.int.map({ $0 > 1 }) == true { bases.append(base) } }
-        for base in bases { if let p = PrimePowers(base), let k = exponent(of: p) { return .power(base, Expr(k)) } }
+        for base in bases { if let p = PrimePowers(base), let k = exponent(of: p) { return k.isOne ? base : .power(base, Expr(k)) } }
         guard !isNegative, let shared = powers.values.first, powers.values.allSatisfy({ $0 == shared }) else { return nil }
-        return .power(Expr(powers.keys.reduce(1, *)), Expr(shared))
+        let base = Expr(powers.keys.reduce(1, *))
+        return shared.isOne ? base : .power(base, Expr(shared))
     }
 
-    /// `7.3\cdot 10^{306}`
+    /// The logarithm to base 10 without the sign
+    fileprivate var size: Double { powers.reduce(0) { $0 + $1.value.double * log10(Double($1.key)) } }
+
+    /// Whether two numbers are the same but for a share of their size.
+    func isRounded(_ other: PrimePowers, blur: Double) -> Bool { isNegative == other.isNegative && blur > 0 && abs(size - other.size) <= log10(1 + blur) }
+
+    var double: Double { value?.double ?? (isNegative ? -1 : 1) * pow(10, size) }
+
+    /// `7.3\cdot 10^{306}`, and `1026` in full
     var approximation: String {
-        let size = powers.reduce(0.0) { $0 + $1.value.double * log10(Double($1.key)) }, n = size.rounded(.down)
+        if let value, abs(size) < 9 { return Difference.text(value.double, significant: value.isInteger ? 10 : 5) }
+        let size = size, n = size.rounded(.down)
         return (isNegative ? "-" : "") + String(format: "%.1f", pow(10, size - n)) + "\\cdot 10^{\(Int(clamped: n))}"
     }
 

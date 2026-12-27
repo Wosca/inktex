@@ -3,11 +3,17 @@ import Foundation
 /// The form that a task asks for: `\text{Factorise }x^{2}+7x+12`.
 enum WantedForm {
     case product, sum
+    /// Those of an equation
+    case solutions
 
     private static let products: Set<String> = [
         "factor", "factorise", "factorize", "faktorisiere", "faktorisieren", "faktorisiert", "zerlege", "factoriser", "factorise", "factorisez", "factoriza", "factorizar", "factorice", "fattorizza", "scomponi", "klammere", "fatore", "fatorar", "ontbind", "rozłóż",
     ]
     private static let sums: Set<String> = ["expand", "ausmultiplizieren", "multipliziere aus", "multiply out", "développer", "développe", "développez", "desarrolla", "desarrollar", "sviluppa", "desenvolva"]
+
+    private static let equations: Set<String> = [
+        "solve", "equation", "equations", "löse", "lösen", "gleichung", "gleichungen", "résoudre", "résous", "équation", "équations", "resolver", "resuelve", "ecuación", "ecuaciones", "risolvi", "equazione", "equazioni", "resolva", "equação", "equações", "vergelijking", "rozwiąż", "równanie",
+    ]
 
     /// What the words of a line ask for, `.some(nil)` for another task, and `nil` if they say nothing about it.
     static func asked(_ latex: String) -> WantedForm?? {
@@ -16,6 +22,7 @@ enum WantedForm {
             let words = Words.normal(String(part[part.index(after: open)..<end])).split(separator: " ").map(String.init)
             if words.contains(where: products.contains) { return .some(.product) }
             if words.contains(where: sums.contains) || sums.contains(words.prefix(2).joined(separator: " ")) { return .some(.sum) }
+            if words.contains(where: equations.contains) { return .some(.solutions) }
             if let first = words.first, case let role = Words.role(first), role == .task || role == .operation { return .some(nil) }
         }
         return nil
@@ -32,6 +39,7 @@ extension Judge {
         switch form {
         case .product: return old.terms.count > 1 && new.terms.count == 1 && hasBrackets(new)
         case .sum: return old.terms.contains(where: hasBrackets) && old.terms != [new] && new.terms.count >= a.top.terms.count && new.terms.count > 1 && !new.terms.contains(where: hasBrackets)
+        case .solutions: return false
         }
     }
 

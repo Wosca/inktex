@@ -33,6 +33,28 @@ final class AlgebraTests: XCTestCase {
         XCTAssertEqual(Rational(near: 0.3333333333333333), Rational(1, 3))
         XCTAssertNil(Rational(near: 0.123456789))
         XCTAssertLessThan(Rational(-1, 2)!, Rational(1, 3)!)
+        XCTAssertEqual(Rational(-2, 3)!.inverse, Rational(-3, 2))
+        XCTAssertNil(Rational.zero.inverse)
+        XCTAssertNil(Rational(1, 2)!.divided(by: .zero))
+        // Of all sizes: every result has the right value and stays in lowest terms.
+        var random = SeededRandom(11)
+        func number() -> BigInt { (0..<Int.random(in: 0...3, using: &random)).reduce(BigInt(Int.random(in: -12...12, using: &random))) { sum, _ in sum * BigInt(Int.random(in: 2...Int.max, using: &random)) } }
+        func fraction() -> Rational { Rational(number(), number()) ?? .zero }
+        func check(_ result: Rational?, _ top: BigInt, _ bottom: BigInt) {
+            guard let result else { return XCTAssertTrue(bottom.isZero) }
+            XCTAssertEqual(result.top * bottom, top * result.bottom)
+            XCTAssertFalse(result.bottom.isNegative || result.bottom.isZero)
+            XCTAssertEqual(BigInt.gcd(result.top, result.bottom), .one)
+        }
+        for _ in 0..<600 {
+            let a = fraction(), b = Bool.random(using: &random) ? fraction() : Rational(number(), a.bottom)!
+            check(a + b, a.top * b.bottom + b.top * a.bottom, a.bottom * b.bottom)
+            check(a - b, a.top * b.bottom - b.top * a.bottom, a.bottom * b.bottom)
+            check(a * b, a.top * b.top, a.bottom * b.bottom)
+            check(a.divided(by: b), a.top * b.bottom, a.bottom * b.top)
+            check(a.inverse, a.bottom, a.top)
+            check(a - a, .zero, .one)
+        }
     }
 
     /// Numbers that no computer number holds are compared by their prime factors.

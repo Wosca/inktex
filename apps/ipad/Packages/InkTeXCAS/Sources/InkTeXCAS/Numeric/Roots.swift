@@ -54,6 +54,17 @@ enum Roots {
 
     /// Real roots without repeats, in order.
     static func real(_ coefficients: [Double]) -> [Double] {
+        // Roots near 10^{-6} or 10^{9} are looked for as numbers near 1.
+        if let first = coefficients.first, let last = coefficients.last, first != 0, last != 0, coefficients.count > 3 {
+            let size = pow(abs(first / last), 1 / Double(coefficients.count - 1))
+            if size.isFinite, size < 1e-2 || size > 1e2, case let scaled = coefficients.enumerated().map({ $0.element / last * pow(size, Double($0.offset - coefficients.count + 1)) }), scaled.allSatisfy(\.isFinite) {
+                return near(scaled).map { $0 * size }
+            }
+        }
+        return near(coefficients)
+    }
+
+    private static func near(_ coefficients: [Double]) -> [Double] {
         let all = all(coefficients)
         // A double root is only known to half the digits, so its two copies drift off the line by that much.
         var result: [Double] = []

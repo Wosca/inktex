@@ -33,6 +33,11 @@ extension Judge {
     /// `200 = 100e^{2k}` or `400 = 100e^{-2k}` for `P(2) = 400`: right but for one of the two numbers
     private func misplaced(_ chain: Chain, _ body: Expr, _ x: String, _ a: Expr, _ b: Expr, _ y: String) -> Mistake? {
         let value = body.replacing(x, with: a)
+        // 1 = 2m+b for the point (1, 2)
+        if a != b, b.variables.isEmpty, !state.spots.contains(where: { $0.place == [b, a] }), Solver.isMultiple(Chain(a, .equal, body.replacing(x, with: b)), chain) {
+            let y = state.scope.functions[y] == nil ? y : "\(y)(\(x))"
+            return Mistake(.substitution, "Here $\(x)$ and $\(y)$ have changed places: put in $\(x)=\(a.latex)$ and $\(y)=\(b.latex)$.", weight: 6)
+        }
         for (side, other) in zip(chain.exprs, chain.exprs.reversed()) {
             if !side.variables.isEmpty, isSame(side, value) == true, isSame(other, b) == false, other.variables.isSubset(of: b.variables) {
                 return Mistake(.substitution, "At $\(x)=\(a.latex)$ the value is \(b.inline), not \(other.inline).", weight: 5)
@@ -84,7 +89,9 @@ extension Judge {
         var result = ((state.flow?.starts ?? []) + state.starts).filter { $0.name == y && $0.order == 0 }.map { ($0.x, $0.y) }
         if let a = state.slopes.values[x], let b = state.slopes.values[y] { result.append((a, b)) }
         if let a = known(x), let b = known(y), !result.contains(where: { $0 == a && $1 == b }) { result.append((a, b)) }
-        if x == "x", ["y", "f"].contains(y), let place = state.slopes.place { result.append((place[0], place[1])) }
+        if x == "x", ["y", "f"].contains(y) {
+            for place in [state.slopes.place].compactMap({ $0 }) + state.spots.reversed().map(\.place) where place.count == 2 && !result.contains(where: { $0 == place[0] && $1 == place[1] }) { result.append((place[0], place[1])) }
+        }
         return result
     }
 }

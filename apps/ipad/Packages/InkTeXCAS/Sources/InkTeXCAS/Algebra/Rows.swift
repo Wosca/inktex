@@ -44,6 +44,12 @@ struct EquationRows {
     let columns: [Monomial]
     /// `nil` for an equation that is no polynomial.
     let rows: [[Rational]?]
+    /// Which equations follow from which: `x+y = 5` stays as it is in every search that takes it together with another line.
+    let answers = Answers()
+
+    final class Answers {
+        var known: [[Expr]: Bool] = [:]
+    }
 
     init(_ chains: [Chain], _ algebra: Algebra) {
         let forms = chains.map { chain -> Poly? in
@@ -58,6 +64,9 @@ struct EquationRows {
     }
 
     var isLinear: Bool { columns.allSatisfy { $0.degree == 1 } }
+
+    /// Whether nothing but letters and numbers is in the equations, so that the rows say all about them. In `x-\sqrt{a} = 0`, the root goes with a letter that may have a column of its own.
+    var isComplete: Bool { isLinear && !rows.contains { $0 == nil } && columns.allSatisfy { $0.powers.allSatisfy { algebra.atoms[$0.atom].name != nil } } }
 
     /// The term in a column, such as `-3y`, or the number on the right.
     func term(_ column: Int, _ value: Rational) -> Expr {

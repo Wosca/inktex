@@ -6,16 +6,24 @@ struct PageStyle: Equatable {
     var hasDecimalComma = false
     /// There were letters, not only plain numbers.
     var hasLetters = false
+    /// Letters with a condition such as `x > 0` or `x \neq a`
+    var bounded: Set<String> = []
+    /// `2.3+4.5 = 26`: a low dot stands for "times".
+    var hasLowDots = false
     /// Vectors are about, so `\binom` may be one.
     var hasColumns = false
     /// What `100\%` stand for, once a line such as `20\% = 50` has said so.
     var whole: Rational?
     /// The shares with this whole so far: 119 and 1 for `119\% = 238` and `1\% = 2`.
     var shares: [Rational] = []
+    /// The line with the last one of them.
+    var shareLine = -1
     /// The line above ended with an equals sign.
     var isOpen = false
     /// It said what is done next, so the line below is no new exercise.
     var hasOperation = false
+    /// 2 if that was `|\cdot 2`
+    var factor: Rational?
     /// What the words of the task ask for.
     var wanted: WantedForm?
     /// Functions and letters with another name than ours: `\lg` for `\log`, `\tg` for `\tan`, `\varphi` for `\phi`.
@@ -34,6 +42,9 @@ struct PageStyle: Equatable {
         if line.hasDecimalComma { hasDecimalComma = true }
         if !hasLetters, line.steps.contains(where: { $0.claim.contains { (e: Expr) in e.name != nil || e.usesCalculus } }) { hasLetters = true }
         if !hasColumns, line.hasColumn { hasColumns = true }
+        for claim in line.steps.flatMap({ [$0.claim] + $0.conditions }) {
+            for chain in claim.chains where chain.relations.contains(where: { $0.isInequality || $0 == .unequal }) { bounded.formUnion(chain.variables) }
+        }
     }
 }
 
@@ -95,7 +106,8 @@ extension CheckMark {
     private static func withCommas(_ text: String) -> String {
         var all = Array(text.utf8)
         func isDigit(_ i: Int) -> Bool { all.indices.contains(i) && all[i] >= 48 && all[i] <= 57 }
-        func isPoint(_ i: Int) -> Bool { all[i] == 46 && isDigit(i - 1) && isDigit(i + 1) }
+        // 1.5 and 0.\overline{3}
+        func isPoint(_ i: Int) -> Bool { all[i] == 46 && isDigit(i - 1) && (isDigit(i + 1) || all[(i + 1)...].starts(with: "\\overline{".utf8)) }
         guard all.indices.contains(where: isPoint) else { return text }
         // (-1.5,2) as (-1{,}5;2)
         let brackets = Set("()[]{}".utf8)

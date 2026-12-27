@@ -6,7 +6,7 @@ extension Judge {
         guard let chain = claim.chain, chain.modulus == nil, !before.hasOtherArithmetic, !before.hasMatrixLetters, step.conditions.isEmpty, chain.sides.count == chain.exprs.count, chain.exprs.count > 1, !chain.exprs.contains(where: { $0.hasMatrix || $0.hasPlusMinus }) else { return nil }
         if let finding = noValue(chain) ?? plainLink(chain) ?? farOff(chain) { return finding }
         guard chain.isEquation, chain.exprs.count == 2 else { return nil }
-        return divided(chain, before) ?? zeroProduct(chain, before) ?? fromRoots(chain, before)
+        return (hasOwnName(step, claim, in: before) ? nil : divided(chain, before) ?? zeroProduct(chain, before)) ?? fromRoots(chain, before)
     }
 
     /// `\arccos(2.25) = 1.32`, `\sin^{-1}(3.5) = 30^{\circ}`, `\log_{1}\frac{20}{3} = 2.74`
@@ -43,7 +43,7 @@ extension Judge {
             // 48\cdot 52 = 2500
             if new.coarseUnit > new.unit, gap <= new.coarseUnit / 2 { continue }
             guard gap < 0.6 * max(abs(exact.double), abs(shown.double)) else { continue }
-            let right = exact.isInteger || !a.hasDecimals && !b.hasDecimals ? exact.description : String(format: "%.\(max(0, min(8, Int((-log10(new.unit)).rounded()))))f", exact.double)
+            let right = exact.isInteger || !a.hasDecimals && !b.hasDecimals ? exact.description : String(format: "%.\(max(0, min(8, Int(clamped: (-log10(new.unit)).rounded()))))f", exact.double)
             return .wrong(Mistake(.arithmetic, "Check \(a.inline): it is $\(right)$, not \(b.inline).", weight: 7), correction: right)
         }
         return nil
@@ -56,7 +56,7 @@ extension Judge {
         // b = 10-a below ab = 21 comes from a+b = 10.
         guard above.variables.count == 1 || !(before.known + before.trail.claims.flatMap { $0.written.chains }).contains(where: { $0 != above && $0.sides.count > 1 && !$0.variables.isDisjoint(with: above.variables) }) else { return nil }
         // 2x = 2\pi or \omega T = 2\pi, but not x+y = 5
-        guard let k = above.exprs.firstIndex(where: { $0.depends(on: x) }), !above.exprs[1 - k].depends(on: x), case .product(let all) = above.exprs[k], all.filter({ $0.depends(on: x) }) == [.variable(x)], !above.exprs[1 - k].isZero else { return nil }
+        guard let k = above.exprs.firstIndex(where: { $0.depends(on: x) }), !above.exprs[1 - k].depends(on: x), case .product(let all) = above.exprs[k], all.filter({ $0.depends(on: x) }) == [.variable(x)], !above.exprs[1 - k].isZero, !isSolvedRow(new, above) else { return nil }
         let factor = Expr.times(all.filter { !$0.depends(on: x) }), right = Expr.quotient(above.exprs[1 - k], factor)
         guard case .different = identity.compare(right, value, explains: false), let shown = algebra.form(right).map(algebra.expr) else { return nil }
         return .wrong(Mistake(.oneSided, "Divide both sides of $\(above.latex)$ by \(factor.inline). This value does not fit that line.", weight: 6), correction: "\(Expr.variable(x).latex)=\(shown.latex)", follows: old.fault)
@@ -68,6 +68,8 @@ extension Judge {
         let whole = above.exprs[1 - k]
         guard let j = new.exprs.firstIndex(where: { $0.variables.isEmpty }), case let (value, side) = (new.exprs[j], new.exprs[1 - j]), !value.isZero, number(value).isFinite, abs(number(value)) > 1e-9, side.name == nil, !side.variables.isEmpty, side.variables.isSubset(of: whole.variables),
               ![whole, side].contains(where: { $0.usesCalculus || $0.hasUnknownFunction || $0.hasPlusMinus || $0.isComplex }) else { return nil }
+        // \sqrt{x} = 3 below \sqrt{x} = 0, with \sqrt{x}(\sqrt{x}-3) = 0 further up: the other case
+        if let x = single(.chain(new)), case let above = Judge(before, line: line, budget: budget), let problem = above.problem(x), problem != old.written, above.belongs(.chain(new), to: problem) { return nil }
         let rest = String(value.latex)
         if let p = algebra.form(whole), let q = algebra.form(side), !q.isZero, let ratio = algebra.form(.quotient(algebra.expr(p), algebra.expr(q))), ratio.constant != nil {
             return .wrong(Mistake(.arithmetic, "The line above says that this is $0$, not $\(rest)$.", weight: 6), correction: "\(side.latex)=0", follows: old.fault)

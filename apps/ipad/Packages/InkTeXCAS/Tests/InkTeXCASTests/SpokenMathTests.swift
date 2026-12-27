@@ -9,7 +9,7 @@ final class SpokenMathTests: XCTestCase {
             "f^{\\prime}(x)=15\\left(3x+1\\right)^{4}": "f prime open bracket x close bracket equals 15 open bracket 3 x plus 1 close bracket to the power of 4", "f''(x)": "f prime prime open bracket x close bracket",
             "\\int_{0}^{1}x\\,dx": "integral from 0 to 1 of x d x", "\\int x^{3}dx": "integral of x cubed d x", "\\sum_{n=1}^{\\infty}\\frac{1}{n}": "sum from n equals 1 to infinity of 1 over n", "\\lim_{x\\to 0}x": "limit as x goes to 0 of x",
             "\\sin 30^{\\circ}": "sine 30 degrees", "\\log_{2}8=3": "log to base 2 of 8 equals 3", "\\vec{a}\\cdot\\vec{b}": "vector a times vector b", "x=2\\text{ or }x=3": "x equals 2 or x equals 3", "\\text{no solution}": "no solution",
-            "\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}": "matrix 1, 2, next row, 3, 4 matrix", "e^{2x+1}": "e to the power of 2 x plus 1, end of power,", "\\binom{5}{2}": "5 choose 2", "x\\in\\mathbb{R}": "x in R",
+            "\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}": "matrix 1, 2, next row, 3, 4 matrix", "e^{2x+1}": "e to the power of 2 x plus 1, end of power,", "\\binom{5}{2}": "5 choose 2", "x\\in\\mathbb{R}": "x in R", "40\\,\\mathrm{kJ\\,mol^{-1}}": "40 kJ mol to the power of -1",
         ]
         for (latex, words) in spoken { XCTAssertEqual(SpokenMath.words(latex), words, latex) }
         XCTAssertEqual(SpokenMath.sentence("Check $14-3$: it is $11$, not $12$."), "Check 14 minus 3: it is 11, not 12.")

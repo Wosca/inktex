@@ -678,6 +678,7 @@ extension Judge {
         if let name = relation.solvedName, name != y, !relation.variables.contains(x), !Expr.isConstantOfIntegration(name) { return nil }
         if flow.order > 1 { return higher(relation, chain, flow) }
         guard let slope = flow.slope.map({ filled($0, keeping: relation.variables.union([x, y])) }) else { return nil }
+        if x == "x", y == "y", !slope.variables.isDisjoint(with: [x, y]), isTangent(relation) { return nil }
         let letters = relation.variables.subtracting([x, y]).subtracting(flow.parameters).subtracting(flow.starts.map(\.y).variables)
         if let own = renamed(relation, letters, slope, flow) {
             state.flow!.slope = own

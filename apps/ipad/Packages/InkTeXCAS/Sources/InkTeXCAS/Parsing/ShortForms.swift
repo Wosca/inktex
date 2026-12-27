@@ -21,6 +21,21 @@ enum ShortForms {
         return open == nil ? result : result + "}"
     }
 
+    /// `\text{ €/kg}` as `\text{ EUR/kg}`, as the sign becomes a text of its own elsewhere, and `\euro` as `€`
+    static func euros(_ text: String) -> String {
+        var text = text
+        for command in ["\\texteuro", "\\officialeuro", "\\euro"] where text.contains(command) { text = text.replacingOccurrences(of: command, with: "€") }
+        guard text.contains("€") else { return text }
+        var result = "", command = "", isText: [Bool] = []
+        for c in text {
+            if c == "{" { isText.append(isText.last == true || ["\\text", "\\mathrm", "\\mbox", "\\textrm", "\\textbf", "\\textit", "\\operatorname"].contains(command)) } else if c == "}" { _ = isText.popLast() }
+            command = c == "\\" ? "\\" : c.isLetter && command.first == "\\" ? command + String(c) : ""
+            result += c == "€" && isText.last == true ? "EUR" : String(c)
+        }
+        // 3\text{ €}\,20
+        return result.replacingOccurrences(of: #"(?<![0-9.,])([0-9]+)((?:\\,| )*(?:€|\\(?:text|mathrm)\{ *EUR *\}))(?:\\,| )*([0-9]{2})(?![0-9.,:]|(?:\\,| )*\\(?:text|mathrm))"#, with: "$1.$3$2", options: .regularExpression)
+    }
+
     /// `{}_{5}C_{2}`, `^{5}C_{2}`, `5C2` as `\binom{5}{2}`, the same with `P` for permutations, and `^{2}\log 8` as `\log_{2}8`.
     static func spelledOut(_ tokens: [String]) -> [String] {
         let tokens = goal(arrow(sentence(introduction(constant(isEqual(tokens))))))

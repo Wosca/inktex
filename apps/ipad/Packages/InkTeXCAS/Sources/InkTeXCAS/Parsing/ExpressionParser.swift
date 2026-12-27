@@ -98,6 +98,8 @@ public struct Reading: OptionSet, Hashable, Sendable {
     static let decimalIsLabel = Reading(rawValue: 1 << 47)
     /// `\ln 2 x` is `x` times `\ln 2`.
     static let logOfNumber = Reading(rawValue: 1 << 50)
+    /// `f^{2}(x)` is `f(f(x))`, not the square of `f(x)`.
+    static let powerIsRepeated = Reading(rawValue: 1 << 51)
     /// `x = 2/3` names the two solutions 2 and 3.
     static let slashIsOr = Reading(rawValue: 1 << 49)
     /// Everything counts in metres, kilograms and seconds; in kilometres and hours; in centimetres, grams and minutes.
@@ -137,10 +139,14 @@ struct NameContext: Equatable, Sendable {
     var hasEngineersUnit = false
     /// `e` has been the base of a power.
     var hasEuler = false
+    /// `C` or `C_{1}` is a constant or a point of the page, so `C_{3}^{2}` may be its square.
+    var hasConstants = false
     /// Letters with square brackets behind them are functions: `x[n-1]`.
     var hasIndexBrackets = false
     /// The number of the last equation that has one: `(1)`, `(2)`.
     var number = 0
+    /// What the equations of the page are called: `A`, `g`
+    var equations: Set<String> = []
     /// Several letters have a d in front, so it is no letter of its own: `2x\,dx+2y\,dy`.
     var hasDifferentials = false
     /// `\nabla` or an arrow stands in the line, so a column is a vector and no binomial coefficient.
@@ -203,6 +209,8 @@ struct ExpressionParser {
     /// Those that belong to a sum or product, not to a limit.
     private var counters: Set<String> = []
     private var depth = 0
+    /// How many factors stand inside of each other here.
+    private var level = 0
 
     private init(_ tokens: [String], _ range: Range<Int>, _ context: NameContext, _ reading: Reading) {
         (self.tokens, i, end, self.context, self.reading) = (tokens, range.lowerBound, range.upperBound, context, reading)
@@ -215,7 +223,19 @@ struct ExpressionParser {
         var parser = ExpressionParser(tokens, tokens.indices, context, reading)
         parser.isLeft = isLeft
         defer { seen.formUnion(parser.seen) }
-        return try parser.all()
+        let result = try parser.all()
+        guard result.depth <= 2 * deepest else { throw ParseFailure.unsupported }
+        return result
+    }
+
+    /// Nobody nests as deep as this. Everything that looks at an expression goes down into its parts, and the stack ends somewhere.
+    private static let deepest = 60
+
+    private mutating func deeper(_ read: (inout ExpressionParser) throws -> Expr) throws -> Expr {
+        level += 1
+        defer { level -= 1 }
+        guard level < Self.deepest else { throw ParseFailure.unsupported }
+        return try read(&self)
     }
 
     // MARK: Tokens
@@ -351,7 +371,6 @@ struct ExpressionParser {
     private mutating func sum() throws -> Expr {
         depth += 1
         defer { depth -= 1 }
-        guard depth < 60 else { throw ParseFailure.unsupported }
         var terms: [Expr] = [], dots: Int?
         while true {
             var isNegative = false, sign: Expr?
@@ -487,11 +506,12 @@ struct ExpressionParser {
         }
         parts.append(start..<end)
         guard parts.count > 2, parts.allSatisfy({ !$0.isEmpty }) else { return nil }
+        guard parts.count < 20 else { throw ParseFailure.unsupported }
         return .list(.ratio, try parts.map { try part($0) })
     }
 
     private mutating func product() throws -> Expr {
-        var factors = [try signedFactor()]
+        var factors = [try signedFactor()], divisions = 0
         while true {
             if take("\\cdot") || take("\\ast") || takeOf(factors[factors.count - 1]) {
                 factors.append(try signedFactor())
@@ -500,6 +520,8 @@ struct ExpressionParser {
                 if let last = factors.last, isColumn(last), isColumn(factor) { factors[factors.count - 1] = .cross(last, factor) } else { factors.append(factor) }
             } else if let sign = next, sign == "/" || sign == "\\div" || sign == ":" {
                 i += 1
+                divisions += 1
+                guard divisions < Self.deepest else { throw ParseFailure.unsupported }
                 var divisor = [try signedFactor()]
                 if startsFactor, try takesMore(sign, of: factors, by: divisor[0]) { while startsFactor { divisor.append(try factor()) } }
                 let isTen = peek(1) == "10" && peek(2) == "^", isProduct = next == "\\cdot" || next == "\\times"
@@ -564,7 +586,7 @@ struct ExpressionParser {
             guard above.count == 1, below.count == 1 else { i = start; return nil }
             (top, bottom) = (tokens[above.lowerBound], tokens[below.lowerBound])
         } else if Self.isNumber(next), peek(1) == "/" { i += 3 } else { return nil }
-        guard let t = Int(top), let b = Int(bottom), t > 0, b > 1, t < b || next == "\\frac", isMixed(t, b, hasLetters: context.hasLetters || tokens.contains(where: Self.isName)) else {
+        guard let t = Int(small: top), let b = Int(small: bottom), t > 0, b > 1, t < b || next == "\\frac", isMixed(t, b, hasLetters: context.hasLetters || tokens.contains(where: Self.isName)) else {
             i = start
             return nil
         }
@@ -588,21 +610,30 @@ struct ExpressionParser {
     }
 
     private mutating func signedFactor() throws -> Expr {
-        if take("-") { return .negative(try signedFactor()) }
-        if take("+") { return try signedFactor() }
+        if take("-") { return .negative(try deeper { try $0.signedFactor() }) }
+        if take("+") { return try deeper { try $0.signedFactor() } }
         if take("\\pm") { return .product([.plusMinus] + (try factor()).factors) }
         return try factor()
     }
 
-    private mutating func factor() throws -> Expr {
-        let isBracket = next == "(" || next == "["
+    private mutating func factor() throws -> Expr { try deeper { try $0.power() } }
+
+    /// An atom with everything that is written behind it: `x^{2}`, `n!`, `30^{\circ}`
+    private mutating func power() throws -> Expr {
+        let isBracket = next == "(" || next == "[", mayBeRule = isBracket || next == "\\frac" || next == "\\sqrt"
         var base = try base()
         // (1, 2)^{T} is the column that (1, 2) already stands for.
         let isTuple = isBracket && base.isVector && tokens[i - 1] != "}"
-        while true {
+        if mayBeRule, let value = try value(ofRule: base, primes: 0) { base = value }
+        // x^{2}^{2}^{2}
+        for _ in 0..<Self.deepest {
             if next == "^" {
                 if let primes = takePrimes() {
-                    guard let name = variable(behind: base), base.name == nil else { throw ParseFailure.unsupported }
+                    if let value = try value(ofRule: base, primes: primes) {
+                        base = value
+                        continue
+                    }
+                    guard let name = variable(behind: base), base.name == nil || isBracket && base.name == name else { throw ParseFailure.unsupported }
                     base = .derivative(base, by: name, order: primes)
                     continue
                 }
@@ -646,12 +677,34 @@ struct ExpressionParser {
                 i += 1
                 base = .percent(base)
             } else if next == "\\prime", let primes = takePrimes() {
-                guard let name = variable(behind: base), base.name == nil else { throw ParseFailure.unsupported }
+                if let value = try value(ofRule: base, primes: primes) {
+                    base = value
+                    continue
+                }
+                guard let name = variable(behind: base), base.name == nil || isBracket && base.name == name else { throw ParseFailure.unsupported }
                 base = .derivative(base, by: name, order: primes)
             } else {
                 return base
             }
         }
+        throw ParseFailure.unsupported
+    }
+
+    /// `(3f-2g)(x)` and `(fg)'(2)`, where the rule is what stands in the brackets; but `(f+g)(f-g)` and `(x^{2}+1)'(x-3)` are products.
+    private mutating func value(ofRule rule: Expr, primes: Int) throws -> Expr? {
+        let names = rule.variables.filter { context.functions[$0] != nil && !context.variables.contains($0) || primes > 0 && ["f", "g", "h", "u", "v", "w"].contains($0) && !context.variables.contains($0) }
+        guard next == "(", !names.isEmpty, case let last = try close(of: i), case let inside = tokens[(i + 1)..<last], names.isDisjoint(with: inside) else { return nil }
+        // (kf)'(x) and (F+C)'(x), but (v+2)(t-1) is a product, and so is (f+x)(x).
+        let isPlain = inside.count == 1 && (primes > 0 || rule.variables.isDisjoint(with: inside)) && (Self.isLetter(inside.first!) || names.allSatisfy { context.functions[$0] != nil })
+        guard isPlain || names == rule.variables && names.isSubset(of: context.functions.keys) && names.isSubset(of: ["f", "g", "h", "F", "G"]) else { return nil }
+        // f^{-1} is the inverse function.
+        guard !rule.contains(where: { if case .power(let f, let n) = $0 { return f.name != nil && n.rational?.isNegative != false } else { return false } }) else { return nil }
+        let letters = Set(names.compactMap { context.functions[$0] }), x = letters.count == 1 ? letters.first! : "x"
+        i += 1
+        let argument = try grouped(until: ")")
+        try expect(")")
+        let body = rule.map { e in e.name.map(names.contains) == true ? .apply(e.name!, primes: 0, [.variable(x)]) : e }
+        return (primes > 0 ? .derivative(body, by: x, order: primes) : body).replacing(x, with: argument)
     }
 
     /// `{...}` or a single symbol.
@@ -937,6 +990,7 @@ struct ExpressionParser {
             try expect(")")
             return .apply(name + "^{-1}", primes: 0, [argument])
         }
+        if next == "^", let power = try power(ofValue: name, primes: primes) { return power }
         if primes > 0 { return .apply(name, primes: primes, [.variable(context.functions[name] ?? variable(of: name))]) }
         if name == "e", !context.variables.contains("e"), !bound.contains("e") {
             // 3e = 12, but not \int_{1}^{e}
@@ -955,6 +1009,22 @@ struct ExpressionParser {
         if name == "j", context.hasEngineersUnit, !bound.contains("j") { return .i }
         if name == "j", !context.variables.contains("j"), !bound.contains("j"), !tokens.contains("i"), choose(.jIsImaginary) { return .i }
         return .variable(name)
+    }
+
+    /// `f^{2}(x)`, which is mostly the square of `f(x)`; but `h^{2}(3x+h)` is a product.
+    private mutating func power(ofValue name: String, primes: Int) throws -> Expr? {
+        let start = i, isKnown = context.functions[name] != nil && !context.variables.contains(name)
+        i += 1
+        let range = try rawArgument()
+        guard range.count == 1, let n = Int(tokens[range.lowerBound]), n > 1, n < 10, next == "(", case let last = try close(of: i), case let inside = tokens[(i + 1)..<last], !inside.contains(name), isKnown || inside.count == 1 && Self.isLetter(inside.first!) && (primes > 0 || name == "f" || name == "g") else {
+            i = start
+            return nil
+        }
+        i += 1
+        let argument = try grouped(until: ")")
+        try expect(")")
+        if primes == 0, choose(.powerIsRepeated) { return (0..<n).reduce(argument) { inner, _ in .apply(name, primes: 0, [inner]) } }
+        return .power(.apply(name, primes: primes, [argument]), .number(Rational(n)))
     }
 
     /// `2i+3 = 11`, which cannot be true for the imaginary unit
@@ -1062,7 +1132,7 @@ struct ExpressionParser {
     private mutating func composition() throws -> Expr? {
         // (f+g)(x), (fg)(x)
         let isJoined = peek(2) == ")" && peek(3) == "("
-        if let f = next, let sign = isJoined ? "" : peek(1), let g = peek(isJoined ? 1 : 2), isJoined || peek(3) == ")" && peek(4) == "(", ["", "+", "-", "\\cdot", "\\ast", "/"].contains(sign), [f, g].allSatisfy({ context.functions[$0] != nil || Self.defaultFunctions.contains($0) }) {
+        if let f = next, let sign = isJoined ? "" : peek(1), let g = peek(isJoined ? 1 : 2), isJoined || peek(3) == ")" && peek(4) == "(", case let argument = i + (isJoined ? 3 : 4), try !tokens[argument..<close(of: argument)].contains(where: { $0 == f || $0 == g }), ["", "+", "-", "\\cdot", "\\ast", "/"].contains(sign), [f, g].allSatisfy({ context.functions[$0] != nil || Self.defaultFunctions.contains($0) }) {
             // f*g may be a convolution.
             if sign == "\\cdot" || sign == "\\ast", context.functions[f] == nil || context.functions[g] == nil { throw ParseFailure.unsupported }
             i += isJoined ? 4 : 5
@@ -1135,7 +1205,7 @@ struct ExpressionParser {
             }
             return inner
         }
-        if take("-") { return .negative(try operand()) }
+        if take("-") { return .negative(try deeper { try $0.operand() }) }
         if startsOperator { return try factor() }
         var factors: [Expr] = [], sawVariable = false
         while startsFactor, !startsOperator || factors.isEmpty {
@@ -1215,8 +1285,8 @@ struct ExpressionParser {
         /// `^{n}` at a place, and how many tokens it takes.
         func order(_ at: Int, _ limit: Int) -> (Int, Int) {
             guard at + 1 < limit, tokens[at] == "^" else { return (1, 0) }
-            if tokens[at + 1] == "{", at + 3 < limit, let n = Int(tokens[at + 2]), tokens[at + 3] == "}" { return (n, 4) }
-            return Int(tokens[at + 1]).map { ($0, 2) } ?? (1, 0)
+            if tokens[at + 1] == "{", at + 3 < limit, let n = Int(small: tokens[at + 2]), tokens[at + 3] == "}" { return (n, 4) }
+            return Int(small: tokens[at + 1]).map { ($0, 2) } ?? (1, 0)
         }
         // The variables below, as in \partial x\partial y.
         var names: [(name: String, order: Int)] = [], at = bottom.lowerBound

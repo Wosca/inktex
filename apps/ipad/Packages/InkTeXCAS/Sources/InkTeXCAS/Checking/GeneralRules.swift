@@ -74,7 +74,7 @@ extension Judge {
         let primed = (functions(in: a) + functions(in: b)).filter { $0.primes > 0 && $0.argument.name != nil }
         var values = Dictionary(primed.map { ($0.name, Expr.apply($0.name, primes: 0, [$0.argument])) }) { first, _ in first }
         // The first letter in \int uv'\,dx = uv-\int uv'\,dx
-        if case .integral(let body, let x, nil, nil) = a, b.hasIntegral, body.factors.count == 2, let other = body.factors.lazy.compactMap(\.name).first, other != x, values[other] == nil, !values.isEmpty { values[other] = .apply(other, primes: 0, [.variable(x)]) }
+        if case .integral(let body, let x, nil, nil) = a, b.hasIntegral, body.factors.count == 2, let other = body.factors.lazyCompactMap(\.name).first, other != x, values[other] == nil, !values.isEmpty { values[other] = .apply(other, primes: 0, [.variable(x)]) }
         return (a.replacing(values), b.replacing(values))
     }
 

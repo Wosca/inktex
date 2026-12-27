@@ -2,8 +2,8 @@ import Foundation
 
 /// A line with one number or one sign written differently.
 struct NearMiss {
-    let latex: String
-    let mistake: Mistake
+    var latex: String
+    var mistake: Mistake
     /// What is changed is on the last side of the line.
     var isAtEnd = false
     /// The number that stands there now, as it is written, the one that is tried, and the place of it.
@@ -103,9 +103,12 @@ struct NearMiss {
                 // Nor \frac{2}{2}
                 if before == "{" && text[number.at.upperBound...].starts(with: "}{\(value)}") || before == "c" && text[number.at.upperBound...].starts(with: value) { continue }
                 // Nobody writes 1x, x^{1} or +0.
-                if value == "1" && hasUnit || value == "1" && !isTerm && !(number.isExponent && before == "-") || value == "0" && !isSide { continue }
+                if value == "1" && hasUnit || value == "1" && !isTerm && !number.isExponent || value == "0" && !isSide { continue }
                 let isBare = value.count > 1 && number.at.count == 1 && number.at.lowerBound > 0 && "^_".contains(text[number.at.lowerBound - 1])
-                let new = String(text[..<number.at.lowerBound]) + (isBare ? "{\(value)}" : value) + String(text[number.at.upperBound...])
+                // \lim_{x\to\infty}\frac{1}{x^{2}} has the right value with any exponent.
+                let isDropped = value == "1" && number.isExponent && before != "-"
+                if isDropped, latex.contains("\\lim") { continue }
+                let new = isDropped ? Self.withoutExponent(text, number.at) : String(text[..<number.at.lowerBound]) + (isBare ? "{\(value)}" : value) + String(text[number.at.upperBound...])
                 all.append((rank, NearMiss(latex: new, mistake: Mistake(number.isExponent ? .powerOfProduct : .arithmetic, "Check the \(name) $\(old)$: it does not fit \(place).", weight: 4), isAtEnd: number.at.lowerBound >= end, number: old, value: value, place: number.at.lowerBound, isSide: isSide)))
             }
         }
@@ -123,6 +126,13 @@ struct NearMiss {
         let found = signs + all.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.map(\.element.1)
         // The left side is mostly copied.
         return found.filter(\.isAtEnd) + found.filter { !$0.isAtEnd }
+    }
+
+    /// `ab(a+b)` for `ab(a+b^{2})`
+    private static func withoutExponent(_ text: [Character], _ at: Range<Int>) -> String {
+        guard let sign = text[..<at.lowerBound].lastIndex(of: "^") else { return String(text) }
+        let end = text[sign..<at.lowerBound].contains("{") ? text[at.upperBound...].firstIndex(of: "}").map { $0 + 1 } ?? at.upperBound : at.upperBound
+        return String(text[..<sign]) + String(text[end...])
     }
 
     /// `(-1)^{n-k}`: a sign in the exponent of -1
@@ -161,8 +171,21 @@ struct NearMiss {
     /// The same line with quite another number in this place.
     func other(in latex: String) -> String? {
         guard let number else { return nil }
-        let text = Array(latex), value = Int(number).map { String(3 * $0 + 7) } ?? "7.3"
+        let text = Array(latex), value = Int(small: number).map { String(3 * $0 + 7) } ?? "7.3"
         return String(text[..<place]) + (place > 0 && "^_".contains(text[place - 1]) ? "{\(value)}" : value) + String(text[(place + number.count)...])
+    }
+
+    /// The line with `\frac{1}{2}` where the change of `\frac{1}{4}` gives `\frac{2}{4}`. Then the whole fraction is what does not fit.
+    var reduced: NearMiss {
+        guard number != nil, let at = latex.index(latex.startIndex, offsetBy: place, limitedBy: latex.endIndex), let start = latex[..<at].range(of: "frac", options: .backwards)?.upperBound,
+              let match = latex.range(of: #"^ *(\{ *[0-9]+ *\}|[0-9]) *(\{ *[0-9]+ *\}|[0-9])"#, options: .regularExpression, range: start..<latex.endIndex), match.contains(at) else { return self }
+        let numbers = latex[match].split { !$0.isNumber }.map(String.init), parts = numbers.count == 1 ? numbers[0].map(String.init) : numbers
+        guard parts.count == 2, let p = Int(parts[0]), let q = Int(parts[1]), case let common = Residues.gcd(p, q), common > 1, common < q, let number else { return self }
+        let isAbove = latex[match].firstIndex(where: \.isNumber) == at
+        var result = self
+        result.latex = latex.replacingCharacters(in: match, with: "{\(p / common)}{\(q / common)}")
+        result.mistake = Mistake(mistake.kind, mistake.hint.replacingOccurrences(of: "the number $\(number)$", with: "$\\frac{\(isAbove ? number : parts[0])}{\(isAbove ? parts[1] : number)}$"), weight: mistake.weight)
+        return result
     }
 
     /// Whether the number was changed by less than one in a hundred, and not into one of the line above.
@@ -255,6 +278,15 @@ extension StepChecker {
 
     /// Where nothing explains why a line does not follow, but one number or one sign written differently makes it follow, that is the slip.
     func nearMiss(_ latex: String, _ result: Outcome, at index: Int, after node: Node) -> Outcome? {
+        // f'(x) = 2x+h-h = 4x: one link holds, and there was no time left for the other one.
+        func unsaid() -> Outcome? {
+            guard result.finding.rank == 1, result.state.hasOpenEnd else { return nil }
+            var open = result
+            (open.finding, open.amendments) = (.silent, [:])
+            return open
+        }
+        // Without all of the page a line may be right that does not seem so.
+        if result.state.isRushed { return unsaid() }
         guard latex.count < 200, latex.contains(where: { "=<>".contains($0) }) || ["\\le", "\\ge", "\\equiv", "\\in", "\\approx", "|", "\\mid"].contains(where: latex.contains) else { return nil }
         // 5+6 = is an exercise without its result.
         if latex.drop(while: { $0 == " " }).reversed().drop(while: { $0 == " " }).first == "=" { return nil }
@@ -266,11 +298,20 @@ extension StepChecker {
         // h(0) = 0 for h(p) = p\ln p is about a limit.
         func isOpenValue(_ e: Expr) -> Bool { e.hasUnknownFunction && { $0.variables.isEmpty && !$0.usesCalculus && !$0.hasMatrix && !$0.hasUnknownFunction && !$0.number().isFinite }(node.state.scope.resolve(e)) }
         if result.parsed?.steps.last?.claim.exprs.contains(where: isOpenValue) == true { return nil }
+        // E[W_{t}^{1}] = 0: the 1 is only a number behind the name.
+        if result.parsed?.steps.flatMap(\.claim.exprs).contains(where: \.hasExpectation) == true { return nil }
+        // x = x is no slip for x = -x.
+        if let claim = result.parsed?.steps.last?.claim, judge.saysNothing(claim) { return nil }
+        // Another number would make any "undefined" and any "converges" right.
+        if result.parsed?.steps.contains(where: { $0.verdict != nil || $0.claim.exprs.last == .noValue }) == true { return nil }
         // \frac{\partial^{4}f}{\partial x\partial y} cannot even be read.
         if result.parsed?.steps.last?.claim.chains.contains(where: \.seemsTrue) == true { return nil }
         guard result.parsed.map({ judge.mayBeSlip($0, isAlone: !hasContext, above: node.parsed) }) ?? (!result.isRead && hasContext) else { return nil }
+        // 25\% = 30 may be the first row of the next rule of three.
+        if node.state.page.whole != nil, result.parsed?.steps.last?.claim.chain?.isShareRow == true { return nil }
         // x = 1 below x = 2, x = 3 and y = 0
-        if let claim = result.parsed?.steps.last?.claim, judge.nextPoint(judge.plainValues(claim)) != nil { return nil }
+        if result.state.ownLine == index { return nil }
+        if let claim = result.parsed?.steps.last?.claim, judge.nextPoint(judge.plainValues(claim)) != nil || result.finding == .silent && judge.isPoint(claim) { return nil }
         let isAnyPlace = hasContext || result.state.hasOpenLink || result.parsed.map(judge.isMeantAsRule) == true, isName = result.parsed?.steps.last?.claim.chain?.left?.expr.name != nil
         // \text{y-intercept: }y = 1
         let hasLabel = ["intercept", "chse", "vertex", "Scheitel"].contains(where: latex.contains)
@@ -309,7 +350,7 @@ extension StepChecker {
             if let letter = miss.letter, ["C_", "c_", "K_", "D_"].contains(where: letter.hasPrefix) { continue }
             // 3560 for 3562 is rounded.
             if let number = miss.number, number.count > 2, isRounded, miss.isRounding(of: number, near: node.line?.latex ?? "") { continue }
-            guard let other = outcome(miss.latex, at: index, from: node.state, [], quick), case .correct(let note, nil) = other.finding, note?.hasPrefix("This can never") != true, !other.state.hasOpenLink || other.state.openLinks < result.state.openLinks, let parsed = other.parsed, !above.contains(where: parsed.repeats), !judge.isHollow(parsed, than: result.parsed), !isKnown(parsed) else { continue }
+            guard let other = outcome(miss.latex, at: index, from: node.state, [], quick), case .correct(let note, nil) = other.finding, !["This can never", "This solves the equation with"].contains(where: { note?.hasPrefix($0) == true }), !other.state.hasOpenLink || other.state.openLinks < result.state.openLinks, let parsed = other.parsed, !above.contains(where: parsed.repeats), !judge.isHollow(parsed, than: result.parsed), !isKnown(parsed) else { continue }
             // \frac{m_{1}-m_{1}}{m_{1}+m_{2}}g, or an integral from \infty to \infty
             if parsed.emptyParts > empty || miss.isSign && parsed.firstPowers > result.parsed?.firstPowers ?? 0 || miss.isSign && parsed.negativeArguments(besides: names) < turned { continue }
             // \int_{0}^{L}\cos\frac{(n-m)\pi x}{L}dx = 0 for n \neq m stands there already.
@@ -336,18 +377,12 @@ extension StepChecker {
             // \ddot{q} = \frac{m_{1}-m_{1}}{m_{1}+m_{2}}g and \int_{a}^{a} are nothing that anybody meant.
             if parsed.isEmptyAfterAll, result.parsed?.isEmptyAfterAll == false { continue }
             var new = result
-            new.finding = result.parsed.flatMap(judge.plainNumbers) ?? .wrong(miss.mistake, correction: miss.latex)
+            new.finding = result.parsed.flatMap { Judge(node.state, line: index, budget: budget).named($0.steps.last?.claim, below: node.state.claim?.written) ?? judge.plainNumbers($0) ?? judge.valueOfCall($0, instead: parsed) } ?? { .wrong($0.mistake, correction: $0.latex.hasPrefix("=") ? String($0.latex.dropFirst()) : $0.latex) }(miss.reduced)
             if let claim = new.state.claim, claim.line == index, let truth = other.state.claim, truth.line == index { new.state.claim = Strand(written: claim.written, truth: truth.written, fault: index, line: index) }
             if let expression = new.state.expression, expression.line == index, let truth = other.state.expression, truth.line == index { new.state.expression = Strand(written: expression.written, truth: truth.written, fault: index, line: index) }
             return new
         }
-        // f'(x) = 2x+h-h = 4x: one link holds, and there was no time left for the other one.
-        if budget.isSpent || Deadline.isOver, result.finding.rank == 1, result.state.hasOpenEnd {
-            var open = result
-            (open.finding, open.amendments) = (.silent, [:])
-            return open
-        }
-        return nil
+        return budget.isSpent || Deadline.isOver ? unsaid() : nil
     }
 }
 
@@ -359,6 +394,16 @@ private extension Judge {
         guard value.isFinite, abs(value) < 1e9, abs(value) > 1e-4, abs(value - new.double) > 5e-4 * abs(value) else { return nil }
         let isWhole = value == value.rounded(), text = isWhole ? String(Int(value)) : String(format: "%.4g", value)
         return .wrong(Mistake(.arithmetic, "Check \(chain.exprs[0].inline): it is \(isWhole ? "" : "about ")$\(text)$, not \(chain.exprs[1].inline).", weight: 4), correction: isWhole ? text : "\\approx \(text)")
+    }
+
+    /// `f(2.1) = 4` for `f(x) = 2x`: the value is wrong, not the place.
+    func valueOfCall(_ line: Line, instead other: Line) -> Finding? {
+        guard line.steps.count == 1, let chain = line.steps[0].claim.chain, chain.isEquation, chain.exprs.count == 2, case .apply(let name, 0, let place) = chain.exprs[0], chain.variables.isEmpty, state.scope.functions[name] != nil,
+              let new = chain.exprs[1].rational, let changed = other.steps.last?.claim.chain?.exprs.first, changed != chain.exprs[0] else { return nil }
+        let value = number(state.scope.resolve(chain.exprs[0]))
+        guard value.isFinite, abs(value) < 1e6, abs(value - new.double) > 5e-4 * max(1, abs(value)), place.count == 1 else { return nil }
+        let text = Difference.text(value), isExact = Double(text) == value || abs((Double(text) ?? .infinity) - value) < 1e-12
+        return .wrong(Mistake(.arithmetic, "Check \(chain.exprs[0].inline): it is \(isExact ? "" : "about ")$\(text)$, not \(chain.exprs[1].inline).", weight: 4), correction: Printer.join(chain.exprs[0].latex + (isExact ? "=" : "\\approx "), text))
     }
 
     /// `(AB)^{2} = ABAB`: nobody solves this for `A`.
@@ -427,20 +472,21 @@ private extension Judge {
         if isSolved(old), case .derivative? = claim.chain?.left?.expr { return false }
         if isSolved(old), case .apply(_, 1..., _)? = claim.chain?.left?.expr { return false }
         // The next exercise
-        if isSolved(old), !isSolved(claim), !exprs.contains(where: { $0.hasUnknownFunction || $0.usesCalculus }), !letters.isEmpty, letters.isSubset(of: old.variables) || single(claim) != nil { return false }
+        if isSolved(old), !isSolved(claim), !exprs.contains(where: { $0.hasUnknownFunction || $0.usesCalculus }), !letters.isEmpty, letters.isSubset(of: old.variables) || single(claim) != nil || letters.isSubset(of: state.found.keys) && claim.chain.map(isPlainRow) == true { return false }
         if isCongruence, !letters.isEmpty, isSolved(claim) == isSolved(old), letters.count == 1 {
             // x \equiv 23 \pmod{30} at the end of a system
             guard isSolved(claim), let new = chains.first?.modulus?.rational, old.chains.count + state.known.count > 1 else { return false }
             return (old.chains + state.known).allSatisfy { $0.modulus?.rational.map { $0 < new } ?? true }
         }
         guard let new = claim.chain, new.isEquation, new.exprs.count == 2, !isCongruence else { return true }
+        if hasOwnName(line.steps.last, claim) || claim.chain.flatMap(meeting) != nil { return false }
         // P(A) = \frac{3}{6} and P(A) = \frac{2}{6}: another value
         if let name = new.chainName, new.exprs[1].variables.isEmpty, (old.chains + state.known).contains(where: { $0.chainName == name && $0.exprs.last?.variables.isEmpty == true }) { return false }
         // x = 5 below a(x-2) = 0: then a is zero.
         if let name = new.solvedName, new.exprs[1].variables.isEmpty, old.chains.contains(where: { $0.exprs.count == 2 && algebra.form(($0.exprs[0] - $0.exprs[1]).replacing(name, with: new.exprs[1])).map { $0.top.terms.count == 1 && $0.constant == nil } == true }) { return false }
         // I = Y+C-G below Y-C = I+G: the same line, solved for one of many letters.
         if new.solvedName != nil, new.variables.count > 2, old.chains.contains(where: { $0.variables == new.variables }) { return true }
-        return !isNextEquation(claim, old) && !(isThirdCoordinate(claim) && line.steps.last?.isDerived == false) && !isNextDerivative(claim, old) && !isSlackness(claim, old) && !isAnotherLine(new, old.chains)
+        return !isNextEquation(claim, old) && !((isThirdCoordinate(claim) || isSparseRow(claim)) && line.steps.last?.isDerived == false) && !isNextDerivative(claim, old) && !isSlackness(claim, old) && !isAnotherLine(new, old.chains)
     }
 }
 

@@ -11,6 +11,9 @@ enum Remarks {
         "fails", "false", "cannot be", "cant be", "is wrong", "leave out", "throw out", "left out", "not defined", "undefined", "not real", "not included", "too small", "too big", "is negative", "contradiction", "fake", "neither", "none of",
         "no sense", "not make sense", "nt make sense", "nonsense", "not meaningful", "meaningless", "realistic", "not relevant", "irrelevant", "not suitable", "not a length", "not a distance", "not a width", "not a height", "not a side", "not a radius", "not a time", "not a speed", "not an age", "not a price",
         "nicht möglich", "unmöglich", "entfällt", "scheidet aus", "nicht zulässig", "unzulässig", "ungültig", "nicht definiert", "nicht im definitionsbereich", "pas une solution", "pas solution", "no es solución", "non è soluzione", "non accettabile",
+        "scheinlösung", "scheinlsg", "keine lsg", "falsch", "weglassen", "verworfen", "verwerfen", "stimmt nicht", "passt nicht", "geht nicht", "gilt nicht", "erfüllt nicht", "nicht erfüllt", "nicht in d", "nicht erlaubt", "nicht sinnvoll", "sinnlos",
+        "à rejeter", "rejeté", "exclue", "à éliminer", "ne convient pas", "non valide", "ne vérifie pas", "faux", "no válid", "no vale", "no cumple", "no sirve", "se descarta", "descartad", "scartat", "si scarta", "si esclude", "non valid", "impossibile",
+        "voldoet niet", "vervalt", "valt af", "geen oplossing", "ongeldig", "klopt niet", "odpada", "förkasta", "forkast", "falsk rot",
         "denominator zero", "denominator is zero", "denominator 0", "denominator is 0", "makes the denominator", "makes the bottom", "division by", "divide by zero", "dividing by zero",
     ]
 
@@ -22,8 +25,13 @@ enum Remarks {
         let word = String(tokens[i].dropFirst())
         if refuses(word) { return true }
         guard i + 1 < tokens.count, tokens[i + 1] == "0", i + 2 == tokens.count || !ExpressionParser.isNumber(tokens[i + 2]) else { return false }
-        return ["denominator", "bottom", "nenner", "dénominateur", "denominador", "denominatore", "divide", "dividing", "dividiert"].contains { word.contains($0) } && !["not ", "nt ", "nicht", "never", " no"].contains { word.contains($0) }
+        return namesDenominator(word) || ["divide", "dividing", "dividiert"].contains { word.contains($0) } && !isDenied(word)
     }
+
+    private static func isDenied(_ word: String) -> Bool { ["not ", "nt ", "nicht", "never", " no"].contains { word.contains($0) } }
+
+    /// `\text{the denominator is}`, but not `\text{the denominator is not}`
+    static func namesDenominator(_ word: String) -> Bool { ["denominator", "bottom", "nenner", "dénominateur", "denominador", "denominatore"].contains { word.contains($0) } && !isDenied(word) }
 
     /// Words that say why a negative solution is left out: `x = 5 \text{ since a length is positive}`.
     private static func wantsPositive(_ word: String) -> Bool { namesSign(word) && !word.contains("not positive") && !isGeneral(word) }
@@ -97,8 +105,16 @@ enum Remarks {
     static func paired(_ tokens: [String]) -> [String] {
         guard tokens.contains("_") else { return tokens }
         var tokens = tokens
+        // T_{\frac{1}{2}} is a half-life like T_{1/2}.
+        for half in [["_", "{", "\\frac", "{", "1", "}", "{", "2", "}", "}"], ["_", "{", "\\frac", "1", "2", "}"], ["_", "{", "\\frac", "12", "}"]] {
+            guard let i = tokens.firstIndex(of: "_"), i > 0, tokens[i...].starts(with: half), ["t", "T", "\\tau"].contains(tokens[i - 1]) else { continue }
+            tokens.replaceSubrange(i..<(i + half.count), with: ["_", "{", "1", "/", "2", "}"])
+        }
         if tokens.contains("/") {
-            for i in tokens.indices.dropLast(5) where tokens[i] == "_" && tokens[i + 1] == "{" && tokens[i + 3] == "/" && tokens[i + 5] == "}" && Int(tokens[i + 2]) != nil && Int(tokens[i + 4]) != nil { tokens[i + 3] = "," }
+            for i in tokens.indices.dropLast(5) where tokens[i] == "_" && tokens[i + 1] == "{" && tokens[i + 3] == "/" && tokens[i + 5] == "}" && Int(tokens[i + 2]) != nil && Int(tokens[i + 4]) != nil {
+                let isHalf = i > 0 && ["t", "T", "\\tau"].contains(tokens[i - 1]) && tokens[(i + 2)...(i + 4)] == ["1", "/", "2"] && !tokens.contains("\\pm") && !tokens.contains(",")
+                if !isHalf { tokens[i + 3] = "," }
+            }
         }
         guard let equals = tokens.firstIndex(of: "="), let start = tokens[..<equals].firstIndex(where: { ExpressionParser.isName($0) }), case let name = tokens[start], tokens[start + 1] == "_" else { return tokens }
         let index = tokens[(start + 1)..<equals].filter { $0 != "{" && $0 != "}" }, hasBoth = tokens[equals...].contains("\\pm")

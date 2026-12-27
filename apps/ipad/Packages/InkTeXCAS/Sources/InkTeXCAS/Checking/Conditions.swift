@@ -98,6 +98,10 @@ extension Judge {
         guard new.isAnswer, let source = source(x), let needs = source.requirements(on: x), !needs.isEmpty else { return nil }
         let region = region(x), values = (region.compare(new, .allReals)?.extra ?? []).compactMap(\.root)
         let bottoms = needs.compactMap(\.denominator)
+        // x \neq \pm 1 for \frac{x}{x^{2}+1}
+        if state.claim == nil || isAboutFormula(x), !values.isEmpty, state.scope.functions.count == 1, let bottom = bottoms.first, bottoms.count == needs.count, region.compare(.allReals, .all(needs.map(\.claim)))?.isEqual == true, !values.contains(where: { root in source.contains { (e: Expr) in e.depends(on: x) && abs(region.value(e, at: root.value)) < 1e-9 } }) {
+            return .wrong(Mistake(.excludedValue, "The denominator \(bottom.inline) is never zero, so no number has to be left out."), correction: "\(x)\\in\\mathbb{R}")
+        }
         // Another function on the page needs it.
         let others = state.scope.functions.values.filter { $0.parameters == [x] }.compactMap { $0.body.requirements(on: x) }.joined()
         if values.contains(where: { root in others.contains { !region.holds($0.claim, at: root.value) } }) { return nil }
@@ -128,22 +132,21 @@ extension Judge {
     // MARK: Values that come in on the way
 
     /// Why a step brought in values that do not solve the line above, such as `x = 3` when a denominator `x-3` is multiplied away.
-    func broughtIn(_ extra: [Root], _ x: String, _ old: Claim, _ new: Claim) -> Mistake {
+    func broughtIn(_ extra: [Root], _ x: String, _ old: Claim, _ new: Claim) -> String {
         let region = region(x), at = extra.map { "$\(x)=\($0.expr.latex)$" }.joined(separator: " and "), isOne = extra.count == 1
         let check = "so check the solutions at the end."
         if let first = extra.first, let need = old.requirements(on: x)?.first(where: { !region.holds($0.claim, at: first.value) }) {
-            if let zero = need.denominator { return Mistake(.excludedValue, "$\(x)=\(first.expr.latex)$ makes the denominator \(zero.inline) zero. Multiplying by it can bring in such a value, \(check)") }
+            if let zero = need.denominator { return "$\(x)=\(first.expr.latex)$ makes the denominator \(zero.inline) zero. Multiplying by it can bring in such a value, \(check)" }
             switch need.part {
-            case .function, .log: return Mistake(.domain, "\(need.part.inline) has no value for $\(x)=\(first.expr.latex)$. Without the logarithm this is no longer visible, \(check)")
+            case .function, .log: return "\(need.part.inline) has no value for $\(x)=\(first.expr.latex)$. Without the logarithm this is no longer visible, \(check)"
             default: break
             }
         }
         if let a = old.chain, let b = new.chain, a.isEquation, b.isEquation {
-            if case .root = a.exprs[0], region.spans(old)?.isEmpty == true, a.exprs[1].variables.isEmpty { return Mistake(.squaringAddsSolutions, "A root is never negative, so the line above has no solution. After squaring this is no longer visible.") }
-            if Solver.isMultiple(Chain(.raise(a.exprs[0], 2), .equal, .raise(a.exprs[1], 2)), b) { return Mistake(.squaringAddsSolutions, "\(at) \(isOne ? "does" : "do") not solve the line above. Squaring can bring in such values, \(check)") }
+            if case .root = a.exprs[0], region.spans(old)?.isEmpty == true, a.exprs[1].variables.isEmpty { return "A root is never negative, so the line above has no solution. After squaring this is no longer visible." }
+            if Solver.isMultiple(Chain(.raise(a.exprs[0], 2), .equal, .raise(a.exprs[1], 2)), b) { return "\(at) \(isOne ? "does" : "do") not solve the line above. Squaring can bring in such values, \(check)" }
         }
-        let kind: MistakeKind = old.exprs.contains { !$0.turns(on: x).isEmpty } ? .absoluteValue : old.contains { (e: Expr) in if case .root(let a, _) = e { return a.depends(on: x) } else { return false } } ? .squaringAddsSolutions : .extraneousSolution
-        return Mistake(kind, "\(at) \(isOne ? "solves" : "solve") this line, but not the line above. Leave \(isOne ? "it" : "them") out at the end.")
+        return "\(at) \(isOne ? "solves" : "solve") this line, but not the line above. Leave \(isOne ? "it" : "them") out at the end."
     }
 
     /// `|x+4| = -2` and `(x-1)^{2} = -4` cannot be solved by taking `\pm`.
@@ -288,6 +291,15 @@ extension Judge {
         return .wrong(Mistake(.domain, "\(need.part.inline) needs $\(need.claim.chain!.latex)$. There is no logarithm of $0$."), correction: Chain(chain.sides, [chain.relations[0].otherStrictness]).latex)
     }
 
+    /// `x \geq -3` below `f(x) = \sqrt{x-3}`
+    func hasOtherSign(_ new: Claim, _ x: String) -> Finding? {
+        guard state.claim == nil || isAboutFormula(x), let chain = new.chain, chain.exprs.count == 2, chain.relations[0].isInequality, let i = chain.exprs.firstIndex(of: .variable(x)), chain.exprs[1 - i].variables.isEmpty, number(chain.exprs[1 - i]) != 0,
+              case let all = sources(x, "").compactMap({ $0.requirements(on: x) }).filter({ !$0.isEmpty }), let need = all.first?.first, all.allSatisfy({ $0.count == 1 && $0[0].claim == need.claim }), let inside = need.claim.chain?.exprs.first else { return nil }
+        let end = chain.exprs[1 - i], right = chain.replacing([:]).sides.enumerated().map { $0.offset == i ? $0.element : Side(tidy(end.negated)) }, turned = Claim.chain(Chain(right, chain.relations))
+        guard region(x).compare(need.claim, turned)?.isEqual == true else { return nil }
+        return .wrong(Mistake(.domain, "\(inside.inline) is zero for $\(x)=\(tidy(end.negated).latex)$, not for $\(x)=\(tidy(end).latex)$."), correction: turned.chain?.latex)
+    }
+
     /// `D = \mathbb{R}\setminus\{2\}`, `\text{Domain: } x \geq 1`
     mutating func domain(_ new: Claim, _ step: Step) -> Finding? {
         var name = step.isDomain ? "" : nil, set = new
@@ -354,12 +366,14 @@ extension Judge {
         }
         // \mathbb{R}\setminus\{-3, 3, -1\} for \frac{x+1}{x^{2}-9}
         for root in gap.missing.compactMap(\.root) {
-            let top = source.exprs.lazy.compactMap { e -> Expr? in
+            let top = source.exprs.lazyCompactMap { e -> Expr? in
                 guard case .quotient(let top, let bottom) = e.unsigned.1, top.depends(on: x), abs(region.value(top, at: root.value)) < 1e-9, abs(region.value(bottom, at: root.value)) > 1e-9 else { return nil }
                 return top
             }.first
             if let top { return .wrong(Mistake(.domain, "The numerator \(top.inline) may be zero, only the denominator may not. So $\(x)=\(tidy(root.expr).latex)$ belongs to the domain."), correction: right) }
         }
+        // \mathbb{R}\setminus\{1\} for \frac{x}{x^{2}+1}
+        if gap.missing.allSatisfy({ $0.root != nil }), let bottom = needs.lazyCompactMap(\.denominator).first, whole.flatMap({ region.compare(.allReals, $0)?.isEqual }) == true { return .wrong(Mistake(.domain, "The denominator \(bottom.inline) is never zero, so no number has to be left out."), correction: right) }
         // x > 1 for \sqrt{x-1}, and (1, 5) for \sqrt{x-1}+\sqrt{5-x}
         func need(at root: Root) -> Requirement? { needs.first { $0.claim.chain?.relations == [.greaterOrEqual] && abs(region.value($0.claim.chain!.exprs[0], at: root.value)) < 1e-9 } }
         guard let root = gap.missing.first?.root, gap.missing.allSatisfy({ $0.root.flatMap(need) != nil }), let need = need(at: root) else {

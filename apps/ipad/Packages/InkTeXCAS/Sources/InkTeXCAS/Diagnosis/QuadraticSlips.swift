@@ -11,7 +11,7 @@ extension EquationDiagnosis {
     /// `x^{3} = -8 \to x = \pm 2`
     func needless(_ sign: Expr, _ path: Isolation) -> Mistake? {
         guard sign.hasPlusMinus, let right = path.rights.last, !right.hasPlusMinus, right.variables.isEmpty, [1, -1].contains(where: { isSame(right, sign.branch($0)) }) else { return nil }
-        let power = path.steps.lazy.compactMap { step -> Expr? in if case .power(_, let n) = step.before, n.int.map({ $0 % 2 == 1 }) == true { return step.before } else { return nil } }.first
+        let power = path.steps.lazyCompactMap { step -> Expr? in if case .power(_, let n) = step.before, n.int.map({ $0 % 2 == 1 }) == true { return step.before } else { return nil } }.first
         let hint = power.map { "An odd power keeps the sign of the number, so \($0.inline) takes every value only once. There is no $\\pm$ here." }
         return Mistake(.extraneousSolution, hint ?? "There is only one solution. A $\\pm$ comes from taking the root of a square.", weight: 8)
     }

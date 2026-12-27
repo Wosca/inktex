@@ -64,7 +64,7 @@ extension Judge {
         // The double solution of (x-1)(x-4)^{2} = 0 may stand there twice.
         guard let twice, numbers.allSatisfy(\.isFinite), let all = singleRoots(chain, x, twice.complex([:])) else { return finding }
         let left = all.filter { root in !numbers.contains { Solver.isNear(root, $0) } }, reals = left.filter { abs($0.im) < 1e-9 && isWanted($0.re, x, seen: []) }.map(\.re)
-        guard left.count > reals.count ? left.contains { abs($0.im) > 1e-9 } : !reals.isEmpty else { return finding }
+        guard left.count > reals.count ? left.contains(where: { abs($0.im) > 1e-9 }) : !reals.isEmpty else { return finding }
         for old in state.pending where !old.isExtra && old.x == x && old.line < line { cleared.insert(old.line) }
         state.pending.removeAll { !$0.isExtra && $0.x == x }
         state.pending.append(.init(line: line, x: x, values: reals, parent: problem, parts: values.map { .chain(Chain(.variable(x), .equal, $0)) }))

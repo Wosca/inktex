@@ -50,8 +50,11 @@ struct UnitReader {
         let before = tokens.dropLast().last
         if last == "(" { return before == "/" && tokens.dropLast(2).last.map { isUnit($0) || $0 == "}" } == true }
         if last == "/" || last == "\\cdot" { return tokens.contains(where: isUnit) && before.map { isUnit($0) || $0 == "}" || ExpressionParser.isNumber($0) } == true }
-        return last == "{" && (before == "\\frac" || before == "}" && tokens.contains(where: isUnit))
+        return last == "{" && (before == "\\frac" || before == "}" && (tokens.contains(where: isUnit) || isOne(tokens[...], at: tokens.count - 5)))
     }
+
+    /// `\frac{1}{` behind a number, as in `60\,\frac{1}{\text{s}}`
+    private static func isOne(_ tokens: ArraySlice<String>, at i: Int) -> Bool { i > 0 && ExpressionParser.isNumber(tokens[i - 1]) && tokens[i...].starts(with: ["\\frac", "{", "1", "}", "{"]) }
 
     /// The letters in `\text{kg m/s^{2}}` marked as units, if they all are.
     static func marked(_ words: [[String]], after tokens: [String]) -> [String]? {
@@ -280,6 +283,11 @@ struct UnitReader {
     }
 
     private static func fraction(_ tokens: [String], at start: Int) -> Match? {
+        if isOne(tokens[...], at: start), start + 5 < tokens.count, isUnit(tokens[start + 5]), let bottom = match(tokens, at: start + 5, isDivisor: true), bottom.range.upperBound < tokens.count, tokens[bottom.range.upperBound] == "}" {
+            var unit = bottom.unit.raised(to: -1)
+            unit.latex = "\\,\\frac{1}{\(bottom.unit.latex)}".replacingOccurrences(of: "{\\text{ ", with: "{\\text{")
+            return Match(unit: unit, range: start..<(bottom.range.upperBound + 1), isExplicit: true, isCertain: true, isCompound: true)
+        }
         guard start + 4 < tokens.count, tokens[start + 1] == "{", let top = match(tokens, at: start + 2), top.range.upperBound + 2 < tokens.count, tokens[top.range.upperBound] == "}", tokens[top.range.upperBound + 1] == "{" else { return nil }
         guard let bottom = match(tokens, at: top.range.upperBound + 2, isDivisor: true), bottom.range.upperBound < tokens.count, tokens[bottom.range.upperBound] == "}", top.isExplicit == bottom.isExplicit else { return nil }
         var unit = top.unit.times(bottom.unit.raised(to: -1))
@@ -297,8 +305,8 @@ struct UnitReader {
 
     private static func exponent(_ tokens: [String], at i: Int) -> (power: Int, end: Int)? {
         guard i + 1 < tokens.count, tokens[i] == "^" else { return nil }
-        if let n = Int(tokens[i + 1]) { return (n, i + 2) }
-        guard tokens[i + 1] == "{", let end = tokens[i...].firstIndex(of: "}"), let n = Int(tokens[(i + 2)..<end].joined()), abs(n) < 7 else { return nil }
+        if let n = Int(small: tokens[i + 1]) { return (n, i + 2) }
+        guard tokens[i + 1] == "{", let end = tokens[i...].firstIndex(of: "}"), let n = Int(small: tokens[(i + 2)..<end].joined()), abs(n) < 7 else { return nil }
         return (n, end + 1)
     }
 

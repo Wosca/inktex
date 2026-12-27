@@ -281,7 +281,7 @@ extension Expr {
                 let rule = "Power rule: $\\left(x^{n}\\right)^{\\prime}=nx^{n-1}$. "
                 let sign = n.rational?.isNegative == true
                 result += [
-                    (.multiply([n, a.raisedWritten(n), da]), Mistake(.powerRule, rule + "The exponent goes down by one: \(whole) gets \(Expr.raise(a, n.lowered).inline).", weight: 2)),
+                    (.multiply([n, a.raisedWritten(n), da]), Mistake(.powerRule, rule + "The exponent goes down by one: \(whole) becomes \(Expr.raise(a, n.lowered).inline).", weight: 2)),
                     (.multiply([.raise(a, n.lowered), da]), Mistake(.powerRule, rule + "The old exponent \(n.inline) comes to the front.", weight: 2)),
                     (.multiply([n.lowered, .raise(a, n.lowered), da]), Mistake(.powerRule, rule + "The old exponent \(n.inline) comes to the front, not the new one.", weight: 1)),
                     (.multiply([n, .raise(a, .add([n, .one])), da]), Mistake(.powerRule, rule + (sign ? "One less than \(n.inline) is \(n.lowered.inline)." : "The exponent goes down by one, not up."), weight: 1)),
@@ -307,9 +307,10 @@ extension Expr {
                 result.append((.power(a, dn), Mistake(.exponentialDerivative, "The exponent \(n.inline) stays as it is.", weight: 1)))
                 return result + inside(n) { .multiply([self] + log + [$0]) }
             }
+            let advice = "Write it as \(Expr.power(.e, .multiply([n, .function(.ln, a)])).inline) first."
             return [
-                (.multiply([n, .raise(a, n.lowered), d(a)]), Mistake(.exponentialDerivative, "The exponent of \(whole) is not constant, so the power rule does not apply. Write it as $e^{\\ln(\\cdots)}$ first.")),
-                (.multiply([self, .function(.ln, a), d(n)]), Mistake(.exponentialDerivative, "The base of \(whole) is not constant. Write it as $e^{\\ln(\\cdots)}$ first.")),
+                (.multiply([n, .raise(a, n.lowered), d(a)]), Mistake(.exponentialDerivative, "The exponent of \(whole) is not constant, so the power rule does not apply. " + advice)),
+                (.multiply([self, .function(.ln, a), d(n)]), Mistake(.exponentialDerivative, "The base of \(whole) is not constant. " + advice)),
             ]
         case .root(let a, let index):
             guard index == .two else { return Expr.power(a, .quotient(.one, index)).misdifferentiated(by: x) }

@@ -9,12 +9,15 @@ struct Monomial: Hashable {
     private(set) var parts: [UInt32]
 
     static let one = Monomial(parts: [])
+    /// What fits into the lower half
+    static let highest = 0xffff
 
     private init(parts: [UInt32]) { self.parts = parts }
     init(atom: Int, power: Int = 1) { parts = power == 0 ? [] : [UInt32(atom) << 16 | UInt32(power)] }
 
     var isOne: Bool { parts.isEmpty }
     var degree: Int { parts.reduce(0) { $0 + Int($1 & 0xffff) } }
+    var highestPower: Int { parts.reduce(0) { max($0, Int($1 & 0xffff)) } }
     var powers: [(atom: Int, power: Int)] { parts.map { (Int($0 >> 16), Int($0 & 0xffff)) } }
 
     func power(of atom: Int) -> Int {
@@ -24,6 +27,7 @@ struct Monomial: Hashable {
 
     func without(_ atom: Int) -> Monomial { Monomial(parts: parts.filter { $0 >> 16 != UInt32(atom) }) }
 
+    /// `Poly.times` makes sure that no exponent goes beyond `highest`.
     static func * (a: Monomial, b: Monomial) -> Monomial {
         if a.parts.isEmpty { return b }
         if b.parts.isEmpty { return a }
@@ -37,7 +41,7 @@ struct Monomial: Hashable {
                 result.append(b.parts[j])
                 j += 1
             } else {
-                result.append(a.parts[i] + b.parts[j] & 0xffff)
+                result.append(a.parts[i] & 0xffff_0000 | min(a.parts[i] & 0xffff + b.parts[j] & 0xffff, 0xffff))
                 (i, j) = (i + 1, j + 1)
             }
         }
@@ -93,6 +97,7 @@ struct Poly: Hashable {
     /// The value if there are no atoms.
     var constant: Rational? { terms.isEmpty ? .zero : terms.count == 1 ? terms[.one] : nil }
     var atoms: Set<Int> { terms.keys.reduce(into: []) { result, m in for p in m.powers { result.insert(p.atom) } } }
+    private var highestPower: Int { terms.keys.reduce(0) { max($0, $1.highestPower) } }
     var leading: (key: Monomial, value: Rational) { terms.max { Monomial.precedes($0.key, $1.key) }.map { ($0.key, $0.value) } ?? (.one, .zero) }
 
     mutating func add(_ monomial: Monomial, _ value: Rational) {
@@ -125,7 +130,7 @@ struct Poly: Hashable {
         if let c = a.constant { return b.scaled(by: c) }
         if let c = b.constant { return a.scaled(by: c) }
         let size = a.terms.count * b.terms.count
-        guard size <= 12_000, size < 200 || !Deadline.isOver else { throw AlgebraFailure.tooLarge }
+        guard size <= 12_000, size < 200 || !Deadline.isOver, a.highestPower + b.highestPower <= Monomial.highest else { throw AlgebraFailure.tooLarge }
         var result = Poly()
         for (m, c) in a.terms { for (n, d) in b.terms { result.add(m * n, c * d) } }
         guard result.terms.count <= largest, result.terms.values.allSatisfy({ $0.bitWidth < 3000 }) else { throw AlgebraFailure.tooLarge }
@@ -142,11 +147,20 @@ struct Poly: Hashable {
     func divided(by b: Poly) -> Poly? {
         if let c = b.constant { return c.inverse.map(scaled) }
         let lead = b.leading
+        // Every term by itself, which never takes long
+        if b.terms.count == 1 {
+            var result = Poly()
+            for (m, c) in terms {
+                guard let m = m.divided(by: lead.key), let c = c.divided(by: lead.value) else { return nil }
+                result.add(m, c)
+            }
+            return result
+        }
         var rest = self, result = Poly()
         for _ in 0..<600 {
             if rest.isZero { return result }
             let top = rest.leading
-            guard let m = top.key.divided(by: lead.key), let c = top.value.divided(by: lead.value) else { return nil }
+            guard let m = top.key.divided(by: lead.key), let c = top.value.divided(by: lead.value), c.bitWidth < 3000, !Deadline.isOver else { return nil }
             result.add(m, c)
             for (n, d) in b.terms { rest.add(n * m, -(c * d)) }
             guard rest.terms.count <= Self.largest * 2 else { return nil }
@@ -259,6 +273,7 @@ struct Poly: Hashable {
         let divisor = b.coefficients(in: atom), lead = divisor[divisor.count - 1]
         var rest = a
         while !rest.isZero, rest.degree(in: atom) >= divisor.count - 1 {
+            guard !Deadline.isOver else { return nil }
             let degree = rest.degree(in: atom), top = rest.coefficients(in: atom)[degree]
             guard let scaled = try? times(rest, lead), let step = try? times(b, top) else { return nil }
             rest = scaled - step.multiplied(by: Monomial(atom: atom, power: degree - divisor.count + 1))

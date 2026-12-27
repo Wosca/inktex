@@ -22,7 +22,11 @@ extension Judge {
         guard let current = recent, let x = single(current.written), current.written.chain?.isEquation == true, let spans = region(x).spans(current.written) else { return nil }
         let name = Expr.variable(x).inline
         if region(x).holds(new, at: 1) {
-            guard spans.first?.isEverything == true || isAlwaysTrue(current.written, x) else { return nil }
+            guard spans.first?.isEverything == true || isAlwaysTrue(current.written, x) else {
+                // 0 = 0 below 2x+3 = 2x+5
+                guard spans.isEmpty, current.line == line - 1, current.fault == nil, new.chain?.exprs.allSatisfy({ $0.steps == 0 }) == true, let old = current.written.chain, old.exprs.count == 2, let gap = algebra.form(old.exprs[0] - old.exprs[1])?.constant, !gap.isZero, case let rest = old.exprs.map({ tidy($0.replacing(x, with: .zero)) }), rest.allSatisfy({ $0.rational != nil }), case let (l, r) = (rest[0], rest[1]) else { return nil }
+                return .wrong(Mistake(.contradiction, "The \(name) cancels, but $\(l.latex)$ and $\(r.latex)$ stay: they are not equal, so the line above is never true.", weight: 6), correction: "\(l.latex)=\(r.latex)")
+            }
             let first = state.origin.flatMap { state.claim == current && isAlwaysTrue($0, x) ? $0 : nil }
             remember(identity: Strand(written: current.written, truth: current.truth, fault: current.fault, line: line), from: first ?? current.written)
             state.bounds.truism = line

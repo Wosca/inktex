@@ -3,10 +3,12 @@ import Foundation
 /// Slips on a line that does not simply follow from the one above: two ratios of one angle, an interval where single solutions belong, the order in `f\circ g`.
 extension Judge {
     func overlooked(_ claim: Claim, _ step: Step, before: Derivation, isMarked: Bool) -> Finding? {
+        if state.ownLine == line { return nil }
         if let finding = composition(claim, step, before) ?? restated(claim, step, before, isMarked: isMarked) ?? ratios(claim, before) { return finding }
         if let finding = betweenSolutions(claim, step, before) ?? valuePutIn(claim, before) { return finding }
         if let finding = vectorFact(claim, step, before) ?? complexSquare(claim, before) { return finding }
         if let finding = oversight(claim, before, latex: step.latex) { return finding }
+        if hasOwnName(step, claim, in: before) || claim.chain.flatMap(meeting) != nil { return nil }
         let found = repair(claim, before)
         // V_{L}(\omega_{0}) is a value of V_{L}, not a product.
         if case .wrong(let mistake, _, _)? = found, mistake.kind == .extraTerm, let name = mistake.hint.components(separatedBy: "$").dropFirst().first, step.latex.contains("(\(name))") || step.latex.contains("(\(name.replacingOccurrences(of: "{", with: "").replacingOccurrences(of: "}", with: "")))") { return nil }
@@ -15,7 +17,7 @@ extension Judge {
 
     /// `(f\circ g)(x) = g(f(x))`, `(f\circ g)'(x) = f'(x)g'(x)`
     private func composition(_ claim: Claim, _ step: Step, _ before: Derivation) -> Finding? {
-        guard step.latex.contains("\\circ"), let chain = claim.chain, chain.isEquation, chain.sides.count == 2, let left = chain.left?.expr, let right = chain.right.map({ calls($0.expr) }) else { return nil }
+        guard step.latex.hasComposition, let chain = claim.chain, chain.isEquation, chain.sides.count == 2, let left = chain.left?.expr, let right = chain.right.map({ calls($0.expr) }) else { return nil }
         // f and g next to a circle are functions, whatever g(f(x)) alone may stand for.
         func isFunction(_ e: Expr?) -> Bool { ["f", "g", "h", "u", "v"].contains(e?.name ?? "") }
         func calls(_ e: Expr) -> Expr {
@@ -153,4 +155,9 @@ extension Judge {
         }
         return .wrong(Mistake(.inequalityRegion, "These are only the places where both sides are equal. The solution of an inequality is made of whole intervals: try a value between them.", weight: 7), correction: solutions(old, x, like: nil))
     }
+}
+
+extension String {
+    /// `f\circ g`, but not `30^{\circ}`
+    var hasComposition: Bool { replacingOccurrences(of: "\\^ *\\{? *\\\\circ", with: "", options: .regularExpression).contains("\\circ") }
 }

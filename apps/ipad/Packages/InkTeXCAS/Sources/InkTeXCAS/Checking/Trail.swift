@@ -15,6 +15,10 @@ struct Trail: Equatable {
     var angles: [Double] = []
     /// Solutions that stand on the page in another form, such as those of a factor that was divided out.
     var seen: [Double] = []
+    /// The solution that the last remark was about: `x = b` for `(x-a)(x-b) = 0` and `x = a`
+    var leftOut: Strand<Claim>?
+    /// Solutions for another letter: `x = \ln 2` between `u = 2` and `u = 3` with `u = e^{x}`
+    var elsewhere: [Claim] = []
     /// `x_{1} = 2`, `x_{2} = -3`
     var values: [String: Expr] = [:]
     /// Names of solutions that stand in a line with a slip.
@@ -33,6 +37,8 @@ struct Trail: Equatable {
         var fault: Int?
     }
     var sums: [Sum] = []
+    /// What came out for the left and the right side with a value put in.
+    var sides: [String: Double] = [:]
 
     init() {}
     init(_ claim: Claim, line: Int, values: [String: Expr] = [:]) { (claims, self.values) = ([Strand(written: claim, line: line)], values) }
@@ -122,7 +128,10 @@ extension Judge {
             if state.trail.claims.isEmpty { state.trail.claims = [current] }
             return
         }
-        if single(last) == x || !state.trail.links.isEmpty { state.trail.note(current) } else { state.trail = Trail(current.written, line: current.line, values: state.trail.values) }
+        if single(last) == x || !state.trail.links.isEmpty { state.trail.note(current) } else {
+            state.leaveTrail(for: current.written)
+            state.trail = Trail(current.written, line: current.line, values: state.trail.values)
+        }
     }
 
     // MARK: What counts as a solution
@@ -171,6 +180,7 @@ extension Judge {
             guard let part = part(new, state.pending[i].x) ?? view(new, state.pending[i].x) else { continue }
             let x = state.pending[i].x
             if state.pending[i].isExtra {
+                if state.pending[i].isAlone, !leavesOut(new, x) { continue }
                 state.pending[i].values = state.pending[i].values.filter { includes(part, x, $0) }
                 guard state.pending[i].values.isEmpty else { continue }
             } else {
@@ -207,7 +217,7 @@ extension Judge {
     /// - Parameter isNext: An answer stands above, so that something new would not be a surprise.
     mutating func turn(_ new: Claim, isNext: Bool = false) -> Finding? {
         guard let x = single(new) ?? state.claim.flatMap({ single($0.written) ?? angle($0.written, new) }) else { return nil }
-        if !isNext, let result = ofOtherCase(new, x) { return result }
+        if !isNext, let result = ofOtherCase(new, x) ?? ofAllCases(new, x) { return result }
         let above = state.claim?.written
         for old in state.trail.claims.reversed() where old.written != above {
             guard let seen = view(old.written, x) else { continue }
@@ -238,6 +248,14 @@ extension Judge {
         func has(_ all: [Complex], _ z: Complex) -> Bool { all.contains { Solver.isNear(z, $0) } }
         let others = found.filter { !has(own, $0) }
         guard !others.isEmpty, own.contains(where: { !has(found, $0) }) else { return false }
+        // x = 0 below x^{2}-5x+6 = 0 is the root of the other factor in x(x^{2}-5x+6) = 0, which nothing on the page has yet.
+        if others.count == found.count, others.allSatisfy({ z in
+            state.pending.contains { !$0.isExtra && $0.x == x && $0.values.contains { Solver.isNear(z, Complex($0)) } }
+                || !state.trail.claims.contains { strand in isSolved(strand.written) && view(strand.written, x).flatMap { solver.complexValues($0, x) }.map { has($0, z) } != false }
+        }) {
+            // x = 5 below x-2 = -3 is a slip in this case, even if x-2 = 3 is the other one.
+            return !isNumbered(new, x) && chain.exprs.count == 2 && !chain.exprs[1].isZero && explain(above, new)?.mistake.weight ?? 0 >= 5
+        }
         // The case x+2 = 0 may still be open next to x-2 = 0.
         return others.allSatisfy { z in
             state.trail.claims.allSatisfy { strand in
@@ -253,13 +271,51 @@ extension Judge {
               case .values(x, let values) = target(new).asValues, !values.isEmpty, values.variables.isEmpty, let problem = problem(x), problem != seen else { return nil }
         let own = solver.solve(chain.exprs[0], chain.exprs[1], for: x), numbers = values.flatMap(\.branches).map(number)
         guard !own.roots.isEmpty, !own.hasMany, own.isComplete, own.roots.allSatisfy({ isWanted($0.value, x, seen: []) }), !numbers.contains(where: { includes(seen, x, $0) }) else { return nil }
-        let before = state.trail.claims.filter { isSolved($0.written) }.compactMap { view($0.written, x) }
+        // x = 2 below z_{1} = 4 and z_{2} = 9 with z = x^{2} is new, and may go with any of the values above.
+        let before = (state.trail.claims.map(\.written) + state.trail.elsewhere).filter { isSolved($0) && single($0) == x }
         guard numbers.allSatisfy({ value in before.contains { includes($0, x, value) } }) else { return nil }
         let found = explain(seen, new)
         fail(new, current)
         if let found, found.mistake.weight >= 5 { return .wrong(found.mistake, correction: found.latex) }
         let which = numbers.count == 1 ? "$\(x)=\(values[0].latex)$ belongs" : "These values belong"
         return .wrong(Mistake(.differentSolution, "\(which) to the other case. Here \(EquationDiagnosis.equation(chain.exprs[0], chain.exprs[1])) is to be solved."), correction: solutions(seen, x))
+    }
+
+    /// `x = 2, x = 3` below `z_{1} = 4` and `z_{2} = 9` with `z = x^{2}`: a list with a value from every case answers all of them at once.
+    private mutating func ofAllCases(_ new: Claim, _ x: String) -> Finding? {
+        guard case .any(let all) = new, all.count > 1, isSolved(new), let current = state.claim, let u = single(current.written), u == x || link(u)?.variables == [x], let problem = problem(x) else { return nil }
+        // (x+2)(x-3) = 0 for x^{2}-x-6 = 0 is all of it and no case.
+        func isCase(_ claim: Claim) -> Bool { u == x ? !isSolved(claim) && belongs(claim, to: problem) && fit(problem, claim) != .same : isSolved(claim) }
+        let cases = state.trail.claims.reversed().prefix { single($0.written) == u && isCase($0.written) }, seen = cases.compactMap { view($0.written, x) }
+        guard seen.count > 1, seen.count == cases.count, cases.allSatisfy({ $0.fault == nil }) else { return nil }
+        let found = all.map { one in seen.map { belongs(one, to: $0) } }, open = seen.indices.filter { i in !found.contains { $0[i] } }
+        guard let i = found.firstIndex(where: { !$0.contains(true) }) else { return open.isEmpty ? next(new, Strand(written: .any(seen.reversed()), line: current.line), Step(claim: new)) : nil }
+        // x = 4, x = 6 for \sqrt{x} = 2 and \sqrt{x} = 3: the first one is right.
+        guard !open.isEmpty, found.contains(where: { $0.contains(true) }), let value = all[i].chain?.exprs.last, value.variables.isEmpty else { return nil }
+        let slip = open.count == 1 ? explain(seen[open[0]], all[i])?.mistake : nil, isClear = slip?.weight ?? 0 >= 5
+        guard isClear || !value.hasPlusMinus && !value.hasDecimals else { return nil }
+        fail(new, current)
+        return .wrong(isClear ? slip! : Mistake(.differentSolution, reason(Root(value: number(value), expr: value), x, problem)), correction: solutions(problem, x))
+    }
+
+    /// `x = 0` below `u = 1` and `u = 4` with `u = 2^{x}`: the values of all cases may stand below each other before the first one is taken on.
+    mutating func ofOpenCase(_ new: Claim, _ step: Step) -> Finding? {
+        guard isSolved(new), let x = single(new), let current = state.claim, current.fault == nil, let u = single(current.written), u == x || link(u)?.variables == [x], let problem = problem(x) else { return nil }
+        func isCase(_ claim: Claim) -> Bool { u == x ? !isSolved(claim) && claim != problem && fit(problem, claim) != .same && belongs(claim, to: problem) : isSolved(claim) }
+        // x = 5 again below x-2 = -3: the case x-2 = 3 is done.
+        guard isCase(current.written), !(state.trail.claims.map(\.written) + state.trail.elsewhere).contains(where: { isSolved($0) && single($0) == x && fit($0, new) == .same }) else { return nil }
+        for old in state.trail.claims.reversed().prefix(while: { single($0.written) == u }) where old.written != current.written && old.fault == nil && isCase(old.written) {
+            guard let seen = view(old.written, x), belongs(new, to: seen) else { continue }
+            return next(new, Strand(written: seen, line: old.line), step)
+        }
+        return nil
+    }
+
+    func belongs(_ new: Claim, to old: Claim) -> Bool {
+        switch fit(old, new) {
+        case .same, .narrower, .positiveBranch: return true
+        default: return false
+        }
     }
 
     /// `(x-1)(x^{2}+x+1) = 0` for `x^{3}-1 = 0`, also below `x = 1`: the same equation, not the next one.

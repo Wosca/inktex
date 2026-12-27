@@ -25,8 +25,9 @@ struct ExpressionDiagnosis {
         let values: Lanes
 
         init?(_ e: Expr, names: Set<String>, integers: Set<String>) {
-            for region in [Env.Region.near, .small, .far, .negative, .tiny] {
-                let env = Env.sample(names, integers: integers, in: region)
+            let focused = Env.focused(on: [e], names, integers).map { [$0] } ?? []
+            for region in [nil, Env.Region.near, .small, .far, .negative, .tiny] {
+                guard let env = region.map({ Env.sample(names, integers: integers, in: $0) }) ?? focused.first else { continue }
                 var copy = env
                 let values = e.lanes(&copy)
                 var count = 0
@@ -68,12 +69,15 @@ struct ExpressionDiagnosis {
         if let result = calculation.barAsFraction(old, new) ?? calculation.misplacedBar(old, new) { return result }
         // With an equals sign, 20 after 25 is another number and not a rounded one.
         if isApproximate || old.int == nil || new.int == nil, let found = calculation.rounding(old, new) { return found }
-        if let found = remainder(old, new) ?? addedPercent(old, new) { return found }
+        if let found = remainder(old, new) ?? addedPercent(old, new) ?? CancelledTerms(algebra: algebra).explain(old, new) { return found }
         let isFactoring = new.isProductOfSums && !new.variables.isEmpty && old.terms.count > 1 && !new.isComplex && !old.isComplex && !old.terms.contains { $0.contains { $0.terms.count > 1 } }
         if let (mistake, right) = Difference(algebra: algebra).squares(old, new) { return Diagnosis(mistake: mistake, right: right) }
         if let found = lostOne(old, new) ?? (isFactoring && new.isPolynomialLike ? takenOut(old, new) : nil) { return found }
         let found = isFactoring ? nil : slip(old, new)
         if found.map({ [.arithmetic, .coefficient, .notEqual].contains($0.mistake.kind) }) ?? true, let result = calculation.roundedTerm(old, new) { return result }
+        if found.map({ [.arithmetic, .coefficient, .notEqual, .addedFractions, .fractionScaling].contains($0.mistake.kind) }) ?? true, let mistake = EqualAngles(algebra: algebra).explain(old, new) { return Diagnosis(mistake: mistake) }
+        // 1-e^{-5} \approx 0
+        if isApproximate, found?.mistake.kind == .unlikeTerms, new.rational != nil, let mistake = calculation.explain(old, new) { return Diagnosis(mistake: mistake) }
         if let mistake = Difference(algebra: algebra).completedSquare(old, new) { return Diagnosis(mistake: mistake) }
         if found.map({ $0.mistake.weight < 2 || $0.mistake.kind == .absoluteValue }) ?? true, let result = raisedBack(old, new) { return result }
         if let found, found.mistake.weight >= 3 || old.isComplex || new.isComplex { return found }
@@ -87,6 +91,10 @@ struct ExpressionDiagnosis {
         var mistake = inside ?? difference.describe(old, new)
         if mistake.map({ $0.kind == .notEqual && $0.weight < 2 }) ?? true, let pairs = ProductDiagnosis(algebra: algebra).pairs(part.old, part.new) { mistake = pairs }
         if mistake?.weight ?? 0 < 3, let turned = (part.new == new ? nil : turned(part.old, part.new)) ?? turned(old, new) ?? opposite(old, new) ?? (found.map { $0.mistake.kind == .invertedWrongFraction } ?? true ? reciprocal(old, new) : nil) { return Diagnosis(mistake: turned) }
+        // (x+4)^{2} = x^{2}: that 4 is no term of the result.
+        if inside != nil, part.new != new, mistake?.kind == .missingTerm, case .sum(let all) = part.old, let lost = all.first(where: { lost in algebra.form(.sum(all.filter { $0 != lost })) == algebra.form(part.new) }), old.contains(where: { $0.hasInBrackets(part.old) }) {
+            mistake?.hint = "\(lost.unsigned.1.inline) stands in the brackets above, and here it is gone."
+        }
         guard let mistake, mistake.weight > found?.mistake.weight ?? Int.min else { return found }
         return Diagnosis(mistake: mistake, isExplained: mistake.weight > 1)
     }
@@ -112,6 +120,9 @@ struct ExpressionDiagnosis {
         if part.old != old || part.new != new {
             best = search(part.old, part.new).map { found in Diagnosis(mistake: found.mistake, correction: found.correction, right: found.right.map(part.rebuild), isExplained: found.isExplained) }
             if let best, best.mistake.weight >= 4, !best.mistake.isGuess { return best }
+            if let mistake = signBetween(part, old) { return Diagnosis(mistake: mistake) }
+            // e^{x}(x^{2}+2x-3) = e^{x}(x-3)(x+1): the slip is in the factors, e^{x} was not multiplied in.
+            if part.old.terms.count > 1, part.new.terms.count == 1, part.new.unsigned.1.isProductOfSums { return best }
         }
         if let whole = search(old, new), whole.mistake.weight > best?.mistake.weight ?? 0 && !(whole.mistake.isGuess && best?.mistake.weight ?? 0 > 2) || best?.mistake.isGuess == true && whole.mistake.weight >= 5 && !whole.mistake.isGuess { return whole }
         return best
@@ -126,11 +137,31 @@ struct ExpressionDiagnosis {
     /// `\sin 75^{\circ} = \sin 45^{\circ}\cos 30^{\circ}-\cos 45^{\circ}\sin 30^{\circ}`
     private func angleSum(_ old: Expr, _ new: Expr) -> Diagnosis? {
         func isProduct(_ e: Expr) -> Bool { e.unsigned.1.factors.count == 2 && e.unsigned.1.factors.allSatisfy { if case .function(let name, _) = $0 { return name == .sin || name == .cos } else { return false } } }
-        guard case .function(let name, _) = old, name == .sin || name == .cos, case .sum(let all) = new, all.count == 2, all.allSatisfy(isProduct) else { return nil }
+        guard case .function(let name, let u) = old, name == .sin || name == .cos, case .sum(let all) = new, all.count == 2 else { return nil }
+        // \sin(x+\pi) = \sin x+\sin\pi
+        if u.terms.count == 2, case let (p, q) = (u.terms[0], u.terms[1].unsigned), all == [.function(name, p), q.isNegative ? .negative(.function(name, q.1)) : .function(name, q.1)] || all == [.function(name, p), .function(name, u.terms[1])], let right = turnedAngle(old) {
+            return Diagnosis(mistake: Mistake(.functionOfSum, "$\\\(name.rawValue)$ is a function, not a factor, so it does not spread over a sum. $\(name == .sin ? "\\sin(a\\pm b)=\\sin a\\cos b\\pm\\cos a\\sin b" : "\\cos(a\\pm b)=\\cos a\\cos b\\mp\\sin a\\sin b")$.", weight: 8), correction: right.latex)
+        }
+        guard all.allSatisfy(isProduct) else { return nil }
         let right = Expr.sum([all[0], all[1].negated])
         guard Compare.values(old, right) == .equal else { return nil }
         let rule = name == .sin ? "\\sin(a\\pm b)=\\sin a\\cos b\\pm\\cos a\\sin b" : "\\cos(a\\pm b)=\\cos a\\cos b\\mp\\sin a\\sin b"
         return Diagnosis(mistake: Mistake(.trigIdentity, "Check the sign: $\(rule)$.", weight: 8), right: right)
+    }
+
+    /// What to do with the integral of a product: `x(1-x)` is multiplied out, `x\cdot\frac{1}{x}` is 1.
+    private func advice(_ factors: [Expr], _ x: String) -> String {
+        let usual = "Try a substitution or integration by parts."
+        guard let whole = algebra.form(.times(factors)), whole.isPolynomial, whole.atoms.allSatisfy({ $0 == algebra.atom(.variable(x)) || !algebra.expr(Poly(Monomial(atom: $0), .one)).depends(on: x) }) else { return usual }
+        let short = algebra.expr(whole)
+        if short.terms.count == 1 { return "Multiply first: $\(Expr.product(factors).latex)$ is \(short.inline)." }
+        return short.terms.count < 5 ? "Multiply out first, then integrate term by term." : usual
+    }
+
+    /// `-\sin x` for `\sin(x+\pi)`
+    private func turnedAngle(_ e: Expr) -> Expr? {
+        guard case .function(_, let u) = e, let x = u.terms.first(where: { !$0.variables.isEmpty })?.unsigned.1 else { return nil }
+        return [MathFunction.sin, .cos].flatMap { [Expr.function($0, x), .negative(.function($0, x))] }.first { Compare.values(e, $0).isEqual }
     }
 
     /// `2x` and `x` in `\sin 2x+\cos x`
@@ -185,20 +216,23 @@ struct ExpressionDiagnosis {
             guard rank(mistake, bonus, isRule: isRule) > score else { return }
             (best, score) = (Diagnosis(mistake: mistake, correction: nil, right: right), rank(mistake, bonus, isRule: isRule))
         }
-        let slips = Slips(algebra: algebra), angles = new.hasTrigonometry ? angles(in: old) + angles(in: new) : []
+        let slips = Slips(algebra: algebra, budget: budget), angles = new.hasTrigonometry ? angles(in: old) + angles(in: new) : []
         // A slip before differentiating is less likely than one in the rule.
         let penalty = old.usesCalculus ? 4 : 0
         // \frac{2-5}{4} = \frac{3}{4}: nobody divided by the 4 yet.
         let keepsBottom: Bool = { if case .quotient(_, let p) = old.unsigned.1, case .quotient(let c, let q) = new.unsigned.1 { return names.isEmpty && c.rational != nil && algebra.form(p) == algebra.form(q) } else { return false } }()
+        let losesBottom: Bool = { if case .quotient(_, let p) = old.unsigned.1 { return !p.variables.isEmpty && new.variables.isEmpty } else { return false } }()
+        // 3\cdot\frac{2^{5}-1}{2-1} = 3\cdot\frac{2^{4}-1}{2-1}: nobody divided by 2-1 either.
+        let hasOpenBottom = names.isEmpty && old.contains { if case .quotient(_, let p) = $0 { return p.terms.count > 1 && new.contains { if case .quotient(_, p) = $0 { return true } else { return false } } } else { return false } }
         // \int_{0}^{2\pi}\sin^{2}x\,dx = 2\pi: a plain number does not show such a slip.
         let isValue = penalty > 0 && new.variables.isEmpty && old.contains(where: \.hasBounds)
         var vague: Set<MistakeKind> = !isValue ? [] : new.isZero ? [.trigIdentity, .unlikeTerms, .integralPowerRule, .byParts, .differentiatedInstead] : old.hasTrigonometry ? [.trigIdentity, .unlikeTerms, .differentiatedInstead] : [.trigIdentity, .unlikeTerms]
         if isValue, old.hasTrigonometry, Compare.values(new.negated, old) == .equal { vague.insert(.byParts) }
-        for start in forms(of: old) + [split(old, like: new)].compactMap({ $0 }) {
-            let cancelled = start == old ? "" : afterCancelling(start, old)
-            slips.visit(start, isWanted: budget.check) { wrong, right, mistake in
+        let starts = (forms(of: old) + [split(old, like: new)].compactMap({ $0 })).map { ($0, $0 == old ? "" : afterCancelling($0, old)) }
+        for (i, (start, cancelled)) in starts.enumerated() {
+            slips.visit(start) { wrong, right, mistake in
                 if vague.contains(mistake.kind) || isValue && mistake.isGuess { return }
-                if mistake.isLiteral, start != old || !wrong.looksLike(new, algebra) || wrong.isPowerOfOne && !new.isPowerOfOne { return }
+                if mistake.isLiteral, start != old && cancelled.isEmpty || !wrong.looksLike(new, algebra) || wrong.isPowerOfOne && !new.isPowerOfOne { return }
                 // "The factor 11 is missing" is no help if nobody wrote an 11, nor is a root that is not there.
                 if mistake.isGuess, start != old, mistake.kind == .coefficient && (old.terms.count > 1 || start.unsigned.1.inOneFraction.top.terms.count > 1) || mistake.kind == .rootOfProduct { return }
                 // Nobody wrote the 2 of \log 4 = 2\log 2.
@@ -211,20 +245,24 @@ struct ExpressionDiagnosis {
                 if mistake.kind == .trigValue, old.terms.count > 1, new.terms.count == 1, new.hasTrigonometry { return }
                 // 3-3\sin^{2}x = 3\sin^{2}x: nobody wrote 2x.
                 if mistake.kind == .trigIdentity, !angles.isEmpty, !self.angles(in: wrong).allSatisfy({ x in angles.contains { $0 == x } }) { return }
+                // \frac{x(x+3)}{x^{2}} = 3: the letters went with the denominator, not into a product.
+                if mistake.kind == .partialDistribution, losesBottom { return }
                 if keepsBottom, mistake.kind == .illegalCancel || mistake.kind == .orderOfOperations { return }
+                if hasOpenBottom, mistake.kind == .illegalCancel { return }
                 // \frac{2}{3}+2\cdot\frac{1}{6} = \frac{8}{3}\cdot\frac{1}{6} is no single fraction.
                 if mistake.kind == .addedFractions, new.variables.isEmpty, new.unsigned.1.factors.count > 1 { return }
                 // \frac{2}{\pi}(1-(-1)) is no sum of fractions.
                 if mistake.kind == .addedFractions, start != old, old.terms.count == 1, start.terms.count > 1 { return }
                 // Nothing was put together.
                 if mistake.kind == .unlikeTerms, start != old, new.terms.count >= start.terms.count { return }
-                if rank(mistake, 5 - penalty) > score, budget.check(), wrong.isUndefined == false, matches(wrong) {
+                if rank(mistake, 5 - penalty) > score, budget.check(), wrong.isUndefined == false, matches(wrong), !slips.isAnotherSum(wrong, than: new) {
                     var mistake = mistake
                     mistake.hint = cancelled + mistake.hint
                     note(mistake, right, min(likeness.bonus(wrong), mistake.weight < 3 ? 2 : 5) - penalty)
                 }
             }
-            if best.map({ $0.mistake.weight >= 3 }) == true { break }
+            // What is said about the fraction after cancelling may fit better than a rare slip before it.
+            if let weight = best?.mistake.weight, weight >= 5 || weight >= 3 && !starts[(i + 1)...].contains(where: { !$0.1.isEmpty }) { break }
         }
         calculus(old) { wrong, mistake in
             if mistake.weight + 104 > score, !vague.contains(mistake.kind), budget.check(), matches(wrong) {
@@ -232,6 +270,12 @@ struct ExpressionDiagnosis {
                 mistake.weight += 4
                 note(mistake, nil)
             }
+        }
+        // -\frac{2+2}{5} = \frac{4}{5}: the sign of the whole says enough.
+        if names.isEmpty, Compare.values(new.negated, old) != .equal {
+            // The numbers put in are more likely wrong than a rule for the derivative.
+            let bonus = old.usesCalculus ? 3 : 0
+            lostSigns(old) { wrong, mistake in if rank(mistake, bonus) > score, budget.check(), matches(wrong) { note(mistake, nil, bonus) } }
         }
         if !names.isEmpty, best.map({ $0.mistake.weight >= 5 }) != true, let slip = lostLetters(old, new) { note(slip, nil) }
         if let slip = FractionDiagnosis(algebra: algebra).explain(old, new) { note(slip, nil, slip.weight > 4 || slip.kind == .arithmetic && slip.weight > 3 ? 3 : 0) }
@@ -248,7 +292,7 @@ struct ExpressionDiagnosis {
         // A missing factor is a guess: a wrong sum says more.
         let isGuess = best.map { $0.mistake.weight < 3 || $0.mistake.isGuess } ?? true
         if isGuess, let slip = Calculation(algebra: algebra, budget: budget).explain(old, new) {
-            if best?.mistake.isGuess == true, slip.weight >= 3 { best = nil }
+            if best?.mistake.isGuess == true, slip.weight >= 3 || slip.kind == .wrongSign && old.terms.count > 1 && new.rational != nil { best = nil }
             if best == nil { score = Int.min }
             note(slip, nil, isRule: false)
         }
@@ -315,6 +359,8 @@ struct ExpressionDiagnosis {
     private func reciprocal(_ old: Expr, _ new: Expr) -> Mistake? {
         if case .quotient(let a, let b) = old.unsigned.1, old.functions == new.functions, !a.isFractional, !b.isFractional, new.terms.count == 1 { return nil }
         guard !old.variables.isEmpty, !old.usesCalculus, !new.usesCalculus, budget.check(), Compare.values(.quotient(.one, new), old) == .equal else { return nil }
+        // FAR = \frac{1}{AFR}: names with several letters
+        if old.factors.count > 2, old.factors.allSatisfy({ $0.name?.first?.isUppercase == true }) { return nil }
         return Mistake(.invertedWrongFraction, "This is upside down: it is one over the right result.", weight: old.variables.count > 1 ? 5 : 2)
     }
 
@@ -322,7 +368,7 @@ struct ExpressionDiagnosis {
     private func turned(_ old: Expr, _ new: Expr) -> Mistake? {
         guard !new.children.isEmpty, let source = Fingerprint(old, names: old.variables.union(new.variables), integers: Compare.integerNames([old, new])) else { return nil }
         var best: Mistake?
-        Slips(algebra: algebra).visit(new, isWanted: budget.check) { wrong, _, mistake in
+        Slips(algebra: algebra, budget: budget).visit(new) { wrong, _, mistake in
             guard Self.twoWay.contains(mistake.kind), mistake.weight > best?.weight ?? 3, budget.check(), source.matches(wrong), Compare.values(wrong, old) == .equal else { return }
             var mistake = mistake
             if mistake.kind == .powerOfSum || mistake.kind == .crossTerm, let f = algebra.form(new) { mistake.hint = "Multiply out to check: \(new.inline) is \(algebra.expr(f).inline)." }
@@ -415,7 +461,7 @@ struct ExpressionDiagnosis {
         if bare != e { result.append(bare) }
         // a^{2}-(x-3)^{2} = a^{2}-x^{2}-6x+9
         let squared = e.map { node -> Expr in
-            guard case .power(.sum(let all), 2) = node, all.count == 2 else { return node }
+            guard case .power(.sum(let all), 2) = node, all.count == 2, !all.allSatisfy({ $0.rational.map { $0.magnitude <= 10 } ?? false }) else { return node }
             let middle = Expr.multiply([2, all[0], all[1].unsigned.1])
             return .sum([algebra.form(.power(all[0], 2)).map(algebra.expr) ?? .power(all[0], 2), all[1].unsigned.isNegative ? .negative(middle) : middle, algebra.form(.power(all[1], 2)).map(algebra.expr) ?? .power(all[1], 2)])
         }
@@ -446,7 +492,7 @@ struct ExpressionDiagnosis {
     private func complex(_ old: Expr, _ new: Expr) -> Diagnosis? {
         var best: Diagnosis?
         for start in forms(of: old) {
-            Slips(algebra: algebra).visit(start, isWanted: budget.check) { wrong, right, mistake in
+            Slips(algebra: algebra, budget: budget).visit(start) { wrong, right, mistake in
                 guard mistake.weight > best?.mistake.weight ?? Int.min, budget.check(), Compare.complex(wrong, new) == .equal else { return }
                 best = Diagnosis(mistake: mistake, right: right)
             }
@@ -467,6 +513,31 @@ struct ExpressionDiagnosis {
             }
         }
         return best
+    }
+
+    /// `1-\frac{1}{2}` for `1-\frac{1^{2}-2}{2}`: a part with a negative value lost its minus.
+    private func lostSigns(_ e: Expr, _ report: (Expr, Mistake) -> Void) {
+        func walk(_ e: Expr, _ rebuild: @escaping (Expr) -> Expr, _ depth: Int) {
+            guard depth < 8, budget.check() else { return }
+            if case .sum(let all) = e, depth > 0, all.count > 1, e.variables.isEmpty, !e.usesCalculus, let value = algebra.form(e)?.constant, value.isNegative {
+                report(rebuild(Expr(-value)), Mistake(.wrongSign, "Check the sign of \(e.inline): it is \(Expr(value).inline).", weight: 5))
+            }
+            let children = e.children
+            for i in children.indices where !children[i].children.isEmpty {
+                walk(children[i], { new in
+                    var all = children
+                    all[i] = new
+                    return rebuild(e.with(all))
+                }, depth + 1)
+            }
+        }
+        walk(e, { $0 }, 0)
+    }
+
+    /// `2+\frac{1}{4}` for `2-\frac{2^{2}-3}{4}`: all is right but the sign between two terms.
+    private func signBetween(_ part: Part, _ old: Expr) -> Mistake? {
+        guard old.terms.count > 1, part.old != old, old.variables.isEmpty, part.new.variables.isEmpty, part.old.terms.count == 1, part.new.terms.count == 1, part.old.unsigned.isNegative != part.new.unsigned.isNegative, part.old.unsigned.1.steps > 1, Compare.values(part.old, part.new.negated) == .equal else { return nil }
+        return Mistake(.wrongSign, "\(part.new.unsigned.1.inline) is \(part.old.unsigned.isNegative ? "subtracted" : "added") here. Check the sign in front of it.", weight: 5)
     }
 
     // MARK: Calculus
@@ -578,7 +649,7 @@ struct ExpressionDiagnosis {
                 if let f = integrate(inner) { result.append((f, Mistake(.integralFactor, "The factor \(Expr.times(constant).inline) stays in front of the integral.", weight: 2))) }
             } else if rest.count == 2 {
                 let parts = rest.map(integrate)
-                if let p = parts[0], let q = parts[1] { result.append((.product([p, q]), Mistake(.byParts, "The integral of a product is not the product of the integrals. Try a substitution or integration by parts.", weight: 4))) }
+                if let p = parts[0], let q = parts[1] { result.append((.product([p, q]), Mistake(.byParts, "The integral of a product is not the product of the integrals. " + advice(rest, x), weight: 4))) }
                 for i in 0..<2 {
                     guard let g = parts[1 - i] else { continue }
                     // \int fg' = fg \pm \int f'g
@@ -662,14 +733,12 @@ struct ExpressionDiagnosis {
     }
 
     private func limit(_ a: Expr, _ x: String, _ to: Expr, _ side: Int, _ report: (Expr, Mistake) -> Void) {
-        let direct = a.replacing(x, with: to)
         guard let right = a.exactLimit(by: x, to: to, side: side, algebra) else { return }
         if case .quotient(let p, let q) = a {
             let above = p.exactLimit(by: x, to: to, side: side, algebra), below = q.exactLimit(by: x, to: to, side: side, algebra)
             if above?.isZero == true, below?.isZero == true {
                 let hint = "Putting in \(to.inline) gives $\\frac{0}{0}$, which says nothing yet. Cancel a common factor or use l'Hôpital's rule."
                 for wrong in [Expr.zero, .one] where wrong != right { report(wrong, Mistake(.limitIndeterminate, hint, weight: 4)) }
-                report(.quotient(p.differentiated(by: x), q).replacing(x, with: to), Mistake(.limitIndeterminate, "l'Hôpital's rule differentiates numerator and denominator separately.", weight: 2))
             }
             if above?.isInfinite == true, below?.isInfinite == true {
                 let hint = "$\\frac{\\infty}{\\infty}$ says nothing yet. Compare the highest powers of \(Expr.variable(x).inline)."
@@ -685,7 +754,6 @@ struct ExpressionDiagnosis {
             }
         } else {
             report(right.negated, Mistake(.wrongSign, "Check the sign of this limit.", weight: 1))
-            _ = direct
         }
     }
 }
@@ -694,6 +762,15 @@ extension Expr {
     fileprivate var isPowerOfOne: Bool { if case .power(.one, _) = self { return true } else { return false } }
 
     /// The same numerator over the same denominator, or the same number.
+    /// `2(x+3)` and `(x+3)^{2}` have `x+3` in brackets.
+    func hasInBrackets(_ sum: Expr) -> Bool {
+        switch self {
+        case .product(let all): return all.contains(sum)
+        case .power(let base, _): return base == sum
+        default: return false
+        }
+    }
+
     func looksLike(_ other: Expr, _ algebra: Algebra) -> Bool {
         if isPowerOfOne { return other.isPowerOfOne }
         // (x+3-x-3)(x+3+x-3) is 0 as well.

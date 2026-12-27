@@ -248,6 +248,11 @@ struct LimitDiagnosis {
             let rest = Expr.multiply(p.factors.enumerated().filter { !same($0.element, q) }.map(\.element))
             return found("Cancelling $\(q.latex)$ leaves the other factor $\(factors[1 - k].latex)$.", rest)
         }
+        // \frac{x-1}{x^{2}-1} = \frac{1}{x-1}
+        let below = (algebra.form(q).flatMap(algebra.factored) ?? q).unsigned.1.factors.filter { $0.depends(on: x) }
+        if below.count == 2, let k = below.firstIndex(where: { same($0, p) }), !same(below[1 - k], p), same(.quotient(.one, below[k]), other) || same(.quotient(.minusOne, below[k]), other) {
+            return found("Cancelling $\(p.latex)$ leaves the other factor $\(below[1 - k].latex)$ in the denominator.", algebra.form(.quotient(p, q)).map(algebra.expr) ?? .quotient(.one, below[1 - k]))
+        }
         for part in [p, q] {
             guard case .sum(let all) = part, all.count == 2, all.contains(where: { if case .root = $0.unsigned.1 { return true } else { return false } }) else { continue }
             let partner = Expr.sum([all[0], all[1].negated]), whole = algebra.form(.product([part, partner])).map(algebra.expr)
@@ -257,16 +262,26 @@ struct LimitDiagnosis {
         return nil
     }
 
-    /// A step with a slip in one derivative, although both limits happen to be the same: `\frac{1/x}{1/x^{2}}` for `\frac{\ln x}{1/x}`
+    /// The slip in a step that is none of the usual ones, although both limits happen to be the same: `\frac{1/x}{1/x^{2}}` for `\frac{\ln x}{1/x}`, or `x^{2}+1` for `\frac{x^{2}+x}{x}`
     func byChance(_ new: Expr) -> Diagnosis? {
-        guard let (other, y, target, direction) = new.asLimit, y == x, target == to, direction == side, case .quotient(let p, let q) = body, case .quotient(let r, let s) = other, [p, q, r, s].allSatisfy({ $0.depends(on: x) }), !body.hasUnknownFunction else { return nil }
-        func same(_ a: Expr, _ b: Expr) -> Bool { Compare.values(a, b).isEqual }
-        guard !same(body, other), case let isAbove = same(p.differentiated(by: x), r), isAbove != same(q.differentiated(by: x), s) else { return nil }
-        // One derivative is there, and a slip explains the other. e^{x} for e^{x}+1 may only leave out what does not count.
-        let (from, done, rest, left) = isAbove ? (p, r, q, s) : (q, s, p, r)
-        func isLikely() -> Bool { value(.quotient(rest, left)).map { $0.isInfinite || $0.isZero } ?? false }
-        guard !from.terms.contains(where: { same($0, done) }) || isLikely(), same(rest, left) || DerivativeDiagnosis(algebra: algebra, budget: budget).slip(rest, x, left) != nil else { return nil }
-        return hospital(other)
+        guard let (other, y, target, _) = new.asLimit, y == x, target == to else { return nil }
+        if let slip = offTerm(other) { return slip }
+        let isFraction = { if case .quotient = other.unsigned.1 { return true } else { return false } }()
+        // With the common factor gone, one term is off.
+        let least = algebra.form(body)?.isPolynomial == true ? 3 : 5
+        if !isFraction, let slip = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(body, other), slip.isExplained, slip.mistake.weight >= least {
+            return Diagnosis(mistake: slip.mistake, correction: limit(slip.right ?? algebra.form(body).map(algebra.expr) ?? body).latex, right: value(body))
+        }
+        return cancelled(other) ?? hospital(other) ?? divided(other)
+    }
+
+    /// `2+\frac{1}{n}` for `\frac{2n^{2}+1}{n^{2}}`
+    private func offTerm(_ other: Expr) -> Diagnosis? {
+        guard case .quotient(let p, let q) = body, q.terms.count == 1, p.terms.count > 1, p.terms.count == other.terms.count, q.depends(on: x) else { return nil }
+        let right = p.terms.map { term in algebra.form(.quotient(term, q)).map(algebra.expr) ?? .quotient(term, q) }
+        let off = right.indices.filter { !Compare.values(right[$0], other.terms[$0]).isEqual }
+        guard off.count == 1, case let k = off[0], !Compare.values(p.terms[k], other.terms[k]).isEqual else { return nil }
+        return Diagnosis(mistake: Mistake(.illegalCancel, "\(p.terms[k].inline) divided by \(q.inline) is not \(other.terms[k].inline).", weight: 6), correction: limit(.add(right)).latex, right: value(body))
     }
 
     /// `\frac{3+2}{1-\frac{4}{x}}` for `\frac{3x+2}{x-4}`: every term is divided by the power of `x`.
@@ -291,9 +306,10 @@ struct LimitDiagnosis {
         guard !above.isUndefined, !below.isUndefined else { return nil }
         let (r, s): (Expr, Expr) = { if case .quotient(let r, let s) = other { return (r, s) } else { return (other, .one) } }()
         func same(_ a: Expr, _ b: Expr) -> Bool { Compare.values(a, b).isEqual }
-        func found(_ kind: MistakeKind, _ hint: String, _ correction: Expr? = nil) -> Diagnosis { Diagnosis(mistake: Mistake(kind, hint, weight: 6), correction: (correction ?? limit(.quotient(above, below))).latex, right: value(body)) }
+        func found(_ kind: MistakeKind, _ hint: String, _ correction: Expr? = nil) -> Diagnosis { Diagnosis(mistake: Mistake(kind, hint, weight: 6), correction: (correction ?? limit(.divide(above, below))).latex, right: value(body)) }
         let rule = "L'Hôpital's rule differentiates numerator and denominator separately"
-        if same(body.differentiated(by: x), other) { return found(.limitIndeterminate, rule + ". The quotient rule does not belong here.") }
+        // \frac{(2+h)^{2}-4}{h} happens to have the derivative 1.
+        if !same(q, s), s.depends(on: x), same(body.differentiated(by: x), other) { return found(.limitIndeterminate, rule + ". The quotient rule does not belong here.") }
         let (isAbove, isBelow) = (same(above, r), same(below, s))
         if isAbove, isBelow {
             guard form != .zeroOverZero, form != .infinityOverInfinity else { return nil }
@@ -305,13 +321,15 @@ struct LimitDiagnosis {
         if isBelow, same(p, r) { return found(.limitIndeterminate, rule + ": the numerator \(p.inline) as well.") }
         // One derivative is right, or at least a known slip away: then it was this rule.
         let up = isAbove ? nil : explains.slip(p, x, r), down = isBelow ? nil : explains.slip(q, x, s)
-        guard isAbove || up != nil, isBelow || down != nil || same(q, s) else {
+        // \frac{2h}{h} for \frac{(x+h)^{2}-x^{2}}{h} comes from multiplying out.
+        let isDifferenceQuotient = q == .variable(x) && (x == "h" || x.hasPrefix("\\Delta"))
+        guard isAbove || up != nil, isBelow || down != nil || same(q, s) && !isDifferenceQuotient else {
             guard isAbove != isBelow, case .quotient = other, isAbove ? !same(p, r) : !below.variables.isEmpty else { return nil }
             let part = isAbove ? q : p
             return found(.derivative, "Check the derivative of the \(isAbove ? "denominator" : "numerator") \(part.inline).")
         }
         guard let slip = up ?? down else { return nil }
-        return Diagnosis(mistake: Mistake(slip.kind, "Check the derivative of the \(up != nil ? "numerator" : "denominator"). " + slip.hint, weight: 6), correction: limit(.quotient(above, below)).latex, right: value(body))
+        return Diagnosis(mistake: Mistake(slip.kind, "Check the derivative of the \(up != nil ? "numerator" : "denominator"). " + slip.hint, weight: 6), correction: limit(.divide(above, below)).latex, right: value(body))
     }
 }
 

@@ -184,6 +184,8 @@ struct Step: Equatable, Sendable {
     var isListed = false
     /// Behind a plain arrow, which may also mean "goes to" or "becomes".
     var isLoose = false
+    /// Behind `\Leftrightarrow`: the step above has to follow from this one as well.
+    var isEquivalent = false
     /// Introduced by "let", "solve" and the like: it starts something new.
     var isGiven = false
     /// Introduced by "domain" or `D:`: it says where something is allowed.
@@ -199,16 +201,22 @@ struct Step: Equatable, Sendable {
     /// "Two real roots" stands next to it, or on its own if `isCountOnly`.
     var count: RootCount?
     var isCountOnly = false
+    /// Only the words "converges", "divergent" and the like
+    var verdict: SeriesVerdict?
     /// Introduced by "case", "if" or "for": a part of the numbers is looked at.
     var isCase = false
     /// Introduced by "case" itself, with or without a number.
     var isNamedCase = false
+    /// What the equation is called: `II` in `II:\ x-y = 1`, `g` in `g:\ y = 2x+1`.
+    var name: String?
     /// Behind a label such as `b)`.
     var isLabelled = false
     /// There are words around it that may say anything: it can only be right, not wrong.
     var isNoted = false
     /// "Try" or "guess" stands in front: the value may be no solution.
     var isTried = false
+    /// `x_{1}` for `x_{1}:\ \sqrt{4} = 2`, where its value is tried
+    var tested: String?
     /// The words say what the expression stands for: `\text{Mia: }x+4`
     var isNamed = false
     /// "Differentiate" or "integrate" stands in front.
@@ -219,6 +227,8 @@ struct Step: Equatable, Sendable {
     var joined: SetNames.Joined?
     /// The next operation is noted behind it, as in `6x = 4 \quad |:2`.
     var hasOperation = false
+    /// 2 for `|\cdot 2`, and \frac{1}{2} for `|:2`
+    var factor: Rational?
     /// The LaTeX of this step.
     var latex = ""
 }

@@ -72,7 +72,7 @@ struct ComplexDiagnosis {
 
     /// `60^{\circ}` where the student counts in degrees, and the polar form as it is.
     private func written(_ right: Expr?, like new: Expr) -> String? {
-        if new.unsigned.1.isDegrees, let turn = right.flatMap({ algebra.form($0 / .pi)?.constant }) { return Expr.degrees(Expr(turn * 180)).latex }
+        if new.unsigned.1.isDegrees, let turn = right.flatMap({ algebra.form($0 / .pi)?.constant }) { return Expr.degrees(halfTurns: turn).latex }
         return new.isPolar ? right?.latex : nil
     }
 
@@ -262,7 +262,8 @@ struct ComplexDiagnosis {
         slip(top, b.square, .complexNumber, rule + ": the numerator is multiplied by it as well.")
         slip(right, b.re + b.im, .complexNumber, "The denominator is $(c+di)(c-di)=c^{2}+d^{2}$. The squares are missing.")
         slip(right, .sqrt(b.square), .complexNumber, "The denominator is $(c+di)(c-di)=c^{2}+d^{2}$, without a root.")
-        if a.im.isZero { report(Parts.whole(a.re / b.re, a.re / b.im), Mistake(.addedFractions, "A sum in the denominator cannot be split into two fractions. " + rule + ".", weight: 7)) }
+        // \frac{1}{3}+\frac{1}{4}i and \frac{1}{3}+\frac{1}{4i}
+        if a.im.isZero { for below in [b.im, .negative(b.im)] { report(Parts.whole(a.re / b.re, a.re / below), Mistake(.addedFractions, "A sum in the denominator cannot be split into two fractions. " + rule + ".", weight: 7)) } }
         if !a.re.isZero, !a.im.isZero { report(Parts.whole(a.re / b.re, a.im / b.im), Mistake(.complexNumber, "Real and imaginary parts cannot be divided one by one. " + rule + ".", weight: 7)) }
     }
 
@@ -278,12 +279,17 @@ struct ComplexDiagnosis {
         slip(cosine.negated, sine.negated, isKnown ? ". " + values : ". Check the sign of the whole result.")
     }
 
+    private static func place(of z: Complex) -> String {
+        if z.re == 0 { return "on the imaginary axis, \(z.im > 0 ? "above" : "below") $0$" }
+        if z.im == 0 { return "on the real axis, \(z.re > 0 ? "right" : "left") of $0$" }
+        return "\(z.im > 0 ? "above" : "below") the real axis on the \(z.re > 0 ? "right" : "left")"
+    }
+
     private func angle(_ e: Expr, _ a: Parts, _ report: (Expr, Mistake) -> Void) {
         let point = tidy(Parts.whole(a.re, a.im)).inline, z = Parts.whole(a.re, a.im).complex([:])
         guard z.isFinite, z.size > 0 else { return }
-        let place = z.re > 0 && z.im > 0 ? "above the real axis on the right" : z.re < 0 && z.im > 0 ? "above the real axis on the left" : z.re < 0 && z.im < 0 ? "below the real axis on the left" : z.re > 0 && z.im < 0 ? "below the real axis on the right" : "on an axis"
-        let hint = "Look at where \(point) lies: \(place). "
-        for turn in [Expr.pi, .negative(.pi)] { report(e + turn, Mistake(.complexNumber, hint + "$\\arctan\\frac{b}{a}$ alone does not tell opposite directions apart.", weight: 7)) }
+        let hint = "Look at where \(point) lies: \(Self.place(of: z)). "
+        for turn in [Expr.pi, .negative(.pi)] { report(e + turn, Mistake(.complexNumber, a.re.isZero || a.im.isZero ? String(hint.dropLast()) : hint + "$\\arctan\\frac{b}{a}$ alone does not tell opposite directions apart.", weight: 7)) }
         for turn in [Expr.zero, .multiply([.two, .pi])] { report(turn - e, Mistake(.complexNumber, hint + "Check the sign of the angle.", weight: 6)) }
         if !a.im.isZero, !a.re.isZero { report(.function(.arctan, a.re / a.im), Mistake(.complexNumber, "The tangent of the angle is $\\frac{b}{a}$: the imaginary part goes above.", weight: 6)) }
     }
@@ -295,6 +301,10 @@ struct ComplexDiagnosis {
         let (p, q) = (old.complex([:]), new.complex([:]))
         func isNear(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= 1e-9 * max(1, abs(a), abs(b)) }
         if case .function(.abs, _) = old { return Mistake(.complexNumber, "The length is $|a+bi|=\\sqrt{a^{2}+b^{2}}$.", weight: 3) }
+        if case .function(.arg, let z) = old, let a = parts(z), a.re.isZero || a.im.isZero {
+            let point = Parts.whole(a.re, a.im)
+            return Mistake(.complexNumber, "Look at where \(tidy(point).inline) lies: \(Self.place(of: point.complex([:]))).", weight: 3)
+        }
         if case .function(.arg, _) = old { return Mistake(.complexNumber, "The angle of $a+bi$ has the tangent $\\frac{b}{a}$. Look at the quadrant as well.", weight: 3) }
         if case .product(let all) = old, all.count == 2, let a = parts(all[0]), let b = parts(all[1]), tidy(a.re - b.re).isZero, tidy(a.im + b.im).isZero { return Mistake(.complexNumber, "A number times its conjugate is $(a+bi)(a-bi)=a^{2}+b^{2}$.", weight: 3) }
         if old.isPolar || new.isPolar, p.size > 0, q.size > 0 {

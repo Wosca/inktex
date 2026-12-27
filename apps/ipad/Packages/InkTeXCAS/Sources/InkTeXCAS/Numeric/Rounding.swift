@@ -110,7 +110,8 @@ enum Rounding {
         let isShort = digits.map { $0 <= 3 } ?? false
         if gap <= new.unit / 2 * (1 + 1e-9) + error + noise {
             if gap > new.unit / 2 * (1 + 1e-9) + noise, error > size * 0.05 { return .unclear }
-            if isApproximate { return .rounded }
+            // \frac{600000}{12} \approx 100000 for 50000 is hardly an estimate.
+            if isApproximate { return share > 0.4 ? .unclear : .rounded }
             // \frac{1}{6} = 0.2 is too coarse for an equals sign.
             if new.hasPoint { return isShort && share > 0.009 || share > 0.12 ? .unclear : .rounded }
             // Whole numbers for measured values: `v = \frac{100}{9.58} = 10`
@@ -135,11 +136,13 @@ enum Rounding {
         // 7348 \approx 7400: rounded the wrong way. 240 \approx 250 goes to the nearest fifty.
         if isApproximate, !new.hasPoint, goal.isWritten, gap < new.coarseUnit {
             let fifty = new.coarseUnit * 5
+            if share > 0.4 { return .unclear }
             return gap <= new.coarseUnit / 2 || new.value.truncatingRemainder(dividingBy: fifty) == 0 && gap <= fifty / 2 ? .rounded : .off
         }
         if isApproximate, !new.hasPoint {
-            if gap <= new.coarseUnit / 2 + error { return .rounded }
-            return share <= 0.15 ? .unclear : .off
+            if gap <= new.coarseUnit / 2 + error { return share > 0.4 ? .unclear : .rounded }
+            // 151501 is no estimate for 131501.
+            return share <= (abs(new.value) >= 1000 * new.coarseUnit ? 0.02 : 0.15) ? .unclear : .off
         }
         if error > new.unit * 0.05, gap <= new.unit + error * 2 { return .unclear }
         let isCut = abs(new.value) < size && gap < new.unit * (1 - 1e-9) && (new.value * goal.value > 0 || new.value == 0)
@@ -265,10 +268,10 @@ enum Rounding {
 
     // MARK: Several numbers
 
-    /// `15\tan 40^{\circ} = 15\cdot 0.839`: a new number is fine if it is the rounded value of something above. Letters get the values of a region.
-    static func compare(_ old: Expr, _ new: Expr, rough: Set<Rational>, names: Set<String>, integers: Set<String> = [], in region: Env.Region = .near) -> Comparison {
+    /// `15\tan 40^{\circ} = 15\cdot 0.839`: a new number is fine if it is the rounded value of something above. Letters have the values of `sample`.
+    static func compare(_ old: Expr, _ new: Expr, rough: Set<Rational>, names: Set<String>, at sample: Env = Env()) -> Comparison {
         func values(_ e: Expr, _ rough: Set<Rational>) -> Lanes {
-            var env = Env.sample(names, integers: integers, in: region)
+            var env = sample
             env.rough = rough
             return e.lanes(&env)
         }
@@ -304,12 +307,14 @@ enum Rounding {
         guard !new.writtenNumbers.isSubset(of: known) else { return (new, []) }
         var sources: [(goal: Goal, expr: Expr)]?
         var open: Set<Rational> = []
+        // In (10^{6}-1)^{2} = 10^{12}+1 the 10^{12} is not the rounded value of the left side.
+        let isSum = new.terms.count > 1
         func walk(_ e: Expr) -> Expr {
             if let number = WrittenNumber(e) {
                 let digits = e.writtenNumbers.subtracting(known)
                 // Small whole numbers are no rounded values.
                 guard !digits.isEmpty, number.hasPoint || abs(number.value) >= 10 else { return e }
-                if sources == nil { sources = old.flatMap(\.constantParts).compactMap { part in goal(part, []).map { ($0, part) } } }
+                if sources == nil { sources = old.flatMap { e in e.constantParts.filter { !isSum || $0 != e } }.compactMap { part in goal(part, []).map { ($0, part) } } }
                 var best: Expr?, isNear = false
                 for source in sources! {
                     switch fit(source.goal, number) {
@@ -380,7 +385,11 @@ enum Rounding {
 
     /// Something worth knowing about a result that is right, but for the way it was rounded.
     static func remark(_ old: Expr, _ new: Expr, rough: Set<Rational> = []) -> String? {
-        guard new.hasDecimals || new.unsigned.1.percentage != nil, old.variables.isEmpty, let number = WrittenNumber(new), let goal = goal(old, rough) else { return nil }
+        guard old.variables.isEmpty else { return nil }
+        guard let number = WrittenNumber(new) else { return new.hasDecimals ? onlyChange(old, new).flatMap { remark($0, $1, rough: rough) } : nil }
+        guard let goal = goal(old, rough) else { return nil }
+        if let note = roundedDown(old, goal, new, number) { return note }
+        guard new.hasDecimals || new.unsigned.1.percentage != nil else { return nil }
         switch fit(goal, number) {
         case .cut: return rounded(goal.value, like: new).map { "\(new.inline) \(cutText) Rounded, it is \($0.inline)." }
         case .off:
@@ -388,6 +397,46 @@ enum Rounding {
             return "This uses $\\pi\\approx \(pi.text)$."
         default: return nil
         }
+    }
+
+    /// `1.03^{5}` and `1.15` in `1000\cdot 1.03^{5} = 1000\cdot 1.15`, where everything else is the same
+    private static func onlyChange(_ old: Expr, _ new: Expr) -> (Expr, Expr)? {
+        func rest(_ all: [Expr], without other: [Expr]) -> [Expr] {
+            var other = other
+            return all.filter { e in
+                guard let i = other.firstIndex(of: e) else { return true }
+                other.remove(at: i)
+                return false
+            }
+        }
+        switch (old, new) {
+        case (.product(let a), .product(let b)):
+            let gone = rest(a, without: b), added = rest(b, without: a)
+            return added.count == 1 && !gone.isEmpty && gone.count < a.count ? (.times(gone), added[0]) : nil
+        case (.sum(let a), .sum(let b)):
+            let gone = rest(a, without: b), added = rest(b, without: a)
+            return added.count == 1 && !gone.isEmpty && gone.count < a.count ? (.total(gone), added[0]) : nil
+        default:
+            let (a, b) = (old.children, new.children)
+            guard a.count == b.count, old.with(b) == new else { return nil }
+            let changed = zip(a, b).filter { $0 != $1 }
+            return changed.count == 1 ? changed[0] : nil
+        }
+    }
+
+    /// `2.345 \approx 2.34` and `\frac{1}{8} \approx 0.12`. The other way is in use as well, so this is only a remark.
+    private static func roundedDown(_ old: Expr, _ goal: Goal, _ new: Expr, _ number: WrittenNumber) -> String? {
+        guard goal.error == 0, let value = goal.exact, let written = number.exact, let unit = number.unitExact, written.double > 0, (value - written) * 2 == unit else { return nil }
+        let right: Expr
+        switch new {
+        case .decimal(_, let places): right = .decimal(written + unit, places: places)
+        case .number where goal.isWritten && old.hasDecimals: right = .number(written + unit)
+        default:
+            // \frac{3}{8} \approx 37\%
+            guard let share = new.percentage, let last = WrittenNumber(share)?.exact, let step = WrittenNumber(share)?.unitExact else { return nil }
+            if case .decimal(_, let places) = share { right = .percent(.decimal(last + step, places: places)) } else { right = .percent(.number(last + step)) }
+        }
+        return "A $5$ at the end is usually rounded up" + (goal.isWritten ? ": \(old.inline) becomes \(right.inline)." : ", which gives \(right.inline).")
     }
 
     /// A value with as many digits as another number has.
@@ -493,17 +542,17 @@ extension Expr {
         case .sum(let all):
             var result = Rational.zero
             for term in all {
-                guard let value = term.fractionValue else { return nil }
-                result = result + value
+                guard let value = term.fractionValue, let next = limited(result + value) else { return nil }
+                result = next
             }
-            return limited(result)
+            return result
         case .product(let all):
             var result = Rational.one
             for factor in all {
-                guard let value = factor.fractionValue else { return nil }
-                result = result * value
+                guard let value = factor.fractionValue, let next = limited(result * value) else { return nil }
+                result = next
             }
-            return limited(result)
+            return result
         case .quotient(let a, let b):
             guard let a = a.fractionValue, let b = b.fractionValue else { return nil }
             return a.divided(by: b)
@@ -518,7 +567,7 @@ extension Expr {
             return n < 2 ? .one : Rational((2...n).reduce(BigInt(1)) { $0 * BigInt($1) })
         case .function(.abs, let a): return a.fractionValue?.magnitude
         case .binomial(let a, let b):
-            guard let n = a.fractionValue?.int, let k = b.fractionValue?.int, k >= 0, k <= n, n <= 200 else { return nil }
+            guard let n = a.fractionValue?.int, let k = b.fractionValue?.int, k >= 0, k <= n, n <= 1000 else { return nil }
             var result = Rational.one
             for j in 0..<min(k, n - k) { result = result * Rational(n - j, j + 1)! }
             return result

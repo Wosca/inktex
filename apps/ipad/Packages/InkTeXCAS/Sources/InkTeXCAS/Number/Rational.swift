@@ -44,20 +44,20 @@ public struct Rational: Hashable, Comparable, Sendable, ExpressibleByIntegerLite
         self.init(digits, scale)
     }
 
-    /// The simplest fraction within `tolerance` of a value.
+    /// The simplest fraction within `tolerance` of a value. Large divisors have to fit more closely: near 6283.185 there is
+    /// always some fraction with a divisor below 400.
     public init?(near value: Double, largestDivisor: Int = 1000, tolerance: Double = 1e-9) {
         guard value.isFinite, abs(value) < 1e12 else { return nil }
         // Continued fraction: each step gives the best approximation for its size of divisor.
-        let allowed = tolerance * max(1, abs(value))
         var (p0, q0, p1, q1) = (0, 1, 1, 0), x = value
         for _ in 0..<40 {
             let whole = x.rounded(.down)
             guard abs(whole) < 1e13 else { return nil }
             let (p, o1) = p1.multipliedReportingOverflow(by: Int(whole)), (q, o2) = q1.multipliedReportingOverflow(by: Int(whole))
             guard !o1, !o2 else { return nil }
-            (p0, q0, p1, q1) = (p1, q1, p + p0, q + q0)
+            (p0, q0, p1, q1) = (p1, q1, p &+ p0, q &+ q0)
             guard q1 <= largestDivisor else { return nil }
-            if abs(Double(p1) / Double(q1) - value) <= allowed {
+            if abs(Double(p1) / Double(q1) - value) <= tolerance * max(1, abs(value) / Double(q1)) {
                 self.init(p1, q1)
                 return
             }
@@ -83,7 +83,7 @@ public struct Rational: Hashable, Comparable, Sendable, ExpressibleByIntegerLite
     }
     /// The value if it is a small whole number.
     public var int: Int? { isInteger ? top.int : nil }
-    public var inverse: Rational? { Rational(bottom, top) }
+    public var inverse: Rational? { isZero ? nil : isNegative ? Rational(reducedTop: -bottom, bottom: -top) : Rational(reducedTop: bottom, bottom: top) }
     public var bitWidth: Int { max(top.bitWidth, bottom.bitWidth) }
     public var description: String { isInteger ? top.description : "\(top)/\(bottom)" }
 
@@ -95,20 +95,27 @@ public struct Rational: Hashable, Comparable, Sendable, ExpressibleByIntegerLite
 
     public static prefix func - (a: Rational) -> Rational { Rational(reducedTop: -a.top, bottom: a.bottom) }
 
+    // Both parts of a fraction are in lowest terms, so only what is new has to be reduced. With thousands of digits that takes most of the time.
+
     public static func + (a: Rational, b: Rational) -> Rational {
         if a.bottom.isOne, b.bottom.isOne { return Rational(a.top + b.top) }
-        return Rational(a.top * b.bottom + b.top * a.bottom, a.bottom * b.bottom)!
+        let shared = BigInt.gcd(a.bottom, b.bottom)
+        if shared.isOne { return Rational(reducedTop: a.top * b.bottom + b.top * a.bottom, bottom: a.bottom * b.bottom) }
+        let rest = a.bottom / shared, top = a.top * (b.bottom / shared) + b.top * rest, common = BigInt.gcd(top, shared)
+        return Rational(reducedTop: top / common, bottom: rest * (b.bottom / common))
     }
 
     public static func - (a: Rational, b: Rational) -> Rational { a + -b }
 
     public static func * (a: Rational, b: Rational) -> Rational {
         if a.bottom.isOne, b.bottom.isOne { return Rational(a.top * b.top) }
-        return Rational(a.top * b.top, a.bottom * b.bottom)!
+        if a.isZero || b.isZero { return .zero }
+        let p = BigInt.gcd(a.top, b.bottom), q = BigInt.gcd(b.top, a.bottom)
+        return Rational(reducedTop: (a.top / p) * (b.top / q), bottom: (a.bottom / q) * (b.bottom / p))
     }
 
     /// `nil` on a zero divisor.
-    public func divided(by b: Rational) -> Rational? { Rational(top * b.bottom, bottom * b.top) }
+    public func divided(by b: Rational) -> Rational? { b.inverse.map { self * $0 } }
 
     /// `nil` for 0 to a negative power, or if the result is too large.
     public func raised(to exponent: Int) -> Rational? {

@@ -69,7 +69,7 @@ enum Compare {
         // P(1) is not 5 because the value that stands for it here comes close.
         if names.isEmpty { return a.hasUnknownFunction != b.hasUnknownFunction ? .tooCoarse : numbers(a, b, rough, isApproximate) }
         let whole = integerNames([a, b]), hasDecimals = a.hasDecimals || b.hasDecimals
-        var same = 0, isBlurred = false
+        var same = 0, isBlurred = false, isFaint = true
         // \binom{n}{r}\binom{r}{k}: most other numbers have no value there.
         if whole.count > 1, !hasDecimals, rough.isEmpty {
             let found = [1, 2].compactMap { Env.ordered(for: [a, b], names, whole, seed: $0) }.map { env -> (Int, Bool) in
@@ -82,6 +82,24 @@ enum Compare {
             if found.contains(where: { $0.0 > 0 }), Env.isPinned(by: [a, b], names, whole) { return .different }
             if found.reduce(0, { $0 + $1.0 }) == 16 { return .equal }
         }
+        /// Samples may hide a difference: 5e^{-2000t} and 6e^{-2000t} are nearly always 0, and 10^{12}x+5 has no room for the 5. `nil` if there is no better place to look.
+        func closerLook() -> Comparison? {
+            let isSame = hasDecimals || !rough.isEmpty ? nil : PrimeField.areEqual(a, b)
+            if isSame == true { return .equal }
+            var env = Env.focused(on: [a, b], names, whole) ?? Env(), isFocused = !env.names.isEmpty
+            if !isFocused {
+                for name in names { env.push(name, Lanes(0)) }
+                // x^{2}+10^{-10} is nearly x^{2} everywhere. With decimals, a small number may have been left out.
+                let (p, q) = (a.lanes(&env).v[0], b.lanes(&env).v[0])
+                isFocused = abs(p - q) > 1e-6 && (isSame == false || p != 0 && q != 0)
+            }
+            guard isFocused else { return isSame == false ? .tooCoarse : nil }
+            let sample = env, (s, d) = lanes(a.lanes(&env), b.lanes(&env))
+            guard any(d) else { return isSame == false ? .tooCoarse : count(s) > 2 ? .equal : nil }
+            if hasDecimals || !rough.isEmpty { return Rounding.compare(a, b, rough: rough, names: names, at: sample) }
+            return count(s) > 1 ? .equalInPart : .different
+        }
+        func confirmed() -> Comparison { closerLook() ?? (isFaint && !a.isZero && !b.isZero ? .unknown : .equal) }
         // Close to zero is for narrow domains such as that of \arcsin 3x.
         for region in regions where region != .tiny || !isBlurred {
             var env = Env.sample(names, integers: whole, in: region)
@@ -93,16 +111,20 @@ enum Compare {
                 if hasDecimals || !rough.isEmpty {
                     // The value of a function that nobody knows only looks like a number.
                     if a.hasUnknownFunction != b.hasUnknownFunction { return .tooCoarse }
-                    return Rounding.compare(a, b, rough: rough, names: names, integers: whole, in: region)
+                    return Rounding.compare(a, b, rough: rough, names: names, at: .sample(names, integers: whole, in: region))
                 }
                 // Equal in some lanes and not in others: branches such as |x|. Whole numbers can agree by chance.
-                return whole.isEmpty && (same + n >= 2 || same == 0 && region != .near && holdForSomeSigns(a, b, names)) ? .equalInPart : .different
+                guard whole.isEmpty, same + n >= 2 || same == 0 && region != .near && holdForSomeSigns(a, b, names) else { return .different }
+                // 1-e^{-50t} and 1-e^{-60t} only look alike.
+                return closerLook() == .different ? .different : .equalInPart
             }
             same += n
+            isFaint = isFaint && !any(s .& (p.v .!= 0))
             // Two regions of agreement are enough, one of them with both signs.
-            if same >= 11, region != .near { return .equal }
+            if same >= 11, region != .near { return confirmed() }
         }
-        if same >= 4 { return .equal }
+        if same >= 4 { return confirmed() }
+        if let result = closerLook() { return result }
         if isBlurred { return .unknown }
         if same == 0, names.count == 1, whole.isEmpty, !hasDecimals, rough.isEmpty, let x = names.first, let result = besideNumbers(a, b, x) { return result }
         // Defined almost nowhere among the reals: roots of negative numbers and the like.
@@ -167,19 +189,30 @@ enum Compare {
             if p == q { return .equal }
             // 10^{-400}
             if [p, q].contains(where: { !$0.double.isFinite || $0.double == 0 && !$0.isZero }) { return .different }
-            // 10^{20}+1 is not 10^{20}, which only samples cannot tell.
-            if p.isInteger, q.isInteger, abs((p - q).double) <= 1e-13 * abs(p.double) { return isApproximate ? .equalAfterRounding : .different }
+            // 10^{20}+1 is not 10^{20}, which only samples cannot tell. (10^{6}+1)(10^{6}-1) is not 10^{12}+1 either.
+            let isExact = rough.isEmpty && ![a, b].contains { $0.hasDecimals || WrittenNumber($0)?.hasPoint == true }
+            if isExact || p.isInteger && q.isInteger, abs((p - q).double) <= (isExact ? 1e-9 : 1e-13) * abs(p.double) { return isApproximate ? .equalAfterRounding : .different }
         } else {
             var env = Env()
             let p = a.lanes(&env), q = b.lanes(&env), (s, d) = lanes(p, q)
             // 2^{2000} is no computer number, and neither is 10^{-400}.
-            if !p.v[0].isFinite || !q.v[0].isFinite || p.v[0] == 0 || q.v[0] == 0, let u = PrimePowers(a), let v = PrimePowers(b) { return u == v ? .equal : .different }
-            if any(s) { return .equal }
+            if !p.v[0].isFinite || !q.v[0].isFinite || p.v[0] == 0 || q.v[0] == 0, let u = PrimePowers(a), let v = PrimePowers(b) {
+                return u == v ? .equal : u.isRounded(v, blur: a.decimalBlur + b.decimalBlur) ? .equalAfterRounding : isApproximate && u.isRounded(v, blur: 0.5) ? .unknown : .different
+            }
+            if any(s) { return isApproximate || a.hasDecimals || b.hasDecimals ? .equal : withSmallExponents(a, b) ?? .equal }
             if !any(d) { return any(p.isFinite .& q.isFinite) ? .unknown : complex(a, b, rough) }
         }
         // (1+\frac{1}{\infty})^{\infty} stands for a limit.
         if [a, b].contains(where: \.hasInfinitePower) { return .unknown }
         return Rounding.compare(a, b, rough: rough, isApproximate: isApproximate)
+    }
+
+    /// `e^{-1000}` is not `e^{-2000}`, and `1-e^{-50}` is only nearly 1. `nil` if nothing speaks against two equal samples.
+    private static func withSmallExponents(_ a: Expr, _ b: Expr) -> Comparison? {
+        guard let small = Expr.withSmallExponents([a, b]) else { return nil }
+        var env = Env()
+        guard any(lanes(small[0].lanes(&env), small[1].lanes(&env)).differs) else { return nil }
+        return a.lanes(&env).v[0] == 0 ? .different : .tooCoarse
     }
 
     private static func withSigns(_ a: Expr, _ b: Expr, _ rough: Set<Rational>, _ isApproximate: Bool) -> Comparison {
@@ -195,10 +228,17 @@ enum Compare {
     static func complex(_ a: Expr, _ b: Expr, _ rough: Set<Rational> = []) -> Comparison {
         let names = a.variables.union(b.variables), whole = integerNames([a, b])
         if names.isEmpty { return complexNumbers(a, b) }
+        var last: [String: Complex] = [:]
         // `z` is any complex number, other letters are real.
-        var same = 0
-        for k in 0..<6 {
+        var same = 0, scale = 1.0
+        for k in 0..<9 {
             var values: [String: Complex] = [:]
+            // e^{(-50+200i)t} once more where it is not almost 0
+            if k == 6 {
+                let largest = [a, b].exponents.map { $0.complex(last).size }.filter(\.isFinite).max() ?? 0
+                guard largest > 20 else { break }
+                scale = 1 / largest
+            }
             for name in names {
                 var random = SeededRandom(Env.hash(name) &+ UInt64(k) &* 77)
                 if whole.contains(name) {
@@ -206,9 +246,10 @@ enum Compare {
                 } else {
                     let isComplex = name.first == "z" || name.first == "w"
                     let re = Double.random(in: 0.3...2.6, using: &random), im = Double.random(in: -1.8...1.8, using: &random)
-                    values[name] = Complex(re: re, im: isComplex ? im : 0)
+                    values[name] = Complex(re: re * scale, im: isComplex ? im * scale : 0)
                 }
             }
+            last = values
             let p = a.complex(values), q = b.complex(values)
             guard p.isFinite, q.isFinite else { continue }
             if (p - q).size > 1e-8 * max(1, p.size, q.size) { return a.hasDecimals || b.hasDecimals ? .tooCoarse : .different }
@@ -227,7 +268,11 @@ enum Compare {
             let (same, differs) = lanes(integral.lanes(&env), Lanes(value.re))
             return same[0] ? .equal : differs[0] ? .different : .unknown
         }
-        let p = a.complex([:]), q = b.complex([:]), gap = (p - q).size, size = max(p.size, q.size)
+        let q = b.complex([:])
+        var p = a.complex([:])
+        // \arg(-3-4i) = 233.1^{\circ} is the angle -126.9^{\circ} and a full turn.
+        if case .function(.arg, _) = a, b.hasDecimals, p.isFinite, q.isFinite { p = p + Complex(((q.re - p.re) / (2 * .pi)).rounded() * 2 * .pi) }
+        let gap = (p - q).size, size = max(p.size, q.size)
         guard p.isFinite, q.isFinite else { return .unknown }
         if gap <= 1e-9 * size + 1e-12 { return .equal }
         if b.hasDecimals, let result = Rounding.compareParts(p, b) { return result }

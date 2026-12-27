@@ -18,7 +18,7 @@ struct Shape {
     /// The student's own line with the wrong part put right: `\frac{8}{12}+\frac{1}{12}` as `\frac{8}{12}+\frac{3}{12}`.
     func repaired(_ old: Expr, _ new: Expr) -> Result? {
         guard !new.hasMatrix, new.size(limit: 60) < 60, !old.isBeyondNumbers, !new.isBeyondNumbers else { return nil }
-        if let opened = opened(old, new) { return Result(expr: opened) }
+        if let opened = opened(old, new) ?? termByTerm(old, new) { return Result(expr: opened) }
         // \frac{(a+b)^{3}}{2} for whoever leaves the brackets as they are
         if let bracket = Bracket(old, new) { return repaired(bracket.short(old), bracket.short(new)).map { Result(expr: bracket.long($0.expr), isExact: $0.isExact) } }
         // -\sin(2\pi-x) for \sin(2\pi-x)
@@ -26,6 +26,10 @@ struct Shape {
         if let near = nearby(old, new) { return Result(expr: near) }
         if let whole = cancelled(old, new) { return Result(expr: whole) }
         let part = Locator(algebra: algebra, budget: budget).part(old, new)
+        // 80\cdot 0.15 for 80\cdot 15, where 15\% of 80 is meant
+        if part.new != new, part.old.percentage != nil, let value = part.old.fractionValue, let places = value.decimalPlaces, places > 0 { return Result(expr: part.repair(.decimal(value, places: places))) }
+        // 3\cdot\frac{2^{5}-1}{2-1} for 3\cdot\frac{2^{4}-1}{2-1}
+        if part.new != new, case .power(let a, let n) = part.old, case .power(a, _) = part.new, a.rational != nil, n.rational != nil { return Result(expr: part.repair(part.old)) }
         if case .sum(let all) = part.old, case .sum(let others) = part.new, all.count == others.count {
             // \frac{2}{3}+\frac{1}{4} = \frac{2}{12}+\frac{1}{12}
             let terms = zip(all, others).compactMap { over($0, $1) ?? ($0 == $1 ? $0 : nil) }
@@ -47,10 +51,31 @@ struct Shape {
         return Result(expr: e)
     }
 
+    /// The opposite, with the sign inside the numerator where that is shorter: `\frac{1-\ln x}{x^{2}}` for `\frac{\ln x-1}{x^{2}}`
+    private func turned(_ e: Expr) -> Expr {
+        guard case .quotient(let a, let b) = e else { return e.negated }
+        if a.unsigned.isNegative, a.terms.count == 1 { return .quotient(a.unsigned.1, b) }
+        let terms = a.terms.map(\.negated), positive = terms.filter { !$0.unsigned.isNegative }
+        return terms.count > 1 && !positive.isEmpty ? .quotient(.sum(positive + terms.filter(\.unsigned.isNegative)), b) : e.negated
+    }
+
     /// `8-2x-2` for `6(x+1)`, where `8-2(x+1)` was taken from left to right.
     private func opened(_ old: Expr, _ new: Expr) -> Expr? {
         guard case .sum(let all) = old, case .product(let factors) = new.unsigned.1, factors.count == 2, factors[0].rational != nil, factors[1].isProductOfSums || factors[1].terms.count > 1, !old.variables.isEmpty, all.contains(where: { $0.rational != nil }), all.contains(where: { $0.unsigned.1.factors.last == factors[1] }) else { return nil }
         return .sum(old.openedTerms.flatMap { algebra.form($0).map { algebra.expr($0).terms } ?? [$0] })
+    }
+
+    /// `6x-2-4x-8` for `6x-1-4x-2`, where `2(3x-1)-4(x+2)` was multiplied out term by term.
+    private func termByTerm(_ old: Expr, _ new: Expr) -> Expr? {
+        guard new.terms.count > 2, old.terms.contains(where: { $0.unsigned.1.factors.contains { $0.terms.count > 1 } }), !old.hasFraction else { return nil }
+        let opened = old.openedTerms, written = new.terms
+        guard opened.count == written.count else { return nil }
+        var terms: [Expr] = []
+        for (a, b) in zip(opened, written) {
+            guard let p = algebra.form(a), let q = algebra.form(b), p.isPolynomial, q.isPolynomial, p.top.terms.count == 1, p.top.terms.keys.first == q.top.terms.keys.first else { return nil }
+            terms.append(p == q ? b : algebra.expr(p))
+        }
+        return terms == written ? nil : .sum(terms)
     }
 
     /// The student's own line with one sign or one function changed, where angles or factors are about: `\frac{2\sin x\cos x}{2\cos^{2}x}` for `\frac{2\sin x\cos x}{2\sin^{2}x}`.
@@ -141,6 +166,8 @@ struct Shape {
         if case .quotient(_, .quotient)? = old?.unsigned.1, !isReduced { return false }
         // \frac{1}{\sqrt{2}} is \frac{\sqrt{2}}{2}, not \frac{2\sqrt{2}}{4}.
         if let old, old.terms.count == 1, old.variables.isEmpty, !isReduced { return false }
+        // \frac{x+2}{x} is what is left of \frac{x^{2}-4}{x^{2}-2x}, not \frac{2x+4}{2x}.
+        if let old, !isReduced, case .quotient(_, let below) = old.unsigned.1, let given = algebra.form(below), given.isPolynomial, bottom.divided(by: given.top) == nil { return false }
         if Poly.gcd(top, bottom).constant != nil { return true }
         guard let old, !old.contains(where: { if case .power(_, let n) = $0 { return n.rational?.isNegative == true } else { return false } }) else { return false }
         if case .quotient(_, .quotient) = old.unsigned.1 { return false }
@@ -202,7 +229,7 @@ struct Shape {
         if right != old, right.isProductOfSums, old?.contains(where: { if case .function(.factorial, _) = $0 { return true } else { return false } }) == true { return Result(expr: right) }
         // (3-x)(3+x) for (9-x)(9+x)
         if right != old, right.isProductOfSums, new.isProductOfSums, right.factors.count == new.factors.count, right.factors.allSatisfy({ factor in algebra.form(factor).map { algebra.expr($0).size(limit: 40) >= factor.size(limit: 40) } == true }) { return Result(expr: right) }
-        if !new.variables.isEmpty, new.terms.count == 1, case let turned = new.negated, turned != old, Compare.values(turned, right) == .equal { return Result(expr: turned) }
+        if !new.variables.isEmpty, new.terms.count == 1, case let turned = turned(new), turned != old, Compare.values(turned, right) == .equal { return Result(expr: turned) }
         // \frac{3(x+1)-2(x-1)}{6} for 3(x+1)-2(x-1)
         if right.isFractional, !new.isFractional, !new.variables.isEmpty, new.terms.count > 1, let g = algebra.form(new), let ratio = (try? algebra.divide(g, f))?.constant, ratio.isInteger, ratio > .one { return Result(expr: .quotient(new, Expr(ratio))) }
         // 3^{2x+2} for 3^{2x+1}
@@ -225,6 +252,8 @@ struct Shape {
             if right != old, right != new, right.hasTrigonometry, !right.usesCalculus, e.hasSameParts(as: right) || right.unsigned.1.isOneFraction && e.isOneFraction && right.size(limit: 60) <= e.size(limit: 60) { return Result(expr: right) }
             // \frac{\ln 20}{\ln 5} is better than \frac{2\ln 2+\ln 5}{\ln 5}.
             if right != old, right != new, right.hasLogarithm, right.size(limit: 40) < e.size(limit: 40), !right.usesCalculus { return Result(expr: right) }
+            // \sqrt[3]{\frac{3}{4}}\sqrt[3]{\frac{V}{\pi}} without a rational denominator
+            if right != old, right != new, new.isDrawnRoot, right.size(limit: 40) < e.size(limit: 40), !right.usesCalculus { return Result(expr: right) }
             return Result(expr: e)
         }
         // 2^{x+1} for 2\cdot 2^{x}
@@ -275,7 +304,7 @@ struct Shape {
                 return Result(expr: value.isNegative ? .negative(size) : size)
             }
             // \frac{2}{5} = \frac{8}{10}: with the student's denominator
-            if case .quotient(let top, let below) = new.unsigned.1, top.rational != nil, old?.isFractional != false, let d = below.rational, d.isInteger, !value.isInteger, value.bottom != d.top, (value * d).isInteger {
+            if case .quotient(let top, let below) = new.unsigned.1, top.rational != nil, old?.isFractional ?? !new.isReducedFraction, let d = below.rational, d.isInteger, !value.isInteger, value.bottom != d.top, (value * d).isInteger {
                 let size = Expr.quotient(Expr((value * d).magnitude), below), e = value.isNegative ? Expr.negative(size) : size
                 if e != old { return Result(expr: e) }
             }
@@ -284,6 +313,10 @@ struct Shape {
         // \log_{2}10 = 5: 1+\log_{2}5 is no help.
         if new.rational != nil, f.constant == nil, right.hasLogarithm, let plain = algebra.shown(right)?.expr, plain.hasLogarithm, plain.size(limit: 40) >= (old ?? right).size(limit: 40), let value = Style.rounded(right.number(), digits: 3, isStandardForm: false) { return Result(expr: value, isExact: false) }
         guard let shown = algebra.shown(right, like: new), shown.expr.isShort || shown.expr.rational != nil, shown.expr != old, old?.terms.count ?? 1 < 2 || old?.hasSameParts(as: shown.expr) != true else { return nil }
+        // \log_{5}100, not 2+2\log_{5}2
+        if case .log(let base, let v) = right, right != old, shown.isExact, shown.expr.terms.count > 1 {
+            return Result(expr: new.contains { if case .quotient(_, let q) = $0 { return q.hasLogarithm } else { return false } } ? .quotient(.function(.ln, v), .function(.ln, base)) : right)
+        }
         return Result(expr: shown.expr, isExact: shown.isExact)
     }
 
@@ -588,6 +621,12 @@ extension Expr {
     /// `\frac{3}{\frac{1}{x^{2}}}`
     fileprivate var hasFractionBelow: Bool { contains { if case .quotient(_, let b) = $0 { return b.isFractional } else { return false } } }
 
+    /// `\frac{3}{4}`, but not `\frac{6}{8}`
+    fileprivate var isReducedFraction: Bool {
+        guard case .quotient(let a, let b) = unsigned.1, let p = a.int, let q = b.int else { return false }
+        return Residues.gcd(p, q) == 1
+    }
+
     var isFractional: Bool { terms.contains { if case .quotient = $0.unsigned.1 { return true } else { return $0.factors.contains { if case .quotient = $0 { return true } else { return false } } } } }
 
     /// `6x\cdot x` or `2\cdot 3x`, where a product was not put together.
@@ -646,7 +685,7 @@ extension Algebra {
         } else if e.isComplex, new?.hasDecimals != true, let plain = complexValue(e) {
             return (plain, true)
         } else if let f, !isPercent, !isStandard, new?.hasDecimals != true, new.map({ isNearly(e, $0) }) != true {
-            let plain = joined(expr(f))
+            let plain = rootOverPi(f) ?? joined(expr(f))
             if plain.isShort { return (plain, true) }
         }
         var env = Env()
@@ -654,6 +693,9 @@ extension Algebra {
         guard value.isFinite, e.variables.isEmpty else { return nil }
         // \frac{\pi}{3} = 60^{\circ}
         if isAngle, case let angle = value * 180 / .pi, abs(angle - angle.rounded()) < 1e-9, abs(angle) < 1e6 { return (.degrees(Expr(Int(clamped: angle.rounded()))), true) }
+        // 1.000002 and not 1.00
+        if !isPercent, !isAngle, !isStandard, let exact = f?.constant, !exact.isInteger, exact.magnitude > 1, let places = exact.decimalPlaces, places < 9, abs(value) < pow(10, Double(digits - 1)),
+           abs(value - value.rounded()) < 0.5 * pow(10, (log10(abs(value))).rounded(.down) + 1 - Double(digits)) { return (.decimal(exact, places: places), true) }
         guard let rounded = Style.rounded(isPercent ? value * 100 : isAngle ? value * 180 / .pi : value, digits: digits, isStandardForm: isStandard) else { return nil }
         return (isPercent ? .percent(rounded) : isAngle ? .degrees(rounded) : rounded, false)
     }

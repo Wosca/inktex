@@ -26,7 +26,7 @@
 --cc :: \sqrt{x-1}>3 ;; x\geq 1 ;; x-1>9 ;; x>10
 # Conditions that are worked out
 -c :: x^{2}-4\neq 0 ;; x\neq\pm 2
---c :: f(x)=\frac{1}{x^{2}-4} ;; x^{2}-4\neq 0 ;; x\neq\pm 2
+-cc :: f(x)=\frac{1}{x^{2}-4} ;; x^{2}-4\neq 0 ;; x\neq\pm 2
 --c :: \frac{1}{x^{2}-4}=\frac{1}{5} ;; x\neq\pm 2 ;; x^{2}=9
 # Ends in interval notation
 -ccw :: 3-2x>7 ;; -2x>4 ;; x<-2 ;; (-\infty,-2] ## $x=-2$ does not belong to the solution, so it needs a round bracket
@@ -55,9 +55,9 @@
 -w :: x^{2}-5x+6<0 ;; (x-2)(x-3)\leq 0 ## (x-2)(x-3)<0
 -w :: -2x>4 ;; x\leq -2 ## x<-2
 # Values that come in
--i :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x^{2}=9 ## $x=3$ makes the denominator $x-3$ zero
--i :: \ln(x-3)=\ln(2x-1) ;; x-3=2x-1 ## $\ln\left(x-3\right)$ has no value for $x=-2$
--i :: |x-3|=2x ;; x-3=2xorx-3=-2x ## $x=-3$ solves this line, but not the line above
+-c :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x^{2}=9 ## $x=3$ makes the denominator $x-3$ zero
+-c :: \ln(x-3)=\ln(2x-1) ;; x-3=2x-1 ## $\ln\left(x-3\right)$ has no value for $x=-2$
+-c :: |x-3|=2x ;; x-3=2xorx-3=-2x ## $x=-3$ solves this line, but not the line above
 -w :: |x+4|=-2 ;; x+4=\pm 2 ## An absolute value is never negative, so the line above has no solution
 -w :: (x-1)^{2}=-4 ;; x-1=\pm 2 ## The square of a real number is never negative
 # Swapped ends
@@ -275,19 +275,19 @@ ccc :: 2(x+1)=2x+2 ;; 0=0 ;; x\in\mathbb{R} ## This is always true, so every $x$
 -ccc :: \ln(x)+\ln(x-3)=\ln 4 ;; x(x-3)=4 ;; x^2-3x-4=0 ;; x=4
 --cc :: \log_2(x+1)=3 ;; x>-1 ;; x+1=8 ;; x=7
 # Domains of functions
---c :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq\pm 3
---c :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3,x\neq -3
---c :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3\text{ and }x\neq -3
---i :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3 ## $x=-3$ has to be excluded as well
---w :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 9 ## Take the square root of both sides to undo the square
+-cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq\pm 3
+-cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3,x\neq -3
+-cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3\text{ and }x\neq -3
+-ci :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3 ## $x=-3$ has to be excluded as well
+-cw :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 9 ## Take the square root of both sides to undo the square
 --c :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3
 --cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3 ;; D=\mathbb{R}\setminus\{-3,3\}
 --cw :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3 ;; D=\mathbb{R}\setminus\{3\} ## $x=-3$ does not belong to the domain
---ccc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x^2\neq 9 ;; x\neq\pm 3 ;; D=\mathbb{R}\setminus\{-3;3\}
---cc :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2
---cw :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\geq 2 ## x\leq 2
---ccc :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2 ;; D=(-\infty,2]
---ccw :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2 ;; D=(-\infty,2) ## x\in(-\infty,2]
+-cccc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x^2\neq 9 ;; x\neq\pm 3 ;; D=\mathbb{R}\setminus\{-3;3\}
+-ccc :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2
+-ccw :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\geq 2 ## x\leq 2
+-cccc :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2 ;; D=(-\infty,2]
+-cccw :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2 ;; D=(-\infty,2) ## x\in(-\infty,2]
 -c :: f(x)=\sqrt{4-2x} ;; D=(-\infty,2]
 -w :: f(x)=\sqrt{4-2x} ;; D=(-\infty,2) ## $x=2$ belongs to the domain as well
 -w :: f(x)=\sqrt{4-2x} ;; D=[2,\infty) ## $x=3$ does not belong to the domain
@@ -295,7 +295,7 @@ ccc :: 2(x+1)=2x+2 ;; 0=0 ;; x\in\mathbb{R} ## This is always true, so every $x$
 -w :: f(x)=\ln(x+3) ;; D=[-3,\infty) ## $x=-3$ does not belong to the domain
 -w :: f(x)=\ln(x+3) ;; D=(3,\infty) ## $x+3$ is zero for $x=-3$, not for $x=3$
 -c :: f(x)=\ln(x+3) ;; D_f=]-3;\infty[
---c :: f(x)=\ln(x+3) ;; x+3>0 ;; x>-3
+-cc :: f(x)=\ln(x+3) ;; x+3>0 ;; x>-3
 -c :: f(x)=\frac{\sqrt{x-1}}{x-5} ;; D=[1,5)\cup(5,\infty)
 -w :: f(x)=\frac{\sqrt{x-1}}{x-5} ;; D=[1,\infty) ## $x=5$ does not belong to the domain
 -w :: f(x)=\frac{\sqrt{x-1}}{x-5} ;; D=\mathbb{R}\setminus\{5\} ## x\in[1,5)\cup(5,\infty)
@@ -306,11 +306,11 @@ ccc :: 2(x+1)=2x+2 ;; 0=0 ;; x\in\mathbb{R} ## This is always true, so every $x$
 -w :: g(t)=\frac{t}{t-2} ;; \text{Domain: }t\neq 0 ## t\neq 2
 -c :: y=\frac{3}{2x-1} ;; D=\mathbb{R}\setminus\{\frac{1}{2}\}
 -c :: \frac{3}{2x-1} ;; D=\mathbb{R}\setminus\{\frac{1}{2}\}
--- :: \frac{3}{2x-1} ;; x\neq\frac{1}{2}
--- :: \sqrt{x-2} ;; x\geq 2
---c :: \sqrt{x-2} ;; x-2\geq 0 ;; x\geq 2
---w :: \sqrt{x-2} ;; x-2\geq 0 ;; x\geq -2 ## x\geq 2
--- :: f(x)=\sqrt{x-2} ;; x\geq 2
+-c :: \frac{3}{2x-1} ;; x\neq\frac{1}{2}
+-c :: \sqrt{x-2} ;; x\geq 2
+-cc :: \sqrt{x-2} ;; x-2\geq 0 ;; x\geq 2
+-cw :: \sqrt{x-2} ;; x-2\geq 0 ;; x\geq -2 ## x\geq 2
+-c :: f(x)=\sqrt{x-2} ;; x\geq 2
 # Solution sets in many notations
 -c :: 3x-1<8 ;; \{x\mid x<3\}
 -c :: 3x-1<8 ;; \{x:x<3\}
@@ -609,7 +609,7 @@ ccc :: 2(x+1)=2x+2 ;; 0=0 ;; x\in\mathbb{R} ## This is always true, so every $x$
 -w :: \frac{x+1}{x-3}\leq 0 ;; [-1;3] ## x\in[-1;3)
 -c :: \frac{x+1}{x-3}\leq 0 ;; [-1;3[
 -w :: 5x>0 ;; x\in(-\infty,0) ## x\in(0,\infty)
---w :: f(x)=\ln(x+3) ;; x+3>0 ;; D=[-3;+\infty[ ## x\in]-3;\infty[
+-cw :: f(x)=\ln(x+3) ;; x+3>0 ;; D=[-3;+\infty[ ## x\in]-3;\infty[
 -w :: f(x)=\ln(x+3) ;; D=[-3;+\infty[ ## x\in]-3;\infty[
 -w :: f(x)=\sqrt{x+3} ;; D=]-3;+\infty[ ## $x=-3$ belongs to the domain as well
 # Fractions put over one denominator
@@ -771,14 +771,14 @@ ccc :: t>0 \Rightarrow (t-1)^{2}\geq 0 ;; t^{2}-2t+1\geq 0 ;; t^{2}+1\geq 2t
 --w :: a_n=\frac{n}{n+1} ;; a_n>0.9 ;; n>8 ## n\geq 10
 -w :: \frac{1}{n^2}<\frac{1}{n(n-1)} ;; =\frac{1}{n-1}+\frac{1}{n} ## Put the parts over one denominator to check
 c :: \sqrt{n+1}-\sqrt{n}=\frac{1}{\sqrt{n+1}+\sqrt{n}}<\frac{1}{2\sqrt{n}}
---c :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; |x|<1 ;; -1<x<1
---ccc :: \sum_{n=0}^{\infty}\frac{(x-2)^n}{3^n} ;; |\frac{x-2}{3}|<1 ;; |x-2|<3 ;; -3<x-2<3 ;; -1<x<5
+-cc :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; |x|<1 ;; -1<x<1
+-cccc :: \sum_{n=0}^{\infty}\frac{(x-2)^n}{3^n} ;; |\frac{x-2}{3}|<1 ;; |x-2|<3 ;; -3<x-2<3 ;; -1<x<5
 --ccc :: P(X\geq 1)=1-0.8^n ;; 1-0.8^n>0.9 ;; 0.8^n<0.1 ;; n>\frac{\ln 0.1}{\ln 0.8}=10.32 ;; n=11
 --ccccc :: T(t)=20+60e^{-0.1t} ;; T(t)<30 ;; 60e^{-0.1t}<10 ;; e^{-0.1t}<\frac{1}{6} ;; -0.1t<\ln\frac{1}{6} ;; t>10\ln 6 ;; t>17.9
 -c--cc :: a_n=\frac{2n+1}{n+3} ;; a_{n+1}-a_n=\frac{5}{(n+4)(n+3)}>0 ;; |a_n-2|=\frac{5}{n+3} ;; \frac{5}{n+3}<0.01 ;; n+3>500 ;; n>497
 -c-cccc :: 2^n>n^2 ;; 2^{n+1}=2\cdot 2^n>2n^2 ;; 2n^2\geq(n+1)^2 ;; 2n^2\geq n^2+2n+1 ;; n^2-2n-1\geq 0 ;; (n-1)^2\geq 2 ;; n\geq 3
 -ccc :: 1.96\cdot\sqrt{\frac{0.25}{n}}\leq 0.03 ;; \sqrt{\frac{0.25}{n}}\leq 0.0153 ;; \frac{0.25}{n}\leq 0.000234 ;; n\geq 1068
---ccc :: f(x)=\ln\frac{x+1}{3-x} ;; \frac{x+1}{3-x}>0 ;; (x+1)(3-x)>0 ;; -1<x<3 ;; D=(-1,3)
+-cccc :: f(x)=\ln\frac{x+1}{3-x} ;; \frac{x+1}{3-x}>0 ;; (x+1)(3-x)>0 ;; -1<x<3 ;; D=(-1,3)
 -c :: -2<x\leq 3, x\in\mathbb{Z} ;; L=\{-1;0;1;2;3\}
 -cc :: 2x+3<11 ;; x<4 ;; x\in\mathbb{N}\Rightarrow x\in\{1,2,3\}
 -cc :: 2x+3<11 ;; x<4 ;; L=\{x\in\mathbb{N}\mid x<4\}
@@ -1173,10 +1173,10 @@ ccccc :: \frac{1}{x-2}=3 \quad D=\mathbb{R}\setminus\{2\} ;; 1=3(x-2) ;; 1=3x-6 
 -wcccc :: \frac{2x-3}{x-1}>1 ;; x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
 --cc-cccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x>1 ;; 2x-3>x-1 ;; x>2 ;; \text{2. Fall: }x<1 ;; 2x-3<x-1 ;; x<2 ;; x<1 ;; L=(-\infty,1)\cup (2,\infty)
 -wcc-cccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x\geq 1 ;; 2x-3>x-1 ;; x>2 ;; \text{2. Fall: }x<1 ;; 2x-3<x-1 ;; x<2 ;; x<1 ;; L=(-\infty,1)\cup (2,\infty) ## x>1
---ccc :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4}+\frac{1}{x-5} ;; x+4\neq 0, x^2-4\neq 0, x-5\neq 0 ;; x\neq -4 ;; x\neq\pm 2 ;; x\neq 5
---cc :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4} ;; x+4\neq 0, x^2-4\neq 0 ;; x\neq -4 ;; x\neq\pm 2
---i :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4} ;; x+4\neq 0, x^2-4\neq 0 ;; x\neq\pm 2 ## x\neq -4,\ x\neq -2,\ x\neq 2
---ic :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4}+\frac{1}{x-5} ;; x+4\neq 0, x^2-4\neq 0, x-5\neq 0 ;; x\neq -4 ;; x\neq\pm 2 ## x\neq -4,\ x\neq -2,\ x\neq 2,\ x\neq 5
+-cccc :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4}+\frac{1}{x-5} ;; x+4\neq 0, x^2-4\neq 0, x-5\neq 0 ;; x\neq -4 ;; x\neq\pm 2 ;; x\neq 5
+-ccc :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4} ;; x+4\neq 0, x^2-4\neq 0 ;; x\neq -4 ;; x\neq\pm 2
+-ci :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4} ;; x+4\neq 0, x^2-4\neq 0 ;; x\neq\pm 2 ## x\neq -4,\ x\neq -2,\ x\neq 2
+-cic :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4}+\frac{1}{x-5} ;; x+4\neq 0, x^2-4\neq 0, x-5\neq 0 ;; x\neq -4 ;; x\neq\pm 2 ## x\neq -4,\ x\neq -2,\ x\neq 2,\ x\neq 5
 ---cc :: \frac{x+3}{x-1}\geq 0 ;; x\neq 1 ;; x+3\geq 0 ;; x-1\geq 0 ;; x\geq 1
 -cw :: \frac{x+3}{x-1}\geq 0 ;; x+3\geq 0, x-1\geq 0 ;; x\geq 1 ## x>1
 --ccw :: \frac{x+3}{x-1}\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq -3 ;; x\geq 1 ## x>1
@@ -1330,14 +1330,14 @@ cc :: \ln(x)=2, D=\mathbb{R}^+ ;; x=e^2
 --c-c-ccc :: h(x)=\ln(x+3)+\log_{2}(-x-2)+\ln(x^2-9) ;; x+3>0 ;; x>-3 ;; -x-2>0 ;; x<-2 ;; x^2-9>0 ;; x^2>9 ;; x<-3\vee x>3 ;; x\in \{\}
 --cc-cc :: g(x)=\sqrt{4-x}+\log_{2}(x-3) ;; 4-x\geq 0 ;; -x\geq -4 ;; x\leq 4 ;; x-3>0 ;; x>3 ;; D_f=(3,4]
 --cc-c-c :: h(x)=\sqrt{4-x^2}+\sqrt{2x+3}+\log_{2}(-x+1) ;; 4-x^2\geq 0 ;; x^2\leq 4 ;; -2\leq x\leq 2 ;; 2x+3\geq 0 ;; x\geq -\frac{3}{2} ;; -x+1>0 ;; x<1
---c-ccw :: g(x)=\ln(-x+4)+\sqrt{-x+6} ;; -x+4>0 ;; x<4 ;; -x+6\geq 0 ;; -x\geq -6 ;; x\leq 6 ;; \text{Domain: }x\leq 4 ## x<4
+-cc-ccw :: g(x)=\ln(-x+4)+\sqrt{-x+6} ;; -x+4>0 ;; x<4 ;; -x+6\geq 0 ;; -x\geq -6 ;; x\leq 6 ;; \text{Domain: }x\leq 4 ## x<4
 ---cw :: h(x)=\frac{x}{2x-2}\cdot \log_{2}(x+5) ;; x\neq 1 ;; x+5>0 ;; x>-5 ;; D_{f}=(-5,1)\cup[1,\infty) ## x\in(-5,1)\cup(1,\infty)
 ---ci :: g(x)=\frac{1}{\sqrt{x+5}}\cdot \frac{1}{x^2-16} ;; x>-5 ;; x^2-16\neq 0 ;; x^2\neq 16 ;; x\neq -4, x\neq -4 ## $x=4$ has to be excluded as well
 --w :: h(x)=\frac{1}{\sqrt{2x-2}}+\frac{1}{\sqrt{x+1}}+\frac{x}{-x+2} ;; -x+2\neq 0 ;; x\neq 4 ## For $x=4$ the left side is $-2$ and not $0$, so this value is allowed
---cw :: g(x)=\sqrt{2x+1} ;; 2x+1\geq 0 ;; x\geq -\frac{1}{2} ;; \text{Domain: }[-\frac{1}{4};\infty) ## From $\frac{1}{2}$ to $\frac{1}{4}$, the denominator is multiplied by $2$, so the
---ccccci :: g(x)=\sqrt{25-x^2}\cdot \ln(x^2-16) ;; 25-x^2\geq 0, x^2-16>0 ;; 25-x^2\geq 0 ;; -5\leq x\leq 5 ;; x^2-16>0 ;; x^2>16 ;; x<-4\vee x>4 ;; ]4;5] ## x\in[-5;-4[\cup]4;5]
+-ccw :: g(x)=\sqrt{2x+1} ;; 2x+1\geq 0 ;; x\geq -\frac{1}{2} ;; \text{Domain: }[-\frac{1}{4};\infty) ## From $\frac{1}{2}$ to $\frac{1}{4}$, the denominator is multiplied by $2$, so the
+-cccccci :: g(x)=\sqrt{25-x^2}\cdot \ln(x^2-16) ;; 25-x^2\geq 0, x^2-16>0 ;; 25-x^2\geq 0 ;; -5\leq x\leq 5 ;; x^2-16>0 ;; x^2>16 ;; x<-4\vee x>4 ;; ]4;5] ## x\in[-5;-4[\cup]4;5]
 --cccw :: \log_{2}(2x-1)<0 ;; \Rightarrow 2x-1>0 ;; \Rightarrow 2x-1<1 ;; \Rightarrow x<1 ;; \Rightarrow \frac{1}{2}<x<1 ;; \Leftrightarrow L=(\frac{2}{2},1) ## Try $x=0.6$
---ccccw :: h(x)=\log_{2}(-x+6)\cdot \sqrt{2x+2} ;; -x+6>0, 2x+2\geq 0 ;; x<6 ;; 2x+2\geq 0 ;; x\geq -1 ;; -1\leq x<6 ;; \mathbb{D}=(-1;6) ## $x=-1$ belongs to the solution, so it needs a square bracket
+-cccccw :: h(x)=\log_{2}(-x+6)\cdot \sqrt{2x+2} ;; -x+6>0, 2x+2\geq 0 ;; x<6 ;; 2x+2\geq 0 ;; x\geq -1 ;; -1\leq x<6 ;; \mathbb{D}=(-1;6) ## $x=-1$ belongs to the solution, so it needs a square bracket
 -cccw :: 3^{-x-1}<27 ;; 3^{-x-1}<3^{3} ;; -x-1<3 ;; -x<4 ;; x>4 ## The line above has $-x$ here, not $x$
 -w :: \sqrt{-2x+6}\leq 2 ;; \Rightarrow -2x+6> 0 ## For $x=3$ the root is $\sqrt{0}=0$
 -ccccccc :: \sqrt{x+2}>x ;; D=[-2;\infty) ;; x<0:\ L_1=[-2;0) ;; x\geq 0:\ x+2>x^2 ;; x^2-x-2<0 ;; -1<x<2 ;; L_2=[0;2) ;; L=L_1\cup L_2=[-2;2)
@@ -1363,7 +1363,7 @@ cc :: \ln(x)=2, D=\mathbb{R}^+ ;; x=e^2
 -ciw :: \ln(x-2)<1 ;; x-2<e ;; x<e+2 ;; 2>x>e+2 ## 2<x<e+2
 -c :: e^x>5\text{ and }x+1>7 ;; x>1.6\text{ and }x>6
 -w :: e^x>5\text{ and }x+1>7 ;; x>5\text{ and }x>6 ## x>6
----cc :: \sqrt{(x-1)(x+3)} ;; (x-1)(x+3)\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq 1
+-c-cc :: \sqrt{(x-1)(x+3)} ;; (x-1)(x+3)\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq 1
 # Substitution
 --ccccc :: 4^x-3\cdot 2^x-4>0 ;; u=2^x ;; u^2-3u-4>0 ;; (u-4)(u+1)>0 ;; u<-1\text{ or }u>4 ;; 2^x>4 ;; x>2
 --cccc :: x^4-5x^2+4\leq 0 ;; u=x^2 ;; u^2-5u+4\leq 0 ;; 1\leq u\leq 4 ;; 1\leq x^2\leq 4 ;; x\in[-2,-1]\cup[1,2]
@@ -1385,35 +1385,35 @@ cc :: \ln(x)=2, D=\mathbb{R}^+ ;; x=e^2
 --c-cc :: 2t^{2}+2t-12\leq 0 ;; 2t^{2}+2t-11=0 ;; t=2\vee t=-3 ;; t=-2 ;; -8<0 ;; L=[-3;2]
 -c-cc :: -y^2< -6y ;; -y^2+6y< 0 ;; -y^2-6y=0 ;; y=0, y=6 ;; y<0\text{ or }y>6
 # Domains: whole pages
---ccc :: f(x)=\sqrt{x^2-4} ;; x^2-4\geq 0 ;; x^2\geq 4 ;; x\leq -2\text{ or }x\geq 2 ;; D=(-\infty,-2]\cup[2,\infty)
---ccc :: f(x)=\ln(9-x^2) ;; 9-x^2>0 ;; x^2<9 ;; -3<x<3 ;; D=(-3,3)
---cc :: f(x)=\frac{1}{\sqrt{x-3}} ;; x-3>0 ;; x>3 ;; D=(3,\infty)
+-cccc :: f(x)=\sqrt{x^2-4} ;; x^2-4\geq 0 ;; x^2\geq 4 ;; x\leq -2\text{ or }x\geq 2 ;; D=(-\infty,-2]\cup[2,\infty)
+-cccc :: f(x)=\ln(9-x^2) ;; 9-x^2>0 ;; x^2<9 ;; -3<x<3 ;; D=(-3,3)
+-ccc :: f(x)=\frac{1}{\sqrt{x-3}} ;; x-3>0 ;; x>3 ;; D=(3,\infty)
 --ccc :: f(x)=\frac{x+1}{x^2-x-6} ;; x^2-x-6=0 ;; (x-3)(x+2)=0 ;; x=3,x=-2 ;; D=\mathbb{R}\setminus\{-2,3\}
---ccc :: f(x)=\sqrt{9-x^2} ;; 9-x^2\geq 0 ;; x^2\leq 9 ;; -3\leq x\leq 3 ;; D=[-3,3]
---ccc :: f(x)=\ln(x^2-4) ;; x^2-4>0 ;; x^2>4 ;; x<-2\text{ or }x>2 ;; D=(-\infty,-2)\cup(2,\infty)
---cc :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0, x\neq 3 ;; x\geq -1, x\neq 3 ;; D=[-1,3)\cup(3,\infty)
+-cccc :: f(x)=\sqrt{9-x^2} ;; 9-x^2\geq 0 ;; x^2\leq 9 ;; -3\leq x\leq 3 ;; D=[-3,3]
+-cccc :: f(x)=\ln(x^2-4) ;; x^2-4>0 ;; x^2>4 ;; x<-2\text{ or }x>2 ;; D=(-\infty,-2)\cup(2,\infty)
+-ccc :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0, x\neq 3 ;; x\geq -1, x\neq 3 ;; D=[-1,3)\cup(3,\infty)
 ---cc :: f(x)=\sqrt{x}+\sqrt{4-x} ;; x\geq 0 ;; 4-x\geq 0 ;; x\leq 4 ;; D=[0,4]
 cc :: f(x)=\frac{x^2-1}{(x-1)(x+2)}=\frac{x+1}{x+2} ;; D=\mathbb{R}\setminus\{1,-2\}
 -cc :: f(x)=\frac{x}{x-2}, g(x)=\frac{1}{x} ;; f(g(x))=\frac{\frac{1}{x}}{\frac{1}{x}-2} ;; D=\mathbb{R}\setminus\{0,\frac{1}{2}\}
 -c :: f(x)=\frac{1}{\frac{x}{x-2}} ;; D=\mathbb{R}\setminus\{0,2\}
 --cc :: f(x)=\frac{1}{x-1} ;; g(x)=\sqrt{x} ;; D_f=\mathbb{R}\setminus\{1\} ;; D_g=[0,\infty)
---c :: f(x)=\frac{1}{x-1} ;; f^{-1}(x)=1+\frac{1}{x} ;; D=\mathbb{R}\setminus\{0\}
+-cc :: f(x)=\frac{1}{x-1} ;; f^{-1}(x)=1+\frac{1}{x} ;; D=\mathbb{R}\setminus\{0\}
 -cc :: f(x)=x^2-4 ;; \sqrt{f(x)}=\sqrt{x^2-4} ;; D=(-\infty,-2]\cup[2,\infty)
 -cc :: f(x)=\sqrt{x+1}, g(x)=\frac{1}{x} ;; f(x)+g(x)=\sqrt{x+1}+\frac{1}{x} ;; D=[-1,0)\cup(0,\infty)
 -ccc--c-cc :: f(x)=xe^{-x} ;; D=\mathbb{R} ;; f'(x)=e^{-x}-xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; e^{-x}>0 ;; 1-x=0 ;; x=1 ;; f'(x)>0 ;; 1-x>0 ;; x<1
 -cc-cc-cc :: f(x)=x\ln x ;; D=(0,\infty) ;; f'(x)=\ln x+1 ;; \ln x+1=0 ;; \ln x=-1 ;; x=e^{-1} ;; f'(x)>0 ;; \ln x>-1 ;; x>\frac{1}{e}
 --cccc-c-c :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3 ;; D=\mathbb{R}\setminus\{-3,3\} ;; f(-x)=f(x) ;; f'(x)=\frac{-2x}{(x^2-9)^2} ;; f'(x)=0 ;; x=0 ;; f'(x)>0 ;; x<0, x\neq -3
---cc--c :: f(x)=\frac{1}{x^2-1} ;; x^2-1=0 ;; x=\pm 1 ;; D=\mathbb{R}\setminus\{\pm 1\} ;; g(x)=\sqrt{x+2} ;; x\geq -2 ;; D=[-2,\infty)
+--cc-cc :: f(x)=\frac{1}{x^2-1} ;; x^2-1=0 ;; x=\pm 1 ;; D=\mathbb{R}\setminus\{\pm 1\} ;; g(x)=\sqrt{x+2} ;; x\geq -2 ;; D=[-2,\infty)
 ---c-c :: f(x)=\frac{1}{\sqrt{x}-2} ;; x\geq 0 ;; \sqrt{x}-2\neq 0 ;; \sqrt{x}\neq 2 ;; x\neq 4 ;; D=[0,4)\cup(4,\infty)
---ccc :: f(x)=\frac{1}{e^x-1} ;; e^x-1\neq 0 ;; e^x\neq 1 ;; x\neq 0 ;; D=\mathbb{R}\setminus\{0\}
---i :: f(x)=\frac{x}{x^2-4x} ;; x^2-4x\neq 0 ;; x\neq 4 ## $x=0$ has to be excluded as well
+-cccc :: f(x)=\frac{1}{e^x-1} ;; e^x-1\neq 0 ;; e^x\neq 1 ;; x\neq 0 ;; D=\mathbb{R}\setminus\{0\}
+-ci :: f(x)=\frac{x}{x^2-4x} ;; x^2-4x\neq 0 ;; x\neq 4 ## $x=0$ has to be excluded as well
 -w :: f(x)=\frac{x+1}{x^2-9} ;; D=\mathbb{R}\setminus\{3\} ## $x=-3$ does not belong to the domain
 -w :: f(x)=\sqrt{16-x^2} ;; D=(-\infty,-4]\cup[4,\infty) ## $x=-5$ does not belong to the domain
 ---c :: f(x)=\frac{\ln x}{x-3} ;; x>0 ;; x\neq 3 ;; D=(0,3)\cup(3,\infty)
 ---c :: f(x)=\frac{\ln x}{x-3} ;; x>0 ;; x\neq 3 ;; D=\mathbb{R}^+\setminus\{3\}
 --c-c :: f(x)=\sqrt{x^2-9}+\frac{1}{x-5} ;; x^2-9\geq 0 ;; |x|\geq 3 ;; x\neq 5 ;; D=(-\infty,-3]\cup[3,5)\cup(5,\infty)
 -c :: f(x)=\sqrt[3]{x-1} ;; D=\mathbb{R}
---c :: f(x)=\arcsin(2x) ;; -1\leq 2x\leq 1 ;; D=[-\frac{1}{2},\frac{1}{2}]
+-cc :: f(x)=\arcsin(2x) ;; -1\leq 2x\leq 1 ;; D=[-\frac{1}{2},\frac{1}{2}]
 --c-c :: f(x)=\log(5-x)+\sqrt{x} ;; 5-x>0 ;; x<5 ;; x\geq 0 ;; D=[0,5)
 --c-cc :: f(x)=\log_2(5-x)+\sqrt{x+1} ;; 5-x>0 ;; x<5 ;; x+1\geq 0 ;; x\geq -1 ;; D=[-1,5)
 --c-c :: f(x)=\ln(5-x)\cdot\sqrt{x} ;; 5-x>0 ;; x<5 ;; x\geq 0 ;; D=[0,5)
@@ -1422,9 +1422,9 @@ cc :: f(x)=\frac{x^2-1}{(x-1)(x+2)}=\frac{x+1}{x+2} ;; D=\mathbb{R}\setminus\{1,
 --c-ccw :: f(x)=\sqrt{-x-1}\cdot \sqrt{4-x^2} ;; -x-1\geq 0 ;; x\leq -1 ;; 4-x^2\geq 0 ;; -2\leq x\leq 2 ;; -2\leq x\leq -1 ;; D_f=[-2,0] ## x\in[-2,-1]
 --w :: f(x)=\frac{1}{x+3}+\log_{2}(x-2) ;; x+3\neq 0 ;; x\neq 0 ## $3$ is gone on one side only
 ----w :: f(x)=\frac{1}{\ln x} ;; x>0 ;; \ln x\neq 0 ;; x\neq 1 ;; D=(0,\infty) ## $x=1$ does not belong to the domain
---cwc :: f(x)=\sqrt{|x|-2} ;; |x|-2\geq 0 ;; |x|\geq 2 ;; -2\leq x\leq 2 ;; D=[-2,2] ## $|a|\geq c$ means $a\geq c$ or $a\leq -c$
---cc :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0 \text{ and } x-3\neq 0 ;; x\geq -1 \text{ and } x\neq 3 ;; D=[-1,3)\cup(3,\infty)
----w :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0 \text{ and } x-3\neq 0 ;; x\geq -1 \text{ and } x\neq -3 ;; D=[-1,\infty)\setminus\{-3\} ## x\in[-1,3)\cup(3,\infty)
+-ccwc :: f(x)=\sqrt{|x|-2} ;; |x|-2\geq 0 ;; |x|\geq 2 ;; -2\leq x\leq 2 ;; D=[-2,2] ## $|a|\geq c$ means $a\geq c$ or $a\leq -c$
+-ccc :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0 \text{ and } x-3\neq 0 ;; x\geq -1 \text{ and } x\neq 3 ;; D=[-1,3)\cup(3,\infty)
+-c-w :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0 \text{ and } x-3\neq 0 ;; x\geq -1 \text{ and } x\neq -3 ;; D=[-1,\infty)\setminus\{-3\} ## x\in[-1,3)\cup(3,\infty)
 -c :: f(x)=\frac{1}{x} ;; D=\mathbb{R}\backslash\{0\}
 -c :: f(x)=\frac{1}{x-2} ;; D=\mathbb{R}-\{2\}
 -w :: f(x)=\frac{1}{x-2} ;; D=\mathbb{R}-\{-2\} ## x\in\mathbb{R}\setminus\{2\}
@@ -1441,16 +1441,16 @@ w :: f(x)=\frac{1}{x-2}\quad D=\mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setmi
 cc :: f(x)=\ln x, D=(0,\infty) ;; f'(x)=\frac{1}{x}, D=\mathbb{R}\setminus\{0\}
 -cccc :: f(x)=\sqrt{x}, g(x)=x-3 ;; D_f=[0,\infty) ;; D_g=\mathbb{R} ;; f(g(x))=\sqrt{x-3} ;; D_{f\circ g}=[3,\infty)
 --c-cccc :: f(x)=\ln(x-5)\cdot \ln(6-x) ;; x-5>0 ;; x>5 ;; 6-x>0 ;; -x>-6 ;; x<6 ;; 5<x<6 ;; D_{f}=]5;6[
---cccc :: f(x)=\frac{1}{\sqrt{2x-3}} ;; 2x-3>0 ;; 2x-3>0 ;; 2x>3 ;; x>\frac{3}{2} ;; D_{f}=(\frac{3}{2};\infty)
---cccc :: f(x)=\frac{1}{\sqrt{-x+6}}\cdot \ln(x+4) ;; -x+6>0, x+4>0 ;; -x+6>0 ;; x<6 ;; x>-4 ;; D_{f}=(-4,6)
---ccccc :: f(x)=\sqrt{1-x^2}+\frac{1}{\sqrt{2x-5}} ;; 1-x^2\geq 0, 2x-5>0 ;; 1-x^2\geq 0 ;; x^2\leq 1 ;; -1\leq x\leq 1 ;; x>\frac{5}{2} ;; D=\{\}
---cc-c :: f(x)=\frac{1}{\sqrt{x-4}}+\frac{2}{-x-1} ;; x-4>0, -x-1\neq 0 ;; x-4>0 ;; x>4 ;; x\neq -1 ;; D_f=(4;\infty)
---cccccw :: f(x)=\log_{2}(-x-4)+\sqrt{25-x^2} ;; -x-4>0, 25-x^2\geq 0 ;; -x-4>0 ;; x<-4 ;; 25-x^2\geq 0 ;; x^2\leq 25 ;; -5\leq x\leq 5 ;; D_{f}=(-5,-4) ## $x=-5$ belongs to the domain as well
+-ccccc :: f(x)=\frac{1}{\sqrt{2x-3}} ;; 2x-3>0 ;; 2x-3>0 ;; 2x>3 ;; x>\frac{3}{2} ;; D_{f}=(\frac{3}{2};\infty)
+-ccccc :: f(x)=\frac{1}{\sqrt{-x+6}}\cdot \ln(x+4) ;; -x+6>0, x+4>0 ;; -x+6>0 ;; x<6 ;; x>-4 ;; D_{f}=(-4,6)
+-cccccc :: f(x)=\sqrt{1-x^2}+\frac{1}{\sqrt{2x-5}} ;; 1-x^2\geq 0, 2x-5>0 ;; 1-x^2\geq 0 ;; x^2\leq 1 ;; -1\leq x\leq 1 ;; x>\frac{5}{2} ;; D=\{\}
+-ccc-c :: f(x)=\frac{1}{\sqrt{x-4}}+\frac{2}{-x-1} ;; x-4>0, -x-1\neq 0 ;; x-4>0 ;; x>4 ;; x\neq -1 ;; D_f=(4;\infty)
+-ccccccw :: f(x)=\log_{2}(-x-4)+\sqrt{25-x^2} ;; -x-4>0, 25-x^2\geq 0 ;; -x-4>0 ;; x<-4 ;; 25-x^2\geq 0 ;; x^2\leq 25 ;; -5\leq x\leq 5 ;; D_{f}=(-5,-4) ## $x=-5$ belongs to the domain as well
 -w :: f(x)=\frac{\sqrt{x}}{x-3} ;; D=\mathbb{R}\setminus\{3\} ## x\in[0,3)\cup(3,\infty)
 ---w :: f(x)=\sqrt{x-1}+\sqrt{5-x} ;; D_1=[1,\infty) ;; D_2=(-\infty,5] ;; D=D_1\cap D_2=[1,6] ## x\in[1,5]
 -c :: f(x)=\frac{\sqrt{x-2}}{x-5} ;; D=[2;\infty)\cap\mathbb{R}\setminus\{5\}=[2;5)\cup(5;\infty)
 ---w :: f(x)=\frac{\sqrt{x-2}}{x-5} ;; D_1=[2;\infty) ;; D_2=\mathbb{R}\setminus\{5\} ;; D=D_1\cup D_2=\mathbb{R} ## x\in[2,5)\cup(5,\infty)
----cccc :: f(x)=\sqrt{\frac{x-1}{x+3}} ;; \frac{x-1}{x+3}\geq 0 ;; x-1\geq 0 ;; x\geq 1 ;; x+3>0 ;; x>-3 ;; D=(-\infty;-3)\cup[1;\infty)
+-c-cccc :: f(x)=\sqrt{\frac{x-1}{x+3}} ;; \frac{x-1}{x+3}\geq 0 ;; x-1\geq 0 ;; x\geq 1 ;; x+3>0 ;; x>-3 ;; D=(-\infty;-3)\cup[1;\infty)
 # Slopes, functions and parameters: whole pages
 -c-cc-c :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)=0 ;; 3x^2-3=0 ;; x=\pm 1 ;; f'(x)>0 ;; x<-1\text{ or }x>1
 -c-c :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)<0 ;; -1<x<1
@@ -1471,30 +1471,30 @@ c-c :: (k+1)!=(k+1)k!>(k+1)2^k ;; >2\cdot 2^k ;; =2^{k+1}
 ---cc :: f(x)=x^2+bx+4 ;; \Delta=b^2-16 ;; b^2-16<0 ;; |b|<4 ;; -4<b<4
 -ccc :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(x)>0\Rightarrow x>1 ;; f''(x)<0\Rightarrow x<1
 -ccccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x=0 ;; x=0, x=2 ;; f'(-1)=9>0 ;; f'(1)=-3<0 ;; f'(3)=9>0
---c :: f(x)=\sqrt{\ln x} ;; \ln x\geq 0 ;; x\geq 1
+-cc :: f(x)=\sqrt{\ln x} ;; \ln x\geq 0 ;; x\geq 1
 --c :: f(x)=\sqrt{x}\ln x ;; x\geq 0 ;; x>0
 -c-ccw :: f(x)=x^2e^{-x} ;; f'(x)=(2x-x^2)e^{-x} ;; f'(x)>0 ;; 2x-x^2>0 ;; x(2-x)>0 ;; x<0\text{ or }x>2 ## 0<x<2
---i :: f(x)=\sqrt{\frac{x-1}{x+2}} ;; \frac{x-1}{x+2}\geq 0 ;; x\geq 1 ## This is only the case where the numerator and the denominator are positive
+-ci :: f(x)=\sqrt{\frac{x-1}{x+2}} ;; \frac{x-1}{x+2}\geq 0 ;; x\geq 1 ## This is only the case where the numerator and the denominator are positive
 --w :: f(x)=\log_2(5-x)+\sqrt{x} ;; 5-x>0 ;; x>5 ## x<5
---c :: f(x)=\ln(x-1)+\sqrt{-x} ;; x-1>0, -x\geq 0 ;; x-1>0
---c :: f(x)=\ln(x-1)+\sqrt{-x} ;; x-1>0\text{ and }-x\geq 0 ;; x-1>0
+-cc :: f(x)=\ln(x-1)+\sqrt{-x} ;; x-1>0, -x\geq 0 ;; x-1>0
+-cc :: f(x)=\ln(x-1)+\sqrt{-x} ;; x-1>0\text{ and }-x\geq 0 ;; x-1>0
 --c-cc :: f(x)=\frac{1}{x^2-1}+\ln(x+5) ;; x^2-1\neq 0 ;; x\in \mathbb{R}\setminus\{-1,1\} ;; x+5>0 ;; x\in(-5,\infty) ;; x\in(-5,-1)\cup(-1,1)\cup(1,\infty)
 --c-cw :: f(x)=\sqrt{x-1}+\sqrt{5-x} ;; x-1\geq 0 ;; x\in[1,\infty) ;; 5-x\geq 0 ;; x\in(-\infty,5] ;; x\in[1,6] ## x\in[1,5]
 -c :: f(x)=\sqrt{x-3} ;; \text{Domain: } \{x\mid x\geq 3\}
---cw :: f(x)=\arcsin(2x-1) ;; -1\leq 2x-1\leq 1 ;; 0\leq 2x\leq 2 ;; 0\leq x\leq 2 ## Only one side was divided by $2$
---wc :: f(x)=\sqrt{4-x}+\sqrt{x} ;; 4-x\geq 0\wedge x\geq 0 ;; x\geq 4\wedge x\geq 0 ;; x\geq 4 ## 0\leq x\leq 4
+-ccw :: f(x)=\arcsin(2x-1) ;; -1\leq 2x-1\leq 1 ;; 0\leq 2x\leq 2 ;; 0\leq x\leq 2 ## Only one side was divided by $2$
+-cwc :: f(x)=\sqrt{4-x}+\sqrt{x} ;; 4-x\geq 0\wedge x\geq 0 ;; x\geq 4\wedge x\geq 0 ;; x\geq 4 ## 0\leq x\leq 4
 -w :: f(x)=\sqrt{x-3} ;; D_f: x\geq -3 ## x\geq 3
 -w :: f(x)=\frac{1}{x-2} ;; \text{Domain}=\mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
 -c :: f(x)=\sqrt{x-3} ;; \text{undefined for }x<3
 -c :: f(x)=\sqrt{x-3} ;; x<3\text{ undefined}
 -w :: f(x)=\frac{1}{x-2} ;; D: \mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
 -c :: f(x)=\frac{1}{x-2} ;; \text{D}=\mathbb{R}\setminus\{2\}
---ccccc :: f(x)=\sqrt{9-x^2}+\ln(x^2-1) ;; 9-x^2\geq 0, x^2-1>0 ;; -3\leq x\leq 3 ;; x^2-1>0 ;; x^2>1 ;; x<-1\text{ or }x>1 ;; \mathbb{D}=[-3,-1)\cup(1,3]
----c :: f(x)=\sqrt{1-x^2}+\sqrt{16-x^2} ;; -1\leq x\leq 1 ;; -4\leq x\leq 4 ;; \text{Domain: }-1\leq x\leq 1
+-cccccc :: f(x)=\sqrt{9-x^2}+\ln(x^2-1) ;; 9-x^2\geq 0, x^2-1>0 ;; -3\leq x\leq 3 ;; x^2-1>0 ;; x^2>1 ;; x<-1\text{ or }x>1 ;; \mathbb{D}=[-3,-1)\cup(1,3]
+-c-c :: f(x)=\sqrt{1-x^2}+\sqrt{16-x^2} ;; -1\leq x\leq 1 ;; -4\leq x\leq 4 ;; \text{Domain: }-1\leq x\leq 1
 ---c :: f'(x)=3x^2-12 ;; 3x^2-12=0 ;; 3x^2-12<0 ;; -2<x<2
 -cw :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)>0\Leftrightarrow -1<x<1 ## $a^{2}> c^{2}$ means $a> c$ or $a< -c$
---cc :: f(x)=\sqrt{x^2-4}+\ln(x-3) ;; x^2-4\geq 0\text{ and }x-3>0 ;; x\geq 2\text{ and }x>3 ;; x>3
---cc :: f(x)=\sqrt{x-1}+\ln(x-3) ;; x-1\geq 0\text{ and }x-3>0 ;; x\geq 1\text{ and }x>3 ;; x>3
+-ccc :: f(x)=\sqrt{x^2-4}+\ln(x-3) ;; x^2-4\geq 0\text{ and }x-3>0 ;; x\geq 2\text{ and }x>3 ;; x>3
+-ccc :: f(x)=\sqrt{x-1}+\ln(x-3) ;; x-1\geq 0\text{ and }x-3>0 ;; x\geq 1\text{ and }x>3 ;; x>3
 --w :: f'(x)=3x^2-3 ;; f'(x)>0 ;; -1<x<1 ## x<-1\text{ or }x>1
 --c :: f'(x)=3x^2-3 ;; f'(x)>0 ;; x<-1\text{ or }x>1
 --w :: f'(x)=3x^2-3 ;; 3x^2-3>0 ;; -1<x<1 ## x<-1\text{ or }x>1

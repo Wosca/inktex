@@ -56,7 +56,7 @@ extension Judge {
 
     /// `2y = a+b` for `x+y = a` and `x-y = b`: only the left sides were subtracted.
     private func combined(_ new: Claim, _ given: [Chain], _ unknowns: Set<String>) -> Mistake? {
-        guard let chain = new.chain, chain.exprs[1].variables.isDisjoint(with: unknowns), given.count == 2, given.allSatisfy({ $0.exprs[1].variables.isDisjoint(with: unknowns) }) else { return nil }
+        guard let chain = new.chain, chain.exprs.count == 2, chain.exprs[1].variables.isDisjoint(with: unknowns), given.count == 2, given.allSatisfy({ $0.exprs[1].variables.isDisjoint(with: unknowns) }) else { return nil }
         for (sign, words) in [(1, "add"), (-1, "subtract")] {
             let sum = given[0].exprs[0] + Expr(sign) * given[1].exprs[0]
             guard let ratio = algebra.form(.quotient(sum, chain.exprs[0]))?.constant, ratio.magnitude.isOne else { continue }
@@ -86,7 +86,7 @@ extension Judge {
             mistake = Mistake(.substitution, "Put $\(value.latex)$ into \(EquationDiagnosis.equation(equation.exprs[0], equation.exprs[1])) again and check the result.")
         }
         let corrected = new.chains.compactMap { chain -> String? in
-            guard chain.sides.count == 2, chain.exprs[1].variables.isDisjoint(with: values.keys) else { return nil }
+            guard chain.sides.count == 2, chain.exprs.count == 2, chain.exprs[1].variables.isDisjoint(with: values.keys) else { return nil }
             return Chain(chain.exprs[0], .equal, oneFraction(chain.exprs[0].replacing(values))).latex
         }
         return (mistake, corrected.count == new.chains.count ? corrected.joined(separator: ",\\ ") : nil)

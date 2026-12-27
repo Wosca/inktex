@@ -138,10 +138,26 @@ extension Judge {
         return .wrong(Mistake(.quadraticFormula, "Look the formula up again: every sign and every factor in it counts.", weight: 6), correction: "\(x)=" + (isLetters ? "\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}" : "-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^{2}-q}"))
     }
 
+    /// `x_{1} = \frac{b+\sqrt{D}}{2a}` with `D = b^{2}-4ac` further up, or `x = \frac{p}{2}\pm\sqrt{D}` with `D = (\frac{p}{2})^{2}-q`
+    func rootsWithDiscriminant(_ chain: Chain, _ before: Derivation) -> Finding? {
+        guard let left = chain.left?.expr.name, let x = left.split(separator: "_").first.map(String.init), ["x", "y", "z", "t"].contains(x), chain.exprs.count > 1, case let value = chain.exprs[1], let d = value.variables.first(where: { isDiscriminant(.variable($0)) }), let formula = before.definitions[d],
+              !before.known.contains(where: { $0.variables.contains(x) && !$0.variables.isDisjoint(with: ["b", "p"]) }) else { return nil }
+        let (a, b, p, q) = (Expr.variable("a"), Expr.variable("b"), Expr.variable("p"), Expr.variable("q")), isShort = formula.variables == ["p", "q"], names: Set<String> = isShort ? ["p", d] : ["a", "b", d]
+        guard value.variables == names, Compare.values(formula, isShort ? .power(.quotient(p, 2), 2) - q : Self.formula).isEqual else { return nil }
+        func root(_ sign: Expr) -> Expr { isShort ? .negative(.quotient(p, 2)) + .product([sign, .sqrt(.variable(d))]) : .quotient(.negative(b) + .product([sign, .sqrt(.variable(d))]), .multiply([2, a])) }
+        let written = value.hasPlusMinus ? [value.withSign(1), value.withSign(-1)] : [value]
+        guard !written.allSatisfy({ one in [Expr.one, .negative(.one)].contains { Compare.values(root($0), one).isEqual } }) else { return nil }
+        let first = isShort ? "$-\\frac{p}{2}$" : "$-b$"
+        let isTurned = written.allSatisfy { one in [Expr.one, .negative(.one)].contains { sign in Compare.values(root(sign).replacing(isShort ? "p" : "b", with: .negative(isShort ? p : b)), one).isEqual } }
+        let hint = isTurned ? "The formula starts with \(first), so this has the wrong sign." : !value.contains(where: { $0 == .sqrt(.variable(d)) }) ? "It takes the square root of $\(d)$ here." : "Look the formula up again: every sign and every factor in it counts."
+        return .wrong(Mistake(.quadraticFormula, hint, weight: 7), correction: "\(chain.left!.latex)=" + (isShort ? "-\\frac{p}{2}\(value.hasPlusMinus ? "\\pm" : "+")\\sqrt{\(d)}" : "\\frac{-b\(value.hasPlusMinus ? "\\pm" : "+")\\sqrt{\(d)}}{2a}"))
+    }
+
     /// `a = 1, b = -5, c = 6`
     private mutating func coefficients(_ chains: [Chain], _ count: Int, _ x: String) -> Finding? {
         let letters: Set<String> = ["a", "b", "c", "p", "q"]
-        guard chains.count == count, chains.allSatisfy({ $0.solvedName.map(letters.contains) == true && $0.exprs[1].variables.isEmpty && !$0.exprs[1].hasPlusMinus }), let one = quadratics().first, one.numbers.allSatisfy(\.isFinite) else { return nil }
+        // Below p^{2}+7p+6 = 0 the letters q and p are unknowns.
+        guard chains.count == count, !letters.contains(x), chains.allSatisfy({ $0.solvedName.map(letters.contains) == true && $0.exprs[1].variables.isEmpty && !$0.exprs[1].hasPlusMinus }), let one = quadratics().first, one.numbers.allSatisfy(\.isFinite) else { return nil }
         var values = state.trail.helpers.filter { letters.contains($0.key) }.mapValues { number($0.written) }
         for chain in chains { values[chain.solvedName!] = number(chain.exprs[1]) }
         let isShort = values["p"] != nil || values["q"] != nil
@@ -150,6 +166,12 @@ extension Judge {
         let scale = isShort ? 1 : values["a"].map { $0 / one.numbers[0] } ?? 1
         guard scale != 0 else { return nil }
         let off = values.filter { name, value in right[name].map { abs(value - $0 * scale) > 1e-7 * max(1, abs(value)) } ?? true }
+        // p = 6, q = 4 for 2x^{2}+6x+4 = 0
+        if isShort, values.count == 2, let p = values["p"], let q = values["q"], one.numbers[0] != 1, p != 0, q != 0, abs(p - one.numbers[1]) < 1e-9, abs(q - one.numbers[2]) < 1e-9 {
+            for chain in chains { state.trail.helpers[chain.solvedName!] = Strand(written: chain.exprs[1], fault: line, line: line) }
+            let right = [("p", one.b), ("q", one.c)].map { "\($0)=\(tidy(.quotient($1, one.a)).latex)" }.joined(separator: ",\\ ")
+            return .wrong(Mistake(.quadraticFormula, "The formula with $p$ and $q$ needs $\(x)^{2}$ without a factor. Divide the equation by $\(one.a.latex)$ first.", weight: 6), correction: right)
+        }
         // Other letters with the same names, such as the sides of a triangle, have other sizes as well.
         guard off.allSatisfy({ name, value in right[name].map { abs(abs(value) - abs($0 * scale)) <= 1e-7 * max(1, abs(value)) } ?? false }) else { return nil }
         for chain in chains { state.trail.helpers[chain.solvedName!] = Strand(written: chain.exprs[1], line: line) }

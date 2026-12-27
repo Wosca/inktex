@@ -147,7 +147,7 @@ struct SeriesDiagnosis {
         guard let first = algebra.form(front * a.replacing(k, with: from)), let f = algebra.form(.divide(a.replacing(k, with: .variable(k) + .one), a)), case let r = algebra.expr(f), !r.depends(on: k), !r.isOne else { return nil }
         let start = algebra.expr(first), value = Expr.quotient(start, .one - r), right = tidy(value)
         if isSame(right, new) { return nil }
-        func diagnosis(_ hint: String, _ weight: Int) -> Diagnosis { Diagnosis(mistake: Mistake(.series, hint, weight: weight), right: right.variables.isEmpty ? right : value.neat) }
+        func diagnosis(_ hint: String, _ weight: Int) -> Diagnosis { Diagnosis(mistake: Mistake(.series, hint, weight: weight), correction: right.variables.isEmpty ? nil : value.neat.latex, right: right.variables.isEmpty ? right : value.neat) }
         if !start.isOne, isSame(.divide(front, .one - r), new) { return diagnosis("The first term, for $\(k)=\(from.latex)$, is \(start.inline), not \(tidy(front).inline). The sum is $\\frac{a}{1-r}$ with the first term $a$.", 6) }
         if isSame(.divide(start * r, .one - r), new) { return diagnosis("The first term, for $\(k)=\(from.latex)$, is missing: it is \(start.inline).", 6) }
         if isSame(.divide(start, .one + r), new) { return diagnosis("The ratio is \(r.inline), and the sum is $\\frac{a}{1-r}$ with a minus sign.", 6) }
@@ -155,10 +155,25 @@ struct SeriesDiagnosis {
         return diagnosis("This is a geometric series with the first term \(start.inline) and the ratio \(r.inline). Its sum is $\\frac{a}{1-r}$.", 5)
     }
 
-    /// `\sum_{n=0}^{\infty}\frac{x^{n}}{n!} = \sin x`, or the other way round
+    /// `\sum_{n=0}^{\infty}\frac{x^{n}}{n!} = \sin x`: the series is given, and it has another function.
     private func function(_ new: Expr) -> Diagnosis? {
-        guard case let names = old.variables, names.count == 1, let x = names.first, new.variables == names else { return nil }
-        return Self.function(new, series: old, a, k, from, x, algebra)
+        guard case let names = old.variables, names.count == 1, let x = names.first, new.variables == names, !new.usesCalculus, !new.hasOpenPart, let center = Self.center(a, x), case let point = Complex(center.number()),
+              let own = old.powerSeries(in: x, around: point, count: 14)?.c, let other = new.powerSeries(in: x, around: point, count: 14)?.c, let gap = CoefficientDiagnosis(f: new, x: x, center: center, right: other).gap(own, upTo: 11) else { return nil }
+        // 1+x+x^{2} stops, and the series goes on.
+        if gap > 1, other[gap...].allSatisfy({ $0.size < 1e-14 }) { return Self.function(new, series: old, a, k, from, x, algebra) }
+        let base = center.isZero ? .variable(x) : (.variable(x) - center).neat, known = KnownSeries(own, base)
+        func diagnosis(_ mistake: Mistake) -> Diagnosis { Diagnosis(mistake: mistake, correction: known?.function.latex, right: known?.function) }
+        if own.indices.prefix(12).filter({ !CoefficientDiagnosis.isSame(own[$0], other[$0]) }).count == 1, let start = from.int {
+            func term(_ c: Complex) -> String { Expr.multiply([CoefficientDiagnosis.written(c), Expr.raise(base, Expr(gap))]).neat.inline }
+            if own[gap].size < 1e-14, start > 0 { return diagnosis(Mistake(.series, "This sum starts at $\(k)=\(start)$, so the first term \(term(other[gap])) of the series of \(new.inline) is not in it.", weight: 6)) }
+            if other[gap].size < 1e-14 { return diagnosis(Mistake(.series, "This sum starts with \(term(own[gap])) for $\(k)=\(start)$, but the series of \(new.inline) has no such term.", weight: 6)) }
+        }
+        if let known {
+            let named = known.kind == .geometric && known.onlySigns(new, other) == nil ? geometric(new) : nil
+            return diagnosis(named?.mistake ?? known.mistake(new, other))
+        }
+        let power = gap == 0 ? "first term" : "coefficient of " + Expr.raise(base, Expr(gap)).inline
+        return Diagnosis(mistake: Mistake(.series, "This is not the series of \(new.inline): its \(power) would be \(CoefficientDiagnosis.written(other[gap]).inline), and here it is \(CoefficientDiagnosis.written(own[gap]).inline).", weight: 5), isOpen: true)
     }
 
     /// The function `f` next to a power series that it does not have.

@@ -33,7 +33,20 @@ public enum GraphChecker {
         public init() {}
     }
 
-    public static func check(ink: [[CGPoint]], labels: [Label]) -> Result { Worker.shared.run { checked(ink, labels) } }
+    /// How long a page of graphs may take. After that only the places of graphs and labels are told.
+    #if DEBUG
+    private static let milliseconds = 4000.0
+    #else
+    private static let milliseconds = 150.0
+    #endif
+
+    public static func check(ink: [[CGPoint]], labels: [Label]) -> Result {
+        Worker.shared.run {
+            var (result, isOver) = Deadline.limited(milliseconds: milliseconds) { checked(ink, labels) }
+            if isOver { (result.marks, result.ghosts) = ([:], []) }
+            return result
+        }
+    }
 
     private static func checked(_ ink: [[CGPoint]], _ labels: [Label]) -> Result {
         let graphs = Graph.find(in: ink)
@@ -80,6 +93,8 @@ struct GraphPage {
     var frame: CGRect { graph.axes.frame }
     var axes: Graph.Axes { graph.axes }
     private let traces: [CurveFit.Trace]
+    /// Around each curve
+    private let boxes: [CGRect]
     private var functions: [Curve] = []
     private var circles: [(label: GraphChecker.Label, x: Double, y: Double, radius: Double)] = []
     private var points: [Point] = []
@@ -91,10 +106,16 @@ struct GraphPage {
     init(_ graph: Graph) {
         self.graph = graph
         traces = graph.curves.map { CurveFit.Trace($0, graph.axes) }
+        boxes = graph.curves.map(Graph.box)
     }
 
     private func nearestCurve(_ box: CGRect) -> (index: Int, gap: CGFloat)? {
-        graph.curves.indices.map { ($0, Graph.distance(graph.curves[$0], box)) }.min { $0.1 < $1.1 }
+        var nearest: (index: Int, gap: CGFloat)?
+        for i in graph.curves.indices where boxes[i].gap(to: box) < nearest?.gap ?? .infinity {
+            let gap = Graph.distance(graph.curves[i], box)
+            if gap < nearest?.gap ?? .infinity { nearest = (i, gap) }
+        }
+        return nearest
     }
 
     // MARK: Sorting the labels
@@ -365,7 +386,7 @@ struct GraphPage {
             guard !poles.isEmpty, poles.count < 5 else { return nil }
             if poles.contains(where: isSame) { return (nil, nil) }
             guard !graph.curves.contains(where: { curve in curve.contains { $0.x < place - 4 } && curve.contains { $0.x > place + 4 } }) else { return nil }
-            return ("$\(function.latex)$ has a value at $x=\(value.latex)$. The upright asymptote is where the function is not defined.", poles.map { "x=\(text($0))" }.joined(separator: ",\\ "))
+            return ("$\(function.latex)$ has a value at $x=\(value.latex)$. The vertical asymptote is where the function is not defined.", poles.map { "x=\(text($0))" }.joined(separator: ",\\ "))
         }
         let ends = [1e7, -1e7].map(function.value).filter { abs($0) < 1e4 }
         guard !ends.isEmpty else { return nil }

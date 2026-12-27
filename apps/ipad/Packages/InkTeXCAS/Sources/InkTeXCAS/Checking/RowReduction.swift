@@ -64,7 +64,8 @@ extension Judge {
     /// The equations above in the order of their letters, as rows with the right side at the end.
     private func system(_ names: [String]) -> [[Rational]]? {
         let given = state.known.filter(\.isEquation)
-        guard given.count > 1, given.count == state.known.count else { return nil }
+        // l_{21} = \frac{3}{2} is an entry of a matrix and no unknown.
+        guard given.count > 1, given.count == state.known.count, !names.contains(where: { $0.hasSuffix("}") && $0.split(separator: "{").last.map { $0.count == 3 && $0.dropLast().allSatisfy(\.isNumber) } == true }) else { return nil }
         let atoms = names.map { algebra.atom(.variable($0)) }
         return zip(given, given).reduce(into: [[Rational]]?.some([])) { all, pair in
             guard let f = algebra.form(pair.0.exprs[0] - pair.0.exprs[1]), f.isPolynomial, f.top.terms.keys.allSatisfy({ $0.degree < 2 }) else { all = nil; return }

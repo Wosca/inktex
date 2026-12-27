@@ -21,6 +21,15 @@ struct Identity {
     /// `explains` is false if only the verdict matters; `isApproximate` stands for `\approx`.
     func compare(_ old: Expr, _ new: Expr, explains: Bool = true, isApproximate: Bool = false) -> Verdict {
         if old == new { return .equal }
+        let verdict = judged(old, new, explains, isApproximate)
+        guard verdict == .equal, isChance(old, new) else { return verdict }
+        guard explains else { return .unknown }
+        if old.hasLimit { return LimitDiagnosis(old, algebra, budget)?.byChance(new).map(Verdict.different) ?? .unknown }
+        guard let a = old.insideIntegrals, let b = new.insideIntegrals, let found = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(a.body, b.body), found.isExplained, found.mistake.weight >= 5 else { return .unknown }
+        return .different(Diagnosis(mistake: found.mistake, correction: found.right.map { Expr.integral($0, by: a.x, from: a.from, to: a.to).latex }, right: result(old)))
+    }
+
+    private func judged(_ old: Expr, _ new: Expr, _ explains: Bool, _ isApproximate: Bool) -> Verdict {
         if case .list(.ratio, let a) = old, case .list(.ratio, let b) = new, a.count == b.count { return ratios(a, b, explains) }
         if old.contains(where: \.isMatrixNode) || new.contains(where: \.isMatrixNode) { return matrices(old, new, explains) }
         if explains, let found = movedOut(old, new) { return .different(found) }
@@ -30,7 +39,7 @@ struct Identity {
             return Compare.values(a.body, b.body).isEqual ? .equal : .unknown
         }
         if old.isLimitOfName { return Compare.values(old, new).isEqual ? .equal : .unknown }
-        if let verdict = diverging(old, new) ?? tooMuch(old, new) ?? endless(old, new) ?? undefined(old, new) ?? brackets(old, new, explains) { return verdict }
+        if let verdict = diverging(old, new) ?? tooMuch(old, new) ?? endless(old, new) ?? endless(brackets: old, new) ?? undefined(old, new) ?? brackets(old, new, explains) { return verdict }
         if old.hasLongSum || new.hasLongSum {
             // Sums and integrals with parameters are slow by the numbers and often quick in exact form.
             if let a = algebra.form(old), let b = algebra.form(new), a == b { return .equal }
@@ -42,7 +51,6 @@ struct Identity {
             }
         }
         if explains, let found = rootsOfNegatives(old, new) { return .different(found) }
-        if explains, old.hasLimit, let found = LimitDiagnosis(old, algebra, budget)?.byChance(new) { return .different(found) }
         // \lim_{b\to\infty}\int_{1}^{b}\frac{1}{x^{2}}\,dx
         if old.asLimit != nil, old.contains(where: \.hasBounds), !new.hasDecimals, case let verdict = limitVerdict(old, new), verdict != .unknown { return verdict }
         switch Compare.values(old, new, rough: algebra.rough, isApproximate: isApproximate) {
@@ -72,6 +80,7 @@ struct Identity {
             if explains, old.hasSizeOfSum, case .different(let found) = branch(old, new, explains) { return .different(found) }
             if isLooselyWritten(old, new, isApproximate) { return .equal }
             if isIndicator(old, new) || hasWholePeriods(old, new) || hasRoundedFactor(old, new) { return .unknown }
+            if Expr.addsDegreeSigns([old], [new]) { return judged(old.withDegreeSigns, new, explains, isApproximate) }
             if let found = missingDegreeSign(old, new, isApproximate) { return .different(found) }
             // \lim\frac{f(x)}{g(x)} = \lim\frac{f'(x)}{g'(x)}: other functions can have the same limit.
             if old.hasLimit, old.hasUnknownFunction || new.hasUnknownFunction {
@@ -80,7 +89,8 @@ struct Identity {
             }
             guard explains else { return .different(nil) }
             if isApproximate, let found = Calculation(algebra: algebra, budget: budget).wrongDigits(old, new) { return .different(found) }
-            return .different(explain(old, new, isApproximate: isApproximate))
+            // \sin(30^{\circ}+45^{\circ}) = \sin 30\cos 45-\cos 30\sin 45: there is more to say than that the signs are missing.
+            return .different(explain(old, old.hasTrigonometry && old.hasDegrees && !new.hasDegrees ? new.withDegreeSigns : new, isApproximate: isApproximate))
         }
     }
 
@@ -173,6 +183,8 @@ struct Identity {
             return found
         }
         var found = explainer.explain(old, new)
+        // \frac{d}{dx}x^{3} = 3x
+        if found == nil || found?.mistake.kind == .notEqual, case .derivative(let a, let x, 1) = old { found = DerivativeDiagnosis(algebra: algebra, budget: budget).explain(a, x, new) }
         if found != nil, let right = bracketed(old, like: new) { (found!.right, found!.correction) = (right, right.latex) }
         if found != nil, found!.right == nil { found!.right = result(old) }
         return found
@@ -187,7 +199,7 @@ struct Identity {
             isSame = true
             return f
         }
-        guard isSame, !inside.usesCalculus, inside.depends(on: x), case .different(let found) = integrals(old.unbounded, inside, true) else { return nil }
+        guard isSame, !inside.usesCalculus, case .different(let found) = integrals(old.unbounded, inside, true) else { return nil }
         // \int_{0}^{2\pi}(1+\cos x)\,dx = [x]_{0}^{2\pi} leaves out what is 0 anyway: only a slip in integrating counts if the values agree.
         let isSlip = found.map { [.integralFactor, .integralSign, .integralPowerRule, .differentiatedInstead].contains($0.mistake.kind) } ?? false
         if !isSlip {
@@ -267,6 +279,7 @@ struct Identity {
 
     /// A limit that is infinite on both sides, or on one.
     private func limitVerdict(_ old: Expr, _ new: Expr) -> Verdict {
+        if let found = fromSlip(old, new) { return .different(found) }
         guard let (a, x, to, side) = old.asLimit, new.variables.isEmpty, let explains = LimitDiagnosis(old, algebra, budget) else { return .unknown }
         let old = a.approach(by: x, to: to, side: side, algebra)
         var value = new
@@ -287,9 +300,18 @@ struct Identity {
         }
     }
 
+    /// `\lim_{h\to 0}\frac{\sqrt{h}}{h}` for `\lim_{h\to 0}\frac{\sqrt{x+h}-\sqrt{x}}{h}`: the new limit has no value that could be compared, but a well-known slip leads to it.
+    private func fromSlip(_ old: Expr, _ new: Expr) -> Diagnosis? {
+        guard let a = old.asLimit, let b = new.asLimit, a.x == b.x, a.to == b.to, a.side == b.side, b.body.contains(where: { if case .root = $0 { return true } else { return false } }), a.body.exactLimit(by: a.x, to: a.to, side: a.side, algebra) != nil, b.body.exactLimit(by: a.x, to: a.to, side: a.side, algebra) == nil,
+              Compare.values(a.body, b.body) == .different, let slip = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(a.body, b.body), slip.isExplained, slip.mistake.weight > 5 else { return nil }
+        return LimitDiagnosis(old, algebra, budget)?.explain(new)
+    }
+
     private func undefined(_ old: Expr, _ new: Expr) -> Verdict? {
+        // Many books leave 0^{0} undefined, others take 1.
+        if new == .noValue, case .power(.zero, .zero) = old { return .equal }
         func divides(_ e: Expr) -> Bool { e.variables.isEmpty && !e.usesCalculus && e.contains { if case .quotient(_, let b) = $0, b.variables.isEmpty, algebra.form(b)?.isZero == true { return true } else { return false } } }
-        let isMarked = new == .quotient(.one, .zero)
+        let isMarked = new == .noValue
         if old.variables.isEmpty, let pole = old.pole {
             guard !isMarked, new.variables.isEmpty, !new.isInfinite, new.pole == nil, WrittenNumber(new) != nil else { return isMarked || new.pole != nil ? .equal : .unknown }
             return .different(Diagnosis(mistake: Mistake(.divisionByZero, "\(pole.inline) is undefined: it would divide by $0$.", weight: 6)))
@@ -300,8 +322,11 @@ struct Identity {
         }
         // \tan 90^{\circ}, \ln 0
         if isMarked, old.variables.isEmpty {
+            guard !old.hasUnknownFunction else { return .unknown }
             var env = Env()
-            return !old.lanes(&env).v[0].isFinite ? .equal : .different(Diagnosis(mistake: Mistake(.divisionByZero, "\(old.inline) has a value.", weight: 3)))
+            guard old.lanes(&env).v[0].isFinite else { return .equal }
+            let isTop = { if case .quotient(let a, _) = old { return algebra.form(a)?.isZero == true } else { return false } }()
+            return .different(Diagnosis(mistake: Mistake(old.hasLongSum ? .series : .divisionByZero, isTop ? "The $0$ is on top here. Only dividing by $0$ is undefined." : "\(old.inline) has a value.", weight: 5), right: result(old), isOpen: result(old) == nil))
         }
         if case .function(let name, let u) = old, let f = algebra.form(u)?.constant, !f.isInteger || f.isZero || f.isNegative, name == .ln || name == .log, f.isZero || f.isNegative, new.variables.isEmpty, !new.isComplex, !new.isInfinite {
             return .different(Diagnosis(mistake: Mistake(.logCancel, "The logarithm is only defined for positive numbers, so \(old.inline) has no value.", weight: 6)))

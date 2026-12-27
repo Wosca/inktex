@@ -107,12 +107,16 @@ struct Notation {
         guard tokens.count > 2 else { return tokens }
         let first = tokens[0]
         if let length = Self.mark(tokens) { return Array(tokens[length...]) }
+        // iii) 3+4 = 7
+        if first == "i" || first == "v", let end = Self.number(tokens[...]), end > 1, end + 1 < tokens.count, tokens[end] == ")" { return Array(tokens[(end + 1)...]) }
         // 3(a)b = 3ab has a factor in brackets.
         if let length = Self.part(tokens), tokens[length...].contains(tokens[length - 2]) ? choose(.labelAtStart) : !choose(.labelIsFactor) { return Array(tokens[length...]) }
         // `1/ 3x+2 = 11` may be the first exercise, and so may `1.1: 3x+2 = 11`. `3:4 = x:20` has ratios.
         if tokens.count > 4, tokens[1] == "/" || !tokens[2...].contains(":"), Int(first).map({ (1..<30).contains($0) }) ?? Self.isSection(first), tokens[1] == "/" || tokens[1] == ":", Self.startsFactor(tokens[2]), tokens.contains(where: Self.isRelation), tokens.contains(where: ExpressionParser.isName), choose(.labelAtStart) {
             return Array(tokens[2...])
         }
+        // `I\ x+y = 5`
+        if first == "I", ExpressionParser.isLetter(tokens[1]), tokens[1].first!.isLowercase, tokens[1] != "d", !tokens[1...].contains("I"), tokens.contains("+") || tokens.contains("-"), tokens.contains(where: Self.isRelation), choose(.labelAtStart) { return Array(tokens[1...]) }
         // `II. x+y = 5`
         if let dot = tokens.prefix(5).firstIndex(of: "."), dot > 0, dot + 2 < tokens.count, tokens[..<dot].allSatisfy({ ["I", "V", "X"].contains($0) }) { return Array(tokens[(dot + 1)...]) }
         if let end = Self.number(tokens[...]), end + 2 < tokens.count, tokens[end] == "." {
@@ -122,11 +126,12 @@ struct Notation {
         if let point = first.firstIndex(of: "."), let number = Int(first[..<point]), number > 0, number < 100, first.last != ")", Self.startsFactor(tokens[1]) || ["+", "-"].contains(tokens[1]), !tokens[1...].contains(where: { $0.contains(".") && ExpressionParser.isNumber($0) }), choose(.decimalIsLabel) {
             return [String(first[first.index(after: point)...])] + tokens[1...]
         }
-        if first == "(", let close = tokens.prefix(6).firstIndex(of: ")"), close > 1, close + 2 < tokens.count, case let next = tokens[close + 1], Self.startsFactor(next) || next.first == "\"" {
+        if first == "(", let close = tokens.prefix(6).firstIndex(of: ")"), close > 1, close + 2 < tokens.count, case let next = tokens[close + 1], Self.startsFactor(next) || next.first == "\"" || next.hasPrefix("\\begin{") && Int(tokens[1]) == nil {
             // (1) and (2) in turn are the names of equations.
-            if close == 2, let number = Int(tokens[1]), number == 1 || number == context.number + 1 { return tokens }
-            // (2)(x+1) is a product, (2)x = 6 may be one.
-            let isNamed = Self.number(tokens[1...close]) == close - 1 && next != "(" && (ExpressionParser.isNumber(next) || !choose(.labelIsFactor))
+            if close == 2, let number = Int(small: tokens[1]), number == 1 || number == context.number + 1 { return tokens }
+            // (2)(x+1) is a product, (2)x = 6 may be one. (b)x = 6 is none, as long as b is nowhere else.
+            let isLetter = Int(tokens[1]) == nil && !tokens[(close + 1)...].contains(tokens[1])
+            let isNamed = Self.number(tokens[1...close]) == close - 1 && (next != "(" || isLetter) && (ExpressionParser.isNumber(next) || isLetter || !choose(.labelIsFactor))
             if isNamed || tokens[1..<close] == ["\\cdot"] { return Array(tokens[(close + 1)...]) }
         }
         for prefix in Self.prefixes where tokens.starts(with: prefix) {
@@ -244,17 +249,19 @@ struct Notation {
         var found: [Int: (parts: [Substring], place: Place)] = [:], hasPoint = false, hasGroup = false
         for (i, token) in tokens.enumerated() where ExpressionParser.isNumber(token) && token.utf8.count > 2 {
             if token.utf8.contains(44) {
-                let isBraced = token.utf8.contains(123)
-                found[i] = (token.filter { $0 != "{" && $0 != "}" }.split(separator: ","), isBraced || token.last == ")" ? .number : place(of: i, in: tokens))
+                let isBraced = token.utf8.contains(123), parts = token.filter { $0 != "{" && $0 != "}" }.split(separator: ",")
+                // a = 0,05: no whole number starts with a zero. And 0 and 25 are only solutions below an equation.
+                let isDecimal = isBraced || token.last == ")" || parts.count == 2 && parts[1].utf8.count > 1 && !isGrouped(parts) && (parts[1].first == "0" || parts[0] == "0" && !context.hasEquation && tokens.first != "(")
+                found[i] = (parts, isDecimal ? .number : place(of: i, in: tokens))
             } else if token.utf8.contains(46) {
                 if isGrouped(token.split(separator: ".")) { hasGroup = true } else { hasPoint = true }
             }
         }
-        // 3.4 = 12 has a low dot for "times", but 1.5+2 = 1.7 has not.
-        if hasPoint, !tokens.contains(where: { ExpressionParser.isName($0) || $0 == "\\cdot" || $0 == "\\times" }), tokens.split(whereSeparator: { Relation(rawValue: $0) != nil }).contains(where: { side in !side.isEmpty && !side.contains { $0.utf8.contains(46) || $0.first == "\"" } }), choose(.pointIsTimes) {
+        // 3.4 = 12 has a low dot for "times", but 1.5+2 = 1.7 has not. 3.4+5.6 may have one, if = 12+30 comes next.
+        if hasPoint, !tokens.contains(where: { ExpressionParser.isName($0) || ["\\cdot", "\\times", "\\lfloor", "\\lceil"].contains($0) }), case let sides = tokens.split(whereSeparator: { Relation(rawValue: $0) != nil }), reading.contains(.pointIsTimes) || sides.count == 1 && tokens.count > 1 && sides[0].count == tokens.count || sides.contains(where: { side in !side.isEmpty && !side.contains { $0.utf8.contains(46) || $0.first == "\"" } }), choose(.pointIsTimes) {
             return tokens.flatMap { token -> [String] in
                 let parts = ExpressionParser.isNumber(token) ? token.split(separator: ".") : []
-                return parts.count == 2 && parts.allSatisfy { Int($0) != nil && $0.first != "0" } ? ["(", String(parts[0]), "\\cdot", String(parts[1]), ")"] : [token]
+                return parts.count == 2 && parts.allSatisfy { Int($0) != nil && $0.first != "0" } ? [String(parts[0]), "\\cdot", String(parts[1])] : [token]
             }
         }
         guard !found.isEmpty || hasGroup else { return tokens }
@@ -321,6 +328,8 @@ struct Notation {
         let next = i + 1 < close ? tokens[i + 1] : nil, before = tokens[(open + 1)..<i]
         // x = -2,-1,0 and x = \frac{5}{2},1,0
         if !isInside, open > 0, tokens[open] == ",", ExpressionParser.isNumber(tokens[open - 1]) || tokens[open - 1] == "}", next == nil, before.isEmpty || before.elementsEqual(["-"]) { return .either(prefersList: true) }
+        // n = 50, p = 0,3: here a comma with a name behind it separates.
+        if !isInside, open > 2, [",", ";", "\\quad"].contains(tokens[open]), tokens[..<open].contains("="), next == nil, before.last == "=", before.first.map(ExpressionParser.isName) == true, !context.hasTwoValues, !context.hasEquation { return .either(prefersList: false) }
         guard isInside else { return place(behind: before, before: next, rest: tokens[(i + 1)..<close]) }
         let isAlone = close - open == 2, outer = open > 0 ? tokens[open - 1] : nil, after = close + 1 < tokens.count ? tokens[close + 1] : nil
         switch tokens[open] {
@@ -332,12 +341,18 @@ struct Notation {
             if close < tokens.count, tokens[close] == "," { return inList }
             // f(2,5) depends on what f takes.
             if let outer, context.functions[outer] != nil { return context.several[outer] != nil ? .list : .number }
+            // D(1,1) next to f(x,y)
+            if let outer, !context.several.isEmpty, !context.hasDecimalComma, ExpressionParser.isName(outer) || outer == "\\Delta" { return .list }
             // \left.\frac{dy}{dx}\right|_{(3,4)}
             if outer == "_" || outer == "{" && open > 1 && tokens[open - 2] == "_" { return .list }
             // (3,4): 6+8y' = 0
             if outer == nil, after == ":", tokens[close...].contains("="), tokens[close...].contains(where: ExpressionParser.isName) { return .list }
+            // \nabla f = (2x+3,3x)
+            if !context.hasDecimalComma, outer == "=", tokens[..<open].contains("\\nabla") { return .list }
             // (x,y) = (2,3), \{(3,4),(4,-3)\}, (-3,3)
             if close - open == (tokens[open + 1] == "-" ? 3 : 2), isEdge(outer), isEdge(after) { return .list }
+            // A(1,2) \text{ and } P_{1}(4,6): nobody writes a letter times 1.2 on its own.
+            if !context.hasDecimalComma, isEdge(after), !tokens[open..<close].contains("|"), let start = name(before: open, tokens), tokens[start].first?.isUppercase == true, start == 0 || isEdge(tokens[start - 1]) || tokens[start - 1] == "\\text" { return .list }
             if let outer, outer.first == "\\", Lexer.functionNames.contains(String(outer.dropFirst())), !["\\gcd", "\\lcm", "\\max", "\\min"].contains(outer) { return .number }
             if isAlone || outer.map({ ExpressionParser.isName($0) || $0.first == "\\" && $0 != "\\cdot" && $0 != "\\times" && $0 != "\\div" && !Self.isRelation($0) }) == true { return .either(prefersList: true) }
             let isFactor = after == "^" || after.map(Self.startsFactor) == true || outer.map { Self.endsFactor($0) || ["+", "-", "\\cdot", "\\times", "\\div", "/", ":"].contains($0) } == true
@@ -346,6 +361,14 @@ struct Notation {
         case "\\{", "\\langle": return .either(prefersList: true)
         default: return .number
         }
+    }
+
+    /// Where the `A` or `P_{1}` in front of the bracket at `open` starts.
+    private func name(before open: Int, _ tokens: [String]) -> Int? {
+        guard open > 0 else { return nil }
+        if tokens[open - 1].utf8.count == 1, tokens[open - 1].first!.isLetter, open < 2 || tokens[open - 2] != "_" { return open - 1 }
+        guard let mark = tokens[..<open].lastIndex(of: "_"), mark > 0, open - mark < 5, tokens[mark - 1].utf8.count == 1, tokens[mark - 1].first!.isLetter else { return nil }
+        return tokens[mark + 1] == "{" ? tokens[open - 1] == "}" ? mark - 1 : nil : open - mark == 2 ? mark - 1 : nil
     }
 
     /// Whether the comma at `i` stands inside of brackets.

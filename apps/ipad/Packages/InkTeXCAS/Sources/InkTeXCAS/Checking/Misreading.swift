@@ -10,7 +10,7 @@ enum Misreading {
         ["x", "X", "\\times", "\\chi", "n", "*", "\\cdot", "r", "k"], ["u", "v", "\\mu", "\\nu", "r", "w", "n", "\\upsilon"], ["n", "h", "\\eta", "m", "r", "\\pi"], ["a", "\\alpha", "d", "u", "o", "e", "q"],
         ["c", "C", "(", "<", "e", "L", "\\subset"], ["p", "P", "\\rho", "D"], ["w", "W", "\\omega", "m"], ["k", "K", "\\kappa", "h", "R"], ["t", "+", "f", "T", "\\tau"], ["i", "j", ";", "\\prime", "l"], ["e", "l", "\\ell", "\\epsilon", "2"],
         ["f", "F", "\\int", "\\phi", "p"], ["y", "\\gamma", "Y", "j", "v", "\\psi"], ["\\Delta", "A"], ["=", "\\equiv", "\\approx", ":"], ["<", "\\leq", "L"], [">", "\\geq"], ["U", "V", "\\cup"], ["N", "M"], ["q", "g"], ["\\lambda", "\\pi", "n"],
-        ["(", "["], [")", "]"], ["\\cdot", ".", ","], ["\\phi", "\\Phi", "\\varnothing", "\\emptyset"], ["r", "\\Gamma", "\\gamma"], ["s", "\\delta", "8"], ["b", "h", "\\hbar", "k"], ["P", "R", "D"], ["Q", "O", "0"],
+        ["(", "["], [")", "]"], ["\\cdot", ".", ","], ["+", "\\pm", "\\mp"], ["\\phi", "\\Phi", "\\varnothing", "\\emptyset"], ["r", "\\Gamma", "\\gamma"], ["s", "\\delta", "8"], ["b", "h", "\\hbar", "k"], ["P", "R", "D"], ["Q", "O", "0"],
     ]
 
     /// - Parameter isSlip: The line as it is read is a typical slip, so a digit that looks like another one is no reason to doubt it.
@@ -25,6 +25,13 @@ enum Misreading {
         let (short, long) = a.count < b.count ? (a, b) : (b, a)
         guard long.count == short.count + 1, let at = long.indices.first(where: { $0 >= short.count || long[$0] != short[$0] }), long[(at + 1)...].elementsEqual(short[at...]) else { return false }
         return [".", ",", "\\prime", "\\cdot", "|", "\\ldots", "\\degree"].contains(long[at])
+    }
+
+    /// `3+4 = T` and `\frac{d}{dx}x^{3} = 3x^{z}`: whoever names a result writes the name first, so the letter may be a digit.
+    static func endsInLetter(_ line: Line, _ latex: String) -> Bool {
+        guard line.steps.count == 1, let chain = line.steps[0].claim.chain, chain.isEquation, chain.exprs.count == 2 else { return false }
+        if let tokens = Lexer.tokens(latex), tokens.count > 3, tokens[tokens.count - 2] == "=", ExpressionParser.isName(tokens[tokens.count - 1]) { return chain.exprs.contains { $0.variables.isEmpty && $0.steps > 0 } }
+        return chain.exprs[0].usesCalculus || chain.exprs[0].variables.isEmpty && chain.exprs[0].steps > 0
     }
 
     /// Every sign of a line, digits one by one. Where it stands, as an exponent or an index, is left out: `x2` may be `x^{2}`.

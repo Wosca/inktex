@@ -107,8 +107,7 @@ final class Algebra {
         }
         // i^{2023} = i^{3}
         if n > 60, a == Fraction(imaginary()) { return try power(a, n % 4) }
-        // An exponent has 16 bits.
-        if abs(n) > 8, (a.top.terms.keys.map(\.degree).max() ?? 0) * abs(n) > 20_000 || (a.bottom.terms.keys.map(\.degree).max() ?? 0) * abs(n) > 20_000 { throw AlgebraFailure.tooLarge }
+        if abs(n) > 8, [a.top, a.bottom].contains(where: { ($0.terms.keys.map(\.degree).max() ?? 0) * abs(n) > 20_000 }) { throw AlgebraFailure.tooLarge }
         // x^{1000}
         if n > 60, n <= 2000, a.isPolynomial, a.top.terms.count == 1, let (m, c) = a.top.terms.first, c.isOne, m.powers.count == 1, rules[m.powers[0].atom] == nil { return Fraction(Poly(atom: m.powers[0].atom, power: m.powers[0].power * n)) }
         guard abs(n) <= 60 else { throw AlgebraFailure.tooLarge }
@@ -255,7 +254,7 @@ final class Algebra {
             var result = Fraction.one, exponent = exponent
             // 10^{2\log 3} = 3^{2}
             for (monomial, factor) in exponent.isPolynomial && exponent.top.terms.count <= 8 ? exponent.top.terms : [:] {
-                guard let (log, u) = monomial.powers.lazy.compactMap({ part in part.power == 1 ? self.insideLogarithm(part.atom, base: value).map { (part.atom, $0) } : nil }).first else { continue }
+                guard let (log, u) = monomial.powers.lazyCompactMap({ part in part.power == 1 ? self.insideLogarithm(part.atom, base: value).map { (part.atom, $0) } : nil }).first else { continue }
                 result = try multiply(result, try fraction(.power(u, expr(Fraction(Poly(monomial.without(log), factor))))))
                 exponent = Fraction(exponent.top - Poly(monomial, factor))
             }
@@ -318,7 +317,19 @@ final class Algebra {
     static func primes(_ value: Rational) throws -> [(prime: Int, count: Int)] {
         var result: [(Int, Int)] = []
         for (part, sign) in [(value.top.magnitude, 1), (value.bottom, -1)] {
-            guard var n = part.int else { throw AlgebraFailure.tooLarge }
+            var part = part
+            // 10^{22} has many factors, but only small ones.
+            if part.word == nil {
+                for p in [2, 5] {
+                    var count = 0
+                    while (part % BigInt(p)).isZero {
+                        part = part / BigInt(p)
+                        count += 1
+                    }
+                    if count > 0 { result.append((p, count * sign)) }
+                }
+            }
+            guard var n = part.word else { throw AlgebraFailure.tooLarge }
             var p = 2
             while p * p <= n {
                 var count = 0
@@ -381,15 +392,15 @@ final class Algebra {
 
     /// Splits a positive number into a whole `n`-th power and the rest: 12 = 2^{2} \cdot 3.
     private func split(_ value: Rational, _ n: Int) throws -> (outside: Rational, inside: Rational) {
-        // The denominator becomes whole first: \sqrt{2/3} = \sqrt{6}/3.
-        guard let scale = Rational(value.bottom).raised(to: n), let whole = Optional(value * scale), whole.isInteger else { throw AlgebraFailure.tooLarge }
+        if let exact = value.root(n) { return (exact, .one) }
         var outside = Rational(1), inside = Rational(1)
-        if let exact = whole.root(n) { return (exact.divided(by: Rational(value.bottom))!, .one) }
-        for (prime, count) in try Self.primes(whole) {
-            outside = outside * Rational(prime).raised(to: count / n)!
-            inside = inside * Rational(prime).raised(to: count % n)!
+        for (prime, count) in try Self.primes(value) {
+            // What stays inside is whole: \sqrt{2/3} = \sqrt{6}/3.
+            let rest = (count % n + n) % n
+            guard let out = Rational(prime).raised(to: (count - rest) / n), let left = Rational(prime).raised(to: rest) else { throw AlgebraFailure.tooLarge }
+            (outside, inside) = (outside * out, inside * left)
         }
-        return (outside.divided(by: Rational(value.bottom))!, inside)
+        return (outside, inside)
     }
 
     private func root(_ value: Rational, _ n: Int) throws -> Fraction {

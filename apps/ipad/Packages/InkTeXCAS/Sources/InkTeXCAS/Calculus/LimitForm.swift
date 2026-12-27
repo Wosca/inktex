@@ -9,7 +9,7 @@ enum LimitForm {
     /// - Parameter e: Numbers, with `\infty` among them.
     init?(_ e: Expr, _ algebra: Algebra) {
         guard e.variables.isEmpty, !e.usesCalculus, !e.hasMatrix, e.size(limit: 60) < 60 else { return nil }
-        if let inner = e.children.lazy.compactMap({ LimitForm($0, algebra) }).first {
+        if let inner = e.children.lazyCompactMap({ LimitForm($0, algebra) }).first {
             self = inner
             return
         }

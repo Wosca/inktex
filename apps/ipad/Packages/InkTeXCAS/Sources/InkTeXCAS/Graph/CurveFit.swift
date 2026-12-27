@@ -53,7 +53,7 @@ struct CurveFit {
         var best = CurveFit()
         func attempt(_ units: Double) {
             // Nobody draws exactly through the origin.
-            for shift in [0, -0.03, 0.03] {
+            for shift in [0, -0.03, 0.03] where !Deadline.isOver {
                 let candidate = Self.stretched(function, trace, units, shift: shift * trace.reach, y: scale.y)
                 if candidate.error < best.error { best = candidate }
             }

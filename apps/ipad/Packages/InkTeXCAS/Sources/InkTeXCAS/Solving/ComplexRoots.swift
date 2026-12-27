@@ -105,6 +105,22 @@ extension Solver {
         return isLost ? (isExtra ? .different : .narrower) : isExtra ? .wider : .same
     }
 
+    /// `x+1 = x` for `2^{x+1} = 2^{x}` or `\ln(x+1) = \ln x`: the same was undone on both sides.
+    static func isUndone(_ a: Chain, _ b: Chain) -> Bool {
+        guard a.exprs.count == 2, b.exprs.count == 2 else { return false }
+        func hasRatio(_ f: (Expr) -> Expr) -> Bool {
+            let sides = a.exprs.map(f)
+            guard let ratio = (1...4).lazyCompactMap({ k -> Double? in
+                let at = Dictionary(uniqueKeysWithValues: b.variables.map { ($0, 0.7 + Double(k)) }), value = sides[0].number(at) / b.exprs[0].number(at)
+                return value.isFinite && value != 0 ? value : nil
+            }).first else { return false }
+            return zip(sides, b.exprs).allSatisfy { Compare.values($0, .multiply([Solver.precise(ratio), $1])).isEqual }
+        }
+        func isPower(_ e: Expr) -> Bool { if case .power(_, let n) = e.unsigned.1 { return !n.variables.isEmpty } else { return e.factors.count > 1 && e.factors.contains(where: isPower) } }
+        if a.exprs.allSatisfy(isPower) { return hasRatio { .function(.ln, $0) } }
+        return a.exprs.contains(where: \.hasLogarithm) && !b.exprs.contains(where: \.hasLogarithm) && (hasRatio { .power(.e, $0) } || hasRatio { .power(10, $0) })
+    }
+
     /// Whether two equations without any unknown left, such as `4x+4 = 4x+7` and `4x = 4x+3`, are one step apart.
     func isSameContradiction(_ a: Chain, _ b: Chain, _ x: String) -> Bool? {
         let own = algebra.atom(.variable(x))

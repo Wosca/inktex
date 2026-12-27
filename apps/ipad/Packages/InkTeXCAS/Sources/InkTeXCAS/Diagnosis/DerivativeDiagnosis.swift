@@ -113,6 +113,9 @@ struct DerivativeDiagnosis {
 
     /// The derivative in the way of the student: `-\frac{1}{2}x^{-\frac{3}{2}}` for someone who writes roots and fractions as powers.
     func shaped(_ right: Expr, of a: Expr, by x: String, like new: Expr) -> Expr {
+        // 2\cos 2x for \sin 2x, also if the function was \sin^{2} x
+        let direct = result(a, by: [x])
+        if direct.size(limit: 60) < right.size(limit: 60), Compare.values(direct, right).isEqual { return shaped(direct, of: a, by: x, like: new) }
         func isMonomial(_ e: Expr) -> Bool {
             let parts = e.unsigned.1.factors.filter { $0.depends(on: x) }
             guard parts.count < 2, let part = parts.first else { return true }
@@ -288,18 +291,19 @@ struct DerivativeDiagnosis {
 
     /// The slip in rewriting a derivative that is on the page already.
     /// - Parameter isRight: Nothing was wrong before, so the slip has to be in this step.
-    func rewritten(_ old: Expr, _ new: Expr, isRight: Bool) -> Mistake? {
+    func rewritten(_ old: Expr, _ new: Expr, isRight: Bool) -> Diagnosis? {
         var plain: Mistake?
-        if case .quotient(let a, let b) = old.unsigned.1, case .quotient(let c, let d) = new.unsigned.1, let mistake = partlyCancelled(a, b, c, d) ?? halfCancelled(a, b, c, d) { return mistake }
-        if let slip = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(old, new), slip.isExplained, slip.mistake.weight >= 3, !slip.isFarFetched(for: new) { return slip.mistake }
+        if case .quotient(let a, let b) = old.unsigned.1, case .quotient(let c, let d) = new.unsigned.1, let mistake = partlyCancelled(a, b, c, d) ?? halfCancelled(a, b, c, d) { return Diagnosis(mistake: mistake) }
+        let slip = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(old, new).flatMap { !isRight && $0.isFarFetched(for: new) ? nil : $0 }
+        if let slip, slip.isExplained, slip.mistake.weight >= 3 { return slip }
         if case .quotient(let a, let b) = old.unsigned.1, case .quotient(let c, let d) = new.unsigned.1 {
             let sign: (Expr) -> Expr = { old.unsigned.isNegative == new.unsigned.isNegative ? $0 : $0.negated }
             if Compare.values(b, d).isEqual { plain = part(a, sign(c), "numerator") } else if Compare.values(a, sign(c)).isEqual { plain = part(b, d, "denominator") }
         }
-        if let plain { return plain }
+        if let plain { return Diagnosis(mistake: plain) }
         guard isRight else { return nil }
-        if let found = Difference(algebra: algebra).describe(old, new), found.weight > 1 { return found }
-        return Mistake(.derivative, "This is not equal to the derivative above. Check the step from \(old.inline).", weight: 2)
+        if let slip, slip.mistake.kind != .notEqual { return slip }
+        return Diagnosis(mistake: Mistake(.derivative, "This is not equal to the derivative above. Check the step from \(old.inline).", weight: 2))
     }
 
     /// A slip in one half of a fraction.
@@ -353,7 +357,8 @@ struct DerivativeDiagnosis {
         if put.steps > 1, put.terms.count > 1, Compare.values(right.negated, new).isEqual { return found(Mistake(.wrongSign, "Check the sign of \(put.inline).", weight: 3)) }
         if let slip = ExpressionDiagnosis(algebra: algebra, budget: budget).explain(put, new), slip.isExplained, slip.mistake.weight >= 3, slip.mistake.kind != .unlikeTerms, !slip.mistake.hint.contains(put.inline) || slip.mistake.kind != .arithmetic { return found(slip.mistake) }
         let used = point.filter { formula.depends(on: $0.key) }
-        return found(Mistake(.substitution, "Put \(Judge.words(used.isEmpty ? point : used)) into \(formula.inline) again" + (put.size(limit: 40) < 40 && put.steps > 1 ? ": \(put.inline)." : "."), weight: 2))
+        if used.isEmpty, let x = point.keys.sorted().first { return found(Mistake(.derivative, "There is no $\(x)$ left in this derivative, so it has the same value everywhere.", weight: 3)) }
+        return found(Mistake(.substitution, "Put \(Judge.words(used)) into \(formula.inline) again" + (put.size(limit: 40) < 40 && put.steps > 1 ? ": \(put.inline)." : "."), weight: 2))
     }
 }
 

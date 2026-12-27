@@ -73,18 +73,24 @@ extension Judge {
         return equation
     }
 
-    /// `r = \pm 2` or `r = -1\pm 4i` for `r^{2}+2r+5 = 0`, whose roots are complex
-    mutating func complexRoots(_ claim: Claim) -> Finding? {
-        guard let current = state.claim, current.fault == nil, let equation = current.written.chain, equation.isEquation, equation.exprs.count == 2, equation.variables.count == 1, let x = equation.variables.first, let (_, values) = roots(claim, [x]), values.variables.isEmpty,
-              state.flow?.order == 2 && Self.rootNames.contains(x) || values.contains(where: \.isComplex),
-              let f = algebra.form(equation.exprs[0] - equation.exprs[1]), f.isPolynomial, case let parts = f.top.coefficients(in: algebra.atom(.variable(x))), parts.count == 3, let c = parts[0].constant.map(Expr.number), let b = parts[1].constant.map(Expr.number), let a = parts[2].constant.map(Expr.number) else { return nil }
+    /// The numbers of the quadratic formula for an equation with complex roots, and `x = -1\pm 2i`
+    func formula(_ equation: Chain, _ x: String) -> (a: Expr, b: Expr, c: Expr, d: Expr, front: Expr, root: Expr, solution: Chain)? {
+        guard equation.isEquation, equation.exprs.count == 2, let f = algebra.form(equation.exprs[0] - equation.exprs[1]), f.isPolynomial, case let parts = f.top.coefficients(in: algebra.atom(.variable(x))), parts.count == 3, let c = parts[0].constant.map(Expr.number), let b = parts[1].constant.map(Expr.number), let a = parts[2].constant.map(Expr.number) else { return nil }
         let d = tidy(.multiply([b, b]) - .multiply([Expr(4), a, c]))
         guard number(d) < 0 else { return nil }
+        let double = tidy(.multiply([.two, a])), front = tidy(.quotient(.negative(b), double)), root = tidy(.root(.negative(d), index: .two)), pair = Expr.product([.plusMinus, tidy(.quotient(root, double)), .i])
+        return (a, b, c, d, front, root, Chain(.variable(x), .equal, front.isZero ? pair : .sum([front, pair])))
+    }
+
+    /// `r = \pm 2` or `r = -1\pm 4i` for `r^{2}+2r+5 = 0`, whose roots are complex
+    mutating func complexRoots(_ claim: Claim) -> Finding? {
+        guard let current = state.claim, current.fault == nil, let equation = current.written.chain, equation.isEquation, equation.variables.count == 1, let x = equation.variables.first, let (_, values) = roots(claim, [x]), values.variables.isEmpty,
+              state.flow?.order == 2 && Self.rootNames.contains(x) || values.contains(where: \.isComplex),
+              let (a, b, c, d, front, root, right) = formula(equation, x) else { return nil }
         let own = values.map { (expr: $0, number: $0.complex([:])) }
         func value(_ z: Complex) -> Double { (Complex(number(a)) * z * z + Complex(number(b)) * z + Complex(number(c))).size }
         guard let wrong = own.first(where: { value($0.number) > ($0.expr.hasDecimals ? 0.1 : 1e-6) }), wrong.number.isFinite else { return nil }
-        let double = tidy(.multiply([.two, a])), front = tidy(.quotient(.negative(b), double)), under = "The number under the root is $b^{2}-4ac=\(d.latex)$"
-        let root = tidy(.root(.negative(d), index: .two)), side = tidy(.quotient(root, double)), pair = Expr.product([.plusMinus, side, .i])
+        let under = "The number under the root is $b^{2}-4ac=\(d.latex)$"
         let hint: String
         if b.isZero {
             hint = "$\(Expr.power(wrong.expr, .two).latex)$ is \(tidy(.power(wrong.expr, .two)).inline), but $\(x)^{2}$ has to be \(tidy(.quotient(.negative(c), a)).inline)." + (abs(wrong.number.im) < 1e-9 ? " The root of a negative number is imaginary, because $i^{2}=-1$." : "")
@@ -93,9 +99,8 @@ extension Judge {
         } else if abs(wrong.number.re - number(front)) > 1e-6 {
             hint = "The part in front of $\\pm$ is $-\\frac{b}{2a}$, here with $a=\(a.latex)$ and $b=\(b.latex)$."
         } else {
-            hint = under + ", and $\\sqrt{\(d.latex)}=\(Expr.product([root, .i]).neat.latex)$. Divide that by $2a=\(double.latex)$."
+            hint = under + ", and $\\sqrt{\(d.latex)}=\(Expr.product([root, .i]).neat.latex)$. Divide that by $2a=\(tidy(.multiply([.two, a])).latex)$."
         }
-        let right = Chain(.variable(x), .equal, front.isZero ? pair : .sum([front, pair]))
         state.claim = Strand(written: claim, truth: .chain(right), fault: line, line: line)
         return .wrong(Mistake(.quadraticFormula, hint, weight: 5), correction: right.latex)
     }

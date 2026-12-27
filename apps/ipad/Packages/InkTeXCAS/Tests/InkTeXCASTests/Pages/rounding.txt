@@ -200,7 +200,7 @@ w :: 12.5\%=\frac{1}{4}
 c :: 250\%=2.5
 c :: 20\%\cdot 45=9
 w :: 20\%\cdot 45=900
-w :: 20\%\cdot 45=9\% ## Leave out the percent sign
+w :: 20\%\cdot 45=9\% ## Leave out the per cent sign
 c :: 20\%\cdot 45=0.2\cdot 45=9
 w :: 20\%\cdot 45=0.02\cdot 45=0.9
 c :: \frac{20}{100}\cdot 45=9
@@ -1827,3 +1827,949 @@ c :: \lceil 3.2\rceil=4
 ---w :: v=\frac{s}{t} ;; t=37\text{ s} ;; s=4.7\text{ m} ;; v=\frac{47}{37}
 ---- :: v=\frac{s}{t} ;; t=30\text{ s} ;; s=4.7\text{ km} ;; v=\frac{4700}{30}
 ---c :: v=\frac{s}{t} ;; t=30 ;; s=4.7 ;; v=\frac{4.7}{30}
+# Powers that are nearly 0 or huge in most places: the difference is there all the same
+-w :: f(t)=e^{-2000t} ;; f'(t)=2000e^{-2000t}
+-c :: f(t)=e^{-2000t} ;; f'(t)=-2000e^{-2000t}
+-c :: u=5(1-e^{-1000t}) ;; u=5-5e^{-1000t}
+-w :: 5(1-e^{-2000t}) ;; =5-e^{-2000t}
+-c :: u=1+e^{1000t^2} ;; u=e^{1000t^2}+1
+-w :: \tanh(50t) ;; =\tanh(60t)
+-w :: 5e^{(-50+100i)t} ;; =6e^{(-50+100i)t}
+-c :: 5e^{(-50+100i)t} ;; =5e^{-50t}e^{100it}
+-w :: 5e^{(-50+100i)t} ;; =5e^{-50t}e^{10it}
+-c :: 5e^{(-50+100i)t} ;; =5e^{-50t}(\cos 100t+i\sin 100t)
+-w :: 5e^{(-50+100i)t} ;; =5e^{-50t}(\cos 100t-i\sin 100t)
+--w :: i=i_0 e^{-\frac{t}{RC}} ;; i=i_0 e^{-\frac{t}{0.001}} ;; i=i_0 e^{-100t}
+--c :: i=i_0 e^{-\frac{t}{RC}} ;; i=i_0 e^{-\frac{t}{0.001}} ;; i=i_0 e^{-1000t}
+-c :: u=5e^{-2000t} ;; \frac{du}{dt}=-10000e^{-2000t}
+-w :: u=5e^{-2000t} ;; \frac{du}{dt}=10000e^{-2000t}
+-w :: u=5e^{-2000t} ;; \frac{du}{dt}=-1000e^{-2000t}
+-c :: u=12e^{-500t} ;; \ln\frac{u}{12}=-500t
+-w :: u=12e^{-500t} ;; \ln\frac{u}{12}=500t
+-c :: u=12e^{-500t} ;; \frac{u}{12}=e^{-500t}
+-w :: u=12e^{-500t} ;; 12u=e^{-500t}
+-c :: u=12e^{-500t} ;; t=-\frac{1}{500}\ln\frac{u}{12}
+-w :: u=12e^{-500t} ;; t=\frac{1}{500}\ln\frac{u}{12}
+-w :: y=x^{400} ;; y'=x^{399}
+-c :: y=x^{400} ;; y'=400x^{399}
+-c :: (x^{100})^{20} ;; =x^{2000}
+-w :: (x^{100})^{20} ;; =x^{120}
+-w :: x^{1000}+x^{1000} ;; =x^{2000}
+-c :: x^{1000}+x^{1000} ;; =2x^{1000}
+-c :: I=0.5e^{-\frac{t}{0.002}} ;; I=0.5e^{-500t}
+-w :: I=0.5e^{-\frac{t}{0.002}} ;; I=0.5e^{500t}
+-c :: 0.5e^{-\frac{t}{0.002}} ;; =0.5e^{-500t}
+-w :: 0.5e^{-\frac{t}{0.002}} ;; =0.5e^{-0.002t}
+-c :: 5e^{-2000t}=1 ;; e^{-2000t}=0.2
+-w :: 5e^{-2000t}=1 ;; e^{-2000t}=5
+-c :: 5e^{-2000t}=1 ;; t=\frac{\ln 5}{2000}
+-w :: 5e^{-2000t}=1 ;; t=-\frac{\ln 5}{2000}
+-c :: y=3e^{-2000x} ;; \frac{y}{3}=e^{-2000x}
+-w :: y=3e^{-2000x} ;; 3y=e^{-2000x}
+-c :: \frac{1}{1+e^{-1000(x-0.5)}} ;; =\frac{e^{1000x}}{e^{1000x}+e^{500}}
+-w :: \frac{1}{1+e^{-1000(x-0.5)}} ;; =\frac{e^{1000x}}{e^{1000x}+e^{1000}}
+-c :: N(t)=N_0e^{-0.0001t} ;; N'(t)=-0.0001N_0e^{-0.0001t}
+-w :: N(t)=N_0e^{-0.0001t} ;; N'(t)=0.0001N_0e^{-0.0001t}
+-w :: N(t)=N_0e^{-0.0001t} ;; N'(t)=-0.001N_0e^{-0.0001t}
+-w :: 1-e^{-10^{-9}x} ;; =1-e^{-10^{-8}x}
+-c :: e^{-10^{-9}x}e^{-10^{-9}x} ;; =e^{-2\cdot10^{-9}x}
+-w :: e^{-10^{-9}x}e^{-10^{-9}x} ;; =e^{-10^{-18}x}
+-c :: u(t)=U(1-e^{-\frac{t}{RC}}) ;; u(t)=U-Ue^{-\frac{t}{RC}}
+-c :: u(t)=12(1-e^{-250t}) ;; u'(t)=3000e^{-250t}
+-w :: u(t)=12(1-e^{-250t}) ;; u'(t)=-3000e^{-250t}
+-w :: u(t)=12(1-e^{-250t}) ;; u'(t)=12e^{-250t}
+-c :: \int_0^\infty e^{-2000t}dt ;; =\frac{1}{2000}
+-w :: \int_0^\infty e^{-2000t}dt ;; =2000
+-c :: \int 4e^{-800t}\,dt ;; =-\frac{1}{200}e^{-800t}+C
+-w :: \int 4e^{-800t}\,dt ;; =\frac{1}{200}e^{-800t}+C
+-w :: \int 4e^{-800t}\,dt ;; =-3200e^{-800t}+C
+-c :: e^{-1000t}\cdot e^{-500t} ;; =e^{-1500t}
+-w :: e^{-1000t}\cdot e^{-500t} ;; =e^{-500000t}
+-c :: (e^{-300t})^2 ;; =e^{-600t}
+-w :: (e^{-300t})^2 ;; =e^{-90000t^2}
+-c :: 2^{-t/0.001} ;; =2^{-1000t}
+-w :: 2^{-t/0.001} ;; =2^{-100t}
+-w :: 10^{-300x}\cdot 10^{-100x} ;; =100^{-400x}
+-c :: 10^{-300x}\cdot 10^{-100x} ;; =10^{-400x}
+-c :: 0.9^{5000x} ;; =e^{5000x\ln0.9}
+-w :: 0.9^{5000x} ;; =5000x\ln0.9
+-c :: e^{-500t}(3\cos 20t+4\sin 20t) ;; =3e^{-500t}\cos 20t+4e^{-500t}\sin 20t
+-w :: e^{-500t}(3\cos 20t+4\sin 20t) ;; =3e^{-500t}\cos 20t+4\sin 20t
+-w :: x(t)=te^{-1000t} ;; x'(t)=-1000e^{-1000t}
+-c :: q=CU(1-e^{-\frac{t}{RC}}) ;; i=\frac{dq}{dt}=\frac{U}{R}e^{-\frac{t}{RC}}
+-c :: \lim_{t\to\infty}5(1-e^{-2000t}) ;; =5
+-w :: \lim_{t\to\infty}5(1-e^{-2000t}) ;; =0
+-c :: \cosh^2(200x)-\sinh^2(200x) ;; =1
+-w :: \cosh^2(200x)+\sinh^2(200x) ;; =1
+-c :: \cosh^2(200x)+\sinh^2(200x) ;; =\cosh(400x)
+-- :: u=5e^{-2000t} ;; u=6e^{-2000t}
+-- :: u=5(1-e^{-1000t}) ;; u=5(1-e^{-2000t})
+-cc :: x(t)=te^{-1000t} ;; x'(t)=e^{-1000t}-1000te^{-1000t} ;; x'(t)=(1-1000t)e^{-1000t}
+-cw :: x(t)=te^{-1000t} ;; x'(t)=e^{-1000t}-1000te^{-1000t} ;; x'(t)=(1+1000t)e^{-1000t}
+w :: \frac{d}{dt}5e^{-20000t}=5e^{-20000t} ## derivative of the exponent
+-w :: x^{12000}x ;; =x^{12000} ## adds the exponents
+-c :: x^{12000}\cdot x ;; =x^{12001}
+-w :: \int e^{-10000t}dt ;; =10000e^{-10000t}+C
+-w :: 5e^{-\frac{t}{0.0001}} ;; =7e^{-10000t}
+-w :: 10^{12}x+5 ;; =10^{12}x+7 ## should be $5$
+-- :: 1-e^{-50} ;; =1
+-c :: 1-e^{-1000} ;; \approx 1
+-w :: e^{-1000} ;; =e^{-2000}
+-c :: \frac{x^{2000}}{x^{1000}} ;; =x^{1000}
+-w :: \frac{x^{2000}}{x^{1000}} ;; =x^{100} ## subtracts the exponents
+-c :: \frac{e^{2000x}}{e^{1000x}} ;; =e^{1000x}
+-w :: \frac{e^{2000x}}{e^{1000x}} ;; =e^{2x}
+-w :: 5(1-e^{-50t}) ;; =5-e^{-50t} ## Multiply every term
+-c :: \sqrt{e^{100x}} ;; =e^{50x}
+-w :: \sqrt{e^{100x}} ;; =e^{10x}
+-w :: e^{x-1000} ;; =2e^{x-1000}
+-w :: e^{-\frac{(x-500)^2}{50}} ;; =2e^{-\frac{(x-500)^2}{50}}
+# The same letter solved for again: the line has to fit the equation, not only one case of the line above
+-cw :: x^2=a ;; x=\pm\sqrt{a} ;; x=\pm a ## square root of both sides
+-cw :: x^2=a ;; x=\pm\sqrt{a} ;; x=\pm2\sqrt{a} ## factor $2$ does not come
+-cc :: x^2=a ;; x=\pm\sqrt{a} ;; x_1=\sqrt{a}, x_2=-\sqrt{a}
+-ww :: x^2=a ;; x=\pm\sqrt{2a} ;; x=\pm a
+-wc :: x^2=a ;; x=\pm\sqrt{2a} ;; x=\pm\sqrt2\sqrt a
+-cw :: x^2=4a ;; x=\pm\sqrt{4a} ;; x=\pm4\sqrt{a} ## belongs to all of $4a$
+-cc :: x^2=4a ;; x=\pm\sqrt{4a} ;; x=\pm2\sqrt{a}
+-cw :: x^2=9a^2 ;; x=\pm3a ;; x=\pm9a
+-cw :: x^2=4a^2 ;; x=\pm2a ;; x_1=2a, x_2=-4a
+-cc :: x^2=4a^2 ;; x=\pm2a ;; x_1=2a, x_2=-2a
+-cw :: x^2-2x+a=0 ;; x=\frac{2\pm\sqrt{4-4a}}{2} ;; x=1\pm\sqrt{4-4a} ## Check the root
+-cc :: x^2-2x+a=0 ;; x=\frac{2\pm\sqrt{4-4a}}{2} ;; x=1\pm\sqrt{1-a}
+-cw :: x^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4c}}{2} ;; x=-\frac{b}{2}\pm\sqrt{b^2-4c} ## Check the root
+-cw :: x^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4c}}{2} ;; x=-\frac{b}{2}\pm\sqrt{\frac{b^2}{2}-c}
+-cw :: x^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4c}}{2} ;; x=\frac{b}{2}\pm\frac{\sqrt{b^2-4c}}{2} ## starts with $-b$
+-cc :: x^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4c}}{2} ;; x=-\frac{b}{2}\pm\sqrt{\frac{b^2}{4}-c}
+-cw :: ax^2+4x+1=0 ;; x=\frac{-4\pm\sqrt{16-4a}}{2a} ;; x=\frac{-2\pm\sqrt{16-4a}}{a} ## Check the root
+-cc :: ax^2+4x+1=0 ;; x=\frac{-4\pm\sqrt{16-4a}}{2a} ;; x=\frac{-2\pm\sqrt{4-a}}{a}
+-cw :: y=x^2+1 ;; x=\pm\sqrt{y-1} ;; x=\pm2\sqrt{y-1}
+-cw :: y=(x-2)^2 ;; x=2\pm\sqrt{y} ;; x=2\pm y
+-cw :: (x-a)^2=b ;; x-a=\pm\sqrt{b} ;; x=-a\pm\sqrt{b} ## sign of $a$ changes
+-ccw :: (x-a)^2=b ;; x-a=\pm\sqrt{b} ;; x=a\pm\sqrt{b} ;; x=a\pm b
+-cw :: E=\frac12mv^2 ;; v=\sqrt{\frac{2E}{m}} ;; v=2\sqrt{\frac{E}{m}} ## Only $\sqrt{2}$ comes out of this root, not $2$
+-cc :: E=\frac12mv^2 ;; v=\sqrt{\frac{2E}{m}} ;; v=\frac{\sqrt{2E}}{\sqrt{m}}
+-cw :: s=\frac12gt^2 ;; t=\sqrt{\frac{2s}{g}} ;; t=\sqrt{2sg}
+-cw :: h=\frac12gt^2 ;; t=\sqrt{\frac{2h}{g}} ;; t=\sqrt{\frac{2g}{h}}
+-ccw :: s=\frac12at^2 ;; v=at ;; t=\sqrt{\frac{2s}{a}} ;; v=\sqrt{\frac{2s}{a}} ## check the powers of the letters
+-ccc :: s=\frac12at^2 ;; v=at ;; t=\sqrt{\frac{2s}{a}} ;; v=\sqrt{2as}
+-cw :: P=I^2R ;; I=\sqrt{\frac{P}{R}} ;; I=\frac{P}{\sqrt{R}} ## also to the numerator
+-cw :: F=\frac{mv^2}{r} ;; v=\sqrt{\frac{Fr}{m}} ;; v=r\sqrt{\frac{F}{m}}
+-cw :: A=\pi r^2 ;; r=\sqrt{\frac{A}{\pi}} ;; r=\frac{\sqrt{A}}{\pi} ## the root of $\pi$ as well
+-cw :: V=\frac43\pi r^3 ;; r=\sqrt[3]{\frac{3V}{4\pi}} ;; r=\sqrt{\frac{3V}{4\pi}} ## root with the index $3$
+-cc :: V=\frac43\pi r^3 ;; r=\sqrt[3]{\frac{3V}{4\pi}} ;; r^3=\frac{3V}{4\pi}
+-cw :: c^2=a^2+b^2 ;; a=\sqrt{c^2-b^2} ;; a=c-b ## not the sum of the roots
+-cc :: c^2=a^2+b^2 ;; a=\sqrt{c^2-b^2} ;; a=\sqrt{(c-b)(c+b)}
+-cw :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{T^2g}{4\pi^2} ;; l=g\frac{T^2}{2\pi} ## Square the factor
+-cc :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{T^2g}{4\pi^2} ;; l=g\left(\frac{T}{2\pi}\right)^2
+-cw :: U=RI ;; I=\frac{U}{R} ;; I=\frac{R}{U} ## $U$ goes above
+-cw :: xy=4 ;; y=\frac4x ;; y=\frac{x}{4}
+# The factor alone may be about another part, and one more equation may start here
+-c- :: U=RI ;; I=\frac{U}{R} ;; I=\frac{U}{2R}
+-c- :: 2x=6a ;; x=3a ;; x=9a
+-c- :: x+y=4 ;; y=4-x ;; y=x+1
+# Formulas put into one another
+--c :: y=k\ln x ;; x=e^{ab} ;; y=kab
+--w :: y=k\ln x ;; x=e^{ab} ;; y=\frac{k}{ab}
+--c :: w=z^2 ;; z=re^{i\theta} ;; w=r^2 e^{i2\theta}
+--w :: Q=\frac{\omega L}{R} ;; \omega=\frac{1}{\sqrt{LC}} ;; Q=\omega RC ## upside down
+--c :: Q=\frac{\omega L}{R} ;; \omega=\frac{1}{\sqrt{LC}} ;; Q=\frac{1}{\omega RC}
+--ccw :: I=\frac{U}{R} ;; P=UI ;; P=\frac{U^2}{R} ;; P=RI^2 ;; P=\frac{U}{R^2}
+--ccw :: x=2a ;; y=3a ;; xy=6a^2 ;; x+y=5a ;; x-y=a ## sign of $a$
+# The inverse of a function is not one divided by it
+-w :: \sin^{-1}(x) ;; =\frac{1}{\sin x} ## $\sin^{-1} x$ is the angle whose sine is $x$
+w :: \sin^{-1}(x)=\frac{1}{\sin x}
+w :: \tan^{-1}x=\frac{1}{\tan x}=\cot x ## angle whose tangent is $x$
+-w :: \tan^{-1}x ;; =\frac{\cos x}{\sin x}
+w :: \csc x=\sin^{-1}x
+w :: \sec\theta=\cos^{-1}\theta
+w :: \arctan(x)=\frac{1}{\tan(x)} ## $\arctan x$ is the angle
+w :: \sinh^{-1}x=\frac{1}{\sinh x} ## inverse function of $\sinh$
+w :: 2\sin^{-1}x=\frac{2}{\sin x}
+-wc :: \cos^{-1}(x) ;; =\frac{1}{\cos x} ;; =\sec x
+w :: \sin^{-1}(0.5)=\frac{1}{\sin 0.5}
+w :: \sin^{-1}(0.5)=2.09
+w :: \tan^{-1}1=0.642
+-w :: \sin\alpha=\frac{3}{5} ;; \alpha=\sin^{-1}\left(\frac{3}{5}\right)=1.77 ## angle whose sine
+-w :: \cos\beta=\frac{4}{5} ;; \beta=\frac{1}{\cos\frac45}=1.44 ## angle whose cosine
+-w :: \tan\alpha=2 ;; \alpha=\frac{1}{\tan 2}
+-c :: \tan\alpha=2 ;; \alpha=\tan^{-1}2=63.4^\circ
+-w :: y=\arccos x ;; y=\frac{1}{\cos x}
+-w :: \sinh y=x ;; y=\frac{1}{\sinh x}
+-c :: \sinh y=x ;; y=\sinh^{-1}x
+-cw :: \int\frac{1}{1+x^2}dx ;; =\tan^{-1}x+C ;; =\frac{1}{\tan x}+C ## angle whose tangent
+-cw :: \int\frac{x^2}{1+x^2}dx ;; =x-\tan^{-1}x+C ;; =x-\frac{1}{\tan x}+C
+-w :: \sin^{-1}x+\cos^{-1}x ;; =\frac{1}{\sin x}+\frac{1}{\cos x}
+c :: \sin^{-1}x+\cos^{-1}x=\frac{\pi}{2}
+-cc :: \int_0^1\frac{1}{1+x^2}dx ;; =[\tan^{-1}x]_0^1 ;; =\frac{\pi}{4}
+-c :: f(x)=\sin^{-1}x ;; f'(x)=\frac{1}{\sqrt{1-x^2}}
+c :: (\sin x)^{-1}=\frac{1}{\sin x}
+c :: \sin^{-2}x=\frac{1}{\sin^2x}
+# Here the reciprocal was meant, or may have been
+-- :: \frac{1}{\sin x} ;; =\sin^{-1}x
+-c- :: \int\frac{\cos x}{\sin^2x}dx ;; =-\frac{1}{\sin x}+C ;; =-\sin^{-1}x+C
+-- :: \sin^{-1}\theta\frac{d}{d\theta}(\sin\theta) ;; =\cot\theta
+- :: \sin^{-1}(30^\circ)=\frac{1}{\sin30^\circ}=2
+# A step inside a limit: the same value is not enough
+-wc :: \lim_{x\to0}\frac{x^2+x}{x} ;; =\lim_{x\to0}(x^2+1) ;; =1 ## has to be divided as well
+w :: \lim_{x\to0}\frac{x^2+x}{x}=\lim_{x\to0}(x^2+1)=1
+c :: \lim_{x\to0}\frac{x^2+x}{x}=\lim_{x\to0}(x+1)=1
+-wc :: L=\lim_{x\to0}\frac{x^2+x}{x} ;; L=\lim_{x\to0}(x^2+1) ;; L=1
+-wc :: \lim_{h\to0}\frac{2xh+h^2}{h} ;; =\lim_{h\to0}(2x+h^2) ;; =2x ## $h^{2}$ has to be divided
+-cwc :: \lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}\frac{3x^2h+3xh^2+h^3}{h} ;; =\lim_{h\to0}(3x^2+3x+h^2) ;; =3x^2 ## it is $3xh$, not $3x$
+-ccc :: \lim_{h\to0}\frac{(x+h)^3-x^3}{h} ;; =\lim_{h\to0}\frac{3x^2h+3xh^2+h^3}{h} ;; =\lim_{h\to0}(3x^2+3xh+h^2) ;; =3x^2
+w :: f'(1)=\lim_{h\to0}\frac{(1+h)^2-1}{h}=\lim_{h\to0}(2+h^2)=2
+-cwc :: f(x)=x^2 ;; f'(x)=\lim_{h\to0}\frac{(x+h)^2-x^2}{h} ;; f'(x)=\lim_{h\to0}(2x+h^2) ;; f'(x)=2x
+-wc :: \lim_{x\to0}\frac{1-\cos x}{x} ;; =\lim_{x\to0}\frac{-\sin x}{1} ;; =0 ## minus in front of $\cos x$
+-w :: \lim_{x\to1}\frac{x^2-1}{x-1} ;; =\lim_{x\to1}\frac{2x}{x} ## derivative of the denominator
+-w :: \lim_{x\to1}\frac{x^2-1}{x-1} ;; =\lim_{x\to1}2x^2 ## Power rule
+-w :: \lim_{x\to0}\frac{x^2}{x} ;; =\lim_{x\to0}x^3 ## subtracts the exponents
+-w :: \lim_{x\to0}\frac{\sin x}{x} ;; =\lim_{x\to0}\frac{\cos x}{x+1} ## derivative of the denominator
+-wc :: \lim_{x\to0}\frac{\sin 3x}{x} ;; =\lim_{x\to0}3\cos x ;; =3 ## the inside stays $3x$
+-wc :: \lim_{x\to0}\frac{x^2}{x+1} ;; =\lim_{x\to0}\frac{2x}{1} ;; =0 ## only works for
+-wc :: \lim_{x\to\infty}\frac{x^2}{e^x} ;; =\lim_{x\to\infty}\frac{x}{e^x} ;; =0 ## exponent $2$ comes to the front
+-wc :: \lim_{n\to\infty}\frac{5n^3-2n}{2n^3+7} ;; =\lim_{n\to\infty}\frac{5-\frac{2}{n}}{2+\frac{7}{n^3}} ;; =\frac52 ## Divide every term of the numerator
+-wc :: \lim_{n\to\infty}\frac{2n^2+1}{n^2} ;; =\lim_{n\to\infty}(2+\frac{1}{n}) ;; =2 ## $1$ divided by $n^{2}$ is not
+-cwcc :: \lim_{x\to0^+}x\ln x ;; =\lim_{x\to0^+}\frac{\ln x}{\frac1x} ;; =\lim_{x\to0^+}\frac{\frac1x}{\frac{1}{x^2}} ;; =\lim_{x\to0^+}x ;; =0
+-wc :: \lim_{x\to1}\frac{x^3-1}{x-1} ;; =\lim_{x\to1}(x^2+1) ;; =2 ## Factorise
+--c :: \lim_{x\to1}\frac{\ln x}{x-1} ;; =\lim_{x\to1}x ;; =1
+--c :: \lim_{x\to\infty}\frac{\ln x}{x} ;; =\lim_{x\to\infty}\frac{1}{x^2} ;; =0
+# The usual steps inside a limit: derivatives, the terms that count, values for a part
+-cc :: \lim_{x\to1}\frac{x^3-1}{x-1} ;; =\lim_{x\to1}3x^2 ;; =3
+-ccc :: \lim_{x\to\infty}\frac{x^2+3x}{e^x} ;; =\lim_{x\to\infty}\frac{2x}{e^x} ;; =\lim_{x\to\infty}\frac{2}{e^x} ;; =0
+-cc :: \lim_{x\to0}\frac{\sin 3x}{\tan 5x} ;; =\lim_{x\to0}\frac{3x}{5x} ;; =\frac35
+-ccc :: \lim_{x\to0}\frac{\sin 5x}{\sin 2x} ;; =\lim_{x\to0}\frac{\frac{\sin5x}{5x}\cdot5x}{\frac{\sin2x}{2x}\cdot2x} ;; =\lim_{x\to0}\frac{5x}{2x} ;; =\frac52
+-cc :: \lim_{x\to0}\frac{x\sin x}{1-\cos x} ;; =\lim_{x\to0}\frac{x\cdot x}{\frac{x^2}{2}} ;; =2
+-cc :: \lim_{x\to0}\frac{\sin x-x}{x^3} ;; =\lim_{x\to0}\frac{x-\frac{x^3}{6}-x}{x^3} ;; =-\frac16
+-ccc :: \lim_{x\to\infty}(\sqrt{x^2+x}-x) ;; =\lim_{x\to\infty}\frac{x}{\sqrt{x^2+x}+x} ;; =\lim_{x\to\infty}\frac{x}{\sqrt{x^2}+x} ;; =\frac12
+-cccc :: \lim_{x\to\infty}(1+\frac2x)^x ;; =\lim_{x\to\infty}e^{x\ln(1+\frac2x)} ;; =e^{\lim_{x\to\infty}\frac{\ln(1+\frac2x)}{\frac1x}} ;; =e^{\lim_{x\to\infty}\frac{2}{1+\frac2x}} ;; =e^2
+-cc :: \lim_{n\to\infty}\frac{2^n+3^n}{3^{n+1}} ;; =\lim_{n\to\infty}\frac{3^n}{3^{n+1}} ;; =\frac13
+-cc :: \lim_{n\to\infty}\frac{5n^3-2n}{2n^3+7} ;; =\lim_{n\to\infty}\frac{5-0}{2+\frac{7}{n^3}} ;; =\frac52
+-ccc :: \lim_{x\to0}\frac{\tan x}{x} ;; =\lim_{x\to0}\frac{\sin x}{x}\cdot\frac{1}{\cos x} ;; =\lim_{x\to0}\frac{\sin x}{x} ;; =1
+-cc :: \lim_{x\to0}\frac{\sin^2x}{x} ;; =\lim_{x\to0}\sin x ;; =0
+-cc :: \lim_{x\to0}\frac{x}{\sqrt{x+1}-1} ;; =\lim_{x\to0}2\sqrt{x+1} ;; =2
+-cc :: \lim_{x\to\infty}\frac{\sqrt{4x^2+3x}}{x+1} ;; =\lim_{x\to\infty}\frac{2x}{x} ;; =2
+-cc :: \lim_{x\to\infty}x\sin\frac1x ;; =\lim_{u\to0}\frac{\sin u}{u} ;; =1
+-ccc :: \lim_{x\to0}\frac{\tan x-\sin x}{x^3} ;; =\lim_{x\to0}\frac{\sin x(1-\cos x)}{x^3\cos x} ;; =\lim_{x\to0}\frac{x\cdot\frac{x^2}{2}}{x^3} ;; =\frac12
+# A step inside an integral with bounds: the same
+--c :: \int_0^1 2x\,dx ;; =\int_0^1 1\,dx ;; =1
+- :: \int_0^1 2x\,dx=\int_0^1 1\,dx=1
+--c :: A=\int_0^3(3x-x^2)dx ;; A=\int_0^3x\,dx ;; A=\frac92
+-- :: \int_0^2 3x^2\,dx ;; =\int_0^2 4x\,dx
+-cc :: \int_0^1 (x+x^2)\,dx ;; =\int_0^1x\,dx+\int_0^1x^2\,dx ;; =\frac56
+-wc :: \int_0^{2\pi}(1+\cos x)^2dx ;; =\int_0^{2\pi}(1+\cos x+\cos^2x)\,dx ;; =3\pi ## middle term is doubled
+-cc :: \int_0^{2\pi}(1+\cos x)^2dx ;; =\int_0^{2\pi}(1+\cos^2x)\,dx ;; =3\pi
+-wc :: \int_0^{2\pi}\sin^2x\,dx ;; =\int_0^{2\pi}\frac{1+\cos2x}{2}\,dx ;; =\pi ## Check the identity
+-cc :: \int_0^{2\pi}\sin^2x\,dx ;; =\int_0^{2\pi}\frac12\,dx ;; =\pi
+-c :: \int_0^{\frac{\pi}{2}}\sin^2x\,dx ;; =\int_0^{\frac{\pi}{2}}\cos^2x\,dx
+-wc :: \int_{-\pi}^{\pi}\sin x\cos x\,dx ;; =\int_{-\pi}^{\pi}\sin2x\,dx ;; =0
+-cc :: \int_{-2}^{2}(x^3-2x+5)\,dx ;; =\int_{-2}^{2}5\,dx ;; =20
+-cc :: \int_{-1}^{1}(x+1)^2\,dx ;; =\int_{-1}^{1}(x^2+1)\,dx ;; =\frac83
+-c :: \int_0^1x(1-x)^5\,dx ;; =\int_0^1(1-x)x^5\,dx
+-ccc :: \int_0^{\infty}x^2e^{-x}dx ;; =2\int_0^{\infty}xe^{-x}dx ;; =2\int_0^{\infty}e^{-x}dx ;; =2
+-cc :: \int_{-\infty}^{\infty}x^2e^{-x^2}dx ;; =\frac12\int_{-\infty}^{\infty}e^{-x^2}dx ;; =\frac{\sqrt\pi}{2}
+-cc :: \int_{-\infty}^{\infty}(x+1)e^{-x^2}dx ;; =\int_{-\infty}^{\infty}e^{-x^2}dx ;; =\sqrt\pi
+-cc :: \int_0^{\frac\pi2}\frac{\sin x}{\sin x+\cos x}dx ;; =\frac12\int_0^{\frac\pi2}1\,dx ;; =\frac\pi4
+-cc :: \int_0^2|x-1|dx ;; =2\int_0^1(1-x)dx ;; =1
+# Brackets with a number in them
+-wc :: \int_1^3 2x\,dx ;; =[2]_1^3 ;; =0 ## Go the other way
+w :: \int_1^4 (2x+1)\,dx=[2]_1^4=0 ## This is the derivative
+-w :: \int_1^3 5\,dx ;; =[5]_1^3 ## the constant times $x$
+-cc :: \int_1^3 5\,dx ;; =[5x]_1^3 ;; =10
+# A solution that lost its decimal: no tick, and a cross where nothing had to be rounded
+-w :: 2x=8.2 ;; x=4 ## Check $\frac{8.2}{2}$: it is not $4$
+-c :: 2x=8.2 ;; x=4.1
+-c :: 2x=8.2 ;; x\approx 4
+-w :: x-0.1=4 ;; x=4 ## $0.1$ is gone on one side only
+-w :: y+0.3=10 ;; y=10 ## $0.3$ is gone on one side only
+-w :: -2x=8.6 ;; x=-4
+-w :: \frac{x}{3}=1.6 ;; x=5 ## Check $3\cdot 1.6$
+w :: 3x=12.6 \Rightarrow x=4
+-w :: x^2=50.41 ;; x=\pm 7 ## Put it in to check
+-cw :: x^2-4.1x=0 ;; x(x-4.1)=0 ;; x=0, x=4
+-c- :: 2x=4.2 ;; x=2.1 ;; x=2
+-- :: 2x=20.8 ;; x=10
+-- :: 5x=25.2 ;; x=5
+-- :: 8x=803 ;; x=100
+-- :: 2n=8.2 ;; n=4
+-- :: 2x<8.2 ;; x<4
+-c :: 2x<8.2 ;; x<4.1
+-- :: x-0.25=3 ;; x=3.2
+-- :: 5x=0.3 ;; x=0.1
+-- :: 2x=8.2 ;; x=\frac{8.2}{2}=4
+-- :: x-0.1=4 ;; x=4+0.1=4
+-c :: 2x=8.2 ;; x=\frac{8.2}{2}=4.1
+# Measured values may be rounded
+-c :: T+273.15=300 ;; T=27
+-c :: T-273.15=25 ;; T=298
+-c :: \frac{x}{60}=4.19 ;; x=251
+-c :: 7x=22.5 ;; x=3.2
+-c :: 9.81t=100 ;; t=10.2
+-c :: 0.8p=61 ;; p=76
+-w :: x(x+0.5)=0 ;; x=0, x=-1 ## Put $x=-1$ into the line above to check
+# Identities with plus-minus on both sides: the upper signs belong together, and so do the lower ones
+c :: \cos(a\pm b)=\cos a\cos b\mp\sin a\sin b
+w :: \cos(a\pm b)=\cos a\cos b\pm\sin a\sin b ## With the upper signs this says $\cos\left(a+b\right)=\cos a\cos b+\sin a\sin b$
+c :: \sin(\alpha\pm\beta)=\sin\alpha\cos\beta\pm\cos\alpha\sin\beta
+w :: \sin(\alpha\pm\beta)=\sin\alpha\cos\beta\mp\cos\alpha\sin\beta ## The signs are swapped
+w :: \cos a\cos b\pm\sin a\sin b=\cos(a\pm b) ## The signs are swapped
+-w :: \cos(x\pm y) ;; =\cos x\cos y\pm\sin x\sin y ## The signs are swapped
+-c :: \cos(x\pm y) ;; =\cos x\cos y\mp\sin x\sin y
+c :: \tan(a\pm b)=\frac{\tan a\pm\tan b}{1\mp\tan a\tan b}
+w :: \tan(a\pm b)=\frac{\tan a\mp\tan b}{1\pm\tan a\tan b} ## The signs are swapped
+w :: \tan(a\pm b)=\frac{\tan a\pm\tan b}{1\pm\tan a\tan b} ## Look at the upper signs alone. Check the signs
+w :: (x\pm 1)^2=x^2\mp 2x+1 ## With the upper signs this says $\left(x+1\right)^{2}=x^{2}-2x+1$
+w :: x^2\pm 2x+1=(x\mp 1)^2 ## The signs are swapped
+c :: (a\pm b)^3=a^3\pm 3a^2b+3ab^2\pm b^3
+w :: (a\pm b)^3=a^3\pm 3a^2b\pm 3ab^2\pm b^3 ## right for the upper signs, but not for the lower ones
+w :: (a\pm b)^2=a^2\pm b^2 ## the middle term $2ab$ is missing
+w :: (a\pm b)^2=a^2+2ab+b^2 ## right for the upper signs, but not for the lower ones
+-w :: (2x\pm 3)^2 ;; =4x^2\pm 9 ## the middle term $12x$ is missing
+-cwc :: (x\pm y)^2 ;; =(x\pm y)(x\pm y) ;; =x^2\mp xy\mp xy+y^2 ;; =x^2\mp 2xy+y^2 ## The signs are swapped
+-ccc :: (x\pm y)^2 ;; =(x\pm y)(x\pm y) ;; =x^2\pm xy\pm xy+y^2 ;; =x^2\pm 2xy+y^2
+c :: a^3\pm b^3=(a\pm b)(a^2\mp ab+b^2)
+w :: a^3\pm b^3=(a\mp b)(a^2\pm ab+b^2) ## The signs are swapped
+c :: \sin a\pm\sin b=2\sin\frac{a\pm b}{2}\cos\frac{a\mp b}{2}
+w :: \sin a\pm\sin b=2\sin\frac{a\mp b}{2}\cos\frac{a\pm b}{2} ## The signs are swapped
+c :: \sin(\pi\pm x)=\mp\sin x
+w :: \sin(\pi\pm x)=\pm\sin x ## With the upper signs this says $\sin\left(\pi+x\right)=\sin x$
+c :: \tan\left(\frac{\pi}{4}\pm x\right)=\frac{1\pm\tan x}{1\mp\tan x}
+c :: \sin 2x\pm\sin x=\sin x(2\cos x\pm 1)
+w :: \sin 2x\pm\sin x=\sin x(2\cos x\mp 1) ## The signs are swapped
+w :: e^{\pm i\theta}=\cos\theta\mp i\sin\theta ## The signs are swapped
+w :: \frac{1}{a\pm b}=\frac{a\pm b}{a^2-b^2} ## The signs are swapped
+c :: \frac{1}{a\pm b}=\frac{a\mp b}{a^2-b^2}
+w :: \frac1a\pm\frac1b=\frac{a\pm b}{ab} ## right for the upper signs, but not for the lower ones
+c :: \frac1a\pm\frac1b=\frac{b\pm a}{ab}
+w :: \sqrt{a\pm b}=\sqrt a\pm\sqrt b ## A root of a sum is not the sum of the roots
+w :: e^{x\pm y}=e^x\pm e^y ## A sum in the exponent is a product
+w :: \log(a\pm b)=\log a\pm\log b ## The logarithm of a sum cannot be split
+w :: (1\pm\sqrt2)^2=3\mp 2\sqrt2 ## The signs are swapped
+# Two values may come in any order
+c :: x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}=\frac{b\pm\sqrt{b^2-4ac}}{-2a}
+c :: \frac{2}{3\pm\sqrt5}=\frac{3\pm\sqrt5}{2}
+-ccc :: (x-1)^2=y ;; x-1=\pm\sqrt y ;; x=1\pm\sqrt y ;; 1-x=\pm\sqrt y
+# Two signs that do not belong together stand for four values
+-cc :: x^4-4x^2+1=0 ;; x^2=2\pm\sqrt3 ;; x=\pm\sqrt{2\pm\sqrt3}
+-c :: x^4-6x^2+1=0 ;; x=\pm\sqrt{3\pm 2\sqrt2}
+-cc :: x^4-6x^2+1=0 ;; x^2=3\pm 2\sqrt2 ;; x=\pm(1\pm\sqrt2)
+-c :: x^4-10x^2+1=0 ;; x=\pm\sqrt2\pm\sqrt3
+-cc :: 2x^4-6x^2+1=0 ;; x^2=\frac{6\pm\sqrt{28}}{4} ;; x=\pm\sqrt{\frac{6\pm\sqrt{28}}{4}}=\pm\sqrt{\frac{3\pm\sqrt7}{2}}
+-ccc :: x^4-5x^2+4=0 ;; x^2=\frac{5\pm 3}{2} ;; x=\pm\sqrt{\frac{5\pm 3}{2}} ;; x=\pm 1, x=\pm 2
+-c :: x=\pm\sqrt{2\pm\sqrt3} ;; x\approx\pm 1.93, x\approx\pm 0.518
+-cc :: ax^4+bx^2+c=0 ;; x^2=\frac{-b\pm\sqrt{b^2-4ac}}{2a} ;; x=\pm\sqrt{\frac{-b\pm\sqrt{b^2-4ac}}{2a}}
+-w :: x^2=2+\sqrt3 ;; x=\pm\sqrt{2\pm\sqrt3}
+-cw :: x^4-4x^2+1=0 ;; x^2=2\pm\sqrt3 ;; x=\pm\sqrt{2\pm\sqrt2}
+-ci :: x^4-5x^2+4=0 ;; x^2=\frac{5\pm 3}{2} ;; x=\sqrt{\frac{5\pm 3}{2}} ## also work
+# Measured values with their errors: how errors add up is a rule of its own
+- :: (5.0\pm 0.1)^2=25\pm 1
+c :: 2(5.0\pm 0.1)=10.0\pm 0.2
+w :: 2(5.0\pm 0.1)=10.0\pm 0.1 ## also $\pm 0.1$
+-- :: l=5.0\pm 0.1 ;; A=l^2=25.0\pm 1.0
+- :: v=\frac{s}{t}=\frac{100\pm 1}{9.8\pm 0.1}=10.2\pm 0.2
+- :: (5.0\pm 0.1)+(3.0\pm 0.2)=8.0\pm 0.2
+# "If and only if" says that both sides follow from each other
+i :: x=3 \iff x^2=9 ## $x=-3$ fits $x^2=9$ as well, so this holds from left to right only
+i :: x=2 \Leftrightarrow x^2-5x+6=0 ## $x=3$ fits
+i :: x>2 \iff x^2>4 ## $x=-3$ fits
+i :: x>3 \iff x>2
+i :: x=0 \Longleftrightarrow x(x-1)=0 ## $x=1$ fits
+i :: x=3 \iff |x|=3 ## $x=-3$ fits
+i :: x=0{,}5 \iff x^2=0{,}25 ## $x=-0{,}5$ fits
+i :: x+2=5 \iff x=3 \iff x^2=9 ## $x=-3$ fits
+i :: x\geq 2 \iff x^2\geq 4
+i :: x>1 \iff \frac{1}{x}<1 ## $x=-1$ fits
+-i :: x=3 ;; \Leftrightarrow x^2=9 ## $x=-3$ fits
+c :: x=3 \Rightarrow x^2=9
+c :: x=2 \Rightarrow x^2-5x+6=0
+c :: x>2 \Rightarrow x^2>4
+-c :: x=3 ;; \Rightarrow x^2=9
+c :: x=\pm 3 \iff x^2=9
+c :: x^2=9 \iff x=\pm 3
+i :: x^2=9 \iff x=3
+c :: x=2\text{ or }x=3 \Leftrightarrow x^2-5x+6=0
+c :: x=3 \iff x^3=27
+c :: x=2 \iff (x-2)^2=0
+c :: x=9 \iff \sqrt x=3
+c :: x=3 \iff 2x+1=7
+c :: -2<x<2 \iff x^2<4
+c :: 0<x<1 \iff \frac{1}{x}>1
+c :: x>0, x=3 \iff x^2=9
+-c :: x\geq 0 ;; x=3 \iff x^2=9
+c :: x=3 \iff x^2=9\text{ and }x>0
+c :: r=2 \iff \pi r^2=4\pi
+c :: a=b \iff a^2=b^2 ## needs $a$ and $b$ to have the same sign
+c :: y=x+1 \iff y^2=(x+1)^2 ## to have the same sign
+c :: y=\sqrt x \iff y^2=x ## needs $y\geq 0$
+c :: a=b \iff a^3=b^3
+c :: c=\sqrt{a^2+b^2} \iff c^2=a^2+b^2
+c :: x=\frac{\pi}{4} \iff \tan x=1 ## there are more solutions than $x=\frac{\pi}{4}$
+c :: \cos x=1 \iff x=2k\pi
+# Lines that are always true say nothing about the equation above them
+-- :: x^2=x ;; x-x=0
+-- :: x^2=x ;; 0=x-x
+-- :: x^2+x=0 ;; x+(-x)=0
+-- :: \sin x-\cos x=0 ;; x-x=0
+-- :: \ln x-\ln 2=0 ;; x-x=0
+-- :: x^2=x ;; x=x
+-- :: x^2-9=0 ;; x^2=x^2
+-- :: 3x+2=11 ;; 3x+2=3x+2
+-c- :: x^2=2x ;; x\cdot x=2x ;; x^2=x^2
+-- :: x+y=5 ;; y-y=0
+c :: a+(-a)=0
+ccc :: 2(x+1)=2x+2 ;; 2x+2=2x+2 ;; 0=0 ## This is always true, so every $x$ is a solution.
+-c :: x=x ;; 0=0 ## This is always true, so every $x$ is a solution.
+-cc :: 2x+3=7 ;; 3-3=0 ;; 2x=4
+# A side calculation is right, though it is no step of the equation
+-cc :: x^2+2x+1=9 ;; (x+1)^2=x^2+2x+1 ;; (x+1)^2=9
+-cc :: x^2+6x=7 ;; (x+3)^2=x^2+6x+9 ;; (x+3)^2=16
+-cc :: x^2-9=0 ;; (x-3)(x+3)=x^2-9 ;; x=\pm3
+-cc :: x^2=x ;; x^2-x=0 ;; x(x-1)=x^2-x
+-c :: x=\cos x ;; \cos^2x+\sin^2x=1
+-cc :: \sin x=2\cos x ;; \sin^2x+\cos^2x=1 ;; 5\cos^2x=1
+-ccc :: \sin x=0.6 ;; \sin^2x+\cos^2x=1 ;; \cos^2x=0.64 ;; \cos x=\pm0.8
+-cc :: \sin^2x=1-\cos x ;; \sin^2x+\cos^2x=1 ;; 1-\cos^2x=1-\cos x
+-cc :: \tan x=2 ;; 1+\tan^2x=\frac{1}{\cos^2x} ;; \cos^2x=\frac15
+-w :: \sin x=0.6 ;; \sin^2x+\cos^2x=2
+# Equations without a solution: a changed exponent still is a slip
+-w :: 5^{2x}=25^{x+1} ;; 5^{2x}=5^{2x+1} ## $25$ is $5^{2}$, and a power of a power multiplies the exponents: $25^{x+1}$ is $5^{2x+2}$.
+-ccc :: 5^{2x}=25^{x+1} ;; 5^{2x}=5^{2x+2} ;; 2x=2x+2 ;; 0=2 ## This can never be true, so there is no solution.
+-w :: 2^{3x}=8^{x-1} ;; 2^{3x}=2^{3x-1} ## $8$ is $2^{3}$, and a power of a power multiplies the exponents: $8^{x-1}$ is $2^{3x-3}$.
+-c :: 2^{3x}=8^{x-1} ;; 2^{3x}=2^{3x-3}
+-wcc :: 3^x=9^{x-1} ;; 3^x=3^{2x-1} ;; x=2x-1 ;; x=1
+-ccc :: 3^x=9^{x-1} ;; 3^x=3^{2x-2} ;; x=2x-2 ;; x=2
+-c :: e^x=2e^x ;; e^x=e^x+e^x
+-c :: 4^x=2^{x+1} ;; 4^x=2^x\cdot2
+-w :: 4^x=2^{x+1} ;; 4^x=2^x+2 ## A sum in the exponent is a product: $a^{m+n}=a^{m}\cdot a^{n}$.
+# A quotient that is zero: the zero of the denominator does not count
+-w :: \frac{x^2}{x}=0 ;; x=0 ## $x=0$ makes the denominator $x$ zero, so it is not a solution.
+-c :: \frac{x^2}{x}=0 ;; x=0 \text{ is not allowed}
+-c :: \frac{x^2}{x}=0 ;; \text{no solution}
+-c :: \frac{x^2}{x}=3 ;; x=3
+-w :: \frac{x(x-1)}{x}=0 ;; x=0, x=1 ## $x=0$ makes the denominator $x$ zero, so it is not a solution.
+-c :: \frac{x(x-1)}{x}=0 ;; x=1
+-w :: \frac{(x-1)^2}{x-1}=0 ;; x=1 ## $x=1$ makes the denominator $x-1$ zero, so it is not a solution.
+-cw :: \frac{(x-1)^2}{x-1}=0 ;; x-1=0 ;; x=1 ## $x=1$ makes the denominator $x-1$ zero, so it is not a solution.
+-cc :: \frac{x^2-x}{x}=0 ;; x-1=0 ;; x=1
+-w :: \frac{x^2-x}{x}=0 ;; x=0
+-c :: \frac{x}{x-1}=0 ;; x=0
+-cc :: \frac{x^2-4}{x-2}=0 ;; x+2=0 ;; x=-2
+# Dividing by x changes every term, also the last one
+-w :: x^2-2x+1=0 ;; x-2+1=0 ## Dividing by $x$ changes every term, also $1$.
+-w :: x^2-5x+4=0 ;; x-5+4=0 ## Dividing by $x$ changes every term, also $4$.
+-c :: x^2-2x+1=0 ;; x-1=0
+-cc :: x^2-2x+1=0 ;; (x-1)^2=0 ;; x-1=0
+# Digits that are dropped inside a longer calculation, and a 5 at the end that is rounded down
+-cc :: 1000\cdot1.03^5 ;; =1000\cdot1.15 ;; =1150 ## $1.15$ is cut off. Rounded, it is $1.16$.
+-cc :: 1000\cdot1.03^5 ;; =1000\cdot1.16 ;; =1160
+-cc :: 500\cdot1.02^{10} ;; =500\cdot1.21 ;; =605 ## $1.21$ is cut off. Rounded, it is $1.22$.
+-cc :: 500\cdot1.02^{10} ;; =500\cdot1.22 ;; =610
+-cc :: \frac{\sqrt3}{2}\cdot10 ;; =0.86\cdot10 ;; =8.6 ## $0.86$ is cut off. Rounded, it is $0.87$.
+-cc :: \frac{\sqrt3}{2}\cdot10 ;; =0.87\cdot10 ;; =8.7
+-cc :: 2\sqrt2+3 ;; =2.82+3 ;; =5.82 ## $2.82$ is cut off. Rounded, it is $2.83$.
+-cc :: 2\sqrt2+3 ;; =2.83+3 ;; =5.83
+c :: 3\cdot\frac23\approx3\cdot0.66 ## $0.66$ is cut off. Rounded, it is $0.67$.
+-cc :: \frac{5}{\sqrt3} ;; =\frac{5}{1.73} ;; =2.89
+-cc :: \sin 25^\circ\cdot8 ;; =0.42\cdot8 ;; =3.36
+c :: \sqrt{5^2+2^2}=\sqrt{29}=5.38 ## $5.38$ is cut off. Rounded, it is $5.39$.
+-c :: 2.345 ;; \approx2.34 ## A $5$ at the end is usually rounded up: $2.345$ becomes $2.35$.
+-c :: 2.345 ;; \approx2.35
+c :: 2.335\approx2.33 ## A $5$ at the end is usually rounded up: $2.335$ becomes $2.34$.
+c :: \frac18\approx0.12 ## A $5$ at the end is usually rounded up, which gives $0.13$.
+c :: \frac18\approx0.13
+c :: 12.5\approx12 ## A $5$ at the end is usually rounded up: $12.5$ becomes $13$.
+c :: 12.5\approx13
+c :: \frac{4.69}{2}=2.345\approx2.34 ## A $5$ at the end is usually rounded up: $2.345$ becomes $2.35$.
+c :: 2.3448\approx2.345\approx2.34
+w :: 2.347\approx2.34 ## The next digit is $7$, so round up: $2.35$.
+# Logarithms on both sides of a difference that is zero
+-cc :: e^{2x}-3e^x=0 ;; 2x-(\ln3+x)=0 ;; x=\ln3
+-c :: 4^x-2^{x+1}=0 ;; 2x-(x+1)=0
+# A low dot for "times", or a decimal point
+c :: 3.4+5.6=42
+c :: 7-2.3=1
+c :: \sqrt{2.8}=4
+c :: 2.3^2=18
+w :: 2.3^2=36
+c :: 20:2.5=50
+c :: 20:2.5=8
+w :: 20:2.5=2
+-ccc :: 3.4+5.6 ;; =12+5.6 ;; =12+30 ;; =42
+-cc :: 20-3.4 ;; =20-12 ;; =8
+-cc :: \frac{3.4}{6} ;; =\frac{12}{6} ;; =2
+-w :: 3.4+5.6 ;; =12+11
+-c :: 3.4+5.6 ;; =9
+-w :: 3.4+5.6 ;; =8 ## Check $3.4+5.6$: it is $9$, not $8$.
+-w :: \frac{4.5}{2} ;; =2.5
+-c :: \frac{4.5}{2} ;; =2.25
+- :: 1.1+1.1=2
+- :: 1.4-1.2=2
+- :: 2.1+3=5
+- :: 1.2+1.3=5
+cc :: 3.4+5.6=42 ;; 1.2+1.3=5
+w :: \lceil2.1\rceil=2 ## Check $\lceil 2.1\rceil$: it is $3$, not $2$.
+w :: \lfloor2.5\rfloor=10
+# Solutions that get lost with several letters: a tick with a remark, as there may be a reason for it
+-c :: (x-a)(x-b)=0 ;; x=a ## $x=b$ solves the line above as well. Leave it out only if the question says so.
+-c :: (x-a)(x-b)=0 ;; x=a, x=b
+-cc :: (x-a)(x-b)=0 ;; x_1=a ;; x_2=b
+--c :: x\neq a ;; (x-a)(x-b)=0 ;; x=b
+-c :: x^2-ax=0 ;; x=a ## $x=0$ solves the line above as well.
+-c :: x^2=xy ;; x=y ## $x=0$ solves the line above as well.
+--c :: x>0 ;; x^2=ax ;; x=a
+-c :: x^2-5ax+6a^2=0 ;; x=2a ## $x=3a$ solves the line above as well.
+-c :: x^2-5ax+6a^2=0 ;; x=2a, x=3a
+-c :: 2x^2-3ax+a^2=0 ;; x=a ## $x=\frac{1}{2}a$ solves the line above as well.
+-cc :: x^2+(a+b)x+ab=0 ;; (x+a)(x+b)=0 ;; x=-a ## $x=-b$ solves the line above as well.
+-c :: x^2=y^2 ;; x=y ## $x=-y$ solves the line above as well.
+-c :: x^2=y^2 ;; x=-y ## $x=y$ solves the line above as well.
+-c :: x^2=y^2 ;; x-y=0 ## $x=-y$ solves the line above as well.
+-c :: x^2=y^2 ;; x=\pm y
+-c :: x^2=y^2, x>0, y>0 ;; x=y
+-cc :: x^2=y^2 ;; (x-y)(x+y)=0 ;; x=y ## $x=-y$ solves the line above as well.
+-ccc :: x^2=y^2 ;; (x-y)(x+y)=0 ;; x=y ;; x=-y
+-c :: (x-1)^2=(y-1)^2 ;; x=y ## $x=2-y$ solves the line above as well.
+-c :: (x-1)^2=(y-1)^2 ;; x-1=\pm(y-1)
+-c :: (x+a)^2=b^2 ;; x+a=b ## $x=-a-b$ solves the line above as well.
+-c :: (x+a)^2=b^2 ;; x=-a\pm b
+-cc :: x^2-x=y^2-y ;; (x-y)(x+y-1)=0 ;; x=y ## $x=1-y$ solves the line above as well.
+-ccc :: x^2-x=y^2-y ;; (x-y)(x+y-1)=0 ;; x=y ;; x=1-y
+-c :: v^2-u^2=0 ;; v=-u ## $v=u$ solves the line above as well.
+-c :: x^2y=4y ;; x=2 ## $x=-2$ solves the line above as well.
+-c :: a^2=b^2 ;; a=b ## There is also a negative solution.
+-cc :: a^2=b^2 ;; a=b ;; a=-b
+-c :: a^2=4b^2 ;; a=2b ## There is also a negative solution.
+-c :: x^2+y^2=1 ;; y=\sqrt{1-x^2} ## There is also a negative solution.
+-c :: (x-h)^2+(y-k)^2=r^2 ;; y=k+\sqrt{r^2-(x-h)^2} ## With a minus in front of the root it is a solution as well.
+-c :: ax^2+bx+c=0 ;; x=\frac{-b+\sqrt{b^2-4ac}}{2a} ## With a minus in front of the root it is a solution as well.
+-cc :: x^2+px+q=0 ;; x_1=-\frac p2+\sqrt{\frac{p^2}{4}-q} ;; x_2=-\frac p2-\sqrt{\frac{p^2}{4}-q}
+-c :: vt-\frac12gt^2=0 ;; t=\frac{2v}{g}
+-c :: ab=ac ;; b=c
+-cc :: x^3-a^3=0 ;; x^3=a^3 ;; x=a
+# A quotient that is zero, and products that are zero for two letters
+-c :: \frac{x}{y}=0 ;; x=0
+-c :: \frac{U}{R}=0 ;; U=0
+-c :: \frac{ax+b}{c}=0 ;; ax+b=0
+-c :: 0=\frac xy ;; 0=x
+c :: \frac{x}{y}=0 \iff x=0
+-w :: \frac xy=2 ;; x=2 ## The line above has $\frac{x}{y}$ on the left: multiply the right side by $y$ as well.
+-w :: 2=\frac xy ;; 2=x ## The line above has $\frac{x}{y}$ on the right: multiply the left side by $y$ as well.
+-w :: \frac{v}{t}=a ;; v=a
+-c :: xy=0 ;; x=0 ## $y=0$ solves the line above as well.
+c :: xy=0 \iff x=0 ## $y=0$ solves the line above as well.
+-cc :: xy=0 ;; x=0 ;; y=0
+-c :: xy=0 ;; x=0 \text{ or } y=0
+-c :: xyz=0 ;; x=0 \text{ or } y=0 \text{ or } z=0
+-c :: ab=0 ;; a=0 \text{ or } b=0
+-c :: (x-1)(y-2)=0 ;; x=1, y=2
+-c :: (a-1)(b-2)=0 ;; a=1, b=2
+-c :: x(y-3)=0 ;; x=0, y=3
+-w :: (x-1)(y-2)=0 ;; x=1 \text{ or } y=3
+-- :: (x-3)(y-5)=0 ;; x=3, y=-5
+-cc :: xy=2x+y-2 ;; (x-1)(y-2)=0 ;; x=1 ## $y=2$ solves the line above as well.
+-cc :: xy=2x+y-2 ;; (x-1)(y-2)=0 ;; x=1 \text{ or } y=2
+--c :: (x-1)(y-2)=0 ;; x+y=5 ;; x=1, y=4
+-c :: xy=2y ;; x=2 ## $y=0$ solves the line above as well.
+--c :: y\neq0 ;; xy=2y ;; x=2
+-cc :: 2xy=2y ;; x=1 ;; y=0
+-c :: xy=xz ;; y=z ## $x=0$ solves the line above as well.
+-c :: x^2+xy=x ;; x+y=1 ## $x=0$ solves the line above as well.
+-c :: xe^y=0 ;; x=0
+-cc :: mgh=\frac12mv^2 ;; gh=\frac12v^2 ;; v=\sqrt{2gh}
+-c :: |x-1|=|y+2| ;; x-1=y+2 ## $x=-y-1$ solves the line above as well.
+# Very small and very large numbers, roots, inverse functions and signs with plus-minus
+w :: 10^{-20}=10^{-21}
+w :: 2^{100}=2^{101}
+w :: 2^{200}+1=2^{200}
+w :: 0.5^{300}=0.5^{301}
+c :: 2^{100}\cdot2=2^{101}
+c :: \frac{10^{-20}}{10^{-21}}=10
+w :: 10^{30}+10^{30}=10^{60}
+w :: 10^{30}+10^{30}=10^{31}
+c :: 10^{30}+10^{30}=2\cdot10^{30}
+w :: 6.02\cdot10^{23}\cdot2=1.204\cdot10^{23}
+c :: 6.02\cdot10^{23}\cdot2=1.204\cdot10^{24}
+w :: 1.6\cdot10^{-19}\cdot2=3.2\cdot10^{-18}
+w :: \frac{1.6\cdot10^{-19}}{9.1\cdot10^{-31}}=1.76\cdot10^{12}
+c :: \frac{1.6\cdot10^{-19}}{9.1\cdot10^{-31}}=1.76\cdot10^{11}
+c :: e^{-x^2}\cdot e^{-x^2}=e^{-2x^2}
+w :: e^{-x^2}+e^{-x^2}=e^{-2x^2}
+w :: \frac{e^{-3x}}{e^{-x}}=e^{-4x}
+c :: \frac{e^{-3x}}{e^{-x}}=e^{-2x}
+w :: \sqrt{x^2+y^2}=x+y
+w :: \sqrt{a+b}=\sqrt a+\sqrt b
+w :: \sqrt{x^4+x^2}=x^2+x
+c :: \sqrt{x^4+x^2}=|x|\sqrt{x^2+1}
+w :: \sqrt[3]{a^3+b^3}=a+b
+c :: \sqrt[3]{8a^3}=2a
+w :: \sqrt[3]{8a^3}=8a
+w :: \sqrt{\frac{a}{b}}=\frac{a}{\sqrt b}
+c :: \frac{\sqrt a}{\sqrt b}=\sqrt{\frac ab}
+w :: \sqrt a\cdot\sqrt a=a^2
+w :: \frac{a}{\sqrt a}=\frac{1}{\sqrt a}
+c :: \frac{a}{\sqrt a}=\sqrt a
+w :: \sqrt{x+9}=\sqrt x+3
+w :: \sqrt{50x}=25\sqrt{2x}
+c :: \sqrt{50x}=5\sqrt{2x}
+w :: \sqrt{12}+\sqrt{3}=\sqrt{15}
+c :: \sqrt{12}+\sqrt{3}=3\sqrt{3}
+w :: (\sqrt a+\sqrt b)^2=a+b
+c :: (\sqrt a+\sqrt b)^2=a+2\sqrt{ab}+b
+w :: (\sqrt a-\sqrt b)(\sqrt a+\sqrt b)=a+b
+w :: \sin(x+y)=\sin x+\sin y
+c :: \cos^2x-\sin^2x=\cos2x
+w :: \sin^{-1}x=\frac{1}{\sin x}
+c :: \sin^{-1}\frac12=30^\circ
+w :: \sin^{-1}\frac12=60^\circ
+w :: \tan^{-1}1=\frac{1}{\tan 1}
+w :: \tan^{-1}1=90^\circ
+c :: \cos^{-1}0=\frac\pi2
+w :: \cos^{-1}0=1
+-w :: \sin x=0.8 ;; x=\sin(0.8)
+-w :: \cos x=0.5 ;; x=0.5^{-1}
+c :: (x\pm2)^2=x^2\pm4x+4
+w :: (x\pm2)^2=x^2\pm4x\pm4
+c :: (a\pm b)^2=a^2\pm2ab+b^2
+w :: \sin(a\pm b)=\sin a\cos b\mp\cos a\sin b
+w :: \ln(x+1)=\ln x
+c :: \log(100x)=2+\log x
+w :: \ln(10^{50}+1)=50
+# Steps that are right for some values only
+-w :: \frac{|x|}{x} ;; =x
+-c :: (-1)^{2n} ;; =1
+-c :: (-1)^{n+2} ;; =(-1)^n
+-w :: (-1)^{n+1} ;; =(-1)^n
+-c :: \sin(n\pi) ;; =0
+-c :: \cos(n\pi) ;; =(-1)^n
+-c :: \cos(2n\pi) ;; =1
+-w :: \cos(2x) ;; =2\cos x
+-w :: (n+1)! ;; =n!+1
+-w :: (n+1)! ;; =n!\cdot n
+-c :: (n+1)! ;; =n!\cdot(n+1)
+-w :: \frac{n!}{(n-2)!} ;; =n
+-c :: \frac{n!}{(n-2)!} ;; =n(n-1)
+-w :: (2n)! ;; =2\cdot n!
+-w :: \binom{n}{2} ;; =\frac{n(n+1)}{2}
+-c :: \binom{n}{2} ;; =\frac{n(n-1)}{2}
+-w :: 2^{n+1} ;; =2^n+2
+-w :: 2^{n+1}-2^n ;; =2
+-c :: 2^{n+1}-2^n ;; =2^n
+-w :: 3^n+3^n+3^n ;; =9^n
+-c :: 3^n+3^n+3^n ;; =3^{n+1}
+-w :: \sum_{k=1}^{n}k ;; =\frac{n(n-1)}{2}
+-c :: \sum_{k=1}^{n}k ;; =\frac{n(n+1)}{2}
+-w :: \sum_{k=1}^{n}k^2 ;; =\left(\frac{n(n+1)}{2}\right)^2
+-w :: \sum_{k=0}^{n}2^k ;; =2^{n+1}
+-c :: \sum_{k=0}^{n}2^k ;; =2^{n+1}-1
+-w :: \lim_{x\to0}\frac{\sin 3x}{x} ;; =1
+-c :: \lim_{x\to0}\frac{\sin 3x}{x} ;; =3
+-w :: \lim_{x\to\infty}\frac{3x+1}{x} ;; =\infty
+-c :: \lim_{x\to\infty}\frac{3x+1}{x} ;; =\lim_{x\to\infty}\left(3+\frac1x\right)
+-w :: \lim_{x\to\infty}\left(1+\frac2x\right)^x ;; =1
+-c :: \lim_{x\to\infty}\left(1+\frac2x\right)^x ;; =e^2
+-w :: \lim_{x\to2}\frac{x^2-4}{x-2} ;; =0
+-w :: \lim_{x\to2}\frac{x^2-4}{x-2} ;; =\lim_{x\to2}(x-2)
+-w :: \int_0^1x^2dx ;; =\int_0^1x^3dx
+-w :: \int_0^\pi\sin x\,dx ;; =[\cos x]_0^\pi
+-cc :: \int_0^\pi\sin x\,dx ;; =[-\cos x]_0^\pi ;; =2
+-w :: \int_0^{2\pi}\sin x\,dx ;; =[\sin x]_0^{2\pi}
+-cc :: \int_0^{2\pi}\sin x\,dx ;; =[-\cos x]_0^{2\pi} ;; =0
+-w :: 2+2 ;; =2\cdot2+1
+c :: 1+2+3=1\cdot2\cdot3
+-w :: \frac{16}{64} ;; =\frac{1}{64}
+c :: x>3 \iff 2x>6
+c :: x^2<4 \iff -2<x<2
+w :: x^2<4 \iff x<2
+w :: \sqrt x=-3 \iff x=9
+c :: |x|=3 \iff x=\pm3
+c :: xy=0 \iff x=0\text{ or }y=0
+c :: x=2 \Rightarrow x(x-2)=0
+c :: a>b \iff a+c>b+c
+c :: \ln x=2 \iff x=e^2
+c :: \sin x=0 \iff x=n\pi
+c :: 2x+1=7 \iff 2x=6 \iff x=3
+w :: 2x+1=7 \iff 2x=8 \iff x=4
+# A whole number for a solution with a root in it
+-- :: x^2=10 ;; x=\pm3
+-- :: x^2=10 ;; x=3, x=-3
+-- :: x=\pm\sqrt{10} ;; x=\pm3
+-- :: x^2=17 ;; x=\pm4
+-- :: x^3=30 ;; x=3
+-- :: c^2=3^2+5^2 ;; c=6
+-- :: r^3=\frac{750}{\pi} ;; r=6
+-c :: x^2=10 ;; x\approx\pm3
+-c :: x^2=10 ;; x=\pm3.2
+-c :: x^2=99 ;; x=\pm10
+-c :: x^2=8.9 ;; x=\pm3
+-c :: \tan\alpha=\frac34 ;; \alpha=37^\circ
+-c :: \cos\alpha=\frac13 ;; \alpha\approx71^\circ
+-c :: r^3=\frac{750}{\pi} ;; r=6.2
+c :: \frac38\approx37\% ## A $5$ at the end is usually rounded up, which gives $38\%$.
+c :: 37.5\%\approx37\% ## A $5$ at the end is usually rounded up: $37.5\%$ becomes $38\%$.
+c :: \frac38\approx38\%
+# Bars with letters: two solutions
+-c :: |x-a|=b ;; x=a+b ## $x=a-b$ solves the line above as well.
+-cc :: |x-a|=b ;; x=a+b ;; x=a-b
+-c :: |x-a|=b ;; x=a\pm b
+-c :: |2x-a|=3 ;; x=\frac{3+a}{2} ## $x=\frac{a}{2}-\frac{3}{2}$ solves the line above as well.
+-c :: x^2-2ax+a^2=9 ;; x-a=3 ## $x=a-3$ solves the line above as well.
+-cc :: (2x-a)^2=9 ;; x=\frac{a+3}{2} ;; x=\frac{a-3}{2}
+# Formulas and equations with roots, powers, logarithms and angles
+-cw :: \sqrt{x+3}=x-3 ;; x+3=(x-3)^2 ;; x=1
+-ccw :: \sqrt{x+3}=x-3 ;; x+3=x^2-6x+9 ;; x^2-7x+6=0 ;; x=6, x=1
+-ccc :: \sqrt{x+3}=x-3 ;; x+3=x^2-6x+9 ;; x^2-7x+6=0 ;; x=6
+-w :: \sqrt{x+3}=x-3 ;; x+3=x^2-9
+-w :: \sqrt{x+y}=5 ;; \sqrt x+\sqrt y=5
+-c :: \sqrt{x+y}=5 ;; x+y=25
+-w :: \sqrt{x+y}=5 ;; x+y=5
+-w :: \sqrt{ab}=6 ;; ab=12
+-c :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{gT^2}{4\pi^2}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{gT^2}{2\pi^2}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{gT}{2\pi}
+-cc :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T}{2\pi}=\sqrt{\frac lg} ;; \frac{T^2}{4\pi^2}=\frac lg
+-w :: A=\pi r^2 ;; r=\frac{\sqrt A}{\pi}
+-c :: A=\pi r^2 ;; r=\sqrt{\frac{A}{\pi}}
+-w :: E=\frac12mv^2 ;; v=\frac{\sqrt{2E}}{m}
+-c :: E=\frac12mv^2 ;; v=\sqrt{\frac{2E}{m}}
+-c :: N=N_0e^{-kt} ;; \ln N=\ln N_0-kt
+-w :: N=N_0e^{-kt} ;; t=\frac{\ln N}{-kN_0}
+-c :: N=N_0e^{-kt} ;; t=\frac{1}{k}\ln\frac{N_0}{N}
+-w :: N=N_0e^{-kt} ;; t=\frac{1}{k}\ln\frac{N}{N_0}
+-w :: 5e^{-0.1t}=1 ;; e^{-0.1t}=0.5
+-cw :: 5e^{-0.1t}=1 ;; e^{-0.1t}=0.2 ;; t=1.609
+-cc :: 5e^{-0.1t}=1 ;; e^{-0.1t}=0.2 ;; t=16.09
+-w :: 1000e^{-20t}=1 ;; -20t=\ln1000
+-c :: 1000e^{-20t}=1 ;; -20t=\ln0.001
+-w :: 10^{-x}=0.001 ;; x=-3
+-c :: 10^{-x}=0.001 ;; x=3
+-w :: 2^{-x}=1024 ;; x=10
+-c :: 2^{-x}=1024 ;; x=-10
+-w :: pH=-\log(10^{-5}) ;; pH=-5
+-c :: pH=-\log(10^{-5}) ;; pH=5
+-w :: \log x=-4 ;; x=10^4
+-c :: \log x=-4 ;; x=10^{-4}
+-w :: \log x=-4 ;; x=0.001
+-c :: \log x=-4 ;; x=0.0001
+-w :: \sin x=\cos x ;; x=\frac\pi2
+-w :: 2\sin x\cos x=1 ;; \sin2x=2
+-c :: 2\sin x\cos x=1 ;; \sin2x=1
+-w :: \sin2x=1 ;; \sin x=\frac12
+-w :: \sin(x+30^\circ)=1 ;; \sin x+\frac12=1
+-w :: \cos(-x)=\frac12 ;; -\cos x=\frac12
+-c :: \cos(-x)=\frac12 ;; \cos x=\frac12
+-c :: |2x-1|=3 ;; x=2 \text{ or } x=-1
+c :: \lfloor x+1\rfloor=\lfloor x\rfloor+1
+# The size of a result: whole numbers, decimals, powers of ten, percent and units
+-w :: 3x=10 ;; x=3.3333=3
+-c :: 3x=10 ;; x=3.33
+-c :: 3x=10 ;; x\approx3.3
+-w :: 3x=10 ;; x\approx3.4
+-w :: 7x=50 ;; x=7
+-c :: 7x=50 ;; x=7\frac17
+-w :: 7x=50 ;; x=7\frac27
+-w :: 7x=50 ;; x=7.2
+-c :: 1.2x=6.5 ;; x=5.42
+-c :: 1{,}2x=6{,}5 ;; x=5{,}42
+-w :: 0.3x=1.5 ;; x=0.5
+-c :: 0.3x=1.5 ;; x=5
+-w :: 0.05x=2 ;; x=4
+-w :: 0.05x=2 ;; x=400
+-c :: 0.05x=2 ;; x=40
+-w :: 2.4x=1.2 ;; x=2
+-c :: x^2=10 ;; x=\pm3.16
+-w :: x^2=0.09 ;; x=\pm0.03
+-c :: x^2=0.09 ;; x=\pm0.3
+-w :: x^2=0.9 ;; x=\pm0.3
+-w :: x^2=1.6 ;; x=\pm0.4
+-w :: x^2=250 ;; x=\pm50
+-w :: x^3=0.027 ;; x=0.03
+-c :: x^3=0.027 ;; x=0.3
+-w :: e^x=5 ;; x=1.7
+-c :: e^x=5 ;; x=1.61
+-c :: e^x=5 ;; x=\ln5=1.609
+-w :: 2^x=5 ;; x=2.5
+-c :: 2^x=5 ;; x=2.32
+-c :: 1.05^n=2 ;; n=14.2
+-w :: 1.05^n=2 ;; n=\frac{2}{1.05}=1.9
+-w :: \tan\alpha=0.75 ;; \alpha=36^\circ
+-c :: \tan\alpha=0.75 ;; \alpha=36.9^\circ
+-c :: \tan\alpha=0.75 ;; \alpha\approx37^\circ
+-w :: \tan\alpha=0.75 ;; \alpha=0.6435^\circ
+-w :: \cos\alpha=0.2 ;; \alpha=11.5^\circ
+-c :: \cos\alpha=0.2 ;; \alpha=78.5^\circ
+c :: 15\%\cdot80=12
+w :: 15\%\cdot80=1.2
+w :: 15\%\cdot80=1200
+w :: 80+15\%=95
+w :: 3.2\cdot10^4+5\cdot10^3=8.2\cdot10^4
+c :: 3.2\cdot10^4+5\cdot10^3=3.7\cdot10^4
+w :: 3.2\cdot10^4+5\cdot10^3=8.2\cdot10^7
+w :: 0.00045=4.5\cdot10^{-3}
+c :: 0.00045=4.5\cdot10^{-4}
+w :: 0.00045=4.5\cdot10^4
+w :: 45000=4.5\cdot10^3
+c :: (2\cdot10^3)^2=4\cdot10^6
+w :: (2\cdot10^3)^2=4\cdot10^9
+w :: (2\cdot10^3)^2=2\cdot10^6
+c :: \bar x=\frac{2+3+7}{3}=4
+w :: \bar x=\frac{2+3+7}{3}=2+3+\frac73=7.33
+w :: 2.3\text{ m}+45\text{ cm}=47.3\text{ m}
+c :: 2.3\text{ m}+45\text{ cm}=2.75\text{ m}
+w :: 1.5\text{ h}=1\text{ h }50\text{ min}
+c :: 1.5\text{ h}=1\text{ h }30\text{ min}
+w :: 2.5\text{ km}=250\text{ m}
+w :: 1.2\text{ m}^2=120\text{ cm}^2
+c :: 1.2\text{ m}^2=12000\text{ cm}^2
+w :: 0.5\text{ l}=50\text{ ml}
+# Systems, function values, sequences, integrals and derivatives, right and wrong
+-w :: x+y=5, x-y=1 ;; 2x=5
+-c :: x+y=5, x-y=1 ;; 2x=6
+-w :: x+y=5, x-y=1 ;; 2y=6
+-c :: x+y=5, x-y=1 ;; 2y=4
+-w :: x+y=5, x-y=1 ;; x=2, y=3
+-c :: x+y=5, x-y=1 ;; x=3, y=2
+-w :: 2x+3y=7, x-y=1 ;; 2x+3(x+1)=7
+-c :: 2x+3y=7, x-y=1 ;; 2x+3(x-1)=7
+-w :: 2x+y=4, 4x+2y=8 ;; \text{no solution}
+-c :: 2x+y=4, 4x+2y=9 ;; \text{no solution}
+-w :: 2x+y=4, 4x+2y=9 ;; x=1, y=2
+-ccw :: x+y=5, x-y=1 ;; 2x=6 ;; x=3 ;; y=8
+-w :: f(x)=x^2 ;; f(x+1)=x^2+1
+-c :: f(x)=x^2 ;; f(x+1)=x^2+2x+1
+-w :: f(x)=x^2 ;; f(2x)=2x^2
+-c :: f(x)=x^2 ;; f(2x)=4x^2
+-w :: f(x)=x^2 ;; f(-3)=-9
+-c :: f(x)=x^2 ;; f(-3)=9
+-w :: f(x)=x^3 ;; f(-x)=x^3
+-c :: f(x)=x^3 ;; f(-x)=-x^3
+-w :: f(x)=2^x ;; f(x+3)=2^x+8
+-c :: f(x)=2^x ;; f(x+3)=8\cdot2^x
+-w :: f(x)=2^x ;; f(0)=0
+-w :: a_n=2n+1 ;; a_{n+1}=2n+2
+-c :: a_n=2n+1 ;; a_{n+1}=2n+3
+-w :: a_n=2^n ;; a_{n+1}=2a_n+1
+-i :: \int x^2dx ;; =\frac{x^3}{3}
+-c :: \int x^2dx ;; =\frac{x^3}{3}+C
+-w :: \int\frac1xdx ;; =-\frac{1}{x^2}+C
+-w :: \int\frac{1}{x^2}dx ;; =\ln x^2+C
+-c :: \int\frac{1}{x^2}dx ;; =-\frac1x+C
+-c :: \int e^{2x}dx ;; =\frac12e^{2x}+C
+-w :: \int\cos3x\,dx ;; =3\sin3x+C
+-c :: \int\cos3x\,dx ;; =\frac13\sin3x+C
+-w :: \int x e^xdx ;; =\frac{x^2}{2}e^x+C
+-c :: \int x e^xdx ;; =xe^x-e^x+C
+-w :: \int(2x+1)^3dx ;; =\frac{(2x+1)^4}{4}+C
+-cw :: \int_0^2x\,dx ;; =\left[\frac{x^2}{2}\right]_0^2 ;; =4
+-w :: \int_0^2x\,dx ;; =\int_0^1x\,dx
+-w :: \int_0^1x\,dx ;; =\int_0^1(1-x)^2dx
+-c :: \int_0^1x\,dx ;; =\int_0^1(1-x)dx
+-wc :: \int_0^2 3dx ;; =3 ;; =6
+-w :: y=x^3 ;; y'=3x^3
+-w :: y=\sin(2x) ;; y'=\cos(2x)
+-c :: y=\sin(2x) ;; y'=2\cos(2x)
+-w :: y=(x^2+1)^3 ;; y'=3(x^2+1)^2
+-w :: y=xe^x ;; y'=e^x
+-c :: y=xe^x ;; y'=(1+x)e^x
+-c :: y=\frac{x}{x+1} ;; y'=\frac{1}{(x+1)^2}
+-w :: y=\ln(x^2) ;; y'=\frac{1}{x^2}
+-c :: y=\ln(x^2) ;; y'=\frac2x
+-w :: y=\ln5 ;; y'=\frac15
+-c :: y=\pi^2 ;; y'=0
+# Rounded values with = and with \approx
+- :: 0.9999=1
+c :: 2.50=2.5
+c :: 0.\overline{3}=\frac13
+w :: 0.\overline{3}=\frac{3}{10}
+c :: 0.\overline{27}=\frac{3}{11}
+c :: 0.1\overline{6}=\frac16
+c :: \sqrt2\approx1.4142
+w :: \sqrt2\approx1.5
+w :: \pi=3.14159265=\frac{355}{113}
+w :: \pi\approx3.2
+c :: \frac{2}{7}\approx0.29
+w :: \frac{5}{6}\approx0.84
+c :: \frac{5}{6}\approx0.83
+w :: 19.96\approx19.9
+c :: 19.96\approx20.0
+c :: 0.0467\approx0.047
+w :: 0.0467\approx0.04
+w :: 1249\approx1300
+c :: 1249\approx1250
+w :: 1251\approx1200=1200
+w :: 4.449\approx4.5
+c :: 4.449\approx4.4
+w :: \frac{7}{9}=0.7
+c :: 1.28\cdot3.1=3.968\approx4.0
+w :: 1.28\cdot3.1=3.968\approx3.9
+w :: 3.968\approx3.97\approx3.9
+c :: 2\cdot3.14\cdot5=31.4\approx31
+w :: 12.5\%=0.0125
+w :: 0.5\%=0.05
+c :: 0.5\%=0.005
+c :: \frac{3}{8}=37.5\%
+c :: \frac{3}{8}\approx38\%
+c :: 7:3=2\text{ R }1
+w :: 7:3=2\text{ R }2
+c :: \sin60^\circ=\frac{\sqrt3}{2}=0.866
+w :: \sin60^\circ=-0.305
+# Whole numbers as bounds for x, and for something that counts
+-- :: x^2<10 ;; -3<x<3
+-c :: x^2<10 ;; -\sqrt{10}<x<\sqrt{10}
+-c :: x^2<10 ;; -3.16<x<3.16
+-- :: x^2>10 ;; x>3 \text{ or } x<-3
+-c :: x^2>10 ;; x>3.16 \text{ or } x<-3.16
+--c :: x\in\mathbb{Z} ;; x^2<10 ;; -3\leq x\leq3
+-c :: x^2<10, x\in\mathbb{N} ;; x\leq3
+-c :: n^2<10 ;; n\leq3
+-cc :: 2^n>1000 ;; n>9.97 ;; n\geq10
+-- :: x^3>30 ;; x>3
+-w :: 3x<10 ;; x<3
+-c :: 3x<10 ;; x<\frac{10}{3}
+-- :: x^2-2x-4<0 ;; -1<x<3
+-c :: x^2-2x-4<0 ;; 1-\sqrt5<x<1+\sqrt5
+# Correct pages with several letters or decimal points
+-cc :: x\,\frac{dy}{dx}=y ;; \frac{dy}{y}=\frac{dx}{x} ;; \ln|y|=\ln|x|+C
+-ccc :: y'=xy ;; \frac{1}{y}dy=x\,dx ;; \ln|y|=\frac{x^2}{2}+C ;; y=Ae^{x^2/2}
+-cc :: xy+y=x ;; y(x+1)=x ;; y=\frac{x}{x+1}
+-cc :: xy=x+y ;; xy-y=x ;; y=\frac{x}{x-1}
+-cc :: \frac{1}{x}+\frac{1}{y}=\frac{1}{z} ;; \frac{x+y}{xy}=\frac1z ;; z=\frac{xy}{x+y}
+-cc :: x^2+y^2=z^2 ;; y^2=z^2-x^2 ;; y=\sqrt{z^2-x^2}
+-cc :: \frac{x}{y}=\frac{y}{z} ;; xz=y^2 ;; y=\sqrt{xz}
+-cc :: y=\frac{x+1}{x-1} ;; y(x-1)=x+1 ;; xy-y=x+1
+-cccc :: y=\frac{x+1}{x-1} ;; y(x-1)=x+1 ;; xy-y=x+1 ;; xy-x=y+1 ;; x=\frac{y+1}{y-1}
+-cc :: x^2y+xy^2=0 ;; xy(x+y)=0 ;; x=0 \text{ or } y=0 \text{ or } x+y=0
+-cc :: xy(x+y)=0 ;; x+y=0 ;; y=-x
+-cc :: 2x+2yy'=0 ;; yy'=-x ;; y'=-\frac xy
+-cc :: x^2+xy+y^2=3 ;; 2x+y+xy'+2yy'=0 ;; y'=-\frac{2x+y}{x+2y}
+-c-c :: x+y=10 ;; y=10-x ;; A=xy ;; A=x(10-x)
+-cc :: \frac{x}{3}=\frac{y}{4} ;; 4x=3y ;; y=\frac43x
+-cc :: z=xy ;; \frac{\partial z}{\partial x}=y ;; \frac{\partial z}{\partial y}=x
+-c :: F=ma ;; a=\frac Fm
+-cc :: \frac{1}{R}=\frac{1}{R_1}+\frac{1}{R_2} ;; \frac1R=\frac{R_1+R_2}{R_1R_2} ;; R=\frac{R_1R_2}{R_1+R_2}
+-c :: mv=(m+M)u ;; u=\frac{mv}{m+M}
+-cc :: \frac12mv^2=mgh ;; v^2=2gh ;; v=\sqrt{2gh}
+-cc :: s=\frac12at^2 ;; t^2=\frac{2s}{a} ;; t=\sqrt{\frac{2s}{a}}
+-cc :: \frac{mv^2}{r}=\frac{GMm}{r^2} ;; v^2=\frac{GM}{r} ;; v=\sqrt{\frac{GM}{r}}
+-cc :: ax^2+bx=0 ;; x(ax+b)=0 ;; x=0 \text{ or } x=-\frac ba
+-c :: \sin\alpha=\frac{a}{c} ;; a=c\sin\alpha
+-cc :: \frac{a}{\sin\alpha}=\frac{b}{\sin\beta} ;; a\sin\beta=b\sin\alpha ;; \sin\beta=\frac{b\sin\alpha}{a}
+-c :: V=\pi r^2h ;; h=\frac{V}{\pi r^2}
+-cc :: 0=x-xy ;; 0=x(1-y) ;; x=0 \text{ or } y=1
+-cc :: x-xy=0, -y+xy=0 ;; x(1-y)=0, y(x-1)=0 ;; x=0, y=0
+-c :: 0.5x+0.25y=1 ;; 2x+y=4
+-cc :: 5.5+2.5 ;; =8.0 ;; =8
+-c :: 12.5-3.5 ;; =9
+-cc :: 2.5+3.5+4 ;; =6+4 ;; =10
+-cc :: 3.5\cdot2+1.5 ;; =7+1.5 ;; =8.5
+-c :: 6.25+3.75 ;; =10
+-cc :: \frac{4.5+5.5}{2} ;; =\frac{10}{2} ;; =5
+-c :: 7.2:0.9 ;; =8
+-c :: 2.5^2+1.5^2 ;; =6.25+2.25
+-cc :: \sqrt{2.5^2+6^2} ;; =\sqrt{42.25} ;; =6.5
+-c :: 3.6:1.2 ;; =3
+c :: 1.2+3.4=4.6
+c :: 8.4:2=4.2
+c :: 2.4+3.6=6
+c :: 7.5-2.5=5
+c :: 4.8:1.6=3
+c :: 9.9+0.1=10

@@ -18,15 +18,17 @@ final class Budget {
 /// Common slips in rewriting an expression. Each is a rule that is wrong, applied to one part.
 struct Slips {
     let algebra: Algebra
+    let budget: Budget
 
     typealias Report = (_ wrong: Expr, _ right: Expr?, _ mistake: Mistake) -> Void
 
     /// Calls `report` for every slip at every part of `e`, with the whole expression rebuilt around it.
-    func visit(_ e: Expr, isWanted: () -> Bool = { true }, _ report: @escaping Report) {
-        walk(e, { $0 }, isWanted, report, 0)
+    func visit(_ e: Expr, _ report: @escaping Report) {
+        walk(e, { $0 }, report, 0)
         powersOfSums(e, report)
         negativeExponents(e, report)
         zeroExponents(e, report)
+        lostExponents(e, report)
         carried(e, report)
     }
 
@@ -63,6 +65,21 @@ struct Slips {
         report(wrong[1], tidy(e), Mistake(.zeroExponent, "Anything to the power of $0$ is $1$, not the number itself.", weight: 6))
     }
 
+    /// `\sqrt{3+4}` for `\sqrt{3^{2}+4^{2}}`
+    private func lostExponents(_ e: Expr, _ report: Report) {
+        var powers: [Expr] = []
+        let wrong = e.map { node in
+            guard case .power(let a, let n) = node, let n = n.int, n > 1, a.variables.isEmpty else { return node }
+            powers.append(node)
+            return a
+        }
+        guard powers.count > 1, powers.count < 5 else { return }
+        let name = powers.allSatisfy { if case .power(_, 2) = $0 { return true } else { return false } } ? "squares" : "exponents"
+        // For (-1)^{3}-3(-1)^{2} = 2, the square was taken as negative.
+        let isOne = powers.contains { if case .power(let a, _) = $0 { return a.rational == -.one } else { return false } }
+        report(wrong, e, Mistake(.powerOfProduct, "The \(name) are missing: it is \(powers.dropLast().map(\.inline).joined(separator: ", ")) and \(powers.last!.inline).", weight: isOne ? 4 : 7))
+    }
+
     /// `(n+1)^{3}-(n-1)^{3} = 2`: who takes the powers one by one does so in every bracket.
     private func powersOfSums(_ e: Expr, _ report: Report) {
         var count = 0
@@ -74,9 +91,27 @@ struct Slips {
         if count > 1 { report(wrong, tidy(e), Mistake(.powerOfSum, "A power of a sum is not the sum of the powers. Multiply the brackets out.", weight: 7)) }
     }
 
-    private func walk(_ e: Expr, isUnderMinus: Bool = false, _ rebuild: @escaping (Expr) -> Expr, _ isWanted: () -> Bool, _ report: @escaping Report, _ depth: Int) {
-        guard depth < 12, isWanted() else { return }
-        rules(e, isUnderMinus: isUnderMinus) { wrong, right, mistake in report(rebuild(wrong), right.map(rebuild), mistake) }
+    /// `3(x-1)-2(x+2)` as `3x-1-2x-2`: every bracket opened in the same wrong way.
+    /// - Parameter turnsSigns: Whether a minus in front still changed the signs. Else it is `3x-1-2x+2`.
+    func everyBracket(_ e: Expr, atLeast least: Int = 2, turnsSigns: Bool = true) -> (wrong: Expr, right: Expr, mistake: Mistake)? {
+        var hint: String?, count = 0
+        let wrong = Expr.sum(e.terms.flatMap { term -> [Expr] in
+            let (isNegative, size) = term.unsigned
+            guard case .product(let all) = size, let k = all.firstIndex(where: { $0.terms.count > 1 }), all.filter({ $0.terms.count > 1 }).count == 1 else { return [term] }
+            let front = Expr.times(all.enumerated().filter { $0.offset != k }.map(\.element)), terms = all[k].terms
+            count += 1
+            hint = hint ?? "The \(front.rational == nil ? "factor" : "number") in front multiplies every term in the brackets: \(size.inline) is \(tidy(size).inline)."
+            return [Expr.multiply([isNegative ? front.negated : front, terms[0]])] + terms.dropFirst().map { isNegative && turnsSigns ? $0.negated : $0 }
+        })
+        guard count >= least, let hint else { return nil }
+        return (wrong, .sum(e.openedTerms.map(tidy)), Mistake(.partialDistribution, hint, weight: 7))
+    }
+
+    private func walk(_ e: Expr, isUnderMinus: Bool = false, _ rebuild: @escaping (Expr) -> Expr, _ report: @escaping Report, _ depth: Int) {
+        guard depth < 12, budget.check() else { return }
+        // 15\% is kept with a 10^{2} that nobody has written.
+        if let share = e.percentage { return report(rebuild(share), nil, Mistake(.arithmetic, "\(e.inline) means \(share.inline) divided by $100$.", weight: 3)) }
+        rules(e, isUnderMinus: isUnderMinus) { wrong, right, mistake in if budget.check() { report(rebuild(wrong), right.map(rebuild), mistake) } }
         let isMinus: Bool
         if case .negative = e { isMinus = true } else { isMinus = false }
         let children = e.children
@@ -85,8 +120,19 @@ struct Slips {
                 var all = children
                 all[i] = new
                 return rebuild(e.with(all))
-            }, isWanted, report, depth + 1)
+            }, report, depth + 1)
         }
+    }
+
+    /// `3x-1-2x+2` and `3x-3-2x+4` have the same value, but nobody who wrote the second one was after the first.
+    func isAnotherSum(_ wrong: Expr, than written: Expr) -> Bool {
+        guard wrong.terms.count > 2, wrong.terms.count == written.terms.count, !wrong.variables.isEmpty else { return false }
+        func parts(_ e: Expr) -> [Fraction] { e.terms.compactMap { term in algebra.form(term).flatMap { $0.isPolynomial && $0.top.terms.count == 1 ? $0 : nil } } }
+        var rest = parts(written)
+        let own = parts(wrong)
+        guard rest.count == written.terms.count, own.count == rest.count else { return false }
+        for part in own { if let k = rest.firstIndex(of: part) { rest.remove(at: k) } }
+        return !rest.isEmpty
     }
 
     private func tidy(_ e: Expr) -> Expr { algebra.form(e).map(algebra.expr) ?? e }
@@ -98,6 +144,11 @@ struct Slips {
         switch e {
         case .sum(let all):
             sum(e, all, report)
+            for turnsSigns in [true, false] {
+                guard var found = everyBracket(e, turnsSigns: turnsSigns) else { break }
+                found.mistake.weight = 5
+                report(found.wrong, found.right, found.mistake)
+            }
             order(e, all, report)
         case .product(let all):
             if !isUnderMinus {
@@ -131,7 +182,7 @@ struct Slips {
                 report(product(-1), right, Mistake(.counting, "The product is right, but \(e.inline) also has \(below.inline) in the denominator.", weight: 6))
                 for step in [0, 1] { report(product(step) / below, right, Mistake(.counting, "In \(e.inline), every factor above is one less than the one before: after \(n.inline) comes \(next).", weight: 6)) }
             }
-            report(n / k, tidy(e), Mistake(.counting, "$\\binom{n}{k}$ is $\\frac{n!}{k!\\,(n-k)!}$, not a fraction.", weight: 5))
+            report(n / k, tidy(e), Mistake(.counting, "\(e.inline) is not the fraction $\(Expr.quotient(n, k).latex)$, but $\\frac{n!}{k!\\,(n-k)!}$ with $n=\(n.latex)$ and $k=\(k.latex)$.", weight: 5))
             report(.function(.factorial, n) / .function(.factorial, k), tidy(e), Mistake(.counting, "$\\binom{n}{k}$ is $\\frac{n!}{k!\\,(n-k)!}$: divide by \(Expr.function(.factorial, tidy(n - k)).inline) as well.", weight: 6))
             report(.function(.factorial, n) / .function(.factorial, n - k), tidy(e), Mistake(.counting, "$\\binom{n}{k}$ is $\\frac{n!}{k!\\,(n-k)!}$: divide by \(Expr.function(.factorial, k).inline) as well.", weight: 6))
         default: break
@@ -200,7 +251,7 @@ struct Slips {
             report(.quotient(.add(parts.map { signed($0.top, $0.isNegative) }), .add(parts.map(\.bottom))), tidy(e), Mistake(.addedFractions, "Fractions need a common denominator before you add them. Do not add the denominators.", weight: 7))
         }
         for (k, p) in parts.enumerated() {
-            for q in parts.dropFirst(k + 1) {
+            for q in parts.dropFirst(k + 1) where budget.check() {
                 let top = Expr.add([signed(p.top, p.isNegative), signed(q.top, q.isNegative)]), pair = [all[p.at], all[q.at]]
                 let right = without([p.at, q.at], adding: tidy(.sum(pair)))
                 let isSame = p.bottom == q.bottom, isMinus = p.isNegative != q.isNegative
@@ -231,7 +282,7 @@ struct Slips {
                 }
             }
             // 2+\frac{1}{3} = \frac{3}{3}
-            for i in all.indices where i != p.at && !parts.contains(where: { $0.at == i }) && !algebra.divisions.contains(all[p.at].unsigned.1) {
+            for i in all.indices where i != p.at && budget.check() && !parts.contains(where: { $0.at == i }) && !algebra.divisions.contains(all[p.at].unsigned.1) {
                 let top = Expr.add([all[i], signed(p.top, p.isNegative)])
                 report(without([i, p.at], adding: .quotient(top, p.bottom)), without([i, p.at], adding: tidy(.sum([all[i], all[p.at]]))),
                        Mistake(.fractionScaling, "Write \(all[i].unsigned.1.inline) with the denominator \(p.bottom.inline) first, then \(p.isNegative || all[i].unsigned.isNegative ? "subtract" : "add").", weight: 3))
@@ -245,7 +296,7 @@ struct Slips {
 
         // Terms that do not go together
         for i in all.indices {
-            for j in all.indices where j > i {
+            for j in all.indices where j > i && budget.check() {
                 let (na, a) = all[i].unsigned, (nb, b) = all[j].unsigned
                 guard !a.isZero, !b.isZero else { continue }
                 let (ca, ra) = coefficient(a), (cb, rb) = coefficient(b)
@@ -264,6 +315,8 @@ struct Slips {
                     if case .power(let x, let n) = a, case .power(let y, let m) = b, n == m, let k = n.int, k != 0, k != 1, abs(k) < 6, !na, x.rational != nil, y.rational != nil {
                         report(with(.power(nb ? x - y : x + y, n)), with(tidy(pair)), Mistake(.powerOfSum, "Powers come before \(nb ? "minus" : "plus"): work out \(a.inline) and \(b.inline) first, then \(nb ? "subtract" : "add").", weight: 5))
                     }
+                    // Any rule fits powers of -1.
+                    if let (x, _) = powerOf(ra), let (y, _) = powerOf(rb), x == y, x.rational?.magnitude == .one { continue }
                     // \frac{x+1}{2}-\frac{x-1}{3} can be put together.
                     if [a, b].contains(where: { if case .quotient(let top, _) = $0 { return top.terms.count > 1 } else { return false } }) { continue }
                     let same = sameKind(a, b, isMinus: na != nb), kind: MistakeKind = same != nil && (a.isFractional || b.isFractional) ? .addedFractions : .unlikeTerms
@@ -283,12 +336,17 @@ struct Slips {
                             report(with(.multiply([Expr(total), all])), nil, Mistake(kind, hint, weight: plain))
                             for whole in [all, .multiply([ra, rb])] { for count in na == nb ? [ca * cb] : [ca * cb, -ca * cb] { report(with(.multiply([Expr(count), whole])), nil, Mistake(kind, hint, weight: 3)) } }
                         }
+                        // 5xy-2x = 3y
+                        if nb, !na, !ra.variables.isDisjoint(with: rb.variables), powerOf(ra)?.0 != powerOf(rb)?.0 || powerOf(ra) == nil, let f = algebra.form(ra / rb), f.isPolynomial, f.constant == nil {
+                            report(with(.multiply([Expr(total), algebra.expr(f)])), nil, Mistake(kind, hint, weight: 3))
+                        }
                         if let (x, n) = powerOf(ra), let (y, m) = powerOf(rb), x == y, !n.isZero, !m.isZero {
                             report(with(.multiply([Expr(total), .power(x, tidy(n + m))])), nil, Mistake(kind, hint + " Exponents are only added when you multiply.", weight: max(4, plain)))
                             report(with(.multiply([Expr(ca * cb), .power(x, tidy(n + m))])), nil, Mistake(kind, hint + " Exponents are only added when you multiply.", weight: 4))
                             report(with(.multiply([Expr(total), ra])), nil, Mistake(kind, hint, weight: 2))
                             report(with(.multiply([Expr(total), rb])), nil, Mistake(kind, hint, weight: 2))
                             // x^{5}-x^{2} = x^{3}
+                            if nb, !na, let k = algebra.form(n - m), !k.isZero { report(with(.multiply([Expr(total), .raise(x, algebra.expr(k))])), nil, Mistake(kind, hint, weight: 2)) }
                             if na != nb, let k = algebra.form(na ? m - n : n - m), !k.isZero { report(with(.multiply([Expr(ca * cb), .raise(x, algebra.expr(k))])), nil, Mistake(kind, hint + " Exponents are only subtracted when you divide.", weight: 4)) }
                         }
                     }
@@ -297,7 +355,7 @@ struct Slips {
                     if let (x, n) = powerOf(ra) {
                         let hint = "Adding like terms keeps the power: \(pair.inline) counts how many \(ra.inline) there are."
                         report(with(.multiply([Expr(total), .power(x, tidy(n + n))])), with(right), Mistake(.unlikeTerms, hint, weight: ca.isOne || cb.isOne ? 4 : 5))
-                        report(with(.multiply([Expr(ca * cb), .power(x, tidy(n + n))])), with(right), Mistake(.unlikeTerms, hint, weight: ca.isOne && cb.isOne ? 4 : 2))
+                        report(with(.multiply([Expr(ca * cb), .power(x, tidy(n + n))])), with(right), Mistake(.unlikeTerms, hint, weight: ca.isOne && cb.isOne ? 4 : 5))
                     }
                     if ca.isOne || cb.isOne, na != nb, ca != cb || all.count == 2 { report(with(Expr((ca.isOne ? cb : ca) * (na && !ca.isOne || nb && !cb.isOne ? -1 : 1))), with(right), Mistake(.unlikeTerms, "\(ra.inline) on its own counts as $1\(ra.terms.count > 1 ? "\\left(\(ra.latex)\\right)" : ra.latex)$, so \(pair.inline) is \(right.inline).", weight: 4)) }
                     // 5x-2x = 3
@@ -415,7 +473,7 @@ struct Slips {
             rest.replaceSubrange((i - 1)...i, with: [new])
             return .total(rest)
         }
-        for i in all.indices.dropFirst() {
+        for i in all.indices.dropFirst() where budget.check() {
             let (isNegative, size) = all[i].unsigned, before = all[i - 1], join = isNegative ? "subtract" : "add"
             // 2+3\cdot 4 = 5\cdot 4
             if before.rational != nil, size.rational == nil || algebra.divisions.contains(size), isCalculation(size), let wrong = first(size, { isNegative ? before - $0 : before + $0 }) {
@@ -620,6 +678,10 @@ struct Slips {
         if a.isProductOfSums, let f = algebra.form(a), f.isPolynomial, case .sum(let all) = algebra.expr(f), all.count < 5 {
             let hint = "The minus in front of \(a.inline) changes the sign of every term that comes out of it, not only the first.", isWhole = a.factors.filter { $0.terms.count > 1 }.count > 1
             for bits in 1..<(1 << (all.count - 1)) { report(.sum(all.indices.map { $0 > 0 && bits & (1 << ($0 - 1)) != 0 ? all[$0] : all[$0].negated }), .sum(all.map(\.negated)), Mistake(.minusNotDistributed, hint, weight: isWhole && bits == (1 << (all.count - 1)) - 1 ? 7 : 2)) }
+            // 5-(x+3)^{2} = 5-x^{2}-6x+9
+            for i in all.indices.dropFirst() where !isWhole && all.count == 3 {
+                report(.sum(all.indices.map { $0 == i ? all[$0] : all[$0].negated }), .sum(all.map(\.negated)), Mistake(.minusNotDistributed, "The minus in front of \(a.inline) changes the sign of every term that comes out of it, also that of \(all[i].unsigned.1.inline).", weight: 6))
+            }
         }
         if case .list(.mixed, let all) = a { mixed(negative: a, all, report) }
         if case .sum(let all) = a {
@@ -656,7 +718,7 @@ struct Slips {
             guard !others.contains(where: { $0.terms.count > 1 }) else { continue }
             let products = terms.map { Expr.multiply([front, $0]) }, right = Expr.sum(products)
             // 5(x+y) = 5xy
-            if !e.variables.isEmpty, terms.allSatisfy({ !$0.unsigned.isNegative }) { report(.multiply([front] + terms), right, Mistake(.partialDistribution, "The terms in the brackets are added, not multiplied, so \(front.inline) multiplies each of them.", weight: 7)) }
+            if !e.variables.isEmpty, terms.allSatisfy({ !$0.unsigned.isNegative }) { report(.multiply([front] + terms), right, Mistake(.partialDistribution, "The terms in the brackets are added, not multiplied, so \(front.inline) multiplies each of them.", weight: terms.contains(where: \.isOne) ? 4 : 7)) }
             if !e.variables.isEmpty { report(.multiply(products), right, Mistake(.partialDistribution, "The brackets hold a sum, so the products are added: \(right.inline).", weight: 6)) }
             // 5-2(x^{2}-2x+1) = 5-2x^{2}-4x+2
             if front.unsigned.isNegative, terms.count > 2 {
@@ -677,7 +739,7 @@ struct Slips {
                 // 3(1+2) has no sign to get wrong.
                 if isNegative || !e.variables.isEmpty || terms.contains(where: \.unsigned.isNegative) { report(.sum(signs), right, Mistake(isNegative ? .minusNotDistributed : .wrongSign, hintForSign, weight: isNegative ? 6 : terms[i].unsigned.isNegative ? 4 : 3)) }
                 // a + b instead of a \cdot b
-                if let a = front.rational, let b = terms[i].rational {
+                if let a = front.rational, let b = terms[i].rational, a + b != .zero {
                     var added = products
                     added[i] = Expr(a + b)
                     report(.sum(added), right, Mistake(.arithmetic, "Check \(Expr.product([front, terms[i]]).inline): multiply, do not add.", weight: 4, isGuess: true))
@@ -810,7 +872,7 @@ struct Slips {
         }
         // Powers of one base
         for i in all.indices {
-            for j in all.indices where j > i {
+            for j in all.indices where j > i && budget.check() {
                 var rest = all
                 rest.remove(at: j)
                 rest.remove(at: i)
@@ -829,12 +891,16 @@ struct Slips {
                             if !(n + m).variables.isEmpty { report(with(power + .one), right, Mistake(.multipliedExponents, "The $+1$ belongs in the exponent: $a^{n}\\cdot a=a^{n+1}$.", weight: 2)) }
                         }
                         if !(n.isOne && m.isOne) {
-                            report(with(.power(x, .multiply([n, m]))), right, Mistake(.multipliedExponents, hint, weight: 5))
+                            // For 3\cdot 3^{2} = 9, the factor got lost.
+                            if x.rational == nil || !n.isOne && !m.isOne { report(with(.power(x, .multiply([n, m]))), right, Mistake(.multipliedExponents, hint, weight: 5)) }
                             if x.rational != nil, !isRoot(all[i]), !isRoot(all[j]) {
                                 let hint = "The base stays \(x.inline) when you multiply powers: only the exponents are added."
                                 report(with(.power(x * x, n + m)), right, Mistake(.multipliedExponents, hint, weight: 5))
                                 if n.isOne || m.isOne {
-                                    report(with(.power(x * x, n.isOne ? m : n)), right, Mistake(.multipliedExponents, hint + " Here \(x.inline) is \(Expr.power(x, .one).inline).", weight: 6))
+                                    // 2\cdot 2^{2} = 16
+                                    let k = n.isOne ? m : n, isPlain = (2...9).contains(k.int ?? 0)
+                                    let own = isPlain ? "The power comes first. The exponent \(k.inline) belongs to one \(x.inline) only, not to $\(x.latex)\\cdot \(x.latex)$." : hint + " Here \(x.inline) is \(Expr.power(x, .one).inline)."
+                                    report(with(.power(x * x, k)), right, Mistake(.multipliedExponents, own, weight: 6))
                                 } else { report(with(.power(x * x, .multiply([n, m]))), right, Mistake(.multipliedExponents, hint, weight: 4)) }
                             }
                         } else {
@@ -859,8 +925,10 @@ struct Slips {
                 // \sin x\cos x = \sin 2x
                 if case .function(let f, let u) = all[i], case .function(let g, let v) = all[j], u == v, Set([f, g]) == [.sin, .cos] {
                     let double = Expr.function(.sin, tidy(.multiply([2, u])))
-                    report(with(double), with(.multiply([.quotient(.one, .two), double])), Mistake(.trigIdentity, "\(double.inline) is twice \(Expr.product([.function(.sin, u), .function(.cos, u)]).inline): $\\sin 2x=2\\sin x\\cos x$.", weight: 6))
+                    for wrong in [double, .multiply([.two, double])] { report(with(wrong), with(.multiply([.quotient(.one, .two), double])), Mistake(.trigIdentity, "\(double.inline) is twice \(Expr.product([.function(.sin, u), .function(.cos, u)]).inline): $\\sin 2x=2\\sin x\\cos x$.", weight: 6)) }
                     let other = Expr.function(.cos, tidy(.multiply([2, u])))
+                    // 2\sin 3x\cos 3x = \sin 3x
+                    report(with(.multiply([.quotient(.one, .two), .function(.sin, u)])), with(.multiply([.quotient(.one, .two), double])), Mistake(.trigIdentity, "The angle doubles: $2\\sin x\\cos x=\\sin 2x$.", weight: 6))
                     report(with(.multiply([.quotient(.one, .two), other])), with(.multiply([.quotient(.one, .two), double])), Mistake(.trigIdentity, "Mixed up: $2\\sin x\\cos x$ is $\\sin 2x$, and $\\cos 2x$ is $\\cos^{2}x-\\sin^{2}x$.", weight: 6))
                 }
                 // \tan x\cos x = \cos x
@@ -931,7 +999,8 @@ struct Slips {
         // A factor got lost.
         if all.count > 1, all.contains(where: { $0.rational == nil }) {
             for i in all.indices where all[i].rational.map({ !$0.isOne && !$0.isZero }) == true {
-                report(.times(all.indices.filter { $0 != i }.map { all[$0] }), nil, Mistake(.coefficient, "The factor \(all[i].inline) is missing.", weight: 3, isGuess: true))
+                let rest = Expr.times(all.indices.filter { $0 != i }.map { all[$0] }), place = i == 0 && all.count == 2 && rest.terms.count == 1 && rest.size(limit: 16) < 12 ? " in front of \(rest.inline)" : ""
+                report(rest, nil, Mistake(.coefficient, "The factor \(all[i].inline)\(place) is missing.", weight: 3, isGuess: true))
             }
         }
     }
@@ -977,7 +1046,7 @@ struct Slips {
             // 12:(6:2) = 1
             if algebra.divisions.contains(b) { report(.quotient(a, r * s), right, Mistake(.orderOfOperations, "The brackets come first: \(a.inline) is divided by the result of \(b.inline).", weight: 6)) }
             report(.quotient(a * r, s), right, Mistake(.invertedWrongFraction, hint, weight: 7))
-            report(.quotient(a, r * s), right, Mistake(.invertedWrongFraction, hint, weight: 4))
+            report(.quotient(a, r * s), right, Mistake(.invertedWrongFraction, hint, weight: e.variables.isEmpty ? 4 : 6))
             report(.quotient(r, a * s), right, Mistake(.invertedWrongFraction, hint, weight: 3))
         } else if case .quotient(let p, let q) = a {
             let right = Expr.quotient(p, q * b)
@@ -1017,7 +1086,7 @@ struct Slips {
             // (a+b)/c = a/c + b
             let right = Expr.sum(tops.map { tidy(.quotient($0, b)) }), isDivision = algebra.divisions.contains(e), whole = isDivision ? "in the brackets" : "of the numerator"
             func others(_ i: Int) -> String { tops.indices.filter { $0 != i }.map { tops[$0].unsigned.1.inline }.joined(separator: " and ") }
-            for i in tops.indices {
+            for i in tops.indices where budget.check() {
                 if b.unsigned.isNegative {
                     var terms = right.terms
                     let isDouble = tops[i].unsigned.isNegative, hint = "\(tops[i].inline) divided by \(b.inline) is \(tidy(.quotient(tops[i], b)).inline)\(isDouble ? ": minus divided by minus is plus" : "")."
@@ -1067,7 +1136,7 @@ struct Slips {
         // \frac{2(x-1)^{2}-4x(x-1)}{(x-1)^{4}} = \frac{2(x-1)^{2}-4x}{(x-1)^{3}}
         if tops.count > 1 {
             for factor in below.compactMap({ base($0)?.0 }) where !factor.variables.isEmpty {
-                for i in tops.indices {
+                for i in tops.indices where budget.check() {
                     guard let part = algebra.form(.quotient(tops[i], factor)), part.isPolynomial else { continue }
                     let above = Expr.sum(tops.indices.map { $0 == i ? algebra.expr(part) : tops[$0] })
                     let hint = "\(factor.inline) has to divide every term of the numerator before it cancels.", under = tidy(.quotient(b, factor))
@@ -1083,7 +1152,7 @@ struct Slips {
             report(.sum(bottoms.map { term in term.unsigned.isNegative ? .negative(.quotient(a, term.unsigned.1)) : .quotient(a, term) }), nil, Mistake(.addedFractions, "A sum in the denominator cannot be split: $\\frac{a}{b+c}$ is not $\\frac{a}{b}+\\frac{a}{c}$.", weight: 5))
             // (a+c)/(b+c) = a/b
             for (i, top) in tops.enumerated() {
-                for (j, bottom) in bottoms.enumerated() where tops.count > 1 || bottoms.count > 1 {
+                for (j, bottom) in bottoms.enumerated() where (tops.count > 1 || bottoms.count > 1) && budget.check() {
                     guard let ratio = algebra.form(.quotient(top, bottom)), let c = ratio.constant, !c.isZero else { continue }
                     var (p, q) = (tops, bottoms)
                     p.remove(at: i)
@@ -1119,7 +1188,7 @@ struct Slips {
         // x/x = 0
         if let value = algebra.form(e)?.constant, value.magnitude.isOne { report(.zero, Expr(value), Mistake(.illegalCancel, value.isOne ? "\(a.inline) divided by itself is $1$, not $0$." : "\(a.inline) divided by \(b.inline) is $-1$, not $0$.", weight: tops.count > 1 ? 7 : 4)) }
         // \frac{x}{3x} = 3
-        if let right = tidy(e) as Expr?, case .quotient(let one, let left) = right, one.isOne, !a.variables.isEmpty {
+        if let right = tidy(e) as Expr?, case .quotient(let one, let left) = right, one.isOne, !a.variables.isEmpty, !a.contains(where: { if case .quotient = $0 { return true } else { return false } }) {
             for wrong in [left, .zero] { report(wrong, right, Mistake(.illegalCancel, "When the whole numerator \(a.inline) cancels, a $1$ is left above.", weight: 4)) }
         }
         divided(e, tops, b.terms, report)
@@ -1148,8 +1217,8 @@ struct Slips {
         let isDivision = algebra.divisions.contains(e), isPlain = (a.factors + b.factors).allSatisfy { $0.name != nil || $0.rational != nil }
         if !b.isComplex { report(.quotient(b, a), nil, Mistake(.invertedWrongFraction, isDivision ? "This is the wrong way round: \(a.inline) is divided by \(b.inline)." : "\(e.inline) got turned upside down: \(a.inline) belongs above and \(b.inline) below.", weight: a.rational != nil && b.rational != nil ? 4 : 2, isLiteral: !isPlain)) }
         // Not divided, or multiplied instead
-        if !a.isOne, b.rational.map({ !$0.magnitude.isOne && !$0.isZero }) ?? (b.variables.isEmpty || b.size(limit: 12) < 10) {
-            report(a, nil, Mistake(.arithmetic, e.percentage != nil ? "\(e.inline) means \(a.inline) divided by $100$." : "The division by \(b.inline) is missing.", weight: 3))
+        if !a.isOne, b.rational.map({ !$0.magnitude.isOne && !$0.isZero }) ?? (b.variables.isEmpty ? algebra.form(b)?.constant?.magnitude.isOne != true : b.size(limit: 12) < 10) {
+            report(a, nil, Mistake(.arithmetic, "The division by \(b.inline) is missing.", weight: 3))
             report(a * b, nil, Mistake(.arithmetic, "Divide by \(b.inline), do not multiply.", weight: 3))
         }
         // \frac{15ab}{5b} = 3ab
@@ -1277,6 +1346,8 @@ struct Slips {
                 let hint = inside.map { "The brackets come first: \(e.inline) is $\(Expr.power(algebra.number($0), n).latex)$, not $\(kept.latex)$." } ?? "\(rule), so the middle term \(middle.inline) is missing."
                 report(powers, right, Mistake(.powerOfSum, hint, weight: 7))
                 report(kept, right, Mistake(.powerOfSum, q.unsigned.isNegative && inside == nil ? "\(rule): the middle term \(middle.inline) is missing, and the last term is positive." : hint, weight: 7))
+                // Nobody multiplies (3-1)^{2} out.
+                if terms.allSatisfy({ $0.rational.map { $0.magnitude <= 10 } ?? false }) { return }
                 let (pp, qq) = (Expr.power(p, 2), Expr.power(q, 2))
                 report(.sum([pp, p * q, qq]), right, Mistake(.powerOfSum, "\(rule): the middle term is doubled, \(middle.inline).", weight: 6))
                 report(.sum([pp, .multiply([2, p, q]), qq.negated]), right, Mistake(.powerOfSum, "\(rule): the last term is positive.", weight: e.variables.isEmpty ? 4 : 5))
@@ -1325,13 +1396,16 @@ struct Slips {
         if factors.count > 1 {
             let right = Expr.product(factors.map { .power($0, n) })
             // (x^{2}y^{3})^{4} = x^{6}y^{7}
-            if let k = n.rational, let i = factors.firstIndex(where: { if case .power(_, let m) = $0 { return m.rational != nil } else { return false } }), case .power(_, let m) = factors[i], let own = m.rational {
+            if let k = n.rational, factors.contains(where: { if case .power(_, let m) = $0 { return m.rational != nil } else { return false } }) {
                 for one in [Rational.zero, .one] {
+                    // Of the exponents in (x^{2}y^{3})^{2}, only 3+2 is not 3\cdot 2. An x without one counts as x^{1}.
+                    let exponents = factors.compactMap { factor -> Rational? in if case .power(_, let m) = factor { return m.rational } else { return one.isOne && factor.rational == nil ? one : nil } }
+                    guard let own = exponents.first(where: { $0 * k != $0 + k }) else { continue }
                     let wrong = factors.map { factor -> Expr in
                         if case .power(let x, let m) = factor, let m = m.rational { return .power(x, Expr(m + k)) }
                         return .power(factor, Expr(factor.rational == nil ? k + one : k))
                     }
-                    report(.multiply(wrong), right, Mistake(.addedExponents, "A power of a power multiplies the exponents: \(Expr.product([m, n]).inline) is \(Expr(own * k).inline), not \(Expr(own + k).inline).", weight: 7))
+                    report(.multiply(wrong), right, Mistake(.addedExponents, "A power of a power multiplies the exponents: \(Expr.product([Expr(own), n]).inline) is \(Expr(own * k).inline), not \(Expr(own + k).inline).", weight: 7))
                 }
             }
             for i in factors.indices {
@@ -1405,7 +1479,7 @@ struct Slips {
             else { report(.power(u, n), .negative(.power(u, n)), Mistake(.wrongSign, "\(e.inline) is negative: an odd power keeps the minus.", weight: 5)) }
         }
         // 4^{x} = 2^{x+2}
-        if let base = a.rational, base > .one, base.isInteger, n.rational == nil, let (root, k) = [2, 3, 4, 5, 6].lazy.compactMap({ k in base.root(k).map { ($0, k) } }).first {
+        if let base = a.rational, base > .one, base.isInteger, n.rational == nil, let (root, k) = [2, 3, 4, 5, 6].lazyCompactMap({ k in base.root(k).map { ($0, k) } }).first {
             let right = Expr.power(Expr(root), tidy(.multiply([Expr(k), n])))
             // 8^{x+1} = 2^{3x+1}
             let first = n.terms.count > 1 ? [Expr.total([.multiply([Expr(k), n.terms[0]])] + n.terms.dropFirst())] : []
@@ -1501,11 +1575,12 @@ struct Slips {
         }
         if a == .e {
             // e^{\ln 3} = e^{3}
-            if let (u, _) = logOf(n) { report(.power(.e, u), u, Mistake(.logCancel, "$e^{\\ln a}=a$: power and logarithm undo each other, so the $e$ goes away as well.", weight: 7)) }
+            if let (u, _) = logOf(n) { for wrong in [.power(.e, u), n] { report(wrong, u, Mistake(.logCancel, "$e^{\\ln a}=a$: power and logarithm undo each other, so \(wrong == n ? "the logarithm" : "the $e$") goes away as well.", weight: 7)) } }
             // e^{2\ln x} = 2x
             if case .product(let factors) = n, let log = factors.first(where: { logOf($0) != nil }), let (u, _) = logOf(log) {
                 let rest = Expr.times(without(log, in: factors))
                 report(.multiply([rest, u]), .power(u, rest), Mistake(.logCancel, "The factor \(rest.inline) becomes an exponent: $e^{n\\ln a}=a^{n}$.", weight: 8))
+                report(n, .power(u, rest), Mistake(.logCancel, "$e^{n\\ln a}=a^{n}$: power and logarithm undo each other, so the logarithm goes away as well.", weight: 7))
             }
             if case .sum(let terms) = n {
                 for (i, term) in terms.enumerated() {
@@ -1547,6 +1622,23 @@ struct Slips {
         return "\(power.inline) means $\(Array(repeating: factor, count: min(count, 4)).joined(separator: "\\cdot "))$\(count > 4 ? " and so on" : ""), not $\(factor)\\cdot \(n.latex)$."
     }
 
+    /// `\sqrt{\frac{4x}{9}} = \frac{4}{9}\sqrt{x}`: the numbers came out of the root as they are.
+    private func takenOutWhole(_ p: Expr, _ q: Expr, _ index: Expr, _ report: Report) {
+        func split(_ e: Expr) -> (number: Expr?, rest: Expr) {
+            guard let i = e.factors.firstIndex(where: { $0.int.map { $0 > 1 } == true }) else { return (nil, e) }
+            return (e.factors[i], .times(e.factors.indices.filter { $0 != i }.map { e.factors[$0] }))
+        }
+        let (c, above) = split(p), (d, below) = split(q)
+        func add(_ number: Expr, _ above: Expr, _ below: Expr) {
+            let body = below == .one ? above : Expr.quotient(above, below), size = Expr.root(number, index: index), value = tidy(size)
+            let shown = value.rational == nil ? "" : "=\(value.latex)", right = Expr.times([value.rational == nil ? size : value, .root(body, index: index)])
+            report(.times([number, .root(body, index: index)]), right, Mistake(.rootOfProduct, "Only $\(size.latex)\(shown)$ comes out of this root, not \(number.inline).", weight: 6))
+        }
+        if let c, let d { add(.quotient(c, d), above, below) }
+        if let c { add(c, above, q) }
+        if let d { add(.quotient(.one, d), p, below) }
+    }
+
     private func root(_ e: Expr, _ a: Expr, _ index: Expr, _ report: Report) {
         // \sqrt{(-3)^{2}} = -3
         if case .power(let x, let n) = a, n == index, let k = n.int, k > 0, k % 2 == 0, x.variables.isEmpty, case var env = Env(), x.lanes(&env).v[0] < 0 {
@@ -1582,6 +1674,7 @@ struct Slips {
             let right = Expr.quotient(.root(p, index: index), .root(q, index: index))
             report(.quotient(.root(p, index: index), q), right, Mistake(.rootOfProduct, "The root belongs to numerator and denominator.", weight: 5))
             report(.quotient(p, .root(q, index: index)), right, Mistake(.rootOfProduct, "The root belongs to numerator and denominator.", weight: 5))
+            if !e.variables.isEmpty { takenOutWhole(p, q, index, report) }
         }
         if let value = a.rational, index == .two {
             if value.isNegative { report(.negative(.root(Expr(-value), index: index)), tidy(e), Mistake(.complexNumber, "The root of a negative number is not real: $\\sqrt{-a}=i\\sqrt{a}$.", weight: 5)) }
@@ -1655,7 +1748,7 @@ struct Slips {
             // Nobody adds the 0 that \sin\pi is.
             guard ![p, q].contains(where: { $0.variables.isEmpty && Compare.values(f(name, $0), .zero) == .equal }) else { return }
             let rules: [MathFunction: String] = [.sin: "\\sin(a+b)=\\sin a\\cos b+\\cos a\\sin b", .cos: "\\cos(a+b)=\\cos a\\cos b-\\sin a\\sin b", .tan: "\\tan(a+b)=\\frac{\\tan a+\\tan b}{1-\\tan a\\tan b}"]
-            let hint = "$\\\(name.rawValue)$ is a function, not a factor, so it does not spread over a sum." + (rules[name].map { " $\($0)$" } ?? "")
+            let hint = "$\\\(name.rawValue)$ is a function, not a factor, so it does not spread over a sum." + (rules[name].map { " $\($0)$." } ?? "")
             let size = q.unsigned.1, sign: (Expr) -> Expr = { minus ? $0.negated : $0 }
             let opened = name == .sin ? f(.sin, p) * f(.cos, size) + sign(f(.cos, p) * f(.sin, size)) : name == .cos ? f(.cos, p) * f(.cos, size) + sign(f(.sin, p) * f(.sin, size)).negated : name == .tan ? .quotient(f(.tan, p) + sign(f(.tan, size)), .one - sign(f(.tan, p) * f(.tan, size))) : nil
             report(minus ? f(name, p) - f(name, size) : f(name, p) + f(name, q), opened, Mistake(.functionOfSum, hint, weight: 7))
@@ -1707,7 +1800,7 @@ struct Slips {
                 }
                 if name == .tan { report(.quotient(.multiply([2, f(.tan)]), .one + f(.tan, 2)), right, Mistake(.trigIdentity, "Check the sign: $\(rule)$.", weight: 5)) }
             }
-            report(.multiply([c, f(name)]), right, Mistake(.functionIsNotFactor, "The \(c.inline) is inside \(e.inline) and cannot come out in front." + (rule.isEmpty ? "" : " $\(rule)$"), weight: 6))
+            report(.multiply([c, f(name)]), right, Mistake(.functionIsNotFactor, "The \(c.inline) is inside \(e.inline) and cannot come out in front." + (rule.isEmpty ? "" : " $\(rule)$."), weight: 6))
         }
         if u.unsigned.isNegative {
             let plain = Expr.function(name, u.unsigned.1), isEven = name == .cos || name == .sec || name == .cosh
@@ -1780,6 +1873,8 @@ struct Slips {
                 report(.multiply([n, log(whole)]), .multiply([n, log(x)]) + log(others), Mistake(.logOfPower, "The exponent \(n.inline) only belongs to \(x.inline), not to \(others.inline). Split the product first: $\\ln(ab)=\\ln a+\\ln b$.", weight: 7))
             }
             report(log(p) - log(q), right, Mistake(.logOfProduct, "The logarithm of a product is a sum: $\\ln(ab)=\\ln a+\\ln b$.", weight: 5))
+            // -\log(2.5\cdot 10^{-4}) = \log 2.5+4
+            report(log(q) - log(p), right, Mistake(.logOfProduct, "The logarithm of a product is a sum: $\\ln(ab)=\\ln a+\\ln b$. A minus sign in front of it belongs to both parts.", weight: 7))
         }
         if case .quotient(let p, let q) = a {
             let right = log(p) - log(q), hint = "The logarithm of a quotient is a difference: $\\ln\\frac{a}{b}=\\ln a-\\ln b$."

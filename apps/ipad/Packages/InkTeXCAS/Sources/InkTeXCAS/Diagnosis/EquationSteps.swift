@@ -9,8 +9,8 @@ extension EquationDiagnosis {
         multiplying(left, right, report)
         everyTerm(left, right, search, report)
         clearing(left, right, search, report)
-        // v^{2} = u^{2}+2as is solved for s without a root.
-        if name == nil || left.depends(on: name!) || !right.depends(on: name!) { inverses(left, right, report) }
+        // v^{2} = u^{2}+2as is solved for s without a root, and nobody gets x = 1 from 2^{x} = x^{2} like that.
+        if name.map({ !right.depends(on: $0) }) != false { inverses(left, right, report) }
         logarithms(left, right, report)
         exponents(left, right, report)
     }
@@ -100,7 +100,7 @@ extension EquationDiagnosis {
             guard terms.count > 1 else { continue }
             report(rest, right, correct, Mistake(.oneSided, Self.goneHint(t), weight: 6))
             // x+3 = 7 \to x = 7\cdot 3
-            if terms.count == 2, size.rational != nil {
+            if terms.count == 2, size.rational?.isZero == false {
                 let hint = "\(size.inline) is \(t.unsigned.isNegative ? "subtracted" : "added") here, so undo it by \(t.unsigned.isNegative ? "adding" : "subtracting"), not by "
                 report(rest, .quotient(right, size), correct, Mistake(.wrongInverse, hint + "dividing.", weight: 5))
                 if right.unsigned.1 != .one { report(rest, .product([size, right]), correct, Mistake(.wrongInverse, hint + "multiplying.", weight: 5)) }
@@ -122,6 +122,8 @@ extension EquationDiagnosis {
                 report((left - t) + s, r, (l, r), Self.moved(s, weight: 6))
                 for u in others where u != s && !u.isZero { report(l, r - u - u, (l, r), Self.moved(u, weight: 6)) }
                 report(l, right - s + t, (l, r), Self.moved(t, weight: 6))
+                // 3x-6 = 5x+20 \to 3x+5x = 20-6
+                if name == nil { report((left - t) + s, right - s + t, (l, r), Mistake(.signOnMoving, "Every term that moves to the other side changes its sign, here \(s.unsigned.1.inline) and \(t.unsigned.1.inline).", weight: 6)) }
             }
         }
         // Everything on one side
@@ -164,6 +166,8 @@ extension EquationDiagnosis {
             report(x, .product([c, right]), (x, .quotient(right, c)), Mistake(.wrongInverse, "\(x.inline) is multiplied by \(c.inline), so divide both sides by \(c.inline). Do not multiply again.", weight: 7))
         }
         for (c, unknown) in splits(left) where name.map({ unknown.depends(on: $0) || right.depends(on: $0) }) ?? true {
+            // (1-e^{2\pi i})J = r says nothing about J.
+            if c.variables.isEmpty, c.complex([:]).size < 1e-12 { continue }
             let correct = (unknown, Expr.quotient(right, c)), size = c.unsigned.1
             if size.isOne {
                 report(unknown, right, correct, Mistake(.wrongSign, "The minus in front of \(unknown.inline) has to go to the other side as well.", weight: 6))
@@ -259,7 +263,7 @@ extension EquationDiagnosis {
     private func bottoms(_ terms: [Expr]) -> [Expr] { terms.compactMap(bottom(of:)) }
 
     private func bottom(of term: Expr) -> Expr? {
-        term.unsigned.1.factors.lazy.compactMap {
+        term.unsigned.1.factors.lazyCompactMap {
             if case .quotient(_, let d) = $0 { return d }
             if case .power(let base, .negative(let n)) = $0, base.variables.isEmpty, !n.variables.isEmpty { return .power(base, n) }
             return nil
@@ -282,7 +286,7 @@ extension EquationDiagnosis {
         let terms = left.terms, others = right.terms, bottoms = bottoms(terms + others), name = search.name
         let written = search.open?.exprs.flatMap { multipliedOut($0).terms }.compactMap(form) ?? []
         // 0.3x+0.5 = 2 \to 3x+5 = 2, 0.25x+3 = 5 \to x+3 = 20
-        if name == nil, case let places = max(left.decimalPlaces, right.decimalPlaces), places > 0, places < 5 {
+        if name == nil, search.open?.exprs.first?.name == nil, case let places = max(left.decimalPlaces, right.decimalPlaces), places > 0, places < 5 {
             let fronts = (terms + others).compactMap { splits($0).first?.0.unsigned.1.rational?.inverse }.filter { $0.isInteger && !$0.isOne }
             for m in ([Rational(10).raised(to: places) ?? .one] + fronts.prefix(2)).map(Expr.init) {
                 let whole = { (e: Expr) in Expr.sum(e.terms.map { tidy(.multiply([m, $0])) }) }

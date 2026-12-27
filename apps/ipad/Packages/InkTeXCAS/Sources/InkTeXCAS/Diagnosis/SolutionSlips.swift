@@ -10,7 +10,7 @@ extension EquationDiagnosis {
         guard !all.isEmpty, all.allSatisfy(\.number.isFinite) else { return }
         let wrong = all.filter { Solver.holds(search.left, search.right, x, $0.number, error: $0.error) != true }
         guard let first = wrong.first else { return }
-        if let value = wrong.lazy.compactMap({ v in undefined(Root(value: v.number, expr: v.expr), x, search) }).first { search.note(value, 0, nil) }
+        if let value = wrong.lazyCompactMap({ v in undefined(Root(value: v.number, expr: v.expr), x, search) }).first { search.note(value, 0, nil) }
         fromFactors(x, all, wrong, search)
         for (product, value) in [(search.left, search.right), (search.right, search.left)] { taken(product, value, x, wrong, search) }
         quadratic(x, all, wrong, search)
@@ -55,7 +55,7 @@ extension EquationDiagnosis {
             default: return nil
             }
         }
-        return all.lazy.compactMap(walk).first
+        return all.lazyCompactMap(walk).first
     }
 
     /// `\sqrt{x} = -3`, `x^{2} = -9`, `e^{x} = -1`
@@ -140,6 +140,17 @@ extension EquationDiagnosis {
         search.note(Self.notZero(value), 0, nil)
     }
 
+    /// `x = \pm 4` or `x = \pm\sqrt{3}` for `x^{2} = 9`: squared again it shows. Nobody needs the formula with the discriminant here.
+    private func squared(_ value: Expr, _ x: String, _ search: Search) -> String? {
+        let sides = search.right.depends(on: x) ? (search.right, search.left) : (search.left, search.right)
+        guard value.hasPlusMinus || search.values.count == 2 && tidy(search.values[0] + search.values[1]).isZero, sides.1.variables.isEmpty, case let size = value.withSign(1).unsigned.1,
+              !size.contains(where: { if case .sum = $0 { return true } else if case .quotient(let a, _) = $0 { return a.contains { if case .root = $0 { return true } else { return false } } } else { return false } }) else { return nil }
+        let whole = sides.0.replacing(x, with: size), result = tidy(whole)
+        // 2.7 for \sqrt{7} is only rounded in a wrong way.
+        guard result.rational != nil, whole.latex != result.latex, !size.hasDecimals || solver.solve(search.left, search.right, for: x).roots.first?.expr.rational != nil else { return nil }
+        return "Put it in to check: \(whole.inline) is \(result.inline), not \(sides.1.inline)."
+    }
+
     static func notZero(_ value: Expr) -> Mistake { Mistake(.zeroProduct, "Splitting a product into factors only works if the other side is $0$. Here it is \(value.inline).", weight: 9) }
 
     // MARK: Quadratic equations
@@ -151,13 +162,16 @@ extension EquationDiagnosis {
         let p = f.top.coefficients(in: algebra.atom(.variable(x))).map(algebra.expr)
         // Nobody needs the formula for (x+4)^{2} = 25.
         guard p.count == 3, b == 0 || Isolation(search.left, search.right, for: x, algebra) == nil else { return }
+        if b == 0, d > 0, let value = search.values.first, let hint = squared(value, x, search) { return search.note(Mistake(.differentSolution, hint, weight: 5), 0, nil) }
         let formula = "$x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}$", names = "with $a=\(p[2].latex)$, $b=\(p[1].latex)$, $c=\(p[0].latex)$"
         let isFormula = search.values.contains { value in
             value.contains { if case .root = $0 { return true } else { return false } } || value.hasPlusMinus && value.contains { if case .sum = $0 { return true } else { return false } }
         }
         // Two answers at once come from the formula. One may have been guessed, and some slip always fits it.
         let isWorkedOut = isFormula || search.values.contains { $0.contains { if case .sum = $0 { return true } else { return false } } }
-        let weight = all.count > 1 ? isFormula ? 9 : 7 : isWorkedOut ? 6 : 0
+        // Nor for x(x+0.5) = 0.
+        let isFactored = zip([search.left, search.right], [search.right, search.left]).contains { product, zero in zero.isZero && product.factors.filter { $0.depends(on: x) }.count > 1 }
+        let weight = isFactored && !isFormula ? 0 : all.count > 1 ? isFormula ? 9 : 7 : isWorkedOut ? 6 : 0
         // The formula with the numbers put in rightly. Without real solutions it leads nowhere.
         let lines = FormulaLines(x: x, a: p[2], b: p[1], c: p[0], algebra: algebra), value = search.values.count == 1 ? search.values[0] : nil
         let right = d < 0 ? nil : value.flatMap(lines.long).map { Chain(.variable(x), .equal, $0) }
@@ -200,7 +214,7 @@ extension EquationDiagnosis {
         if let hint = value.flatMap(lines.underRoot) { search.note(Mistake(.quadraticFormula, hint, weight: 10), 0, right) }
         if let found = value.flatMap({ formulaPart($0, Chain(search.left, .equal, search.right), x) }) { search.note(found.mistake, 0, d < 0 ? nil : found.right) }
         // Halves of a completed square
-        if a == 1, d >= 0 { test(-b, d.squareRoot() / 2, .completingSquare, "Completing the square uses half of $b$: $\\left(x+\\frac{b}{2}\\right)^{2}$.", 3) }
+        if a == 1, d >= 0, all.count > 1 || isWorkedOut { test(-b, d.squareRoot() / 2, .completingSquare, "Completing the square uses half of $b$: $\\left(x+\\frac{b}{2}\\right)^{2}$.", 3) }
         guard !isFormula, a == 1, b == b.rounded(), k == k.rounded(), search.left.isZero || search.right.isZero, all.allSatisfy({ $0.number == $0.number.rounded() }) else { return }
         // x^{2}-5x+6 = 0 \to x = -2, x = -3, but not x = 2, x = -2
         if b != 0, wrong.allSatisfy({ w in isRoot(search.left, search.right, x, -w.number) && !all.contains { $0.number == -w.number } }), all.count > 1 || k >= 0 {

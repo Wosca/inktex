@@ -84,16 +84,6 @@ extension Judge {
         return f.top.terms.count == 1 && f.bottom.terms.count == 1 && algebra.expr(f).size(limit: 40) >= e.size(limit: 40)
     }
 
-    /// `x^{2}-4` and `x-4`: a parabola and a line with nothing left to collect or to multiply out, so neither is a step from the other.
-    func areTwoCurves(_ a: Expr, _ b: Expr) -> Bool {
-        guard let x = a.variables.first, a.variables == [x], b.variables == [x], a.terms.count + b.terms.count > 2 else { return false }
-        let degrees = [a, b].compactMap { e -> Int? in
-            guard let f = algebra.form(e), f.isPolynomial, f.atoms == [algebra.atom(.variable(x))], f.top.terms.count == e.terms.count, e.terms.allSatisfy({ term in term.factors.allSatisfy { $0.terms.count == 1 } }) else { return nil }
-            return f.top.degree(in: algebra.atom(.variable(x)))
-        }
-        return degrees.count == 2 && degrees[0] != degrees[1]
-    }
-
     /// Whether `new` looks like another form of `old`, so that a difference is a slip and not the next formula of a list.
     func isRewriting(_ old: Expr, _ new: Expr) -> Bool {
         guard !hasSameShape(old, new), !isAnswer(old), new.variables.isSubset(of: old.variables), let a = algebra.form(old), let b = algebra.form(new) else { return false }
@@ -112,8 +102,10 @@ extension Judge {
 
     /// Whether `= new` below `old` can only be meant as the same value, although letters are gone: `=5` below `5x-x`.
     func isMeantAsEqual(_ old: Expr, _ new: Expr) -> Bool {
+        if isMeantAsLimit(old, new) { return true }
         // \int 3dx = 0
         if state.task != nil, state.claim == nil, case .integral(let inside, _, nil, nil) = old, !inside.isZero, inside.isShort, new.rational != nil { return true }
+        if new.steps > 0, old.variables.isDisjoint(with: state.scope.values.keys), CancelledTerms(algebra: algebra).explain(old, new) != nil { return true }
         guard state.task != nil, state.claim == nil, !new.isZero || isConstant(old) || isMissingLetters(old, new), !old.usesCalculus, !old.hasOpenPart, !old.hasMatrix, !new.hasMatrix, !new.hasOpenPart, !old.isComplex,
               old.variables.count <= 5, new.variables.isSubset(of: old.variables), old.variables.isDisjoint(with: state.scope.values.keys) else { return false }
         if !new.variables.isEmpty { return true }
@@ -210,7 +202,7 @@ extension Judge {
 
     private static let slips: Set<MistakeKind> = [
         .powerOfSum, .crossTerm, .rootOfSum, .logOfSum, .logOfProduct, .logOfPower, .logQuotient, .functionOfSum, .unlikeTerms, .addedFractions, .partialDistribution, .minusNotDistributed, .imaginarySquare, .complexNumber, .illegalCancel, .powerOfProduct, .multipliedExponents,
-        .addedExponents, .trigIdentity, .rootOfProduct, .absoluteValue,
+        .addedExponents, .trigIdentity, .rootOfProduct, .absoluteValue, .invertedWrongFraction, .logBase, .fractionalExponent,
     ]
 
     // MARK: Values that are given
@@ -226,16 +218,21 @@ extension Judge {
         return values
     }
 
-    /// `5`, `-\frac{1}{2}`, `2\frac{1}{2}` or `1.6\cdot 10^{-19}`, but no calculation.
+    /// `5`, `-\frac{1}{2}`, `2\frac{1}{2}`, `3\sqrt{2}` or `1.6\cdot 10^{-19}`, but no calculation.
     func isPlain(_ value: Expr) -> Bool {
         if let share = value.unsigned.1.percentage { return share.rational != nil }
         switch value.unsigned.1 {
         case .number, .decimal, .list(.mixed, _): return true
+        case .degrees(let angle): return isPlain(angle)
         case .quotient(.number(let a), .number(let b)): return a.isInteger && b.isInteger && !b.isOne && a.divided(by: b)?.bottom == b.top
         default: break
         }
-        guard case .product(let all) = value.unsigned.1, all.count == 2, all[0].rational != nil, case .power(.number(10), let n) = all[1] else { return false }
-        return n.int != nil
+        // 9\pi, 3\sqrt{2}
+        func isSurd(_ e: Expr) -> Bool { if case .root(let a, .two) = e { return a.rational?.isInteger == true } else { return e == .pi } }
+        if isSurd(value.unsigned.1) { return true }
+        guard case .product(let all) = value.unsigned.1, all.count == 2, all[0].rational != nil else { return false }
+        if case .power(.number(10), let n) = all[1] { return n.int != nil }
+        return isSurd(all[1])
     }
 
     /// `0.\overline{3}`: the start of a calculation, not a value to put in.
@@ -261,24 +258,31 @@ extension Judge {
     /// Lines that begin the next calculation with the same letters. What was worked out before no longer counts.
     mutating func restarts(_ new: Claim, _ step: Step) -> Bool {
         guard !step.isDerived, let chain = new.chain ?? new.chains.first else { return false }
-        let values = plainValues(new)
+        let values = plainValues(new), trails = state.trails
+        defer { if state.claim?.line == line { state.trails = [:] } else { state.trails = trails } }
         if !values.isEmpty {
             if let curve = nextPoint(values) {
                 state.known.removeAll { fact in fact != curve && fact.variables.isSubset(of: curve.variables) }
                 state.known += new.facts
                 if let name = curve.solvedName, let body = curve.right?.expr { state.scope.values[name] = body }
                 (state.found, state.given, state.trail) = (values, values, Trail(new, line: line, values: state.trail.values))
-                (state.claim, state.origin, state.pending, state.solved) = (Strand(written: new, line: line), nil, [], 0)
+                (state.claim, state.origin, state.pending, state.solved, state.worked) = (Strand(written: new, line: line), nil, [], 0, [])
                 return true
             }
             // m = 4 after m = 2
             guard values.contains(where: { name, value in state.given[name].map { !identity.compare($0, value, explains: false).isEqual } ?? false }) else { return false }
             let names = Set(state.given.keys)
             state.known.removeAll { fact in fact.variables.isSubset(of: names) || fact.solvedName.map { name in values[name] != nil || state.given[name] == nil && fact.right?.expr.variables.isEmpty == true } ?? false }
-            state.found = state.given.merging(values) { $1 }
-            state.given = state.found
+            // 2.\ a = 5, c = 13: the b of the first exercise is gone as well.
+            state.found = step.isLabelled ? values : state.given.merging(values) { $1 }
+            (state.given, state.worked) = (state.found, [])
             state.known += new.facts
             (state.claim, state.origin, state.pending, state.solved) = (Strand(written: new, line: line), nil, [], 0)
+            return true
+        }
+        if isNextEquation(new) {
+            (state.found, state.given) = ([:], [:])
+            (state.claim, state.origin, state.pending, state.solved, state.known) = (Strand(written: new, line: line), new, [], 0, [chain])
             return true
         }
         guard new.chain != nil, chain.isEquation, chain.variables.count > 1, !chain.exprs.contains(where: { $0.usesCalculus || $0.hasOpenPart }) else { return false }
@@ -293,11 +297,20 @@ extension Judge {
         // x-y = 3 cannot hold for the x and y from above, so it is about other ones. x-y = 4-1 is a calculation with them.
         guard !state.found.isEmpty, !(chain.exprs[1].variables.isEmpty && chain.exprs[1].terms.count > 1), chain.solvedName.map({ name in state.known.contains { $0.solvedName == name && $0.right?.expr.variables.isEmpty == false } }) ?? true else { return false }
         let known = state.known.filter(\.isEquation) + state.found.map { Chain(.variable($0.key), .equal, $0.value) }
-        guard chain.variables.isSubset(of: known.flatMap(\.exprs).variables), !known.contains(where: { fit(.chain($0), new) == .same }), let points = points(known), holds(new, at: points) == false else { return false }
-        state.known = state.known.dropFirst(state.solved) + [chain]
-        (state.found, state.given) = ([:], [:])
+        guard chain.variables.isSubset(of: known.flatMap(\.exprs).variables), !known.contains(where: { fit(.chain($0), new) == .same }), let points = points(known), holds(new, at: points) == false, rowWithValue(new, known) == nil else { return false }
+        state.known = state.known.dropFirst(state.solved).filter { fact in fact.solvedName.map { state.found[$0] == nil || fact.exprs[1].variables.isEmpty == false } ?? true } + [chain]
+        (state.found, state.given, state.worked) = ([:], [:], [])
         (state.claim, state.origin, state.pending, state.solved) = (Strand(written: new, line: line), nil, [], 0)
         return true
+    }
+
+    /// `5x = 10` below `x = 4` and `y = 2x+1 = 9`: the page has moved on from `x`, and this one has another solution.
+    /// Below `2x+3y = 6`, `y = 0` and `x = 3`, the line `3y = 6` is about the other axis.
+    private func isNextEquation(_ new: Claim) -> Bool {
+        guard let chain = new.chain, chain.isEquation, chain.exprs.count == 2, chain.solvedName == nil, chain.exprs[1].variables.isEmpty, chain.variables.count == 1, let x = chain.variables.first, let value = state.given[x] ?? state.found[x], isPlain(value), !value.isZero,
+              let claim = state.claim?.written, isSolved(claim), !claim.variables.contains(x), !chain.exprs.contains(where: { $0.usesCalculus || $0.hasOpenPart || $0.steps > 3 }) else { return false }
+        if case .different = measure(chain.exprs[0].replacing(x, with: value), chain.exprs[1]) { return hasWholeRoot(chain.exprs[0], chain.exprs[1]) }
+        return false
     }
 
     /// School algebra: few letters without indices, and nothing that hides a relation between them.
@@ -320,17 +333,9 @@ extension Judge {
         return chain.isEquation && algebra.form(chain.exprs[0] - chain.exprs[1])?.isZero == true
     }
 
-    /// `p = 15\%` and `G\cdot\frac{p}{100}`: here `p` stands for the 15.
-    func shares(_ values: [String: Expr], in e: Expr) -> [String: Expr] {
-        guard values.values.contains(where: { $0.percentage != nil }) else { return values }
-        var values = values
-        for (name, value) in values { if let share = value.percentage, e.contains(where: { if case .quotient(let a, .number(100)) = $0 { return a.depends(on: name) } else { return false } }) { values[name] = share } }
-        return values
-    }
-
     /// With the values that were given put in, if nothing else is left.
     func atGivenValues(_ e: Expr) -> Expr? {
         guard !state.given.isEmpty, !e.variables.isEmpty, e.variables.isSubset(of: state.given.keys), !e.usesCalculus, !e.hasOpenPart else { return nil }
-        return e.replacing(shares(state.given, in: e))
+        return e.replacing(state.given)
     }
 }

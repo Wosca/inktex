@@ -8,6 +8,8 @@ struct Lanes {
     var e: Eight
 
     static let epsilon = 2.3e-16
+    /// The error of a power that is too small for any number other than 0.
+    static let least = 1e-300
     static let nan = Lanes(v: Eight(repeating: .nan), e: .zero)
 
     init(v: Eight, e: Eight) { (self.v, self.e) = (v, e) }
@@ -159,9 +161,11 @@ extension Expr {
         case .product(let all):
             var result = Lanes(v: .one, e: .zero)
             for factor in all { result = result * factor.lanes(&env) }
-            return result
+            return result.v[0].isNaN && variables.isEmpty ? beyond(&env) ?? result : result
         case .negative(let a): return -a.lanes(&env)
-        case .quotient(let a, let b): return a.lanes(&env) / b.lanes(&env)
+        case .quotient(let a, let b):
+            let result = a.lanes(&env) / b.lanes(&env)
+            return result.v[0].isNaN && variables.isEmpty ? beyond(&env) ?? result : result
         case .power(let a, let b):
             if let n = b.int, abs(n) <= 64 { return Self.power(a.lanes(&env), n) }
             // The real cube root of a negative number, which `pow` does not give.
@@ -183,17 +187,17 @@ extension Expr {
             for i in 0..<8 {
                 let top: Double = n.v[i], bottom: Double = k.v[i]
                 // Nothing can be chosen from n = -5 things.
-                guard top == top.rounded(), bottom == bottom.rounded(), bottom >= 0, bottom <= 200, top >= 0 || a.variables.isEmpty else { continue }
+                guard top == top.rounded(), bottom == bottom.rounded(), bottom >= 0, case let count = top < bottom ? bottom : min(bottom, top - bottom), count <= 500, top >= 0 || a.variables.isEmpty else { continue }
                 var value = 1.0
-                for j in 0..<Int(bottom) { value *= (top - Double(j)) / Double(j + 1) }
+                for j in 0..<Int(count) { value *= (top - Double(j)) / Double(j + 1) }
                 result.v[i] = value.rounded()
                 result.e[i] = Swift.abs(value) * 1e-14
             }
             return result
-        case .series(let body, let name, let from, let to, let isProduct): 
+        case .series(let body, let name, let from, let to, let isProduct):
             let (a, b) = (from.lanes(&env), to.lanes(&env))
             return Memo.value(isProduct ? .product : .sum, body, name, a, b, &env) { Self.series(body, name, a, b, isProduct, &$0) }
-        case .integral(let body, let name, let from?, let to?): 
+        case .integral(let body, let name, let from?, let to?):
             let (a, b) = (from.lanes(&env), to.lanes(&env))
             return Memo.value(.integral, body, name, a, b, &env) { Self.integral(body, name, a, b, &$0) }
         case .limit(let body, let name, let to, let side): return Self.limit(body, name, to.lanes(&env), side, &env)
@@ -275,7 +279,7 @@ extension Expr {
             result.v[i] = y.isInfinite && x.isFinite && n.isFinite ? .nan : y
             if x == 0 || n.isInfinite { if n.isInfinite { result.e[i] = 0 }; continue }
             let fromBase: Double = Swift.abs(n / x) * a.e[i], fromExponent: Double = Swift.abs(Foundation.log(Swift.abs(x))) * b.e[i]
-            result.e[i] = Swift.abs(y) * (fromBase + fromExponent + 4 * Lanes.epsilon)
+            result.e[i] = y == 0 ? Lanes.least : Swift.abs(y) * (fromBase + fromExponent + 4 * Lanes.epsilon)
         }
         return result
     }
@@ -309,7 +313,10 @@ extension Expr {
         case .arsinh: return a.map({ asinh($0) }, slope: { _, _ in 1 })
         case .arcosh: return a.map({ $0 < 1 ? .nan : acosh($0) }, slope: { x, _ in 1 / max(1e-6, x * x - 1).squareRoot() })
         case .artanh: return a.map({ abs($0) >= 1 ? .nan : atanh($0) }, slope: { x, _ in 1 / max(1e-6, 1 - x * x) })
-        case .exp: return a.map({ Foundation.exp($0) }, slope: { _, y in y })
+        case .exp:
+            var result = a.map({ Foundation.exp($0) }, slope: { _, y in y })
+            result.e.replace(with: Eight(repeating: Lanes.least), where: (result.v .== 0) .& a.isFinite)
+            return result
         case .ln, .log:
             var a = a
             // An argument that is zero except for rounding has no logarithm.

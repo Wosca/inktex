@@ -193,7 +193,7 @@ w :: \frac{12}{80}=0.15=1.5\%
 -cw :: x^{4}-13x^{2}+36=0 ;; x_{1,2}=\pm3 ;; x_{3,4}=\pm4
 -cc :: x^{4}-13x^{2}+36=0 ;; x_{1,2}^{2}=\frac{13\pm5}{2} ;; x=\pm2\text{ or }x=\pm3
 -c :: \lambda^{2}-5\lambda+6=0 ;; \lambda_{1/2}=2,5\pm0,5
------ :: f(x)=x^2-2=0 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4167
+---cc :: f(x)=x^2-2=0 ;; x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)} ;; x_0=1 ;; x_1=1.5 ;; x_2=1.4167
 # Bounds in either order behind a bracket or a bar
 -c :: \int_{1}^{3}2xdx ;; =[x^{2}]^{3}_{1}
 -cw :: \int_{1}^{3}2xdx ;; =x^{2}|^{3}_{1} ;; =10
@@ -425,7 +425,7 @@ w :: \int_0^1x\,dx=\operatorname{Im}(\frac{i}{3})
 -- :: \det(A-\lambda E)=(2-\lambda)(3-\lambda)-(2-\lambda) ;; \det(A-\lambda E)=(2-\lambda)(2-\lambda)
 -w :: \det(A-\lambda E)=(2-\lambda)(3-\lambda)-2 ;; \det(A-\lambda E)=\lambda^2+5\lambda+4
 -c :: \det A=2 ;; \det A^{-1}=\frac12
--w :: \det A=2 ;; \det A^{-1}=2 ## sign of the exponent
+-w :: \det A=2 ;; \det A^{-1}=2 ## $\det A^{-1}=\frac{1}{\det A}$
 -c :: A^2+A=E ;; A^{-1}=A+E
 -c :: A^2=A ;; A^3=A
 -- :: R(z)=(I-zA)^{-1} ;; R(z)=I+zA+z^2A^2+\cdots
@@ -632,11 +632,11 @@ c :: f(x)=x^2:2=\frac{x^2}{2}
 --c :: f(x)=x^2-4x+3 ;; \text{Zeros: }f(x)=0 ;; x=1,\ x=3
 -c-c :: f(x)=x^2-4x+3 ;; \text{y-intercept: }f(0)=3 ;; \text{zeros: }x^2-4x+3=0 ;; x=1\text{ or }x=3
 -c :: f(x)=x^2-4x+3 ;; \text{Schnittpunkt mit der y-Achse: }f(0)=3
--- :: f(x)=x^2-4x+3 ;; S_y(0|3)
--- :: f(x)=x^2-4x+3 ;; f(x)=0\text{ for }x=1,\ x=3
+-c :: f(x)=x^2-4x+3 ;; S_y(0|3)
+-c :: f(x)=x^2-4x+3 ;; f(x)=0\text{ for }x=1,\ x=3
 -c :: f(x)=x^2-4x+3 ;; f(x)=0\Leftrightarrow x=1\vee x=3
--c- :: f(x)=x^2-4x+3 ;; f'(x)=2x-4 ;; f'(x)=0\text{ when }x=2
--c- :: f(x)=x^2-4x+3 ;; f'(x)=2x-4 ;; f'(x)=0\text{ when }x=4
+-cc :: f(x)=x^2-4x+3 ;; f'(x)=2x-4 ;; f'(x)=0\text{ when }x=2
+-cw :: f(x)=x^2-4x+3 ;; f'(x)=2x-4 ;; f'(x)=0\text{ when }x=4
 -ccc :: f(x)=x^2-4x+3 ;; f'(x)=2x-4 ;; f'(x)=0:\ x=2 ;; f(2)=4-8+3=-1
 -cccc :: f(x)=x^2-4x+3 ;; f'(x)=2x-4 ;; f'(x)=0:\ x=2 ;; f(2)=4-8+3=-1 ;; T(2|-1)
 -c-cc :: f(x)=x^2,\ g(x)=2x+3 ;; f'(x)=2x ;; f(x)=g(x) ;; x^2=2x+3 ;; x=3,\ x=-1
@@ -764,7 +764,7 @@ c :: 25\%\text{ of }80=80:4=20
 c :: 25\%\text{ of }80:\ 20\cdot4=80
 -c :: 15\%\text{ of }200:\ ;; 0.15\cdot200=30
 c :: \text{15 percent of 200: }0.15\cdot200=30
-- :: \text{15 percent of 200 is }30
+c :: \text{15 percent of 200 is }30
 - :: \text{15\% of 200 is }0.15\cdot200=30
 c :: \text{15\% of }200=30
 w :: \text{15\% of }200=40
@@ -777,12 +777,13 @@ c :: \text{MwSt. (19\%): }0.19\cdot200=38
 c :: \text{19\% VAT: }0.19\cdot200=38
 c :: \text{Preis nach 20\% Rabatt: }0.8\cdot60=48
 -- :: 100\%:\ 50 ;; 10\%:\ 10
--- :: 100\%\ \hat{=}\ 50 ;; 10\%\ \hat{=}\ 5
+-c :: 100\%\ \hat{=}\ 50 ;; 10\%\ \hat{=}\ 5
 -- :: 100\%\ \hat{=}\ 50 ;; 10\%\ \hat{=}\ 10
---- :: 100\%\to80 ;; 1\%\to0.8 ;; 25\%\to20
---- :: 100\%\to80 ;; 1\%\to0.8 ;; 25\%\to25
+-cc :: 100\%\to80 ;; 1\%\to0.8 ;; 25\%\to20
+-cw :: 100\%\to80 ;; 1\%\to0.8 ;; 25\%\to25
 -cc :: 100\%=80 ;; 1\%=0.8 ;; 25\%=20
--c- :: 100\%=80 ;; 1\%=0.8 ;; 25\%=25
+-cw :: 100\%=80 ;; 1\%=0.8 ;; 25\%=25 ## One per cent is $0.8$ here. Multiply that by $25$.
+-cc- :: 100\%=80 ;; 1\%=0.8 ;; 25\cdot0.8=20 ;; 25\%=30
 -c :: 80=100\% ;; 20=25\%
 -c :: 3:12 ;; 1:4
 -w :: 3:12 ;; 1:5
@@ -964,9 +965,9 @@ w :: 60=2^2\cdot3\cdot7
 c :: 13\equiv1\pmod{4}
 c :: 13\bmod4=1
 - :: 13\%4=1
-- :: 101_2=5
-- :: (101)_2=5_{10}
-- :: (101)_2=6_{10}
+c :: 101_2=5
+c :: (101)_2=5_{10}
+w :: (101)_2=6_{10}
 - :: 1010_2=10_{10}=A_{16}
 -cc :: 3(x-2)=2x+1 ;; 3x-6=2x+1\ |+6 ;; 3x=2x+7
 -cc :: 3(x-2)=2x+1 ;; 3x-6=2x+1\ |+6-2x ;; x=7
@@ -1192,9 +1193,9 @@ c :: \frac{dx^2}{dx}=2x
 c :: (x^2)'=2x
 c :: [x^2]'=2x
 c :: \left(x^2\right)^\prime=2x
-- :: D_x(x^2)=2x
+c :: D_x(x^2)=2x
 - :: D(x^2)=2x
-- :: \partial_x(x^2y)=2xy
+c :: \partial_x(x^2y)=2xy
 w :: (x^2)'=x
 -c :: y=x^2 ;; y'=2x
 -c :: y=x^2 ;; \dot{y}=2x\dot{x}
@@ -1288,12 +1289,12 @@ w :: \alpha=180^\circ-90^\circ-35^\circ=65^\circ
 - :: \alpha+\beta+\gamma=180^\circ
 -c :: \alpha+\beta+\gamma=180^\circ,\ \alpha=50^\circ,\ \beta=60^\circ ;; \gamma=70^\circ
 -w :: \alpha+\beta+\gamma=180^\circ,\ \alpha=50^\circ,\ \beta=60^\circ ;; \gamma=80^\circ
-- :: 1^\circ=60'
-- :: 2,5^\circ=2^\circ30'
+c :: 1^\circ=60'
+c :: 2,5^\circ=2^\circ30'
 -ccccc :: \text{Aufgabe 3a) }2(x-3)+4=3x-7 ;; 2x-6+4=3x-7\ |\text{T} ;; 2x-2=3x-7\ |-2x ;; -2=x-7\ |+7 ;; 5=x ;; \mathbb{L}=\{5\}
 --ccccc :: \text{Nr. 5: }x^2+6x+5=0 ;; p=6,\ q=5 ;; x_{1/2}=-\frac{6}{2}\pm\sqrt{\left(\frac{6}{2}\right)^2-5} ;; x_{1/2}=-3\pm\sqrt{4} ;; x_1=-3+2=-1 ;; x_2=-3-2=-5 ;; L=\{-1;-5\}
-----cc :: \text{geg.: }a=5\text{ cm},\ b=12\text{ cm} ;; \text{ges.: }c ;; c^2=a^2+b^2 ;; c^2=25+144 ;; c^2=169\ |\sqrt{} ;; c=13\text{ cm}
------c :: \text{Gegeben: }K_0=2000\text{ €},\ p=3\%,\ n=5 ;; \text{Gesucht: }K_5 ;; q=1+\frac{p}{100}=1,03 ;; K_n=K_0\cdot q^n ;; K_5=2000\cdot1,03^5 ;; K_5=2318,55
+---ccc :: \text{geg.: }a=5\text{ cm},\ b=12\text{ cm} ;; \text{ges.: }c ;; c^2=a^2+b^2 ;; c^2=25+144 ;; c^2=169\ |\sqrt{} ;; c=13\text{ cm}
+--c-cc :: \text{Gegeben: }K_0=2000\text{ €},\ p=3\%,\ n=5 ;; \text{Gesucht: }K_5 ;; q=1+\frac{p}{100}=1,03 ;; K_n=K_0\cdot q^n ;; K_5=2000\cdot1,03^5 ;; K_5=2318,55
 -c-ccccc :: \text{Given }f(x)=x^3-6x^2+9x ;; f'(x)=3x^2-12x+9 ;; f'(x)=0 ;; 3(x^2-4x+3)=0 ;; 3(x-1)(x-3)=0 ;; x=1\text{ or }x=3 ;; f(1)=4,\ f(3)=0 ;; \text{max }(1,4),\ \text{min }(3,0)
 -ccccc :: f(x)=x^3-6x^2+9x ;; f''(x)=6x-12 ;; f''(1)=-6<0\Rightarrow\text{HP}(1|4) ;; f''(3)=6>0\Rightarrow\text{TP}(3|0) ;; f''(x)=0\Rightarrow x=2 ;; f(2)=2\Rightarrow WP(2|2)
 --cccc-cc :: f(x)=x^2,\ g(x)=2x ;; \text{Schnittpunkte: }f(x)=g(x) ;; x^2=2x ;; x^2-2x=0 ;; x(x-2)=0 ;; x_1=0,\ x_2=2 ;; A=\int_0^2(2x-x^2)dx ;; =\left[x^2-\frac{1}{3}x^3\right]_0^2 ;; =4-\frac{8}{3}=\frac{4}{3}
@@ -1328,7 +1329,7 @@ cc-cc :: \text{Behauptung: }\sum_{k=1}^nk=\frac{n(n+1)}{2} ;; \text{IA: }n=1:\ 1
 -ccc :: P(X=2)=\binom{5}{2}\cdot0,3^2\cdot0,7^3 ;; =10\cdot0,09\cdot0,343 ;; =0,3087 ;; \approx30,9\%
 cc :: \mu=n\cdot p=50\cdot0,4=20 ;; \sigma=\sqrt{n\cdot p\cdot(1-p)}=\sqrt{12}\approx3,46
 -cc :: a_n=3+4(n-1) ;; a_{10}=3+4\cdot9=39 ;; S_{10}=\frac{10}{2}(3+39)=210
---cc :: a_1=2,\ q=3 ;; a_n=2\cdot3^{n-1} ;; a_5=2\cdot3^4=162 ;; S_5=2\cdot\frac{3^5-1}{3-1}=242
+-ccc :: a_1=2,\ q=3 ;; a_n=2\cdot3^{n-1} ;; a_5=2\cdot3^4=162 ;; S_5=2\cdot\frac{3^5-1}{3-1}=242
 -c-c- :: y=mx+b ;; m=\frac{y_2-y_1}{x_2-x_1}=\frac{7-3}{4-2}=2 ;; 3=2\cdot2+b ;; b=-1 ;; y=2x-1
 -c-ccc :: P(2|3),\ Q(4|7) ;; m=\frac{7-3}{4-2}=\frac{4}{2}=2 ;; y=2x+b ;; 3=2\cdot2+b\ |-4 ;; b=-1 ;; \underline{y=2x-1}
 -ccc :: f(x)=x^2-4x+7 ;; =x^2-4x+4-4+7 ;; =(x-2)^2+3 ;; S(2|3)
@@ -1374,18 +1375,18 @@ cc--- :: \text{Beh.: }\sum_{k=1}^nk^2=\frac{n(n+1)(2n+1)}{6} ;; \text{I.A. }n=1:
 c-c-ccc :: \text{Base case: }n=1:\ 1^3=1=\frac{1^2\cdot2^2}{4} ;; \text{Assume true for }n=k ;; \sum_{r=1}^kr^3=\frac{k^2(k+1)^2}{4} ;; \text{For }n=k+1: ;; \sum_{r=1}^{k+1}r^3=\frac{k^2(k+1)^2}{4}+(k+1)^3 ;; =\frac{(k+1)^2(k^2+4k+4)}{4} ;; =\frac{(k+1)^2(k+2)^2}{4}
 ---c :: P(n):\ 2^n>n ;; P(1):\ 2>1 ;; P(k)\Rightarrow P(k+1) ;; 2^{k+1}=2\cdot2^k>2k\ge k+1
 ccc :: n=1:\ 1=1^2\ \checkmark ;; n=2:\ 1+3=4=2^2\ \checkmark ;; n=3:\ 1+3+5=9=3^2\ \checkmark
----- :: n=1:\ a_1=3 ;; n=2:\ a_2=5 ;; n=3:\ a_3=7 ;; a_n=2n+1
+---c :: n=1:\ a_1=3 ;; n=2:\ a_2=5 ;; n=3:\ a_3=7 ;; a_n=2n+1
 --- :: x=1:\ y=2 ;; x=2:\ y=4 ;; x=3:\ y=8
 -c-c :: \text{even: }n=2k ;; n^2=4k^2=2\cdot2k^2 ;; \text{odd: }n=2k+1 ;; n^2=4k^2+4k+1=2(2k^2+2k)+1
 -cc-cc- :: \text{Annahme: }\sqrt2=\frac{p}{q} ;; 2=\frac{p^2}{q^2} ;; p^2=2q^2 ;; p=2r ;; 4r^2=2q^2 ;; q^2=2r^2 ;; \text{Widerspruch}
 -c-cc- :: \text{Suppose }\sqrt3=\frac{a}{b} ;; 3b^2=a^2 ;; a=3c ;; 3b^2=9c^2 ;; b^2=3c^2 ;; \text{Contradiction!}
 ccc :: \bar{x}=\frac{2+4+6}{3}=4 ;; s^2=\frac{(2-4)^2+(4-4)^2+(6-4)^2}{2}=4 ;; s=2
---c :: n=20,\ p=0,5 ;; P(X\le8)=0,2517 ;; P(X>8)=1-0,2517=0,7483
+-cc :: n=20,\ p=0,5 ;; P(X\le8)=0,2517 ;; P(X>8)=1-0,2517=0,7483
 -c :: X\sim B(10;0,3) ;; P(X=3)=\binom{10}{3}0,3^30,7^7=0,2668
 -c- :: X\sim N(100,15^2) ;; Z=\frac{X-\mu}{\sigma}=\frac{130-100}{15}=2 ;; P(Z<2)=0.9772
---cc :: 2,5,8,11,\dots ;; d=3 ;; a_n=2+(n-1)\cdot3=3n-1 ;; a_{20}=59
+-ccc :: 2,5,8,11,\dots ;; d=3 ;; a_n=2+(n-1)\cdot3=3n-1 ;; a_{20}=59
 --cc :: a_1=5;\ d=4 ;; a_n=a_1+(n-1)d ;; a_n=5+4(n-1)=4n+1 ;; a_{12}=49
----c :: 3;\ 6;\ 12;\ 24 ;; q=2 ;; a_n=3\cdot2^{n-1} ;; a_8=3\cdot2^7=384
+-ccc :: 3;\ 6;\ 12;\ 24 ;; q=2 ;; a_n=3\cdot2^{n-1} ;; a_8=3\cdot2^7=384
 -ccc- :: a_{n+1}=2a_n+1,\ a_1=1 ;; a_2=3 ;; a_3=7 ;; a_4=15 ;; a_n=2^n-1
 c :: \lim_{n\to\infty}\frac{2n+1}{n}=\lim_{n\to\infty}\left(2+\frac{1}{n}\right)=2+0=2
 - :: \frac{2n+1}{n}\to2\ (n\to\infty)
@@ -1717,7 +1718,7 @@ w :: -3-5=8
 c :: (-2)^2=4
 w :: -2^2=4
 c :: 6-(-2)=8
-- :: 1\text{ dozen}=12
+c :: 1\text{ dozen}=12
 c :: 17=2\cdot8+1
 -cc :: \text{Résoudre: }2x+3=7 ;; 2x=4 ;; x=2
 -cc :: \text{Donc }2x=4 ;; x=2 ;; \text{d'où }x=2
@@ -1734,8 +1735,8 @@ c :: 17=2\cdot8+1
 -cc :: \text{Hence }x^2-4=0 ;; (x-2)(x+2)=0 ;; x=2\text{ or }x=-2
 -ccc :: \text{By the quadratic formula: }x=\frac{5\pm\sqrt{25-24}}{2} ;; x=\frac{5\pm1}{2} ;; x=3\text{ or }x=2 ;; x\in\{2,3\}
 -- :: \text{Using }a^2+b^2=c^2,\ 3^2+4^2=c^2 ;; c=5
---c :: \text{Volume}=\frac13\pi r^2h=\frac13\pi\cdot9\cdot4 ;; =12\pi ;; \approx37.7
---w :: \text{Volume}=\frac13\pi r^2h=\frac13\pi\cdot9\cdot4 ;; =12\pi ;; \approx36.7
+-cc :: \text{Volume}=\frac13\pi r^2h=\frac13\pi\cdot9\cdot4 ;; =12\pi ;; \approx37.7
+-cw :: \text{Volume}=\frac13\pi r^2h=\frac13\pi\cdot9\cdot4 ;; =12\pi ;; \approx36.7
 -c :: \text{Mean}=\frac{2+4+9}{3} ;; =5
 -w :: \text{Mean}=\frac{2+4+9}{3} ;; =6
 -c :: \bar{x}=\frac{2+4+9}{3} ;; \bar x=5
@@ -1772,7 +1773,7 @@ w :: \sum_{k=1}^4k=1+2+3+4=9
 c :: \prod_{k=1}^{4}k=24
 -c :: a_n=3n+1 ;; a_5=16
 -w :: a_n=3n+1 ;; a_5=15
--- :: a_1=4,\ d=3 ;; a_{10}=31
+-c :: a_1=4,\ d=3 ;; a_{10}=31
 -c :: f:x\mapsto x^2+1 ;; f(2)=5
 -w :: f:x\mapsto x^2+1 ;; f(2)=4
 -c :: f\colon\mathbb{R}\to\mathbb{R},\ f(x)=x^2 ;; f(3)=9
@@ -1869,7 +1870,7 @@ c :: x=3\ \Rightarrow\ 2\cdot3+1=7
 c :: \text{Check }x=3:\ 2\cdot3+1=7\ \checkmark
 - :: \text{LHS}=2\cdot3+1=7,\ \text{RHS}=7
 w :: \text{LHS}=2\cdot3+1=8
--- :: 2x+1=7;\ x=3 ;; 2\cdot3+1=7\ (w)
+-c :: 2x+1=7;\ x=3 ;; 2\cdot3+1=7\ (w)
 -c :: 2x+1=7 ;; x=3\ \text{(wahr)}
 -c :: \text{Term: }3a+2a ;; =5a
 -w :: \text{Term: }3a+2a ;; =6a
@@ -1938,7 +1939,7 @@ c :: 1,5+1,5=3,0
 -- :: x_1,x_2=\pm3 ;; x_1^2=9
 -c :: v=\frac{s}{t}=\frac{120\text{ km}}{2\text{ h}} ;; v=60\frac{\text{km}}{\text{h}}
 --c :: F=m\cdot a ;; F=2\text{ kg}\cdot3\,\frac{\text{m}}{\text{s}^2} ;; F=6\text{ N}
---- :: \text{geg.: }m=2\text{ kg},\ a=3\,\text{m/s}^2 ;; \text{ges.: }F ;; F=m\cdot a=6\text{ N}
+--c :: \text{geg.: }m=2\text{ kg},\ a=3\,\text{m/s}^2 ;; \text{ges.: }F ;; F=m\cdot a=6\text{ N}
 --c :: \text{Given: }u=0,\ a=2,\ t=5 ;; v=u+at ;; v=10
 --w :: \text{Given: }u=0,\ a=2,\ t=5 ;; v=u+at ;; v=12
 -c :: E=\frac12mv^2=\frac12\cdot4\cdot3^2 ;; E=18
@@ -1959,7 +1960,7 @@ c :: 1,5+1,5=3,0
 c-c :: \bar{x}=\frac{2+4+6}{3}=4 ;; s^2=\frac{(2-4)^2+(4-4)^2+(6-4)^2}{2} ;; s^2=4
 -c :: \sigma=\sqrt{npq}=\sqrt{100\cdot0.5\cdot0.5} ;; \sigma=5
 -c :: P(X=2)=\binom{5}{2}0.5^2\cdot0.5^3 ;; P(X=2)=0.3125
--- :: P(A\cup B)=P(A)+P(B)-P(A\cap B)=0.5+0.4-0.2 ;; =0.7
+-c :: P(A\cup B)=P(A)+P(B)-P(A\cap B)=0.5+0.4-0.2 ;; =0.7
 -c :: E(X)=1\cdot0.2+2\cdot0.5+3\cdot0.3 ;; E(X)=2.1
 -w :: E(X)=1\cdot0.2+2\cdot0.5+3\cdot0.3 ;; E(X)=2.2
 c :: P(\bar{A})=1-0.3=0.7
@@ -2264,7 +2265,7 @@ cc :: 1,5\cdot 4=6 ;; 2,5\cdot 4=10
 c :: 1.234,5+0,5=1.235
 c :: 12.500\cdot 2=25.000
 w :: 1{,}5+2{,}5=3{,}10
-- :: 3\,\text{€}\,20+1\,\text{€}\,80=5\,\text{€}
+c :: 3\,\text{€}\,20+1\,\text{€}\,80=5\,\text{€}
 w :: 2\frac12+1\frac14=3\frac26
 cc :: 3\frac13-1\frac12=\frac{10}{3}-\frac32 ;; =1\frac56
 cc :: 1\frac12\cdot 2\frac23=\frac32\cdot\frac83 ;; =4
@@ -2584,7 +2585,7 @@ w :: 203:8=25\ \text{Rest }4
 c :: 203:8=25\text{ R }3
 c :: 17\div 5=3\text{ r }2
 w :: 17\div 5=3\text{ r }3
-- :: \frac{17}{5}=3\text{ R }2
+c :: \frac{17}{5}=3\text{ R }2
 c :: 7:2=3,5
 c :: 7:2=3\frac12
 c :: 1:3\approx 0,33
@@ -2654,7 +2655,7 @@ c :: 80\cdot(1+25\%)=100
 -cc :: 3^x=81\ |\log_3 ;; x=\log_3 81 ;; x=4
 -cc :: 10-x=4\ |-10 ;; -x=-6\ |\cdot(-1) ;; x=6
 -cw :: 10-x=4\ |-10 ;; -x=-6\ |\cdot(-1) ;; x=-6
--w- :: 10-x=4\ |-10 ;; x=-6\ |\cdot(-1) ;; -x=6
+-wc :: 10-x=4\ |-10 ;; x=-6\ |\cdot(-1) ;; -x=6
 -cc :: 6-2x\geq 10\ |-6 ;; -2x\geq 4\ |:(-2) ;; x\leq -2
 -cw :: 6-2x\geq 10\ |-6 ;; -2x\geq 4\ |:(-2) ;; x\geq -2
 -cc :: ax+b=c\ |-b ;; ax=c-b\ |:a ;; x=\frac{c-b}{a}
@@ -3081,7 +3082,7 @@ c :: 5(-2)=-10
 -- :: \text{HW 3 \#4: }2x+3=7 ;; 2x=4
 -c :: \text{Test 2 Q1: }2x+3=7 ;; 2x=4
 -w :: (b)(ii)\ 2x=8 ;; x=6
--wc-- :: E(r)=\frac{Q}{4\pi\varepsilon_0r^2},\quad a<r<b ;; V=-\int_a^bE\,dr=\frac{Q}{4\pi\varepsilon_0}(\frac{1}{a}-\frac{1}{b}) ;; V=\frac{Q}{4\pi\varepsilon_0}\frac{b-a}{ab} ;; C=\frac{Q}{V} ;; C=4\pi\varepsilon_0\frac{ab}{b-a}
+-wc-c :: E(r)=\frac{Q}{4\pi\varepsilon_0r^2},\quad a<r<b ;; V=-\int_a^bE\,dr=\frac{Q}{4\pi\varepsilon_0}(\frac{1}{a}-\frac{1}{b}) ;; V=\frac{Q}{4\pi\varepsilon_0}\frac{b-a}{ab} ;; C=\frac{Q}{V} ;; C=4\pi\varepsilon_0\frac{ab}{b-a}
 -- :: D_n-nD_{n-1}=(-1)^nD_0 ;; D_n=nD_{n-1}+(-1)^n
 -- :: a_n=a_0\cdot 2^n ;; a_n=2^n
 -- :: \mu=\mu^{\circ}+RT\ln(p/p^{\circ}) ;; \frac{\partial \mu}{\partial p}=RT/p
@@ -3106,7 +3107,7 @@ c :: 5(-2)=-10
 -cc :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; x_1^2-5x_1+6=4-10+6=0
 -cc :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; 2^{x_1}=4,\ 2^{x_2}=8
 -cw :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; 2^{x_1}=4,\ 2^{x_2}=6
--c- :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; y_1=2x_1+1=5
+-cc :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; y_1=2x_1+1=5
 -cc :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; 2x_1+1=5
 -c- :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; f(x_1)=5
 -cc :: x^2-5x+6=0 ;; x_1=2,\ x_2=3 ;; x_1^2=x_1+2
@@ -3160,3 +3161,1410 @@ w :: e^{i\pi/3}=\frac{\sqrt3}{2}+\frac12i
 -ccc :: M=\begin{pmatrix}0.6&0\\0&-0.3\end{pmatrix} ;; \lambda_1=0.6,\ \lambda_2=-0.3 ;; |\lambda_1|=0.6<1 ;; |\lambda_2|=0.3<1
 -c :: \text{Scomponi }x^2-7x+10 ;; (x-2)(x-5)
 -w :: \text{Klammere aus: }8x+12 ;; 4(2x+12)
+
+# Money: euros, francs, crowns, cents
+c :: 2,99\text{ €}+4,50\text{ €}=7,49\text{ €}
+w :: 2,99\text{ €}+4,50\text{ €}=7,59\text{ €} ## it is $7{,}49$, not $7{,}59$
+c :: 249\cdot1,19=296,31\text{ €}
+c :: K=5000\text{ €}\cdot1,02^3=5306,04\text{ €}
+c :: 12\,\euro:4=3\,\euro
+w :: 12\,\text{€}:4=4\,\text{€}
+c :: 1,50\text{ €}+80\text{ ct}=2,30\text{ €}
+w :: 1,50\text{ €}+80\text{ ct}=81,50\text{ €}
+c :: 0,99\text{ €}=99\text{ ct}
+w :: 0,99\text{ €}=9,9\text{ ct}
+c :: 12,50\text{ Fr.}\cdot 4=50\text{ Fr.}
+w :: 12,50\text{ Fr.}\cdot 4=48\text{ Fr.}
+c :: 2,50\text{ Fr.}+50\text{ Rp.}=3\text{ Fr.}
+c :: 3\text{ kg}\cdot 2,40\text{ €/kg}=7,20\text{ €}
+c :: 19\%\text{ von }50\text{ €}=9,50\text{ €}
+cc :: 200\text{ €}-15\%=170\text{ €} ;; 170\text{ €}+19\%=202,30\text{ €}
+--- :: 3\text{ kg}\to 6\text{ €} ;; 1\text{ kg}\to 2\text{ €} ;; 5\text{ kg}\to 10\text{ €}
+--- :: 3\text{ kg kosten }6\text{ €} ;; 1\text{ kg kostet }2\text{ €} ;; 5\text{ kg kosten }10\text{ €}
+-cw :: 100\%=250\text{ €} ;; 1\%=2,50\text{ €} ;; 15\%=35\text{ €}
+c :: Z=\frac{2000\text{ €}\cdot3\cdot90}{100\cdot360}=15\text{ €}
+c :: \text{Gewinn}=1200\text{ €}-950\text{ €}=250\text{ €}
+c :: 5\text{ Std.}\cdot 12\text{ €}=60\text{ €}
+c :: 2\text{ Std.}+30\text{ Min.}=150\text{ Min.}
+c :: \frac{60\text{ €}}{5\text{ Personen}}=12\text{ €}
+c :: 60\text{ €}:5\text{ kg}=12\text{ €/kg}
+c :: 1.250,50\text{ €}+749,50\text{ €}=2.000\text{ €}
+w :: 25\text{ Euro}-7,40\text{ Euro}=18,60\text{ Euro}
+c :: 25\,\mathrm{€}-7,40\,\mathrm{€}=17,60\,\mathrm{€}
+w :: 5\text{ Stück}\cdot 1,20\text{ €}=6,20\text{ €}
+-- :: x=\text{Preis in €} ;; 3x+2=11
+
+# A conversion that writes the unit at the result only
+cc :: 1\text{ m}^3=1000\text{ l} ;; 2,4\cdot1000=2400\text{ l}
+cc :: 1\text{ m}^3=1000\text{ l} ;; V=2,4\cdot1000=2400\text{ l}
+cw :: 1\text{ m}^3=1000\text{ l} ;; 2,4\cdot1000=2500\text{ l} ## Check $2{,}4\cdot 1000$: it is $2400$, not $2500$.
+cw :: 1\text{ m}^3=1000\text{ l} ;; V=2,45\cdot1000=245\text{ l} ## it is $2450$, not $245$
+cc :: A=2,5\cdot4=10\text{ m}^2 ;; 10\cdot0,3=3\text{ l}
+cc :: A=2,5\cdot4=10\text{ m}^2 ;; 10\cdot 8=80\text{ €}
+ci :: A=2,5\cdot4=10\text{ m}^2 ;; =10\text{ m}^3
+ci :: A=2,5\cdot4=10\text{ m}^2 ;; A=10\text{ m}^3
+-c :: V=2,4\text{ m}^3 ;; V=2,4\cdot1000=2400\text{ l}
+-w :: V=2,4\text{ m}^3 ;; V=2,4\cdot100=240\text{ l}
+cc :: V=2\cdot3\cdot4=24\text{ m}^3 ;; 24\cdot1000=24000\text{ l}
+cw :: V=2\cdot3\cdot4=24\text{ m}^3 ;; 24\cdot100=2400\text{ l}
+cc :: V=2\cdot3\cdot4=24\text{ dm}^3 ;; 24:1000=0,024\text{ m}^3
+c :: 350\text{ m}=350:1000=0,35\text{ km}
+w :: 0,35\text{ km}=0,35\cdot100=35\text{ m}
+w :: 90\text{ min}=90:100=0,9\text{ h}
+cc :: 1\text{ h}=60\text{ min} ;; 2,5\cdot60=150\text{ min}
+cw :: 1\text{ m}^2=10000\text{ cm}^2 ;; 4500:10000=4,5\text{ m}^2
+
+# A colon divides in front of a result with a unit, and with a decimal comma
+c :: v=72:3,6=20
+w :: v=72:3,6=21 ## Check $72:3{,}6$: it is $20$, not $21$.
+-c :: v=72\text{ km/h} ;; v=72:3,6=20\text{ m/s}
+-w :: v=72\text{ km/h} ;; v=72:3,6=21\text{ m/s}
+-w :: v=72\text{ km/h} ;; v=72\cdot3,6=259,2\text{ m/s}
+w :: I=12:4=4\text{ A}
+-- :: A+B=3 ;; x=1: 6=3A
+
+# Times of day, and hours and minutes: 8:30 is a time if the whole line has that shape, or if words say so
+cc :: 8:30+0:45=9:15 ;; 9:15+1:50=11:05
+c :: 7:15\text{ Uhr}+45\text{ min}=8:00\text{ Uhr}
+c :: 12:30-9:45=2:45
+c :: 22:30+2:45=1:15
+c :: 14.20\text{ Uhr}+50\text{ min}=15.10\text{ Uhr}
+c :: 14:20\text{ Uhr}+2\text{ h }50\text{ min}=17:10\text{ Uhr}
+w :: 8:30+0:45=9:05 ## Check $8:30+0:45$: it is $9:15$, not $9:05$.
+i :: 8:30+0:45=8:75 ## An hour has $60$ minutes, so $60$ of the $75$ minutes make one more hour.
+c :: 8:30+0:45=8:75=9:15
+cc :: 8:30+0:45=8:75 ;; =9:15
+w :: 12:30-9:45=2:85 ## An hour has $60$ minutes, not $100$.
+w :: 9:15\text{ Uhr}-8:30\text{ Uhr}=85\text{ min} ## An hour has $60$ minutes, not $100$.
+c :: 8:30-9:15=45\text{ min}
+c :: \text{von }8:30\text{ bis }9:15\text{ sind es }45\text{ min}
+w :: \text{von }8:30\text{ bis }9:15\text{ sind es }55\text{ min}
+c :: 22:30\text{ bis }6:15=7\text{ h }45\text{ min}
+c :: 9.15-8.30=45\text{ min}
+w :: 9.15-8.30=85\text{ min}
+c :: 9.15-8.30=0.85
+c :: 8^{30}\text{ Uhr}+45\text{ min}=9^{15}\text{ Uhr}
+w :: 8^{30}\text{ Uhr}+45\text{ min}=9^{25}\text{ Uhr}
+c :: 22\text{ Uhr}+3\text{ h}=1\text{ Uhr}
+c :: 10\text{ o'clock}+3\text{ hours}=1\text{ o'clock}
+w :: 11:30\text{ am}+45\text{ min}=12:15\text{ am} ## it is $12:15\text{ pm}$
+c :: 3:20\text{ min}+1:50\text{ min}=5:10\text{ min}
+i :: 3:20\text{ min}+1:50\text{ min}=4:70\text{ min} ## A minute has $60$ seconds
+c :: 4\cdot 0:45=3:00
+c :: 7:30\text{ h}:3=2:30\text{ h}
+c :: 1:20\text{ h}=1,33\text{ h}
+w :: 1:20\text{ h}=1,2\text{ h}
+c :: 8\text{ h }30+45\text{ min}=9\text{ h }15
+i :: 3\text{ h }20\text{ min}+1\text{ h }50\text{ min}=4\text{ h }70\text{ min}
+c :: v=\frac{s}{t}=\frac{120\text{ km}}{1:30\text{ h}}=80\text{ km/h}
+w :: v=\frac{s}{t}=\frac{120\text{ km}}{1:30\text{ h}}=90\text{ km/h}
+-c :: 8:30+0:45 ;; =9:15
+-w :: 8:30+0:45 ;; =9:25
+c :: \text{Fahrzeit: }11:05-8:20=2:45
+--c :: \text{Abfahrt: }8:05\text{ Uhr} ;; \text{Ankunft: }9:12\text{ Uhr} ;; 9:12-8:05=1:07
+- :: 8:30\text{ Uhr}\to 9:15\text{ Uhr}
+w :: 8:30+0:45=9:15,\ 9:15+1:50=11:15
+m :: 8:30+0:45=9:75 | 8:30+0:45=9:15
+
+# The same shape as a ratio or a division
+c :: 12:16=3:4
+c :: 10:20+12:24=1
+w :: 10:20=12:22
+c :: 1:2+1:4=3:4
+w :: 1:2+1:4=2:6
+c :: 60:12+10=15
+w :: 48:12-24:12=3
+c :: 48:16+12:12=3+12:12
+
+# Map scales and rows of a table
+-c :: 1:50000 ;; 3,5\text{ cm}\to1,75\text{ km}
+-w :: 1:50000 ;; 3,5\text{ cm}\to17,5\text{ km} ## a length is $50000$ times as long in reality
+-c :: 1:200 ;; 5\text{ cm}\to10\text{ m}
+-c :: 1:50000 ;; 1\text{ cm}=500\text{ m}
+-c :: \text{Maßstab: }1:25000 ;; 8\text{ cm}\ \hat{=}\ 2\text{ km}
+-w :: \text{scale }1:25000 ;; 8\text{ cm}\ \hat{=}\ 200\text{ m}
+-c :: 1:50000 ;; 1\text{ km}=1000\text{ m}
+-w :: 1:50000 ;; 1\text{ km}=100\text{ m}
+-w :: 1:50000 ;; 3,5\cdot50000=17500
+-- :: 1:50000 ;; 1,25\text{ km}
+-- :: 1:25 ;; 1:50
+-c :: 1:4 ;; 0,25
+-w :: 2:4 ;; 1:3
+--- :: 0\text{ s}:\ 20\text{ °C} ;; 10\text{ s}:\ 25\text{ °C} ;; 20\text{ s}:\ 30\text{ °C}
+--- :: 1\text{ kg}:\ 2,40\text{ €} ;; 2\text{ kg}:\ 4,50\text{ €} ;; 5\text{ kg}:\ 10\text{ €}
+-c :: 300\text{ km}:3\text{ h} ;; =100\text{ km/h}
+-m :: 1:50000 ;; 3\text{ cm}\to15\text{ km} | 3\text{ cm}\to1.5\text{ km}
+
+# What is worked out stands in front of the calculation, with a colon
+ccc :: \gcd(48,18):\ 48=2\cdot18+12 ;; 18=1\cdot12+6 ;; 12=2\cdot6+0
+w :: \gcd(48,18):\ 48=2\cdot18+10
+c :: \log_2 8:\ 2^3=8
+w :: \log_2 8:\ 2^4=8
+c :: \lg 1000:\ 10^3=1000
+c :: 5!:\ 5\cdot4\cdot3\cdot2\cdot1=120
+w :: 5!:\ 5\cdot4\cdot3\cdot2\cdot1=100 ## it is $120$, not $100$
+-c :: 5!:\ 5\cdot4\cdot3\cdot2\cdot1 ;; =120
+-w :: 5!:\ 5\cdot4\cdot3\cdot2\cdot1 ;; =100
+c :: \binom{5}{2}:\ \frac{5\cdot4}{2}=10
+w :: \binom{5}{2}:\ \frac{5\cdot4}{2}=12
+c :: 20\%:\ 350\cdot0,2=70
+w :: 20\%:\ 350\text{ €}\cdot0,2=75\text{ €}
+c :: \text{ggT}(48,18):\ 48=2^4\cdot3,\ 18=2\cdot3^2
+w :: \text{ggT}(48,18):\ 48=2^4\cdot3,\ 18=2^2\cdot3
+c :: \text{lcm}(4,6)=12:\ 12:4=3,\ 12:6=2
+c :: \sqrt{50}:\ 7^2=49<50<8^2=64
+w :: \sqrt{144}:\ 12\cdot12=124
+c :: \frac{3}{4}:\ 3:4=0,75
+w :: \frac{3}{4}:\ 3:4=0,34
+c :: 37:5:\ 7\cdot5=35
+c :: 48:3:\ 30:3+18:3=10+6=16
+c :: 7\cdot12:\ 7\cdot10=70,\ 7\cdot2=14,\ 70+14=84
+w :: 6\cdot17:\ 6\cdot10+6\cdot7=60+42=112
+w :: \frac{1}{3}+\frac{1}{4}:\ \frac{4}{12}+\frac{3}{12}=\frac{7}{24}
+c :: 72:\ 8\cdot9=72
+c :: 72\text{ km/h}:\ 72:3,6=20\text{ m/s}
+c :: \vec{a}\cdot\vec{b}:\ 1\cdot3+2\cdot4=11
+w :: \vec{a}\cdot\vec{b}:\ 1\cdot3+2\cdot4=12
+w :: \det A:\ 1\cdot4-2\cdot3=2
+-c :: f(x)=x^2+1 ;; f(2):\ 2^2+1=5
+-w :: f(x)=x^2+1 ;; f(2):\ 2^2+2=6
+c :: P(X=2):\ \binom{5}{2}\cdot0,5^5=0,3125
+w :: P(X=2):\ \binom{5}{2}\cdot0,5^5=0,4125
+c :: \int_0^1 x\,dx:\ \frac{1}{2}-0=\frac{1}{2}
+c :: 3x+1:\ 3\cdot2+1=7
+
+# The same shape, and the colon divides
+c :: 5!:3!=20
+w :: 5!:3!=40
+w :: \sqrt{144}:12=12
+c :: \sqrt{144}:4\cdot3=9
+w :: \sqrt{144}:4\cdot3=10
+c :: 6:2\cdot3=9
+w :: 6:2\cdot3=1
+-c :: \sqrt{36}:2\cdot3 ;; =9
+w :: 12+8:4\cdot5=25
+w :: \binom{5}{2}:\binom{10}{2}=\frac{1}{9}
+w :: \log_2 8:\log_2 4=2
+-w :: x:3=4:2 ;; x=5
+-c :: x:2\cdot3=12 ;; x=8
+
+# Two different numbers with an equals sign between them, whatever stands in front
+w :: x=\frac{6}{2}=3=4 ## $3$ and $4$ are different numbers, so there is no equals sign between them.
+w :: A=\frac{1}{2}\cdot 4\cdot 6=12=13
+w :: f(3)=10=11
+-w :: f(x)=x^2+1 ;; f(3)=9+1=10=12
+w :: 3x+2x=5x+1=6x ## The term $1$ should not be there.
+w :: 5a-2a=3a+1=4a
+w :: 2x+1=7=6=3 ## start a new line for the next step
+w :: 4x=12=3
+w :: (x+1)^2=16=4
+w :: 3x=12=4=x
+w :: x=2,5=2,6
+w :: a=3\text{ cm}=4\text{ cm}
+w :: x=\sqrt{16}=4=2
+w :: U=2\cdot5+2\cdot3=16=17
+w :: x=12=1.2\cdot10^2
+w :: 7=3+5=8 ## Check $3+5$: it is $8$, not $7$.
+- :: 12=13
+- :: x+1=2x=3x-1
+- :: 2x=x+3=6
+- :: x=2.46=2.5
+c :: x=\frac{61}{2}=30.5=31
+c :: x=\frac{1}{2}=0.5=50\%
+- :: v=20=72\text{ km/h}
+c :: v=20\text{ m/s}=72\text{ km/h}
+c :: x=1\text{ km}=1000\text{ m}=100000\text{ cm}
+c :: \alpha=30^\circ=\frac{\pi}{6}
+c :: t=1:30=90
+c :: x=\sqrt{16}=4=2^2
+- :: 5=2\cdot2+2=6\text{ falsch}
+- :: \text{Probe: }2\cdot 3+1=7=8\ \lightning
+- :: 2\cdot2+1=5=6?
+
+# A point is put into an equation and does not fit
+-- :: y=2x+1 ;; 6=2\cdot2+1
+-- :: y=2x+1 ;; 6=2\cdot2+1=5
+-- :: y=-x+4 ;; 3=-(-1)+4
+-- :: f(x)=x^2-1 ;; 9=3^2-1=8
+-c :: y=2x+1 ;; 5=2\cdot2+1
+-w :: y=2x+1 ;; 6=2\cdot2+1=6
+-w :: f(x)=x^2-1 ;; f(3)=3^2-1=9
+-w :: 3x+1=7 ;; 3\cdot3+1=7
+
+# Letters, then numbers, and the result on the next line
+-w :: v=\frac{s}{t}=\frac{100}{20} ;; v=2 ## it is $5$, not $2$
+-c :: v=\frac{s}{t}=\frac{100}{20} ;; v=5
+-w :: R=\frac{U}{I}=\frac{12}{0.5} ;; R=6
+-w :: v=\frac{s}{t}=\frac{100\text{ m}}{20\text{ s}} ;; v=2\text{ m/s}
+-c :: v=\frac{s}{t}=\frac{100\text{ m}}{20\text{ s}} ;; v=5\text{ m/s}
+-c :: v=\frac{s}{t}=\frac{100\text{ m}}{20\text{ s}} ;; =5\text{ m/s}
+-w :: E=\frac12mv^2=\frac12\cdot2\cdot3^2 ;; =3
+-c :: E=\frac12mv^2=\frac12\cdot2\cdot3^2 ;; =9
+-w :: E=\frac12mv^2=\frac12\cdot2\cdot3^2 ;; E=18
+-w :: A=\pi r^2=\pi\cdot3^2 ;; =6\pi ## $3^{2}$ means $3\cdot 3$
+-c :: A=\pi r^2=\pi\cdot3^2 ;; =9\pi
+-c :: A=\pi r^2=\pi\cdot3^2 ;; \approx28.27
+-w :: A=\pi r^2=\pi\cdot3^2 ;; =18.8
+-cw :: V=\frac{1}{3}Gh=\frac{1}{3}\cdot 36\cdot 5 ;; =12\cdot5 ;; =50
+-cc :: V=\frac{1}{3}Gh=\frac{1}{3}\cdot 36\cdot 5 ;; V=12\cdot5 ;; V=60
+-w :: z=\frac{x-\mu}{\sigma}=\frac{72-60}{8} ;; =2.5
+-c :: m=\frac{y_2-y_1}{x_2-x_1}=\frac{7-3}{4-2} ;; =\frac{4}{2}=2
+-w :: m=\frac{y_2-y_1}{x_2-x_1}=\frac{7-3}{4-2} ;; =\frac{2}{4}
+-w :: c^2=a^2+b^2=3^2+4^2 ;; c^2=49
+-cc :: c^2=a^2+b^2=3^2+4^2 ;; =25 ;; c=5
+-cw :: c^2=a^2+b^2=3^2+4^2 ;; =25 ;; c=6
+-w :: c=\sqrt{a^2+b^2}=\sqrt{3^2+4^2} ;; =7
+-c :: K_n=K_0\cdot q^n=2000\cdot1.05^3 ;; =2315.25
+-w :: K_n=K_0\cdot q^n=2000\cdot1.05^3 ;; K_n=2205
+-- :: v=\frac{s}{t}=\frac{100}{20} ;; v=\frac{60}{20}
+-- :: v_1=\frac{s}{t}=\frac{100}{20} ;; v_2=4
+-- :: v=\frac{s}{t}=\frac{100}{20} ;; s=80
+-w :: y=2x+1=7 ;; y=9
+-cc :: y=2x+1=7 ;; 2x=6 ;; x=3
+-c :: y=x^2=3+6 ;; x=\pm3
+-- :: A=ab=3\cdot4 ;; P=2a+2b=14
+-- :: A=\frac{1}{2}gh=\frac{1}{2}\cdot6\cdot4 ;; g=6
+-w :: F=ma=5\cdot9.81 ;; F=60\text{ N}
+# e as a length
+-cc :: e^2=a^2-b^2 ;; e^2=25-9=16 ;; e=4
+-c- :: e^2=25-9 ;; e^2=16 ;; F(\pm4|0)
+-cc :: e^2=25-9 ;; e^2=16 ;; e=4
+-cw :: e^2=25-9 ;; e^2=16 ;; e=5
+-w :: e^2=25-9 ;; e^2=14
+c :: e^2=25-9=16
+w :: e^2=25-9=14
+-cc :: e^2=a^2+b^2+c^2 ;; e^2=9+16+144=169 ;; e=13
+cccc :: d^2=5^2+5^2=50 ;; d=7,07 ;; e^2=50+25=75 ;; e=8,66
+cc :: e^2=50+25=75 ;; e=\sqrt{75}=8,66
+cc :: e^2=4+4=8 ;; e=2\sqrt{2}
+cc :: e^2=2^2+2^2=8 ;; e=2,83
+-c- :: e=\sqrt{a^2-b^2} ;; e=\sqrt{25-9}=4 ;; F_1(-4|0)
+-cc :: 25=9+e^2 ;; e^2=16 ;; e=4
+-cc :: 5^2=3^2+e^2 ;; e^2=16 ;; e=4
+-cw :: 5^2=3^2+e^2 ;; e^2=16 ;; e=6
+-c :: a^2=b^2+e^2 ;; e^2=a^2-b^2
+-w :: a^2=b^2+e^2 ;; e^2=a^2+b^2
+-c :: e^2=a^2-b^2 ;; b^2=a^2-e^2
+-c :: \left(\frac{e}{2}\right)^2+\left(\frac{f}{2}\right)^2=a^2 ;; e^2+f^2=4a^2
+--c :: a^2=(\frac{e}{2})^2+(\frac{f}{2})^2 ;; 25=9+(\frac{f}{2})^2 ;; f=8
+-- :: e^2=a^2+b^2-2ab\cos\varepsilon ;; e=5
+# Euler's number
+c :: e^2=7,39
+c :: e^2\approx7,389
+w :: e^2=5,44
+w :: e^2=7,5
+c :: e^2=e\cdot e
+w :: e^2=2e
+-c :: \ln x=2 ;; x=e^2
+-w :: \ln x=2 ;; x=e^2=16
+-c :: f(x)=e^{2x} ;; f(1)=e^2
+-w :: f(x)=e^{2x} ;; f(1)=e^2=25-9
+-c :: f(x)=x^2+e^2 ;; f'(x)=2x
+c :: \int_0^2 e^x\,dx=e^2-1=6,39
+w :: \int_0^2 e^x\,dx=e^2-1=5,39
+c :: 2e^2=14,8
+w :: 2e^2=16,8
+c :: e^2-1=6,39
+c :: e^2+1=8,39
+w :: e^2+1=8,49
+c :: \frac{e^2}{e}=e
+c :: e^2\cdot e^3=e^5
+# i as a rate
+-ccc :: 1000(1+i)^2=1102,5 ;; (1+i)^2=1,1025 ;; 1+i=1,05 ;; i=0,05
+-cc :: (1+i)^2=1,1025 ;; 1+i=1,05 ;; i=0,05
+-cc :: (1+i)^2=1,1025 ;; 1+i=1,05 ;; i=5\%
+-cw :: (1+i)^2=1,1025 ;; 1+i=1,05 ;; i=0,5
+-w :: 1000(1+i)^2=1102,5 ;; (1+i)^2=1,225
+-c :: K_n=K_0(1+i)^n ;; K_3=1000\cdot1,05^3=1157,63
+--c :: K_n=K_0\cdot(1+i)^n ;; 1102,5=1000\cdot(1+i)^2 ;; (1+i)^2=1,1025
+-- :: q=1+i ;; q=1,05
+-c :: i=0,05 ;; q=1+i=1,05
+-w :: i=0,05 ;; q=1+i=1,5
+-c :: i=0,05 ;; (1+i)^3=1,157625
+c :: 5000(1+0,03)^2=5304,5
+-cc :: 2000(1+i)^{10}=3000 ;; (1+i)^{10}=1,5 ;; 1+i=1,5^{0,1}
+-cc :: 2000(1+i)^{10}=3000 ;; (1+i)^{10}=1,5 ;; i=0,0414
+# the imaginary unit
+c :: (1+i)^2=2i
+w :: (1+i)^2=2
+w :: (1+i)^2=1+1=2
+w :: (1+i)^2=0
+c :: (1+i)^{10}=32i
+w :: (1+i)^4=4
+c :: (1+i)^4=-4
+c :: |1+i|=\sqrt{2}
+w :: 3(1+i)^2=6
+c :: (1+i)(1-i)=2
+-c :: z=1+i ;; z^2=2i
+-w :: z=1+i ;; z^2=2
+# Decimal commas behind a zero
+-cc :: 1000(1+i)^2=1102,5 ;; (1+i)^2=1,1025 ;; 1+i=1,05
+-ccc :: 1000(1+i)^2=1102.5 ;; (1+i)^2=1.1025 ;; 1+i=1.05 ;; i=0.05
+--w :: i=0,05 ;; q=1+i ;; q=1,5
+-c :: a=0,05 ;; b=1+a=1,05
+-w :: a=0,25 ;; b=a+2=2,5
+-w :: a=0,05 ;; b=1+a=1,5
+-w :: a=0,05 ;; 2a=0,5 ## it is $0{,}1$
+-w :: a=0,25 ;; b=a+2=2,5
+-w :: p=0,25 ;; 1-p=0,85 ## it is $0{,}75$
+-c :: p=0,25 ;; 1-p=0,75
+-cc :: x^2=25x ;; x(x-25)=0 ;; x=0,25
+-ccc :: x^2-10x=0 ;; x(x-10)=0 ;; x=0,10 ;; x=0\text{ oder }x=10
+-ccw :: x^2-10x=0 ;; x(x-10)=0 ;; x=0,10 ;; x=0\text{ oder }x=1
+-- :: (0,12) ;; (12,0)
+-c :: x=0,12 ;; 100x=12
+-- :: x\in(0,25) ;; x\in(0,30)
+-cc :: 4x=1 ;; x=0,25 ;; x=\frac14
+-c :: f(x)=x^2-10x ;; f(x)=0\Rightarrow x=0,10
+# A division by pi, a root or a logarithm, and a rounded result
+-cc :: \pi r^2=78,5 ;; r^2=25 ;; r=5
+-cc :: \pi r^2=28,3 ;; r^2=9 ;; r=3
+-cc :: \pi r^2=50,27 ;; r^2=16 ;; r=4
+-cc :: \pi r^2=12,57 ;; r^2=4 ;; r=2
+-cc :: \pi r^2=314 ;; r^2=100 ;; r=10
+-c :: \pi r^2=113 ;; r^2=36
+-c :: \pi r^2=154 ;; r^2=49
+-c :: \pi\cdot r^2\cdot10=785 ;; r^2=25
+-w :: \pi r^2=78,5 ;; r^2=24
+-w :: \pi r^2=78,5 ;; r^2=26
+-w :: \pi r^2=78,5 ;; r^2=2,5
+-w :: \pi r^2=78.5 ;; r^2=246.6
+-w :: \pi r^2=28,3 ;; r^2=8
+-w :: \pi r^2=314 ;; r^2=10
+-c :: \pi r^2=78,5 ;; r^2=24,99
+-c :: \pi r^2=78,5 ;; r^2\approx25
+-c :: \pi r^2=78,5 ;; r^2=25,0
+-c :: \pi r^2=78,5 ;; r^2=\frac{78,5}{\pi}=25
+-cc :: \pi r^2=78,5 ;; r^2=\frac{78,5}{\pi} ;; r^2=25
+-cc :: \pi r^2=78,5 ;; r=\sqrt{\frac{78,5}{\pi}} ;; r=5
+-c :: \pi r^2=78,5 ;; r^2=78,5:3,14=25
+-c :: \pi r^2=78,5 ;; r=\sqrt{78,5:\pi}=5
+-c :: 2\pi r=31,4 ;; r=31,4:6,28=5
+-c :: 2\pi r=31,4 ;; r=31,4:6,28
+-c :: 2\pi r=31,4 ;; r=5
+-cc :: 2\pi r=31,4 ;; \pi r=15,7 ;; r=5
+-c :: 2\pi r=18,85 ;; r=3
+-c :: \pi d=31,4 ;; d=10
+-c :: \pi d=31,4 ;; d=31,4:3,14=10
+-w :: 2\pi r=31,4 ;; r=31,4:6,28=6
+-w :: 2\pi r=31,4 ;; r=31,4:3,14=10
+-w :: 2\pi r=31,4 ;; r=10
+-c :: 2\pi r=44 ;; r=7
+-c :: 2\pi r=25,1 ;; r=4
+-w :: 2\pi r=25,1 ;; r=8
+--cc :: V=\pi r^2h ;; 785=\pi r^2\cdot10 ;; r^2=25 ;; r=5
+-c :: \frac{4}{3}\pi r^3=113 ;; r^3=27
+-cc :: \frac{4}{3}\pi r^3=113,1 ;; r^3=27 ;; r=3
+-c :: \frac{4}{3}\pi r^3=904,8 ;; r^3=216
+-w :: \frac{4}{3}\pi r^3=113,1 ;; r^3=36 ## Check the division
+-c :: 9\pi h=141,4 ;; h=5
+-c :: \frac{1}{3}\pi\cdot9\cdot h=37,7 ;; h=4
+-w :: \frac{1}{3}\pi\cdot9\cdot h=37,7 ;; h=1,33
+-c :: 1,05^n=1,5 ;; n=\frac{0,405}{0,0488}=8,3
+-c :: 1,05^n=1,5 ;; n=\frac{\ln1,5}{\ln1,05}=\frac{0,405}{0,0488}=8,3
+-c :: 1,05^n=1,5 ;; n=\frac{\log1,5}{\log1,05}=\frac{0,176}{0,0212}=8,3
+-c :: 1.05^n=1.5 ;; n=\frac{0.405}{0.0488}=8.3
+-c :: 1.05^n=2 ;; n=\frac{0.693}{0.0488}=14.2
+-w :: 1,05^n=1,5 ;; n=\frac{0,405}{0,0488}=9,3
+-w :: 1,05^n=1,5 ;; n=\frac{0,0488}{0,405}=0,12
+-c :: e^{0,2t}=3 ;; t=\frac{1,0986}{0,2}=5,49
+-cc :: e^{0,2t}=3 ;; 0,2t=1,0986 ;; t=5,49
+-c :: \sin\alpha=\frac{3}{5} ;; \alpha=36,9^{\circ}
+-c :: 1,79x=4,30 ;; x=2,4
+-c :: 0,3x=1 ;; x=3,33
+-c :: \sqrt{2}x=10 ;; x=7,07
+--cc :: A=\pi r^2 ;; 50.27=\pi r^2 ;; r^2=16 ;; r=4
+--c- :: U=2\pi r ;; 25,13=2\pi r ;; r=4 ;; d=8
+--c :: A=\pi r^2 ;; A=78,5 ;; r^2=\frac{A}{\pi}=\frac{78,5}{\pi}=25
+-c :: \pi x^2=20 ;; x^2=6,37
+-w :: \pi x^2=20 ;; x^2=6,73
+-w :: \pi x^2=20 ;; x^2=62,8
+-c :: \pi x^2=20 ;; x^2=6,4
+-i :: \pi x^2=20 ;; x=2,52
+-w :: \pi x^2=20 ;; x=2,25
+-- :: \pi x^2=20 ;; x^2=6
+-- :: \pi x^2=80 ;; x^2=25
+-c :: \pi x^2=80 ;; x^2\approx25
+-w :: \pi x^2=80 ;; x^2\approx27
+-c :: 4\pi r^2=314 ;; r^2=25
+-c :: 4\pi r^2=314,2 ;; r^2=25
+-cc :: 4\pi r^2=314 ;; r^2=\frac{314}{4\pi}=25 ;; r=5
+-w :: 4\pi r^2=314 ;; r^2=100 ## it is about $24.99$, not $100$
+-w :: 4\pi r^2=314 ;; r^2=5
+-c :: 78,5=r^2\cdot\pi ;; 25=r^2
+-c :: 78,5=r^2\cdot\pi \quad |:\pi ;; r^2=25
+-c :: 78.54=\pi r^2 ;; \frac{78.54}{\pi}=r^2
+-cc :: 78.54=\pi r^2 ;; \frac{78.54}{\pi}=r^2 ;; 25=r^2
+-c :: \frac{\pi d^2}{4}=78,5 ;; d^2=100
+-c :: \frac{\pi d^2}{4}=78,5 ;; d^2=99,95
+-w :: \frac{\pi d^2}{4}=78,5 ;; d^2=25
+-c :: \sqrt{2}a^2=35 ;; a^2=24,75
+-w :: \sqrt{2}a^2=35 ;; a^2=24,57 ## Check the division: $a^{2}$ is about $24{,}75$, not $24{,}57$.
+-c :: \frac{\sqrt{3}}{4}a^2=43,3 ;; a^2=100
+-w :: \frac{\sqrt{3}}{4}a^2=43,3 ;; a^2=18,75
+-cc :: \frac{\sqrt{3}}{4}a^2=43,3 ;; a^2=100 ;; a=10
+-c :: \frac{\sqrt{3}}{2}a=8,66 ;; a=10
+-c :: r^2\pi h=314 ;; r^2h=100
+-c :: \pi(r+2)^2=78,5 ;; (r+2)^2=25
+-c :: \pi(r^2-9)=50,3 ;; r^2-9=16
+-cc :: \pi(r^2-9)=50,3 ;; r^2-9=16 ;; r^2=25
+-cw :: \pi(r^2-9)=50,3 ;; r^2-9=16 ;; r^2=7
+-c :: \pi r^2=78,5\text{ cm}^2 ;; r^2=25\text{ cm}^2
+-cc :: \pi r^2=78,5\text{ cm}^2 ;; r^2=25\text{ cm}^2 ;; r=5\text{ cm}
+-w :: \pi r^2=78,5\text{ cm}^2 ;; r^2=15\text{ cm}^2
+-c :: 2\pi r=50 ;; r=\frac{50}{6,28}=7,96
+-c :: 2\pi r=50 ;; r=50:6,28
+-c :: 2\pi r=50 ;; r=50/6.28
+-c :: \pi r^2=50 ;; r^2=\frac{50}{3,14}=15,9
+-w :: 2\pi r=50 ;; r=\frac{50}{6,82}=7,33 ## Check $2\pi$
+-w :: 2\pi r=50 ;; r=\frac{6,28}{50}=0,13
+-c :: \sqrt{2}a=10 ;; a=\frac{10}{1,41}=7,09
+-c :: \sqrt{2}a=10 ;; a=\frac{10}{1.414}
+-c :: x\cdot\tan35^\circ=12 ;; x=\frac{12}{0,7}=17,1
+-c :: x\cdot\sin35^{\circ}=12 ;; x=\frac{12}{0,574}=20,9
+-w :: x\cdot\sin35^{\circ}=12 ;; x=12\cdot0,574=6,9
+-c :: 3^x=20 ;; x=\frac{1,301}{0,477}=2,73
+-c :: 3^x=20 ;; x=\frac{2,996}{1,099}=2,73
+-w :: 3^x=20 ;; x=\frac{1,301}{0,477}=2,37
+-w :: 3^x=20 ;; x=\frac{0,477}{1,301}=0,367
+-c :: 2^{x}=100 ;; x=\frac{2}{0,301}=6,64
+-c :: 500\cdot1,04^n=800 ;; n=\frac{\lg1,6}{\lg1,04}=\frac{0,2041}{0,01703}=11,98
+-c :: 1,04^n=1,6 ;; n=0,2041:0,01703=11,98
+-c :: 3r^2=76 ;; r^2\approx25,3
+-c :: 3r^2=76 ;; r^2\approx25
+-c :: 3r=76 ;; r\approx25,3
+-c :: \pi r=78,5 ;; r\approx25
+-c :: \pi r^2=78,5 ;; r^2\approx24,99
+-w :: \pi r^2=78,5 ;; r^2\approx23
+-w :: \pi r^2=78,5 ;; r^2\approx23,99
+-w :: 3r^2=76 ;; r^2\approx26,3
+-cc :: \pi r^2=78,5 ;; r^2\approx25 ;; r=5
+-cc :: \pi r^2=78,5 ;; r^2\approx24,99 ;; r\approx5
+# A growth factor and the change in per cent
+c :: \frac{250}{200}=1,25\Rightarrow+25\%
+c :: \frac{250}{200}=1,25\Rightarrow25\%
+c :: 1,25\Rightarrow+25\%
+c :: \frac{170}{200}=0,85\Rightarrow-15\%
+c :: 0,85\Rightarrow-15\%
+c :: 0,85\to-15\%
+c :: 0,85\rightarrow-15\%
+c :: 1,03^5=1,159\Rightarrow15,9\%
+c :: 1,03^5=1,159\Rightarrow+15,9\%
+c :: 1.03^5=1.159\Rightarrow+15.9\%
+c :: 1.2\cdot1.1=1.32\Rightarrow+32\%
+c :: 1.2\cdot0.8=0.96\Rightarrow-4\%
+c :: 0.96\Rightarrow4\%
+cc :: 1,25=125\% ;; +25\%
+cc :: 0,8=80\% ;; -20\%
+c :: 1,25=125\%\Rightarrow+25\%
+cc :: \frac{250}{200}=1,25 ;; 1,25-1=0,25=25\%
+c :: q=1,05\Rightarrow p=5\%
+c :: q=1,05\Rightarrow5\%
+w :: \frac{250}{200}=1,25\Rightarrow+125\% ## A factor of $1{,}25$ gives $125\%$ of the old value. The change is only the part above $100\%$.
+- :: 1,25\Rightarrow+125\%
+w :: \frac{250}{200}=1,25\Rightarrow+2,5\%
+w :: 1,25\Rightarrow-25\%
+w :: 0,85\Rightarrow+15\% ## The change is what is missing to $100\%$, so it is negative
+w :: 0,85\Rightarrow-85\%
+- :: 0,85\Rightarrow+85\%
+w :: 1,03^5=1,159\Rightarrow+1,59\%
+w :: 1,03^5=1,159\Rightarrow+15\%
+w :: 1,03^5=1,159\Rightarrow+159\%
+w :: 1.2\cdot1.1=1.32\Rightarrow+30\%
+w :: 1.2\cdot0.8=0.96\Rightarrow+4\%
+w :: 1.2\cdot0.8=0.96\Rightarrow0\%
+c :: +25\%\Rightarrow1,25
+c :: +25\%\Rightarrow\cdot1,25
+c :: 25\%\Rightarrow1,25
+c :: -15\%\Rightarrow0,85
+c :: 20\%\Rightarrow1,2
+c :: 20\%\Rightarrow0,2
+c :: 20\%\to0,2
+c :: 20\%\Rightarrow0,8
+c :: +5\%\Rightarrow q=1,05
+c :: 5\%\Rightarrow q=1,05
+c :: -5\%\Rightarrow q=0,95
+w :: +5\%\Rightarrow1,5
+w :: +5\%\Rightarrow q=1,5
+w :: -15\%\Rightarrow1,15
+w :: -15\%\Rightarrow0,15
+c :: +25\%\Rightarrow0,25
+w :: 5\%\Rightarrow1,5 ## $5\%$ is $0{,}05$, so the factor is $1+0{,}05$.
+w :: 5\%\Rightarrow0,5
+w :: -5\%\Rightarrow0,5
+c :: \frac{3}{4}=0,75\Rightarrow75\%
+c :: 0,75\Rightarrow75\%
+c :: \frac{12}{40}=0,3\Rightarrow30\%
+c :: 1,25\Rightarrow125\%
+c :: \frac{3}{4}\Rightarrow75\%
+c :: 0,05\Rightarrow5\%
+w :: \frac{12}{40}=0,3\Rightarrow3\%
+w :: 0,05\Rightarrow50\%
+c :: p=0,05\Rightarrow5\%
+- :: x=20\Rightarrow20\%
+cc :: \frac{250}{200}=1,25 ;; +25\%
+cc :: \frac{250}{200}=1,25 ;; 25\%\text{ mehr}
+cc :: \frac{250}{200}=1,25=125\% ;; \text{Zunahme um }25\%
+cc :: \frac{170}{200}=0,85 ;; \text{Abnahme um }15\%
+c :: \frac{170}{200}=0.85\Rightarrow15\%\text{ less}
+c :: \frac{170}{200}=0.85\Rightarrow\text{a decrease of }15\%
+w :: \frac{170}{200}=0.85\Rightarrow15\%\text{ more}
+w :: \frac{170}{200}=0.85\Rightarrow\text{an increase of }85\%
+w :: \frac{170}{200}=0.85\Rightarrow85\%\text{ less}
+c :: \frac{250-200}{200}=0,25\Rightarrow+25\%
+c :: \frac{260-200}{200}=0,3\Rightarrow+30\%
+- :: \frac{450-200}{200}=1,25\Rightarrow+125\%
+w :: \frac{250}{200}=1,35\Rightarrow+35\% ## it is $1{,}25$
+w :: \frac{250}{200}=1,35\Rightarrow+25\%
+c :: \frac{250}{200}=1,25\Rightarrow125\%\Rightarrow+25\%
+c :: 250:200=1,25\Rightarrow+25\%
+c :: 250:200=125\%\Rightarrow+25\%
+c :: \frac{19}{20}=0,95\Rightarrow-5\%
+c :: \frac{21}{18}\approx1,167\Rightarrow+16,7\%
+c :: \frac{21}{18}\approx1,167\Rightarrow+17\%
+w :: \frac{21}{18}\approx1,167\Rightarrow+1,67\%
+c :: \frac{21}{18}=1,1667\Rightarrow+16,67\%
+c :: \sqrt[3]{1,331}=1,1\Rightarrow10\%
+c :: q=\sqrt[3]{1,331}=1,1\Rightarrow p=10\%
+c :: q=1,035\Rightarrow p=3,5\%
+c :: q=0,97\Rightarrow p=3\%
+c :: q=0,97\Rightarrow-3\%
+w :: q=1,035\Rightarrow p=35\%
+w :: q=1,035\Rightarrow+35\%
+-c :: K_1=1000\cdot1,05 ;; 5\%\Rightarrow1,05
+c :: +19\%\Rightarrow\cdot1,19
+c :: 19\%\text{ MwSt.}\Rightarrow1,19
+c :: p=5\%\Rightarrow q=1,05
+c :: p\%=5\%\Rightarrow q=1,05
+w :: p=5\%\Rightarrow q=1,5
+w :: p=3,5\%\Rightarrow q=1,35
+w :: -3\%\Rightarrow q=1,03
+w :: +3\%\Rightarrow q=0,97 ## the factor is greater than $1$
+w :: +3\%\Rightarrow q=1,3
+c :: 20\%\text{ Rabatt}\Rightarrow0,8
+w :: 20\%\text{ Rabatt}\Rightarrow1,2
+c :: 1{,}25\Rightarrow+25\,\%
+c :: 1.05^{10}=1.629\Rightarrow+62.9\%
+w :: 1.05^{10}=1.629\Rightarrow+162.9\%
+w :: 1.05^{10}=1.629\Rightarrow+50\%
+c :: 1.05^{10}=1.629\Rightarrow62.9\%
+c :: 0.9^3=0.729\Rightarrow-27.1\%
+w :: 0.9^3=0.729\Rightarrow-30\%
+c :: 0.9^3=0.729=72.9\%\Rightarrow-27.1\%
+c :: 1,2\cdot0,8=0,96\Rightarrow4\%\text{ weniger}
+c :: \frac{3}{8}=0,375\Rightarrow37,5\%
+c :: \frac{3}{8}=37,5\%
+w :: \frac{3}{8}=0,375\Rightarrow3,75\%
+cc :: 25\%\cdot80=20 ;; 80+20=100
+w :: 25\%\cdot80=2000 ## $25\%$ means $25$ divided by $100$.
+w :: 25\%\cdot80=25
+c :: 30\%\to0,3
+c :: P=0,3\Rightarrow30\%
+c :: 80\%\Rightarrow20\%
+c :: 0,96=96\%\Rightarrow-4\%
+c :: 19\%\text{ MwSt.}\Rightarrow0,19
+- :: 19\%\text{ MwSt.}\Rightarrow q=1,9
+c :: 0,3\to30\%
+c :: 12\%\to0,12
+w :: q=1,07\Rightarrow p=107\% ## The change is only the part above $100\%$
+- :: 1,25\cdot80=100\Rightarrow+25\%
+- :: x=1,25\Rightarrow+30\%
+c :: f=1,25\Rightarrow+25\%
+- :: 80\to100\Rightarrow+25\%
+- :: 80\to100\Rightarrow25\%
+c :: \frac{100}{80}=1,25\Rightarrow+25\%
+- :: 25\%\Rightarrow50
+- :: 25\%\Rightarrow50\text{ €}
+-c :: 100\%\Rightarrow200 ;; 25\%\Rightarrow50
+-- :: 100\%\Rightarrow200 ;; 25\%\Rightarrow40
+c- :: 200-50=150 ;; \Rightarrow-25\%
+-cc :: B=250 ;; \frac{250}{200}=1,25 ;; \Rightarrow+25\%
+cc :: \frac{250}{200}=1,25 ;; \Rightarrow25\%
+cw :: \frac{250}{200}=1,25 ;; \Rightarrow+125\%
+cc :: \frac{250}{200}=1,25 ;; =125\%
+cc :: \frac{250}{200}=1,25 ;; =125\%\Rightarrow+25\%
+cc :: \frac{250}{200}=1,25 ;; =125\%\Rightarrow25\%
+cc :: \frac{250}{200}=1,25 ;; 125\%-100\%=25\%
+cw :: \frac{250}{200}=1,25 ;; 125\%-100\%=35\%
+c :: 1-0,85=0,15=15\%
+cc :: 0,85-1=-0,15 ;; -15\%
+c :: 0,85-1=-0,15\Rightarrow-15\%
+c :: -0,15\Rightarrow-15\%
+c :: 1,2^3=1,728\Rightarrow72,8\%
+c :: 1,2^3=1,728\Rightarrow+72,8\%\text{ in 3 Jahren}
+w :: 1,2^3=1,728\Rightarrow+60\%
+- :: \sin\alpha=0,5\Rightarrow30^\circ
+- :: P(X\ge1)=0,95\Rightarrow n=5
+c :: 5\%\text{ Zinsen}\Rightarrow q=1,05
+c :: 2,5\%=0,025\Rightarrow q=1,025
+c :: 1+\frac{5}{100}=1,05
+-c :: q=1+\frac{p}{100} ;; q=1+\frac{5}{100}=1,05
+c :: 100\%-15\%=85\%=0,85
+c :: 100\%+19\%=119\%=1,19
+w :: 100\%+19\%=119\%=1,9
+c :: 119\%\Rightarrow1,19
+c :: 119\%\hat{=}1,19
+c :: 1,19\,\hat{=}\,119\%
+c :: 1,25\,\hat{=}\,+25\%
+c :: \frac{1}{4}\hat{=}25\%
+c :: \frac{1}{4}\Rightarrow25\%
+c :: \frac{1}{4}\to25\%
+w :: \frac{1}{4}\Rightarrow40\%
+c :: \frac{5}{4}\Rightarrow+25\%
+c :: \frac{5}{4}\Rightarrow25\%
+c :: \frac{4}{5}\Rightarrow-20\%
+c :: \frac{3}{2}=1,5\Rightarrow+50\%
+cc :: \frac{3}{2}=1,5 ;; \Rightarrow+50\%\text{ in einem Jahr}
+-c :: 100\%\Rightarrow250\text{ g} ;; 30\%\Rightarrow75\text{ g}
+-- :: 100\%\Rightarrow250\text{ g} ;; 30\%\Rightarrow85\text{ g}
+-cc :: 100\%\to80 ;; 1\%\to0,8 ;; 35\%\to28
+-cc :: 100\%\Rightarrow80 ;; 1\%\Rightarrow0,8 ;; 35\%\Rightarrow28
+-cw :: 100\%\Rightarrow80 ;; 1\%\Rightarrow0,8 ;; 35\%\Rightarrow32
+-cc :: 80\to100\% ;; 0,8\to1\% ;; 28\to35\%
+# A rule of three with arrows, colons and units
+-c :: 100\%=250\text{ g} ;; 30\%=75\text{ g}
+- :: 25\%=50\text{ €}
+-cc :: 100\%=80 ;; 1\%=0,8 ;; 35\%=28
+-cc :: 100\%=80\text{ kg} ;; 1\%=0,8\text{ kg} ;; 35\%=28\text{ kg}
+-c :: 80\text{ kg}=100\% ;; 28\text{ kg}=35\%
+-c :: 100\%\,\hat{=}\,250\text{ g} ;; 30\%\,\hat{=}\,75\text{ g}
+-c :: 100\%:250\text{ g} ;; 30\%:75\text{ g}
+-wc :: 100\%\Rightarrow80 ;; 1\%\Rightarrow8 ;; 35\%\Rightarrow28
+-w :: 100\%\Rightarrow80 ;; 1\%\Rightarrow8
+-cc :: 80\text{ kg}\,\hat{=}\,100\% ;; 0,8\text{ kg}\,\hat{=}\,1\% ;; 28\text{ kg}\,\hat{=}\,35\%
+- :: 25\%:50\text{ €}
+-c :: 100\%\Rightarrow200 ;; 5\%\Rightarrow q=1,05
+c :: 25\%:50\%=0,5
+c :: 50\%:0,5=1
+# Another reading of the ink for a missing sign and for a letter behind a calculation
+-m :: x^{2}=9 ;; x=+3 | x=\pm 3 ## with $x=\pm 3$ this step is right
+-m :: x^{2}=16 ;; x=+4 | x=\pm4
+-i :: x^{2}=16 ;; x=4 | x=\pm4
+-m :: x^2-6x+5=0 ;; x=3+2 | x=3\pm2
+-m :: x^2-6x+5=0 ;; x=3+\sqrt{4} | x=3\pm\sqrt{4}
+-w :: x^2=16 ;; x=+5 | x=\pm5
+m :: \frac{d}{dx}x^3=3x^z | \frac{d}{dx}x^3=3x^2
+m :: 1+1=z | 1+1=2
+m :: 7\cdot 8=5b | 7\cdot 8=56
+-m :: f(x)=x^3 ;; f'(x)=3x^z | f'(x)=3x^2
+- :: 1+x=z | 1+x=2
+m :: 3+4=T | 3+4=7
+m :: 25:5=s | 25:5=5
+m :: 2\cdot 8=1b | 2\cdot 8=16
+m :: \int 2x\,dx=x^z+C | \int 2x\,dx=x^2+C
+-m :: 2x+1=7 ;; 2x=b | 2x=6
+-m :: (x+1)^2 ;; =x^z+2x+1 | =x^2+2x+1
+m :: 5!=1z0 | 5!=120
+m :: 3^2=q | 3^2=9
+- :: 7\cdot8=5b | 7\cdot8=5B
+- :: a+b=c | a+b=C
+m :: 12:4=B | 12:4=3
+m :: \sqrt{16}=y | \sqrt{16}=4
+m :: \sqrt{16}=H | \sqrt{16}=4
+m :: \frac{1}{2}+\frac{1}{4}=\frac{3}{y} | \frac{1}{2}+\frac{1}{4}=\frac{3}{4}
+- :: E=mc^z | E=mc^2
+- :: V=a^z | V=a^2
+-m :: V=a^3 ;; V=2^{3}=B | V=2^{3}=8
+c :: 7\cdot8=56 | 7\cdot8=5b
+w :: 7\cdot8=54 | 7\cdot8=56
+- :: T=3+4 | T=3+9
+m :: 3\cdot(2+5)=zl | 3\cdot(2+5)=21
+- :: 2\cdot3=x | 2\cdot3=y
+- :: 2x+1=y | 2x+1=4
+-m :: a=5 ;; 3+4=T | 3+4=7
+- :: 3+4=T | 3+4=9
+m :: \sin30^{\circ}=O.5 | \sin30^{\circ}=0.5
+m :: \lim_{x\to0}\frac{\sin x}{x}=l | \lim_{x\to0}\frac{\sin x}{x}=1
+m :: \int_0^1 2x\,dx=l | \int_0^1 2x\,dx=1
+# Combinations, partial derivatives and the fourth derivative in the notation of other books
+c :: 5\text{ choose }2=10
+w :: 5\text{ choose }2=20
+c :: {5 \choose 2}=10
+c :: {}_5C_2=10
+c :: {}^5C_2=10
+c :: C(5,2)=10
+c :: \text{nCr}(5,2)=10
+c :: C_{5}^{2}=10
+c :: C^{5}_{2}=10
+w :: C^{5}_{2}=20
+c :: C_n^k=\frac{n!}{k!(n-k)!}
+c :: C_{5}^{2}=\frac{5!}{2!\cdot3!}=10
+c :: C_{49}^{6}=13983816
+c :: P(5,2)=20
+c :: P_5^2=20
+c :: A_5^2=20
+c :: V_5^2=20
+c :: \partial_{x}(x^{2}y)=2xy
+w :: \partial_{x}(x^{2}y)=x^{2}
+c :: \partial_y(x^2y)=x^2
+w :: \partial_y(x^2y)=2xy
+-c :: f(x,y)=x^2y ;; \partial_x f=2xy
+-c :: f(x,y)=x^2y ;; \partial_x f(x,y)=2xy
+-w :: f(x,y)=x^2y ;; \partial_y f=2xy
+-c :: f(x,y)=x^3y ;; \partial_x^2 f=6xy
+-c :: f(x,y)=x^3y ;; \partial_{xx} f=6xy
+-c :: f(x,y)=x^3y ;; \partial_{xy} f=3x^2
+-c :: f(x,y)=x^3y ;; \partial_x\partial_y f=3x^2
+c :: \partial_t e^{2t}=2e^{2t}
+c :: D_x[x^3]=3x^2
+-c :: f(x)=x^{5} ;; f^{iv}(x)=120x
+-w :: f(x)=x^{5} ;; f^{iv}(x)=60x
+-c :: f(x)=x^{5} ;; f^{IV}(x)=120x
+-c :: f(x)=x^{5} ;; f^{(4)}(x)=120x
+-c :: f(x)=x^{5} ;; f^{(iv)}(x)=120x
+-c :: f(x)=x^{5} ;; f^{\text{iv}}(x)=120x
+-c :: y=x^{5} ;; y^{iv}=120x
+-i :: x^2=5 ;; x\approx2.236=\sqrt5
+-c :: f(x)=2x+1 ;; f^{-1}(x)=\frac{x-1}{2}
+c :: \sum_{n=1}^{\infty}\frac{1}{n}\text{ is divergent}
+c :: 0^0\text{ is undefined}
+c :: \tan90^\circ\text{ is undefined}
+c :: \frac{0}{0}\text{ is not defined}
+c :: \log(0)\text{ existiert nicht}
+c :: \frac{3}{0}\text{ nicht definiert}
+-c :: f(x,y)=x^3y ;; \partial_{y}\partial_x f(x,y)=3x^2
+c :: \partial_x\sin(xy)=y\cos(xy)
+w :: \partial_x\sin(xy)=\cos(xy)
+c :: \partial_x^2(x^3y)=6xy
+w :: \partial_x^2(x^3y)=3x^2y
+c :: \partial_x\left(x^2+y^2\right)=2x
+w :: \partial_x\left(x^2+y^2\right)=2x+2y
+- :: \partial_t u=k\partial_{xx}u
+- :: \partial_t u=k\partial_x^2 u
+- :: \partial_x u+\partial_y v=0
+-c :: f=x^2y+y^3 ;; \partial_x f=2xy
+-c :: f=x^2y+y^3 ;; \partial_y f=x^2+3y^2
+-w :: f=x^2y+y^3 ;; \partial_y f=2x+3y^2
+-c :: u=e^{-t}\sin x ;; \partial_t u=\partial_x^2 u
+-c :: u=e^{-t}\sin x ;; \partial_t u=-e^{-t}\sin x
+cc :: C_{10}^3=\frac{10\cdot9\cdot8}{3\cdot2\cdot1}=120 ;; C_{10}^{7}=120
+c :: C_6^2+C_6^3=C_7^3
+c :: C_6^2+C_6^3=35
+w :: C_6^2+C_6^3=36
+c :: P=\frac{C_4^2}{C_{10}^2}=\frac{6}{45}=\frac{2}{15}
+w :: P=\frac{C_4^2}{C_{10}^2}=\frac{6}{45}=\frac{2}{5}
+c :: C_n^2=\frac{n(n-1)}{2}
+w :: C_n^2=\frac{n(n+1)}{2}
+-c :: C_1^2+C_2^2=1 ;; C_1^2=1-C_2^2
+-c :: C_3=3 ;; C_3^2=9
+- :: A_1^2=4
+c :: A_7^3=7\cdot6\cdot5=210
+c :: 8\text{ über }3=56
+w :: 8\text{ über }3=24 ## $\binom{8}{3}$ is $\frac{8\cdot 7\cdot 6}{3!}$, not $8\cdot 3$.
+c :: \frac{8\text{ choose }3}{2}=28
+c :: 10\text{ nCr }4=210
+-c :: f(x)=\sin x ;; f^{iv}(x)=\sin x
+-c :: f(x)=e^{2x} ;; f^{IV}(x)=16e^{2x}
+-w :: f(x)=e^{2x} ;; f^{IV}(x)=8e^{2x}
+c :: e^{iv}=\cos v+i\sin v
+# A row of a rule of three below a calculation
+-c- :: 100\%=80 ;; 5\cdot4=20 ;; 25\%=30
+-cc :: 100\%=80 ;; 25\cdot0.8=20 ;; 25\%=20
+-c- :: 100\%=60 ;; 5+4=9 ;; 25\%=30
+# per mille and per cent in words
+c :: 3\,‰=0,003
+c :: 0,005=5\,‰
+w :: 0,05=5\,‰
+c :: 5\,\text{‰}=0,5\%
+w :: 5\,\text{‰}=5\%
+c :: 12\%-9\%=3\text{ Prozentpunkte}
+w :: 12\%-9\%=4\text{ Prozentpunkte}
+c :: 12\%-9\%=3\text{ percentage points}
+c :: \frac{3}{20}=15\text{ percent}
+c :: 0.15=15\text{ percent}
+w :: 0.15=1.5\text{ percent}
+c :: 20\text{ percent of }50=10
+w :: 20\text{ percent of }50=15
+c :: 20\text{ Prozent von }50=10
+c :: \frac{30}{200}\cdot100=15\text{ percent}
+c :: 80\text{ kg}\cdot 2\,‰=0,16\text{ kg}
+w :: 80\text{ kg}\cdot 2\,‰=1,6\text{ kg}
+- :: 1,5\text{ Promille}
+# number words
+c :: 3,5\text{ Mio.}=3500000
+c :: 3.5\text{ million}=3500000
+w :: 3.5\text{ million}=350000
+w :: 3.5\text{ million}=35\,000\,000
+c :: 2\text{ Mrd.}=2000\text{ Mio.}
+w :: 2\text{ Mrd.}=200\text{ Mio.}
+c :: 2\text{ billion}:4\text{ million}=500
+c :: 12\text{ Tsd.}=12000
+c :: 3\text{ Dutzend}=36
+c :: 3\text{ dozen}=36
+w :: 3\text{ dozen}=30
+c :: 2\cdot1.03^{10}=2.69\text{ million}
+c :: 2000\cdot1.03^{10}=2688\text{ thousand}
+c :: 2\text{ Mio.}+300\text{ Tsd.}=2,3\text{ Mio.}
+w :: 2\text{ Mio.}+300\text{ Tsd.}=5\text{ Mio.}
+c :: 2\text{ million}+3\text{ million}=5\text{ million}
+w :: 2\text{ million}+3\text{ million}=6\text{ million}
+c :: \frac{84\text{ Mio.}}{2}=42\text{ Mio.}
+c :: 3,5\text{ Mio. €}:7=500000\text{ €}
+c :: 3,5\text{ Mio. €}=3500000\text{ €}
+w :: 3,5\text{ Mio. €}=350000\text{ €}
+-c :: 2x=10 ;; x=5\text{ million}
+c :: 84\text{ million people}\cdot0.25=21\text{ million people}
+c :: 700\cdot5000=3.5\text{ million}
+c :: 3{,}5\,\text{Mio}=3500\,\text{Tsd}
+# units
+c :: 3\text{ d}=72\text{ h}
+w :: 3\text{ d}=36\text{ h}
+c :: 3\text{ a}=300\text{ m}^2
+w :: 3\text{ a}=30\text{ m}^2
+c :: 1\text{ ha}=100\text{ a}
+c :: 1\text{ Pfund}=500\text{ g}
+c :: T=8\text{ d}=691200\text{ s}
+- :: 3\text{ a}=36\text{ Monate}
+- :: T=5730\text{ a}
+# bases
+c :: 1011_2=11
+c :: (1011)_2=11
+c :: 1011_{(2)}=11_{(10)}
+c :: 1011_2=11_{10}
+w :: 1011_2=13_{10} ## The digits of $1011_{2}$ stand for $8+2+1$
+w :: 1011_2=13
+c :: 1011_2=1\cdot8+0\cdot4+1\cdot2+1\cdot1=11
+w :: 1011_2=1\cdot8+1\cdot4+0\cdot2+1\cdot1=13
+c :: 1011_2=1\cdot2^3+0\cdot2^2+1\cdot2^1+1\cdot2^0=8+0+2+1=11
+c :: 1F_{16}=31
+c :: 1F_{16}=1\cdot16+15=31
+w :: 2F_{16}=2\cdot16+15=46
+c :: FF_{16}=255
+c :: A3_{16}=163
+c :: 101_2+11_2=1000_2
+w :: 101_2+11_2=112_2 ## the largest digit is $1$
+w :: 101_2+11_2=1010_2 ## In base $2$ a column is full at $2$
+c :: 25_{10}=11001_2
+w :: 25_{10}=11011_2
+c :: 25=11001_2
+c :: 101_2\cdot11_2=1111_2
+c :: 1100_2:11_2=100_2
+c :: 34_5=19
+c :: 34_5=3\cdot5+4=19
+w :: 34_5=3\cdot5+4=17
+w :: 134_4=30
+cc :: 1011_2=8+2+1 ;; =11
+cw :: 1011_2=8+2+1 ;; =12
+- :: 1011_2
+-c :: 1011_2 ;; =11
+c :: 1101\,0110_2=214
+c :: 1101\,0110_2=D6_{16}
+c :: 777_8=511
+- :: x_2=11
+- :: a_{12}=5
+- :: H_2O
+c :: 5_{10}=101_2
+# angles
+c :: 30^\circ15'=30,25^\circ
+c :: 30,25^\circ=30^\circ15'
+w :: 30^\circ15'=30,15^\circ ## $15'$ is $\frac{15}{60}$ of a degree
+w :: 30,5^\circ=30^\circ50'
+c :: 45^\circ30'+20^\circ45'=66^\circ15'
+w :: 45^\circ30'+20^\circ45'=66^\circ5'
+i :: 45^\circ30'+20^\circ45'=65^\circ75' ## make one more degree
+cc :: 45^\circ30'+20^\circ45'=65^\circ75' ;; =66^\circ15'
+c :: 45^\circ30'+20^\circ45'=65^\circ75'=66^\circ15'
+c :: 90^\circ-32^\circ40'=57^\circ20'
+w :: 90^\circ-32^\circ40'=58^\circ20'
+w :: 90^\circ-32^\circ40'=57^\circ60'
+c :: 1^\circ=60'=3600''
+w :: 1^\circ=100'
+c :: 36,87^\circ=36^\circ52'
+c :: 36^\circ52'=36,867^\circ
+c :: 36,8699^\circ=36^\circ52'
+c :: 36,8699^\circ=36^\circ52'12''
+c :: \alpha=36,87^\circ=36^\circ52'
+c :: \beta=90^\circ-36^\circ52'=53^\circ8'
+c :: 2\cdot25^\circ40'=51^\circ20'
+c :: 75^\circ30':2=37^\circ45'
+c :: \frac{75^\circ30'}{2}=37^\circ45'
+c :: 30^{\circ}15^{\prime}=30.25^{\circ}
+c :: 15'=0.25^\circ
+c :: 12^\circ30'36''=12,51^\circ
+- :: \alpha=30^\circ15'
+-- :: \sin\alpha=0,6 ;; \alpha=36^\circ52'
+# temperatures
+c :: 25^\circ C=77^\circ F
+c :: 25\,^{\circ}\text{C}=298\text{ K}
+c :: 25\text{ °C}=298\text{ K}
+c :: 0^\circ C=273\text{ K}
+- :: 0^\circ C=0\text{ K}
+w :: 25^\circ C=248\text{ K} ## you add $273$
+c :: T=25^\circ C+273=298\text{ K}
+c :: T=20\,^\circ\mathrm{C}=293{,}15\,\mathrm{K}
+c :: 300\text{ K}=27^\circ C
+w :: 300\text{ K}=573^\circ C
+c :: 68^\circ F=20^\circ C
+w :: 68^\circ F=36^\circ C ## subtract $32$ first
+c :: -10^\circ C=14^\circ F
+c :: 100^\circ F=38^\circ C
+c :: 100^\circ F\approx37,8^\circ C
+c :: 20^\circ C=293K
+c :: \Delta T=20^\circ C=20\text{ K}
+-cc :: n=1 ;; T=25^\circ C=298\text{ K} ;; p=\frac{1\cdot8.314\cdot298}{0.0248}=99900
+# ratios of three
+-c :: 1:2:3 ;; 1+2+3=6
+-cccc :: 1:2:3 ;; 1+2+3=6 ;; 180:6=30 ;; 2\cdot30=60 ;; 3\cdot30=90
+-w :: 1:2:3 ;; 1+2+3=5
+-c :: 3:4:5 ;; 3+4+5=12
+-c :: 24:4:2 ;; =3
+-w :: 24:4:2 ;; =12
+-- :: 1:2:3 ;; 1+2+3
+# days and ares
+c :: 72\text{ h}=3\text{ d}
+w :: 72\text{ h}=2\text{ d}
+c :: 2\text{ d }5\text{ h}=53\text{ h}
+c :: 1{,}5\text{ d}=36\text{ h}
+c :: 2\text{ Wochen}=14\text{ d}
+c :: 500\text{ m}^2=5\text{ a}
+c :: 2\text{ ha}=200\text{ a}
+w :: 2\text{ ha}=20\text{ a}
+c :: 2\text{ ha}=200\text{ a}=20000\text{ m}^2
+w :: 500\text{ m}^2=50\text{ a}
+c :: \int2x\text{ d}x=x^2+C
+c :: \frac{\text{d}}{\text{d}x}x^2=2x
+c :: 2\text{a}+3\text{a}=5\text{a}
+c :: 2\text{ a}+3\text{ a}=5\text{ a}
+-c :: 3\text{d}=12 ;; \text{d}=4
+# words and shares on whole pages
+-- :: 2x=10 ;; x=5\text{ Mio.}
+ccc :: 250\text{ Mio.}\cdot0{,}2=50\text{ Mio.} ;; 250\text{ Mio.}-50\text{ Mio.}=200\text{ Mio.} ;; 200\text{ Mio.}:4=50\text{ Mio.}
+w :: 250\text{ Mio.}-50\text{ Mio.}=20\text{ Mio.}
+c :: 1,2\text{ Mrd. €}-300\text{ Mio. €}=900\text{ Mio. €}
+w :: 1,2\text{ Mrd. €}-300\text{ Mio. €}=9\text{ Mio. €}
+c :: \$1.2\text{ billion}-\$300\text{ million}=\$900\text{ million}
+c :: \frac{1.2\text{ billion}}{300\text{ million}}=4
+w :: \frac{1.2\text{ billion}}{300\text{ million}}=40
+c :: 8{,}4\cdot10^9=8{,}4\text{ Mrd.}
+w :: 8{,}4\cdot10^9=8{,}4\text{ Mio.}
+c :: 7\,900\,000\,000\approx8\text{ billion}
+c :: 7{,}9\text{ Mrd.}\approx8\text{ Mrd.}
+w :: 7{,}2\text{ Mrd.}\approx8\text{ Mrd.}
+c :: 5\text{ Dutzend}+4=64
+-c :: P(t)=2\cdot1.03^t ;; P(10)=2.69\text{ million}
+-c :: P(t)=2\cdot1.03^t ;; P(10)=2\cdot1.03^{10}=2.69\text{ million}
+cc :: 4\,‰\cdot 2500=10 ;; 10\,‰=1\%
+c :: \frac{12}{4000}=3\,‰
+w :: \frac{12}{4000}=30\,‰
+c :: \frac{12}{4000}=0{,}003=0{,}3\%=3\,‰
+c :: 45\%+15\text{ Prozentpunkte}=60\%
+c :: 7\%-5\%=2\text{ pp}
+c :: 60\%-45\%=15\text{ percentage points}
+w :: 60\%-45\%=25\text{ percentage points}
+c :: 12\text{ per cent of }300=36
+# averages, shares and remainders
+c :: \varnothing=\frac{2+3+1+4}{4}=2,5
+w :: \varnothing=\frac{2+3+1+4}{4}=2,2
+-c :: \varnothing=\frac{2+3+1+4}{4} ;; =2,5
+c :: \varnothing=(2+3+1):3=2
+- :: \varnothing=2,5
+- :: A\cap B=\varnothing
+c :: p\%=\frac{30}{200}=15\%
+w :: p\%=\frac{30}{200}=12\%
+c :: p\%=\frac{30}{200}=0,15=15\%
+w :: \frac{17}{5}=3\text{ R }3
+c :: \frac{17}{5}=3\text{ Rest }2=3\frac{2}{5}
+c :: 17/5=3\text{ R }2
+# a second look at money, times, units, per cent
+c :: 3\cdot 2,49\,€=7,47\,€
+w :: 3\cdot 2,49\,€=7,27\,€
+c :: 20\,€-7,47\,€=12,53\,€
+w :: 20\,€-7,47\,€=13,53\,€
+c :: 5\,€:0,25\,€=20
+c :: \frac{12\,€}{8\text{ h}}=1,50\frac{€}{\text{h}}
+- :: 1\,€=1,08\,\$
+-- :: 1\,€=1,08\,\$ ;; 50\,€=54\,\$
+c :: 250\text{ g}:1000=0,25\text{ kg}
+c :: 3\text{ kg}:4=0,75\text{ kg}=750\text{ g}
+w :: 3\text{ kg}:4=0,75\text{ kg}=75\text{ g}
+c :: 12\cdot 45\text{ min}=540\text{ min}=9\text{ h}
+w :: 12\cdot 45\text{ min}=540\text{ min}=5{,}4\text{ h}
+c :: 8\text{ h}\cdot 5=40\text{ h}
+c :: 13{:}45+2\text{ h }30\text{ min}=16{:}15
+i :: 13{:}45+2\text{ h }30\text{ min}=15{:}75
+c :: 1000\text{ m}:4\text{ min}=250\text{ m/min}
+c :: 250\text{ m/min}=15\text{ km/h}
+w :: 250\text{ m/min}=25\text{ km/h}
+c :: 60\text{ Hz}=60\frac{1}{\text{s}}
+c :: 0{,}75\text{ l}\cdot 6=4{,}5\text{ l}
+c :: 4{,}5\text{ l}:0{,}3\text{ l}=15
+w :: 4{,}5\text{ l}:0{,}3\text{ l}=1{,}5
+c :: 1\text{ m}^3=1000\text{ l}
+w :: 1\text{ m}^3=100\text{ l}
+c :: 3{,}2\text{ m}^2=32000\text{ cm}^2
+w :: 3{,}2\text{ m}^2=320\text{ cm}^2
+c :: 40\text{ cm}\cdot 2{,}5\text{ m}=1\text{ m}^2
+c :: 40\text{ cm}\cdot 2{,}5\text{ m}=0{,}4\cdot2{,}5=1\text{ m}^2
+w :: 40\text{ cm}\cdot 2{,}5\text{ m}=100\text{ m}^2
+c :: \frac{3}{4}\text{ h}=45\text{ min}
+c :: 2\frac14\text{ h}=135\text{ min}
+c :: 0,2\text{ h}=12\text{ min}
+w :: 0,2\text{ h}=20\text{ min}
+c :: 90\text{ s}=1{,}5\text{ min}
+c :: 90\text{ s}=1\text{ min }30\text{ s}
+c :: 200\cdot1{,}19=238
+c :: 238:1{,}19=200
+c :: 238-200=38
+cc :: 238\text{ €}:1{,}19=200\text{ €} ;; 238\text{ €}-200\text{ €}=38\text{ €}
+-cc :: 119\%=238 ;; 1\%=2 ;; 19\%=38
+c :: \frac{238-200}{200}=0{,}19=19\%
+c :: \frac{250-200}{200}=25\%
+w :: \frac{250-200}{250}=25\%
+c :: +25\%-20\%=5\%
+c :: 1{,}25\cdot0{,}8=1
+c :: 1{,}2\cdot1{,}1=1{,}32=132\%
+c :: 0{,}9^2=0{,}81
+c :: 0{,}9\cdot0{,}9=0{,}81=81\%
+w :: 0{,}9\cdot0{,}9=0{,}81=8{,}1\%
+# one over a unit
+c :: 60\frac{1}{\text{min}}=1\frac{1}{\text{s}}
+w :: 60\frac{1}{\text{min}}=60\frac{1}{\text{s}}
+c :: f=\frac{1}{T}=\frac{1}{0{,}02\text{ s}}=50\frac{1}{\text{s}}
+w :: f=\frac{1}{T}=\frac{1}{0{,}02\text{ s}}=5\frac{1}{\text{s}}
+c :: 5\frac{1}{2}=5,5
+c :: 0{,}1\frac{1}{\text{s}}\cdot20\text{ s}=2
+w :: 0{,}1\frac{1}{\text{s}}\cdot20\text{ s}=20
+c :: 3\,\frac{1}{\mathrm{min}}\cdot5\,\mathrm{min}=15
+# whole pages
+-cccc :: \text{Preis: }80\text{ €} ;; 80\text{ €}\cdot0,15=12\text{ €} ;; 80\text{ €}-12\text{ €}=68\text{ €} ;; 68\text{ €}\cdot1,19=80,92\text{ €} ;; 80,92\text{ €}-68\text{ €}=12,92\text{ €}
+ccw :: 240\text{ km}:3\text{ h}=80\text{ km/h} ;; 80\text{ km/h}\cdot5\text{ h}=400\text{ km} ;; 400\text{ km}:80\text{ km/h}=6\text{ h}
+ccc :: 3\cdot 2,49=7,47 ;; 7,47+1,89=9,36 ;; 10-9,36=0,64
+ccw :: 3\cdot 2,49=7,47 ;; 7,47+1,89=9,36 ;; 10-9,36=0,74
+-ccc :: K_0=1500 ;; K_1=1500\cdot1,02=1530 ;; K_2=1530\cdot1,02=1560,60 ;; K_3=1560,60\cdot1,02=1591,81
+-ccw :: K_0=1500 ;; K_1=1500\cdot1,02=1530 ;; K_2=1530\cdot1,02=1560,60 ;; K_3=1560,60\cdot1,02=1581,81
+-cc :: K_0=1500 ;; K_3=1500\cdot1,02^3=1591,81 ;; Z=1591,81-1500=91,81
+c :: 1500\cdot1,02^3=1591,812\approx1591,81
+c :: 1,02^{12}=1,2682
+w :: 1,02^{12}=1,24
+cc :: 1,5\cdot1,5=2,25 ;; 2,25\cdot4=9
+c :: 0,7\cdot0,3+0,3\cdot0,7=0,42=42\%
+w :: 0,7\cdot0,3+0,3\cdot0,7=0,42=4,2\%
+c :: \frac{18}{24}=\frac{3}{4}=0,75=75\%
+w :: \frac{18}{24}=\frac{3}{4}=0,75=7,5\%
+c :: \frac{18}{24}=\frac{6}{8}=\frac{3}{4}
+w :: \frac{18}{24}=\frac{6}{8}=\frac{2}{4}
+ccc :: u=\pi\cdot d=3,14\cdot8=25,12 ;; A=\pi\cdot r^2=3,14\cdot16=50,24 ;; 50,24\cdot10=502,4
+c :: A=\pi\cdot4^2\approx50,27
+c :: A=\pi\cdot4^2\approx50,24
+w :: A=\pi\cdot4^2\approx25,13
+c :: r=\frac{25,12}{6,28}=4
+c :: r=\frac{25,12}{2\pi}\approx4
+c :: d=25,12:3,14=8
+w :: d=25,12:3,14=0,8
+# signs and brackets
+c :: -5-(-3)=-5+3=-2
+w :: -5-(-3)=-5-3=-8
+c :: (-2)^3=-8
+w :: (-2)^3=8
+c :: -2^2=-4
+c :: (-3)\cdot(-4)=12
+w :: (-3)\cdot(-4)=-12
+c :: 12:(-3)=-4
+c :: 7-12=-5
+w :: 7-12=5
+c :: |3-8|=|-5|=5
+w :: |3-8|=-5
+c :: 2-3\cdot4=2-12=-10
+w :: 2-3\cdot4=-1\cdot4=-4
+c :: 18-(4+7)=18-11=7
+c :: 18-(4+7)=18-4-7=7
+w :: 18-(4+7)=18-4+7=21
+# estimates and rounding on the page
+c :: 398\cdot21\approx400\cdot20=8000
+w :: 398\cdot21\approx400\cdot20=800
+c :: 398\cdot21=8358
+w :: 398\cdot21=8348
+c :: 8358:21=398
+c :: 1234:12=102,8\overline{3}
+c :: 1234:12\approx102,83
+w :: 1234:12\approx102,38
+c :: 1234:12=102\text{ R }10
+c :: 0,5\text{ ha}=5000\text{ m}^2
+c :: 72\frac{\text{km}}{\text{h}}=20\frac{\text{m}}{\text{s}}
+w :: 72\frac{\text{km}}{\text{h}}=259\frac{\text{m}}{\text{s}}
+# prime factors, divisors, multiples
+c :: 60=2\cdot2\cdot3\cdot5=2^2\cdot3\cdot5
+w :: 60=2\cdot3\cdot5=30
+c :: \text{ggT}(24,36)=12
+c :: \text{ggT}(24;36)=12
+w :: \text{ggT}(24;36)=6
+c :: \text{kgV}(4;6)=12
+w :: \text{kgV}(4;6)=24
+c :: \gcd(24,36)=12
+c :: \text{lcm}(4,6)=12
+ccc :: 24=2^3\cdot3 ;; 36=2^2\cdot3^2 ;; \text{ggT}(24;36)=2^2\cdot3=12
+c :: 5!=5\cdot4\cdot3\cdot2\cdot1=120
+c :: \frac{7!}{5!}=7\cdot6=42
+w :: \frac{7!}{5!}=7\cdot6\cdot5=210
+c :: \sqrt{50}=5\sqrt2\approx7,07
+c :: \sqrt{0,25}=0,5
+w :: \sqrt{0,9}=0,3
+w :: \sqrt{16+9}=4+3=7
+c :: 2^{-3}=\frac18=0,125
+c :: 0,00032=3,2\cdot10^{-4}
+w :: 0,00032=3,2\cdot10^{-3}
+# more pages with numbers and words
+c :: 3{,}6\cdot10^6\text{ J}=1\text{ kWh}
+c :: 2\text{ kWh}\cdot0{,}30\text{ €/kWh}=0{,}60\text{ €}
+c :: 100\text{ W}\cdot10\text{ h}=1\text{ kWh}
+w :: 100\text{ W}\cdot10\text{ h}=10\text{ kWh} ## $1\text{ kW}=1000\text{ W}$
+c :: 1\text{ kWh}\cdot0{,}30\frac{\text{€}}{\text{kWh}}=0{,}30\text{ €}
+c :: \frac{6\text{ l}}{100\text{ km}}\cdot250\text{ km}=15\text{ l}
+c :: 5\text{ m }30\text{ cm}=5{,}30\text{ m}
+w :: 5\text{ m }30\text{ cm}=5{,}03\text{ m}
+c :: 5\text{ m }3\text{ cm}=503\text{ cm}
+w :: 5\text{ m }3\text{ cm}=53\text{ cm}
+c :: 2\text{ kg }50\text{ g}=2050\text{ g}
+w :: 2\text{ kg }50\text{ g}=2{,}5\text{ kg} ## $1\text{ kg}=1000\text{ g}$
+c :: 3\text{ €}+45\text{ ct}=3{,}45\text{ €}
+c :: 3\text{ € }45\text{ ct}=345\text{ ct}
+w :: 7\text{ €}+5\text{ ct}=7{,}5\text{ €}
+c :: 1\text{ week}=7\text{ days}
+c :: 1\text{ Jahr}=12\text{ Monate}
+c :: 1{,}5\text{ Jahre}=18\text{ Monate}
+w :: 1{,}5\text{ Jahre}=15\text{ Monate}
+c :: 0{,}000\,001=10^{-6}
+c :: 1\,\mu\text{m}=10^{-6}\text{ m}
+w :: 1\,\mu\text{m}=10^{-3}\text{ m}
+c :: 4{,}2\cdot10^3\cdot2\cdot10^4=8{,}4\cdot10^7
+w :: 4{,}2\cdot10^3\cdot2\cdot10^4=8{,}4\cdot10^{12}
+c :: \frac{8\cdot10^6}{2\cdot10^{-2}}=4\cdot10^8
+w :: \frac{8\cdot10^6}{2\cdot10^{-2}}=4\cdot10^4
+c :: 0,25\cdot80=\frac14\cdot80=20
+c :: 0,125=\frac18=12,5\%
+w :: 0,125=\frac18=1,25\%
+c :: \frac13\approx33,3\%
+c :: \frac23=66,\overline{6}\%
+c :: \frac23\approx67\%
+w :: \frac23\approx66,7
+c :: 150\%\cdot40=60
+c :: 40\cdot1,5=60
+c :: 40+50\%=60
+c :: 1:4=0,25=25\%
+c :: 3:4=0{,}75
+c :: 3:4=9:12
+w :: 3:4=9:16
+c :: \frac{3}{4}=\frac{x}{20}\Rightarrow x=15
+w :: \frac{3}{4}=\frac{x}{20}\Rightarrow x=16
+c :: 7{,}5\%\text{ von }1200\text{ €}=90\text{ €}
+w :: 7{,}5\%\text{ von }1200\text{ €}=9\text{ €}
+c :: \frac{36}{48}\cdot100\%=75\%
+c :: \frac{36}{48}\cdot100=75
+c :: \frac{36}{48}\cdot100=75\%
+c :: 36:48\cdot100=75
+c :: 5\,\mu\text{m}=0{,}005\text{ mm}
+c :: 5\,µm=0{,}005\text{ mm}
+c :: 5\text{ µm}=0{,}005\text{ mm}
+c :: 20\,\mu\mathrm{F}=2\cdot10^{-5}\,\mathrm{F}
+c :: 0.000\,02=2\cdot10^{-5}
+c :: 0{,}000\,45\cdot10^3=0{,}45
+w :: 0{,}000\,001=10^{-5}
+w :: 7\text{ €}+5\text{ ct}=8{,}05\text{ €} ## it is $7{,}05$, not $8{,}05$
+w :: 5\text{ h }30\text{ min}=5{,}3\text{ h}
+w :: 2\text{ Wochen}=10\text{ Tage} ## $1\text{ Woche}=7\text{ Tage}$
+w :: 3\text{ Stunden}=300\text{ Minuten}
+w :: 3\text{ hours}=300\text{ minutes} ## $1\text{ hour}=60\text{ minutes}$
+w :: 6\text{ feet}=60\text{ inches}
+# correct work that looks like the new notations
+- :: (3)_4=3\cdot4\cdot5\cdot6=360
+- :: (10)_3=10\cdot9\cdot8=720
+c :: T=25,3^\circ C=298\text{ K}
+c :: 25,3^\circ C\approx298\text{ K}
+c :: 298\text{ K}=24,85^\circ C
+c :: 37^\circ C=98,6^\circ F
+c :: 98{,}6^\circ F=37^\circ C
+c :: 0\text{ K}=-273{,}15\,^\circ\text{C}
+c :: -40^\circ C=-40^\circ F
+c :: T_1=20^\circ C=293\text{ K}
+c :: T=20+273=293\text{ K}
+c :: T=(20+273)\text{ K}=293\text{ K}
+c :: 1\text{ Billion}=10^{12}
+c :: 1\text{ billion}=10^{9}
+c :: 2\text{ Billionen}=2000\text{ Milliarden}
+c :: 2\text{ Billion}=2000\text{ Milliarden}
+w :: 2\text{ billion}=200\text{ million}
+c :: 12\text{ Mio. km}=12\,000\,000\text{ km}
+c :: 150\text{ Mio. km}:300\,000\text{ km/s}=500\text{ s}
+c :: 384\,400\text{ km}=384{,}4\text{ Tsd. km}
+c :: 3\text{ Mio. €}=3000\text{ T€}
+-c :: p=\frac{6}{50}\cdot100 ;; p=12\text{ percent}
+-c :: x\cdot50=6 ;; x=0.12=12\text{ percent}
+-c :: r=5\text{ percent} ;; A=1000\left(1+\frac{r}{100}\right)^2=1102.5
+-c :: r=5\text{ percent} ;; A=1000(1+0.05)^2=1102.5
+c :: 20\text{ percent}+30\text{ percent}=50\text{ percent}
+-c :: \alpha=30^\circ ;; \alpha'=180^\circ-30^\circ=150^\circ
+c :: \beta=180^\circ-90^\circ-36^\circ52'=53^\circ8'
+c :: 360^\circ:7\approx51^\circ26'
+c :: 360^\circ:7=51^\circ26'
+w :: 360^\circ:7=51^\circ43' ## A degree has $60$ minutes, not $100$
+c :: 51,4286^\circ=51^\circ25'43''
+- :: 48^\circ 8'
+- :: 5\text{ ft }4\text{ in}
+c :: 24:4:2=6:2=3
+-w :: 1:2:3 ;; 1+2+3=7
+-c :: C_{16}=5 ;; 2C_{16}=10
+c :: a_{10}=2^{10}=1024
+c :: S_{10}=\frac{10\cdot11}{2}=55
+c :: 2F_{10}=2\cdot55=110
+c :: 3F_{16}=3\cdot987=2961
+c :: 11_2+1_2=100_2
+c :: 1_2+1_2=10_2
+- :: 1_2+1_2=2_2
+c :: 10_2=2
+c :: 1000_2=2^3=8
+c :: 0110_2=6
+c :: 110_2=6_{10}
+c :: 2\text{ d}=2\cdot24\text{ h}=48\text{ h}
+c :: 7\text{ d}=1\text{ week}
+-c :: T_{1/2}=8\text{ d} ;; \frac{24\text{ d}}{8\text{ d}}=3
+-c :: T_{1/2}=8\text{ d} ;; N=100\cdot\left(\frac12\right)^{24/8}=12,5
+# angles with a prime
+-c :: \alpha=30^\circ ;; \alpha'=180^\circ-\alpha=150^\circ
+-w :: \alpha=30^\circ ;; \alpha'=180^\circ-\alpha=140^\circ
+--c :: \alpha=30^\circ ;; \beta=50^\circ ;; \gamma'=\alpha+\beta=80^\circ
+c :: \beta'=90^\circ-35^\circ=55^\circ
+w :: \beta'=90^\circ-35^\circ=65^\circ
+-- :: \alpha'=30^\circ ;; \sin\alpha'=0.5
+- :: \alpha'+\beta'=90^\circ
+-c :: \theta(t)=t^2 ;; \theta'(t)=2t
+-c :: \alpha=2t^3 ;; \alpha'=6t^2
+w :: 3\text{ Mio. €}=300\text{ T€}
+c :: 1500\text{ TEUR}=1,5\text{ Mio. EUR}
+# angles in degrees that are given above
+-c :: \alpha=30^\circ ;; 180^\circ-\alpha=150^\circ
+-c :: \alpha=30^\circ ;; \beta=2\alpha=60^\circ
+-c :: \alpha=30^\circ ;; \beta=2\cdot\alpha=2\cdot30^\circ=60^\circ
+-c :: \alpha=30^\circ ;; \beta=180^\circ-\alpha=180^\circ-30^\circ=150^\circ
+--c :: \alpha=30^\circ ;; \beta=70^\circ ;; \gamma=180^\circ-\alpha-\beta=80^\circ
+--w :: \alpha=30^\circ ;; \beta=70^\circ ;; \gamma=180^\circ-\alpha-\beta=90^\circ
+--c :: \alpha=30^\circ ;; \beta=70^\circ ;; \gamma=180^\circ-30^\circ-70^\circ=80^\circ
+-c :: x=30^\circ ;; y=2x=60^\circ
+-c :: c=5,\ \alpha=30^\circ ;; a=c\cdot\sin\alpha=2.5
+--c :: c=5 ;; \alpha=30^\circ ;; a=c\cdot\sin\alpha=2.5
+--w :: c=5 ;; \alpha=30^\circ ;; a=c\cdot\sin\alpha=4.33
+--c :: c=5 ;; \alpha=30^\circ ;; a=c\cdot\sin(\alpha)=5\cdot\sin(30^\circ)=2.5
+-c :: \alpha=30^\circ ;; \beta=180^\circ-\alpha=150^\circ
+-w :: \alpha=30^\circ ;; \beta=180^\circ-\alpha=140^\circ
+-c :: \beta=30^{\circ} ;; \sin\beta=0.5
+-- :: \beta=30^{\circ} ;; \sin\beta=0.87
+-c :: \alpha=30^\circ,\ \beta=70^\circ ;; \gamma=180^\circ-\alpha-\beta=80^\circ
+-w :: \alpha=30^\circ,\ \beta=70^\circ ;; \gamma=180^\circ-\alpha-\beta=100^\circ
+-- :: \alpha=30^\circ ;; \alpha=150^\circ
+-- :: x=30^\circ ;; x=150^\circ
+-c :: \alpha=36,9^\circ ;; \beta=90^\circ-\alpha=53,1^\circ
+-c :: \alpha=36,9^\circ ;; \tan\alpha=0,75
+-c :: a=5,\ \alpha=40^\circ ;; h=a\cdot\sin\alpha\approx3,21
+-w :: a=5,\ \alpha=40^\circ ;; h=a\cdot\sin\alpha\approx3,83
+--c :: \gamma=90^\circ ;; \alpha=35^\circ ;; \beta=180^\circ-90^\circ-35^\circ=55^\circ
+-- :: \alpha=30^\circ ;; \sin x=0.5
+-c :: \alpha=30^\circ ;; \cos\alpha=\frac{\sqrt3}{2}
+-c :: \alpha=45^\circ ;; \tan\alpha=1
+-- :: \alpha=30^\circ ;; \sin\alpha=\frac{a}{c}
+--c :: \alpha=30^\circ ;; \sin\alpha=\frac{a}{10} ;; a=5
+-c :: \alpha=30^\circ ;; \sin 30^\circ=0,5
+cc :: \alpha=\frac{360^\circ}{5}=72^\circ ;; \beta=\frac{180^\circ-\alpha}{2}=54^\circ
+# a solution in the formula of the next letter
+-wc :: 3x=12 ;; x=5 ;; 2x=10
+-c :: \sin x=\frac12 ;; x=30^\circ,\ 150^\circ
+-c- :: \sin x=\frac12 ;; x=30^\circ,\ 150^\circ ;; 2x=60^\circ,\ 300^\circ
+-cc :: \sin2x=\frac12 ;; 2x=30^\circ,\ 150^\circ ;; x=15^\circ,\ 75^\circ
+-- :: \cos x=\frac12 ;; x=60^\circ
+-cc :: \tan\alpha=1 ;; \alpha=45^\circ ;; \beta=90^\circ-45^\circ=45^\circ
+-cc :: \tan\alpha=1 ;; \alpha=45^\circ ;; \beta=90^\circ-\alpha=45^\circ
+-cc :: \sin\alpha=\frac{3}{5} ;; \alpha=36,87^\circ ;; \beta=90^\circ-\alpha=53,13^\circ
+-cc :: \sin\alpha=\frac{3}{5} ;; \alpha\approx36,9^\circ ;; \beta=90^\circ-\alpha=53,1^\circ
+-c :: x=30^\circ ;; 2x=60^\circ
+-- :: x=30^\circ ;; \sin 2x=0
+-- :: \alpha=30^\circ ;; \alpha=\beta
+-- :: \alpha=30^\circ ;; \alpha+\beta=90^\circ
+--c :: \alpha=30^\circ ;; \alpha+\beta=90^\circ ;; \beta=60^\circ
+--w :: \alpha=30^\circ ;; \alpha+\beta=90^\circ ;; \beta=50^\circ
+-c :: \alpha=30^\circ,\ \alpha+\beta+\gamma=180^\circ,\ \gamma=90^\circ ;; \beta=60^\circ
+--- :: \alpha=30^\circ ;; \beta=2\alpha ;; \gamma=\alpha+\beta
+--cc :: \alpha=30^\circ ;; \beta=2\alpha ;; \beta=60^\circ ;; \alpha+\beta=90^\circ
+-- :: \alpha=30^\circ ;; \alpha=70^\circ
+-c-c :: \alpha=30^\circ ;; \sin\alpha=0.5 ;; \alpha=60^\circ ;; \sin\alpha=0.87
+-cc :: 3x=12 ;; x=4 ;; y=2x+1=9
+-c-c :: \tan\alpha=1 ;; \alpha=45^\circ ;; \beta=90^\circ-\alpha ;; \beta=45^\circ
+-c- :: \tan\alpha=1 ;; \alpha=45^\circ ;; 90^\circ-\alpha=45^\circ
+-ic :: x^2=16 ;; x=4 ;; y=2x+1=9
+-cc :: e^x=5 ;; x=1.609 ;; y=2x=3.218
+-cc :: \sin\alpha=0.6 ;; \alpha=36.87^\circ ;; h=10\cdot\cos\alpha=8
+-cc :: \sin\alpha=\frac{3}{5} ;; \alpha=\sin^{-1}(0.6)=36.87^\circ ;; \beta=180^\circ-90^\circ-36.87^\circ=53.13^\circ
+-cc :: \sin\alpha=\frac{3}{5} ;; \alpha=\arcsin(0.6)=36.87^\circ ;; \beta=90^\circ-\alpha=53.13^\circ
+cc :: \alpha=\arctan(0.75)=36.87^\circ ;; \beta=90^\circ-\alpha=53.13^\circ
+cw :: \alpha=\arctan(0.75)=36.87^\circ ;; \beta=90^\circ-\alpha=63.13^\circ
+-c :: x=4 ;; y=2x+1=9
+-w :: x=4 ;; y=2x+1=10
+--c :: x=4 ;; y=2x+1 ;; y=9
+-cc :: 3x=12 ;; x=4 ;; y=2x+1=2\cdot4+1=9
+-cc :: 3x=12 ;; x=4 ;; y=2\cdot4+1=9
+-c-c :: 3x=12 ;; x=4 ;; y=2x+1 ;; y=9
+-c-w :: 3x=12 ;; x=4 ;; y=2x+1 ;; y=10
+-cw :: 3x=12 ;; x=4 ;; y=2x+1=10
+-cw :: 3x=12 ;; x=4 ;; y=2x+1=2\cdot4+1=10
+-cw :: 3x=12 ;; x=4 ;; y=2x+1=2\cdot5+1=11
+-c- :: 3x=12 ;; x=4 ;; 2x+1=9
+-c- :: 3x=12 ;; x=4 ;; 2x+1=10
+-cw :: \tan\alpha=1 ;; \alpha=45^\circ ;; \beta=90^\circ-\alpha=55^\circ
+-cc :: \sin\alpha=\frac{3}{5} ;; \alpha\approx36,9^\circ ;; \beta=90^\circ-\alpha=53,13^\circ
+-cw :: \sin\alpha=\frac{3}{5} ;; \alpha\approx36,9^\circ ;; \beta=90^\circ-\alpha=43,13^\circ
+-wc :: 3x=12 ;; x=5 ;; y=2x+1=11
+-cc- :: 3x=12 ;; x=4 ;; y=2x+1=9 ;; 5x=10
+-ccccc :: 3x=12 ;; x=4 ;; y=2x+1=9 ;; A=x\cdot y=36 ;; U=2x+2y=26 ;; U=26
+-cc :: 4a=20 ;; a=5 ;; A=a^2=25
+-cw :: 4a=20 ;; a=5 ;; A=a^2=10
+-cc :: 4a=20 ;; a=5\text{ cm} ;; A=a^2=25\text{ cm}^2
+-cc :: 2\pi r=18,84 ;; r=3 ;; A=\pi r^2=9\pi=28,27
+--ccc :: 2x+y=10 ;; x-y=2 ;; x=4 ;; y=10-2x=2 ;; x+y=6
+-c- :: x^2-5x+6=0 ;; x=2,\ x=3 ;; y=2x=4
+-cc :: f'(x)=2x-4=0 ;; x=2 ;; y=x^2-4x=-4
+-c- :: x=4 ;; y=2x+1=9 ;; 5x=10
+-c- :: x=4 ;; y=2\cdot4+1=9 ;; 5x=10
+-cc- :: 3x=12 ;; x=4 ;; y=2\cdot4+1=9 ;; 5x=10
+-cc- :: 3x=12 ;; x=4 ;; y=2x+1=2\cdot4+1=9 ;; 5x=10
+-cc- :: 3x=12 ;; x=4 ;; y=2x+1=9 ;; 5a=10
+-cc-c :: 3x=12 ;; x=4 ;; y=2x+1=9 ;; 5a=10 ;; a=2
+-c- :: 3x=12 ;; x=4 ;; 5x=10
+-cc :: x=4 ;; y=2x+1=9 ;; 5x=20
+-c- :: x=4 ;; y=2x+1=9 ;; 3x=6
+-c- :: x=4 ;; y=2x=8 ;; 3x=6
+-c- :: x=4 ;; y=x^2=16 ;; 3x=6
+--c- :: x=4 ;; y=2x+1 ;; y=9 ;; 3x=6
+-c-c :: x=4 ;; y=2x+1=9 ;; 5x=10 ;; x=2
+-c-w :: x=4 ;; y=2x+1=9 ;; 5x=10 ;; x=5
+-cc-c :: 3x=12 ;; x=4 ;; y=2x+1=9 ;; 7x-1=20 ;; x=3
+-cc-cc :: 3x=12 ;; x=4 ;; y=2x+1=9 ;; 7x-1=20 ;; 7x=21 ;; x=3
+# last look: ordinary pages next to the new readers
+- :: 5\text{ von }20=25\%
+c :: \frac{5}{20}=\frac{25}{100}=25\%
+c :: 0,3\,\%=0,003
+c :: 3\,\%\text{ von }200\,€=6\,€
+-cc :: a=3\text{ cm},\ b=4\text{ cm} ;; A=a\cdot b=12\text{ cm}^2 ;; u=2a+2b=14\text{ cm}
+-cw :: a=3\text{ cm},\ b=4\text{ cm} ;; A=a\cdot b=12\text{ cm}^2 ;; u=2a+2b=10\text{ cm}
+-cc :: 2x+3=11 ;; 2x=8 ;; x=4
+-ccc :: 2x+3=11 ;; 2x=8 ;; x=4 ;; 2\cdot4+3=11
+-cccc :: 2x+3=11 ;; 2x=8 ;; x=4 ;; A=x^2=16 ;; V=x^3=64
+-ccc- :: 2x+3=11 ;; 2x=8 ;; x=4 ;; A=x^2=16 ;; 3x+1=10
+-ccc-c :: 2x+3=11 ;; 2x=8 ;; x=4 ;; A=x^2=16 ;; 3x+1=10 ;; x=3
+--ccc :: x+y=10 ;; x-y=2 ;; 2x=12 ;; x=6 ;; y=10-x=4
+--ccw :: x+y=10 ;; x-y=2 ;; 2x=12 ;; x=6 ;; y=10-x=5
+-ccc :: f(x)=x^2-4x ;; f'(x)=2x-4=0 ;; x=2 ;; f(2)=4-8=-4
+-c-cc :: f(x)=x^2-4x ;; f'(x)=2x-4 ;; 2x-4=0 ;; x=2 ;; y=x^2-4x=-4
+--c :: g=9,81 ;; t=3 ;; v=g\cdot t=29,43
+-c :: t=3 ;; s=\frac12\cdot9,81\cdot t^2=44,1
+-cc :: \cos\beta=\frac{4}{5} ;; \beta=36,87^\circ ;; \alpha=180^\circ-90^\circ-\beta=53,13^\circ
+-cc :: \cos\beta=\frac{4}{5} ;; \beta\approx37^\circ ;; \alpha=90^\circ-\beta=53^\circ
+-c- :: \cos\beta=\frac{4}{5} ;; \beta\approx37^\circ ;; \alpha=90^\circ-\beta=53,1^\circ
+c :: \sphericalangle ABC=180^\circ-75^\circ-40^\circ=65^\circ
+c :: \sin(30^\circ)\cdot10=5
+-c :: 5\cdot2^t=40 ;; 2^t=8
+-ccc :: 5\cdot2^t=40 ;; 2^t=8 ;; t=3 ;; N=5\cdot2^t=40
+c :: \angle ABC=180^\circ-75^\circ-40^\circ=65^\circ
+w :: \sphericalangle ABC=180^\circ-75^\circ-40^\circ=75^\circ
+-c- :: \cos\beta=\frac{4}{5} ;; \beta=37^\circ ;; \alpha=90^\circ-\beta=53,1^\circ
+-cccw :: 2x+3=11 ;; 2x=8 ;; x=4 ;; A=x^2=16 ;; V=x^3=12
+-cc- :: 3x=12 ;; x=4 ;; A=x^2=16 ;; 3x+1=9
+-cccc :: 3x=12 ;; x=4 ;; A=x^2=16 ;; V=x^3=64 ;; O=6x^2=96
+-cc-cc :: 3x=12 ;; x=4 ;; A=x^2=16 ;; 5x=10 ;; x=2 ;; V=x^3=8
+-c- :: 7x=22 ;; x\approx3 ;; y=2x=6,3

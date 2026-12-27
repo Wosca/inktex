@@ -1,5 +1,9 @@
 import Foundation
+#if DEBUG
+@testable import InkTeXCAS
+#else
 import InkTeXCAS
+#endif
 
 // Checks working from standard input: one page per line, with `;;` between its lines and `|` before other readings of the ink.
 //
@@ -13,6 +17,7 @@ import InkTeXCAS
 // --short        only marks, no texts
 // --kind         names of the kinds instead of their titles
 // --budget 100   milliseconds for each line
+// --pace 20      microseconds that every look at the clock takes, in place of the real time (debug builds)
 // --time         adds how long each page took, and the quantiles at the end
 // --read         only tells which lines can be read
 
@@ -22,6 +27,9 @@ let isTiming = CommandLine.arguments.contains("--time"), isShort = CommandLine.a
 func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e6 }
 
 func run() {
+    #if DEBUG
+    if let at = CommandLine.arguments.firstIndex(of: "--pace"), let pace = CommandLine.arguments.dropFirst(at + 1).first.flatMap(UInt64.init) { Deadline.pace = pace * 1000 }
+    #endif
     var times: [Double] = [], checked = 0, failed = 0
     setvbuf(stdout, nil, _IOLBF, 0)
     while var text = readLine() {

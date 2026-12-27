@@ -5,7 +5,7 @@ extension Judge {
     /// Whether the numbers of a true statement are what a line on the page has at the value that is tried. `nil` if no value is named.
     func tried(_ new: Claim, _ asked: Claim, _ step: Step, _ x: String) -> Finding? {
         let before = state.bounds.tried.flatMap { $0.line == line - 1 ? $0.written : nil }
-        let values = step.conditions.map(plainValues), named = values.lazy.compactMap { $0[x] }.first
+        let values = step.conditions.map(plainValues), named = values.lazyCompactMap { $0[x] }.first
         // x = 1: 6 > 0 below y = 4 is about x.
         guard named != nil || values.allSatisfy(\.isEmpty) else { return nil }
         guard let tried = named ?? before ?? state.claim.flatMap({ plainValues($0.written)[x] }), let numbers = new.chain?.exprs.map({ number($0) }), numbers.allSatisfy(\.isFinite), case let at = number(tried), at.isFinite else { return nil }

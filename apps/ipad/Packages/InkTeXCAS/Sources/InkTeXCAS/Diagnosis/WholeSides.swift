@@ -19,6 +19,7 @@ extension EquationDiagnosis {
             }
             if let found = worked(shown, new[1 - j])?.mistake, found.weight > 5, found.kind != .fractionScaling { return search.note(found, 3, correct) }
             guard isPlain else {
+                if let (mistake, whole) = squaredFactor(old[i], now, index), written == other { return search.note(mistake, 3, j == 0 ? Chain(whole, .equal, new[1]) : Chain(new[0], .equal, whole)) }
                 guard shown.terms.count == 1, new[1 - j].terms.count == 1, shown.variables == new[1 - j].variables else { continue }
                 let (here, there) = j == 0 ? ("left", "right") : ("right", "left")
                 return search.note(Mistake(.arithmetic, "With \(new[j].inline) on the \(here), it has to be \(shown.inline) on the \(there), not \(new[1 - j].inline).", weight: 5), 3, correct)
@@ -26,6 +27,25 @@ extension EquationDiagnosis {
             let hint = was.name == nil ? "\(isSquare ? "Square the whole side" : "Raise the whole side to the power $\(index)$"): $\\left(\(was.latex)\\right)^{\(index)}$ is \(shown.inline)." : "Both sides are \(isSquare ? "squared" : "raised to the power $\(index)$"), so it is \(shown.inline) on this side, not \(new[1 - j].inline)."
             return search.note(Mistake(.powerOfProduct, hint, weight: 6), 3, correct)
         }
+    }
+
+    /// `2x` for `2\sqrt{x}`: only the root was squared, and the factor in front of it was not.
+    private func squaredFactor(_ side: Expr, _ now: Fraction, _ index: Int) -> (Mistake, Expr)? {
+        var found: (Mistake, Expr)?
+        side.visit {
+            guard found == nil, case .root(let u, Expr(index)) = $0, let c = form(.quotient(side, $0)), !c.isZero, c.constant?.isOne != true, let undone = form(.multiply([algebra.expr(c), u])), undone == now, let whole = form(.power(side, Expr(index))) else { return }
+            let shown = algebra.neat(algebra.expr(whole))
+            found = (Self.squaredFactor(algebra.neat(algebra.expr(c)), side, shown, index), shown)
+        }
+        return found
+    }
+
+    /// Says that the factor `c` in front of a root needs the power as well.
+    static func squaredFactor(_ c: Expr, _ side: Expr, _ whole: Expr, _ index: Int) -> Mistake {
+        let below = c.rational.flatMap { $0.inverse }.flatMap { $0.isInteger ? Expr($0) : nil }
+        let part = below.map { "the denominator \($0.inline)" } ?? "the factor \(c.inline)", other = below.map { "multiply by \($0.inline)" } ?? "divide by \(c.inline)"
+        let start = index == 2 ? "Square \(part) as well" : "Raise \(part) to the power $\(index)$ as well"
+        return Mistake(.powerOfProduct, "\(start): \(Expr.power(side, Expr(index)).inline) is \(whole.inline). Or \(other) first.", weight: 7)
     }
 
     private func notSquared(_ side: Expr) -> Mistake { Mistake(.oneSided, "Only one side is squared here. Square both sides, also \(side.inline).", weight: 8) }
@@ -110,6 +130,16 @@ extension EquationDiagnosis {
             }
             return search.note(Mistake(.arithmetic, isMultiple ? "The denominator is right, but \(algebra.expr(top).inline) belongs above it, not \(above.inline)." : "The denominator is right. Check the numerator.", weight: isMultiple ? 7 : 5), isMultiple ? 0 : 4, correct)
         }
+    }
+
+    /// `x = \frac{b}{a}-1` for `ax = b+x`: nothing explains it, but the letter stands in two terms that have to be put together first.
+    func collected(_ search: Search) -> Found? {
+        guard search.relation == .equal, let name = search.name, search.values.count == 1, case let x = Expr.variable(name), search.left.variables.union(search.right.variables).count > 1 else { return nil }
+        let all = search.left.terms + search.right.terms.map(\.negated), mine = all.filter { $0.depends(on: name) }, others = all.filter { !$0.depends(on: name) }
+        let shares = mine.compactMap { form(.quotient($0, x)).map(algebra.expr) }
+        guard mine.count > 1, !others.isEmpty, shares.count == mine.count, shares.allSatisfy({ !$0.depends(on: name) }), let sum = form(.total(shares)), !sum.isZero, sum.constant == nil else { return nil }
+        let inner = Self.plusFirst(algebra.expr(sum).terms), shown = Expr.sum(mine)
+        return Found(mistake: Mistake(.wrongInverse, "Bring all terms with \(x.inline) to one side and take \(x.inline) out: \(shown.inline) is \(Expr.multiply([inner, x]).inline).", weight: 4), right: Chain(x, .equal, tidy(.quotient(.total(others.map(\.negated)), inner))))
     }
 
     /// `\sin\alpha = \frac{n_{1}\sin\beta}{n_{2}}` for `n_{1}\sin\alpha = n_{2}\sin\beta`: all factors are there, but one or two of them on the wrong side of the fraction bar.

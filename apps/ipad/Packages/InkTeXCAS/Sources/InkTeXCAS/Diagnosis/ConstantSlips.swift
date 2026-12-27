@@ -30,7 +30,7 @@ extension EquationDiagnosis {
             let whole = right.withSign(sign)
             guard budget.check(), case let bare = whole.replacing(c, with: .zero), [bare, written(bare)].contains(where: { Compare.values(rest, open($0)).isEqual }), !Compare.values(value, whole).isEqual else { continue }
             let side = path.rights.first { $0.depends(on: c) } ?? whole
-            return Found(mistake: Mistake(.differentialEquation, "The $\(c)$ was there before you solved for \(Expr.variable(y).inline). So work with the whole side \(side.inline), and do not add $\(c)$ at the end.", weight: 6), right: Chain(.variable(y), .equal, whole.neat))
+            return Found(mistake: Mistake(.differentialEquation, "The $\(c)$ was there before you solved for \(Expr.variable(y).inline). So work with the whole side \(side.inline), and do not add $\(c)$ at the end.", weight: 6), right: Chain(.variable(y), .equal, right.map { if case .root(let a, let n) = $0 { return .root(written(a), index: n) } else { return $0 } }.neat))
         }
         return nil
     }

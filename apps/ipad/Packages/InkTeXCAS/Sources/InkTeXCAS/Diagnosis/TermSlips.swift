@@ -140,6 +140,8 @@ extension EquationDiagnosis {
         if !share.isPolynomial, front.variables.contains(where: { $0.hasPrefix("\\lambda") || $0.hasPrefix("\\mu") }) { return nil }
         let isWhole = share.isPolynomial, right = with(algebra.expr(share)), term = algebra.expr(was[0].value), written = algebra.expr(is_[0].value)
         let correct = isWhole && form(right) == form(old) ? right : nil
+        // ab-a = a(b-a)
+        if part == was[0].value || part == -was[0].value, was[0].value == divisor || was[0].value == -divisor { return (Mistake(.factoring, "When you take \(front.unsigned.1.inline) out of \(term.unsigned.1.inline), a $1$ is left in the brackets.", weight: 7), correct) }
         if part == was[0].value || part == -was[0].value { return (Mistake(.factoring, "When you take \((front.unsigned.1.isOne ? front : front.unsigned.1).inline) out, divide every term by it, also \(term.unsigned.1.inline).", weight: 7), correct) }
         return (Mistake(.factoring, "Multiply out to check: $\(front.latex)\\cdot \(inside.unsigned.isNegative ? "(\(inside.latex))" : inside.latex)$ is \(written.inline), not \(term.inline).", weight: isWhole ? 6 : 4), correct)
     }
@@ -150,20 +152,5 @@ extension EquationDiagnosis {
               let first = parts(new, isOpened: true)?.first, let (front, inside, _) = first.origin, let term = try? algebra.multiply(first.value, ratio), let correct = form(.divide(old, .times(new.unsigned.1.factors.filter { $0.terms.count > 1 }))) else { return nil }
         let right = correct.isPolynomial ? Expr.times(algebra.expr(correct).factors + new.unsigned.1.factors.filter { $0.terms.count > 1 }) : nil
         return (Mistake(.factoring, "Multiply out to check: $\(front.latex)\\cdot \(inside.unsigned.isNegative ? "(\(inside.latex))" : inside.latex)$ is \(algebra.expr(first.value).inline), not \(algebra.expr(term).inline).", weight: 4), right)
-    }
-
-    /// `3(x-1)-2(x+2)` as `3x-1-2x-2`: every bracket opened in the same wrong way.
-    func everyBracket(_ e: Expr, atLeast least: Int = 2) -> (wrong: Expr, mistake: Mistake)? {
-        var hint: String?, count = 0
-        let wrong = Expr.sum(e.terms.flatMap { term -> [Expr] in
-            let (isNegative, size) = term.unsigned
-            guard case .product(let all) = size, let k = all.firstIndex(where: { $0.terms.count > 1 }), all.filter({ $0.terms.count > 1 }).count == 1 else { return [term] }
-            let front = Expr.times(all.enumerated().filter { $0.offset != k }.map(\.element)), terms = all[k].terms
-            count += 1
-            hint = hint ?? "The number in front multiplies every term in the brackets: \(size.inline) is \(tidy(size).inline)."
-            return ([.multiply([front, terms[0]])] + terms.dropFirst()).map { isNegative ? $0.negated : $0 }
-        })
-        guard count >= least, let hint else { return nil }
-        return (wrong, Mistake(.partialDistribution, hint, weight: 7))
     }
 }

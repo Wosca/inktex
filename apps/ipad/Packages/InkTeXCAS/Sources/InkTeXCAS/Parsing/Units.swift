@@ -120,7 +120,8 @@ struct UnitTable {
             guard let written = WrittenNumber(number) else { return nil }
             // 30 cm are exactly 0.3 m, 13.4 m/s are 48.2 km/h after rounding.
             guard !written.hasPoint, let value = written.exact.map({ $0 * size }), let places = value.decimalPlaces, places < 15, size.isInteger || size.top == 1 else { return .measured(number, by: size) }
-            return value.isInteger ? .number(value) : .decimal(value, places: places)
+            // 10 cm are 0.10 m, not something between 5 cm and 15 cm.
+            return value.isInteger ? .number(value) : .decimal(value, places: max(places, size.decimalPlaces ?? 0))
         }
         if let whole = scaled(.times(rest)) { return whole }
         for (i, part) in rest.enumerated() {

@@ -259,7 +259,7 @@
 -w :: 0{,}5x-1{,}5=2 ;; x-3=2 ## x-3=4
 -w :: \frac{1}{2}(x+3)=x-1 ;; x+3=2x-1 ## Multiply every term by $2$, also $1$
 -w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 3(x-1)-4(x+2)=12 ## 4\left(x-1\right)-3\left(x+2\right)=12
--w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-1-3x+2=12 ## Multiply every term by $12$, also $1$
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-1-3x+2=12 ## The number in front multiplies every term in the brackets
 -w :: 0.2x+1.5=0.7x-1 ;; 2x+15=7x-1 ## 2x+15=7x-10
 -w :: 0.2x+1.5=0.7x-1 ;; 2x+1.5=7x-1 ## Multiply every term by $10$
 -w :: 0.25x-1=0.5 ;; 25x-1=50 ## 25x-100=50
@@ -296,7 +296,7 @@
 -w :: \frac{4}{x-1}=\frac{6}{x+1} ;; 4x+1=6x-1 ## 4x+4=6x-6
 -w :: \frac{4}{x-1}=\frac{6}{x+1} ;; 4x+4=6x-1 ## Multiply every term in the brackets by $6$, also $1$
 -w :: \frac{5}{x}+3=\frac{1}{2x} ;; 5+6x=1 ## Check $2x\cdot \frac{5}{x}$
--w :: \frac{3x-1}{4}-\frac{x+2}{6}=\frac{1}{3} ;; 9x-3-2x+4=4 ## 7x-7=4
+-w :: \frac{3x-1}{4}-\frac{x+2}{6}=\frac{1}{3} ;; 9x-3-2x+4=4 ## 9x-3-2x-4=4
 -w :: x^{3}-4x^{2}+4x=0 ;; x(x+2)^{2}=0 ## x\left(x-2\right)^{2}=0
 -w :: (x-1)^{2}=(2x+3)^{2} ;; x-1=2x+3\text{ or }x-1=-2x+3 ## The minus in front of the brackets changes every sign inside
 -w :: \frac{x}{x+1}=\frac{2}{3} ;; 3x=2x+1 ## Multiply every term in the brackets by $2$, also $1$
@@ -368,7 +368,7 @@
 -w :: (x+3)^{2}-(x-3)^{2}=24 ;; 12x+18=24 ## 12x=24
 -w :: (x+2)(x-2)-(x-1)^{2}=0 ;; x^{2}-4-x^{2}-2x+1=0 ## The minus in front of the brackets changes every sign inside
 -w :: (x+2)(x-2)-(x-1)^{2}=0 ;; x^{2}-4-x^{2}+2x+1=0 ## x^{2}-4-x^{2}+2x-1=0
--w :: (x+2)(x-2)-(x-1)^{2}=0 ;; 2x-3=0 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-w :: (x+2)(x-2)-(x-1)^{2}=0 ;; 2x-3=0 ## also that of $1$
 -w :: (2x-1)^{2}=(2x+3)(2x-3) ;; 4x^{2}-2x+1=4x^{2}-9 ## 4x^{2}-4x+1=4x^{2}-9
 -w :: (2x-1)^{2}=(2x+3)(2x-3) ;; -4x=-8 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
 -w :: (2x-1)^{2}=(2x+3)(2x-3) ;; -4x=10 ## 4x^{2}-4x+1=4x^{2}-9
@@ -398,7 +398,7 @@
 -w :: (x+3)^2-(x-1)^2=16 ;; x^2+6x+9-x^2-2x+1=16 ## The minus in front of the brackets changes every sign inside
 -w :: (x+3)^2-(x-1)^2=16 ;; x^2+9-x^2+1=16 ## 8x+8=16
 -w :: (x+3)^2-(x-1)^2=16 ;; x^2+6x+9-x^2-1=16 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$, so the middle term $-2x$ is missing
--w :: (x+3)^2-(x-1)^2=16 ;; x^2+3x+9-x^2+2x-1=16 ## 8x+8=16
+-w :: (x+3)^2-(x-1)^2=16 ;; x^2+3x+9-x^2+2x-1=16 ## x^{2}+6x+9-x^{2}+2x-1=16
 -w :: 1.2x-0.4=2(0.3x+0.7) ;; 1.2x-0.4=0.6x+0.7 ## Multiply every term in the brackets by $2$, also $0.7$
 -w :: 1.2x-0.4=2(0.3x+0.7) ;; 1.2x-0.4=0.6x+0.14 ## 1.2x-0.4=0.6x+1.4
 -cw :: x^2-5x+6=0 ;; x=\frac{5+1}{2}=3 ;; x=\frac{5-1}{2}=3 ## Check $\frac{5-1}{2}$
@@ -1274,7 +1274,7 @@
 -w :: \frac{3}{x}+\frac{4}{x}=2 ;; x=\frac{2}{7} ## Multiplying both sides by $x$ gives $2x=3+4$
 -w :: \frac{1}{x}=\frac{1}{3}+\frac{1}{4} ;; x=3+4 ## Turn over the whole side at once, not each term
 -w :: \frac{1}{x}=\frac{1}{3}+\frac{1}{4} ;; \frac{1}{x}=\frac{1}{7} ## \frac{1}{x}=\frac{7}{12}
--w :: \omega^{2}(\omega^{2}+4)=4 ;; \omega\approx 0.828 ## \omega\approx -0.910\text{ or }\omega\approx 0.910
+-w :: \omega^{2}(\omega^{2}+4)=4 ;; \omega\approx 0.828 ## \omega\approx 0.910
 -w :: x^{4}+4x^{2}=4 ;; x\approx 0.83 ## Put $x=0.83$ into the line above to check
 -w :: x^{4}+4x^{2}-4=0 ;; x=0.828 ## x\approx -0.910\text{ or }x\approx 0.910
 -w :: x(\sqrt{2}+1)=3 ;; x=\frac{3}{\sqrt{2}}+1 ## x=3\sqrt{2}-3
@@ -1289,7 +1289,7 @@
 -w :: \sqrt{x+7}=x-5 ;; x^{2}-11x+32=0 ## Check the sign of $7$
 -w :: \sqrt{x+7}=x-5 ;; x^{2}-9x+18=0 ## x^{2}-11x+18=0
 -w :: \sqrt{x+7}=x-5 ;; x^{2}-x+18=0 ## Squaring the right side gives a middle term
--i :: \sqrt{x+7}=x-5 ;; x^{2}-11x+18=0
+-c :: \sqrt{x+7}=x-5 ;; x^{2}-11x+18=0
 -w :: 3x-7=11 ;; x-7=\frac{11}{3} ## x-\frac{7}{3}=\frac{11}{3}
 -w :: \frac{x}{2}+\frac{x}{3}=5 ;; \frac{2x}{5}=5 ## Fractions need a common denominator before you add them
 -w :: \frac{x}{2}+\frac{x}{3}=5 ;; \frac{x}{5}=5 ## \frac{5x}{6}=5
@@ -1395,7 +1395,7 @@
 -w :: 2\ln x=6 ;; x^{2}=6 ## x^{2}=e^{6}
 -w :: \log_{3}x+\log_{3}4=2 ;; 4x=8 ## $2$ is the logarithm, so the other side becomes $3^{2}$
 -w :: \lg x-\lg 4=3 ;; x-4=1000 ## Subtracting logarithms divides what is inside
--w :: \log x-\log 4=3 ;; x-4=1000 ## \frac{1}{4}x=1000
+-w :: \log x-\log 4=3 ;; x-4=1000 ## \frac{x}{4}=1000
 -w :: \log_{2} x-\log_{2} 5=3 ;; x-5=8 ## Subtracting logarithms divides what is inside
 -w :: \log_{2} x+\log_{2} 5=3 ;; x+5=8 ## 5x=8
 -w :: \lg x+\lg 5=3 ;; x+5=1000 ## Adding logarithms multiplies what is inside
@@ -1446,7 +1446,7 @@
 -w :: \log_{2}(x-3)+\log_{2}(x+1)=5 ;; x^{2}-2x-3=10 ## $5$ is the logarithm, so the other side becomes $2^{5}$
 -w :: \log_{3}(x+2)=1+\log_{3}(x-4) ;; x+2=1+x-4 ## x+2=3x-12
 -w :: \log_{3}(x+2)=1+\log_{3}(x-4) ;; x+2=3x-4 ## Multiply every term in the brackets by $3$, also $4$
--w :: \lg x^{2}-\lg 4=2 ;; x^{2}-4=100 ## \frac{1}{4}x^{2}=100
+-w :: \lg x^{2}-\lg 4=2 ;; x^{2}-4=100 ## \frac{x^{2}}{4}=100
 -w :: \lg x^{2}-\lg 4=2 ;; \frac{x^{2}}{4}=2 ## $2$ is not inside a logarithm
 -w :: y=3\ln x+1 ;; x=e^{y-1}-3 ## x=e^{\frac{y-1}{3}}
 -w :: y=3\ln x+1 ;; x=e^{\frac{y}{3}-1} ## Divide every term by $3$, also $1$
@@ -1469,7 +1469,7 @@
 -w :: \ln x+\ln(x+2)=\ln 8 ;; x(x+2)=e^{8} ## $e^{\ln 8}$ is just $8$
 -w :: \ln x+\ln(x+2)=3 ;; x(x+2)=3 ## x(x+2)=e^{3}
 -w :: \ln x+\ln(x+2)=3 ;; x+x+2=e^{3} ## Adding logarithms multiplies what is inside
--i :: \ln x+\ln(x+2)=\ln 8 ;; x(x+2)=8
+-c :: \ln x+\ln(x+2)=\ln 8 ;; x(x+2)=8
 -w :: \ln(x+3)-\ln x=2 ;; \frac{x+3}{x}=2 ## $2$ is not inside a logarithm
 -w :: \ln(x+3)-\ln x=2 ;; x+3-x=e^{2} ## 1+\frac{3}{x}=e^{2}
 -w :: \ln(x+3)-\ln x=2 ;; \ln 3=2 ## Check $\ln 3$
@@ -1490,10 +1490,10 @@
 -w :: \log_{2}x+\log_{2}(x-2)=3 ;; 2x-2=8 ## x^{2}-2x=8
 -w :: \lg x+\lg(x+3)=1 ;; x(x+3)=1 ## x(x+3)=10
 -w :: \lg x+\lg(x+3)=1 ;; 2x+3=10 ## Adding logarithms multiplies what is inside
--i :: \lg x+\lg(x+3)=1 ;; x^{2}+3x=10
+-c :: \lg x+\lg(x+3)=1 ;; x^{2}+3x=10
 -w :: 2\ln x=\ln 9 ;; x=9 ## $\ln x$ is multiplied by $2$, so divide both sides by $2$
 -w :: 2\ln x=\ln 9 ;; x^{2}=81 ## This does not have the same solutions as the line above
--w :: \ln x-\ln 2=3 ;; x-2=e^{3} ## \frac{1}{2}x=e^{3}
+-w :: \ln x-\ln 2=3 ;; x-2=e^{3} ## \frac{x}{2}=e^{3}
 -w :: \ln x-\ln 2=3 ;; x=\frac{e^{3}}{2} ## The sign of $\ln 2$ changes when it moves to the other side
 -w :: L=10\lg\frac{I}{I_0} ;; I=I_0\cdot10^{L-10} ## I=I_{0}\cdot 10^{\frac{L}{10}}
 -w :: L=10\lg\frac{I}{I_0} ;; I=I_0+10^{L/10} ## $I$ is divided by $I_{0}$, so multiply both sides by $I_{0}$
@@ -1510,7 +1510,7 @@
 -w :: 9^{x}=27 ;; 3^{x+2}=3^{3} ## 3^{2x}=3^{3}
 -w :: e^{x+1}=5 ;; e^{x}+e=5 ## A sum in the exponent is a product
 -w :: 3^{x}=81 ;; x=27 ## x=4
--w :: 3^{x}=20 ;; x=\frac{\ln 3}{\ln 20} ## Turn the fraction over
+-w :: 3^{x}=20 ;; x=\frac{\ln 3}{\ln 20} ## and not the other way round
 -w :: 3^{x}=20 ;; x=\ln\frac{20}{3} ## x=\log_{3} 20
 -w :: 3^{x}=20 ;; x\ln 3=20 ## Take the logarithm of both sides, also of $20$
 -w :: 5\cdot 2^{x}=40 ;; 10^{x}=40 ## The exponent belongs to the $2$ only, not to the $5$ in front
@@ -1567,7 +1567,7 @@
 -w :: 7^{x}=20 ;; x=\frac{\log 7}{\log 20} ## x=\log_{7} 20
 -w :: 7^{x}=20 ;; x=\log\frac{20}{7} ## $\frac{\log a}{\log b}$ is neither $\log\frac{a}{b}$ nor $\log a-\log b$
 -w :: 7^{x}=20 ;; x=\log 20-\log 7 ## x=\log_{7} 20
--w :: 7^{x}=20 ;; x=\log_{20}7 ## Turn the fraction over
+-w :: 7^{x}=20 ;; x=\log_{20}7 ## and not the other way round
 -w :: e^{2x+1}=5 ;; 2x+1=5 ## 2x+1=\ln 5
 -w :: e^{2x+1}=5 ;; 2x=\ln 5+1 ## The sign of $1$ changes when it moves to the other side
 -w :: e^{2x}=3e^{x} ;; 2x=3x ## 2x=x+\ln 3
@@ -1649,7 +1649,7 @@
 -w :: 9^{x}=\frac{1}{27} ;; 2x=3 ## 2x=-3
 -w :: 1000\cdot 1.05^{n}=2000 ;; 1.05^{n}=1000 ## $1.05^{n}$ is multiplied by $1000$, so divide both sides by $1000$
 -w :: 1000\cdot 1.05^{n}=2000 ;; 1050^{n}=2000 ## The exponent belongs to the $1.05$ only, not to the $1000$ in front
--w :: 1000\cdot 1.05^{n}=2000 ;; n=\frac{\ln 1.05}{\ln 2} ## Turn the fraction over
+-w :: 1000\cdot 1.05^{n}=2000 ;; n=\frac{\ln 1.05}{\ln 2} ## and not the other way round
 -w :: 1000\cdot 1.05^{n}=2000 ;; n=\ln\frac{2}{1.05} ## n\approx 14.207
 -w :: 2^{x}+2^{x+1}=24 ;; 2^{x}+2^{x}=24 ## $2^{x+1}$ is $2\cdot 2^{x}$, not $2^{x}$
 -w :: 2^{x+1}+2^{x}=24 ;; 2\cdot 2^{x}=24 ## 3\cdot 2^{x}=24
@@ -1733,7 +1733,7 @@
 -w :: 2\cos^{2}x+\sin x=1 ;; 2\sin^{2}x+\sin x-1=0 ## Check the sign of $\sin x$
 -w :: \tan^{2}x=3 ;; \tan x=\pm 3 ## \tan x=-\sqrt{3}\text{ or }\tan x=\sqrt{3}
 -w :: \sin\alpha=\frac{a}{c} ;; c=a\sin\alpha ## c=\frac{a}{\sin\alpha}
--w :: \sin x\cos x=\frac{1}{4} ;; \sin 2x=\frac{1}{4} ## \frac{1}{2}\sin 2x=\frac{1}{4}
+-w :: \sin x\cos x=\frac{1}{4} ;; \sin 2x=\frac{1}{4} ## \sin 2x=\frac{1}{2}
 -w :: 3\tan^{2}x-1=0 ;; \tan x=\pm\frac{1}{3} ## Divide by $3$ first, then take the root
 -w :: \sin x=\sqrt{3}\cos x ;; \tan x=\frac{1}{\sqrt{3}} ## \tan x=\sqrt{3}
 -w :: \sin^{2}x-3\sin x+2=0 ;; \sin x=-1,\sin x=-2 ## \sin x=1\text{ or }\sin x=2

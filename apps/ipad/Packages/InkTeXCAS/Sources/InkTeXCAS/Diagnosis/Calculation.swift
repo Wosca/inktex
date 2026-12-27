@@ -19,15 +19,23 @@ struct Calculation {
         let p = old.lanes(&env).v[0], q = new.lanes(&env).v[0]
         guard p.isFinite, q.isFinite, p != q || old.fractionValue != nil else { return nil }
         if let mistake = conversion(old, new, p, q) { return mistake }
-        if let mistake = factors(old, new) { return mistake }
+        if let mistake = factors(old, new) ?? shareOf(old, new, q) { return mistake }
         // 2\pi is as short as it gets.
         if old.isExactProduct, !new.hasDecimals, new.rational == nil { return nil }
         guard old.unsigned.1.steps > 0 || new.isStandardForm || new.unsigned.1.percentage != nil else { return nil }
         var right = algebra.shown(old, like: new)
+        // That 10^{10}+7 is about 10^{10} says nothing against 10^{10}+8.
+        if let a = old.fractionValue, let b = new.fractionValue, a.isInteger, b.isInteger, abs((a - b).double) < 1e-3 * abs(a.double), abs(a.double) < 1e30 { right = (Expr(a), true) }
         // \frac{100}{7} is no answer to what \frac{100}{7} is.
         if let exact = right, exact.isExact, exact.expr == old || exact.expr.latex == old.latex { right = Style.rounded(p, digits: max(3, new.significantDigits), isStandardForm: false).map { ($0, $0.rational?.double == p) } }
+        // Nor is \frac{157}{2\pi}, if a number stands there.
+        if let exact = right, exact.isExact, new.rational != nil, exact.expr.dividesByPi { right = Style.rounded(p, digits: max(4, new.significantDigits), isStandardForm: false).map { ($0, false) } ?? right }
         // \log 100 for \log 25+\log 4 is no answer to a plain number.
-        if let exact = right, exact.expr.hasLogarithm, new.rational != nil { right = p == p.rounded() || abs(p - p.rounded()) < 1e-12 ? (Expr(Int(p.rounded())), true) : Style.rounded(p, digits: 4, isStandardForm: false).map { ($0, false) } ?? right }
+        if let exact = right, exact.expr.hasLogarithm, new.rational != nil { right = p == p.rounded() || abs(p - p.rounded()) < 1e-12 ? (Expr(Int(clamped: p.rounded())), true) : Style.rounded(p, digits: 4, isStandardForm: false).map { ($0, false) } ?? right }
+        // \frac{10}{\pi^{2}} is none either.
+        if let exact = right, exact.isExact, new.rational != nil, exact.expr.contains(where: { if case .quotient(_, let below) = $0 { return below.contains { $0 == .pi || $0 == .constant(.e) } } else { return false } }) { right = Style.rounded(p, digits: 4, isStandardForm: false).map { ($0, false) } ?? right }
+        // \pm 3 and \pm 9: nothing to work out
+        if old.hasPlusMinus, new.hasPlusMinus, old.withSign(1).rational != nil { return Mistake(.arithmetic, "The line above has \(old.inline), not \(new.inline).", weight: 3) }
         if let mistake = mixed(old, new) ?? fractions(old, new) { return mistake }
         let isShort = old.size(limit: 24) < 20
         let result = right.map { "it is \($0.isExact ? "" : "about ")\($0.expr.inline)" }
@@ -35,7 +43,7 @@ struct Calculation {
         let isTurned = p * q < 0 && WrittenNumber(new).map { [.exact, .rounded].contains(Rounding.fit(.init(value: -p, hasDecimals: true), $0)) } == true
         if p != 0, abs(p + q) < 1e-9 * abs(p) || isTurned { return Mistake(.wrongSign, sign(old, p, isShort ? result : nil), weight: 2) }
         if let mistake = signOfTerm(old, p, q) ?? power(old, new, p, q) { return mistake }
-        if let mistake = rootFirst(old) { return mistake }
+        if let mistake = rootFirst(old) ?? exponent(old, new) ?? lostExponent(old, new) { return mistake }
         guard let result, let right, right.expr.latex != new.latex else { return Mistake(.arithmetic, "Check this calculation again.", weight: 1) }
         let wrong = new.size(limit: 12) < 10 ? ", not \(new.inline)" : "", name = isShort ? old.inline : "this calculation"
         if case .integral = old.unsigned.1 { return Mistake(.integral, "Work out \(name) again: \(result)\(wrong).", weight: 1) }
@@ -96,6 +104,18 @@ struct Calculation {
         guard case .power(let a, let n) = old, let value = a.rational, let n = n.rational, !n.isInteger, !n.isNegative, let q = n.bottom.int, let p = n.top.int, let base = value.root(q), let result = base.raised(to: p) else { return nil }
         let root = Expr.root(a, index: Expr(q)), start = "The denominator of the exponent is a root: \(root.inline) is \(Expr(base).inline)"
         return Mistake(.fractionalExponent, start + (p == 1 ? "." : ", and \(Expr.power(Expr(base), Expr(p)).inline) is \(Expr(result).inline)."), weight: 4)
+    }
+
+    /// `(8-2)^{2} = 6`
+    private func lostExponent(_ old: Expr, _ new: Expr) -> Mistake? {
+        guard case .power(let a, let n) = old.unsigned.1, a.steps > 0, n.int ?? 0 > 1, let base = algebra.form(a)?.constant, base == algebra.form(new.unsigned.1)?.constant, let value = algebra.form(.power(a, n))?.constant else { return nil }
+        return Mistake(.arithmetic, "The exponent got lost: \(Expr.power(a, n).inline) is $\(Expr.power(Expr(base), n).latex)=\(Expr(value).latex)$, not \(Expr(base).inline).", weight: 4)
+    }
+
+    /// `2^{5} = 2^{4}`
+    private func exponent(_ old: Expr, _ new: Expr) -> Mistake? {
+        guard case .power(let b, let n) = old.unsigned.1, case .power(let a, let m) = new.unsigned.1, a == b || a.rational != nil && algebra.form(a) == algebra.form(b), n.rational != nil, m.rational != nil, n != m else { return nil }
+        return Mistake(.arithmetic, "Check the exponent of \(a.inline): it is \(n.inline), not \(m.inline).", weight: 3)
     }
 
     /// The size is right and the sign is not.

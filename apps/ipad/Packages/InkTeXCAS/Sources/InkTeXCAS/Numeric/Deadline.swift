@@ -21,7 +21,21 @@ enum Deadline {
         return new
     }
 
-    static var now: UInt64 { DispatchTime.now().uptimeNanoseconds }
+    static var now: UInt64 {
+        #if DEBUG
+        if pace > 0 {
+            looks += 1
+            return looks * pace
+        }
+        #endif
+        return DispatchTime.now().uptimeNanoseconds
+    }
+
+    #if DEBUG
+    /// Nanoseconds that every look at the clock takes. With it the time is over at the same place in every run, which is what tests need.
+    static var pace: UInt64 = 0
+    private static var looks: UInt64 = 0
+    #endif
 
     static var isOver: Bool {
         let end = slot.pointee

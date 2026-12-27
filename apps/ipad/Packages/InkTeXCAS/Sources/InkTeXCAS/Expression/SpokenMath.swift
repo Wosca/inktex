@@ -38,8 +38,12 @@ public enum SpokenMath {
             let token = String(text[i..<end])
             i = end
             // The words of \text{...} stay as they are.
-            if textual.contains(token), i < text.count, text[i] == "{", let close = text[i...].firstIndex(of: "}") {
-                result.append("\"" + String(text[(i + 1)..<close].filter { $0 != "\\" && $0 != "$" }).trimmingCharacters(in: .whitespaces))
+            if textual.contains(token), i < text.count, text[i] == "{" {
+                // \mathrm{kJ\,mol^{-1}} has braces inside.
+                var close = i, depth = 0
+                while close < text.count { depth += text[close] == "{" ? 1 : text[close] == "}" ? -1 : 0; if depth == 0 { break } else { close += 1 } }
+                let words = String(text[min(i + 1, close)..<close]).replacingOccurrences(of: "\\,", with: " ").replacingOccurrences(of: "^", with: " to the power of ")
+                result.append("\"" + words.filter { !"\\${}".contains($0) }.trimmingCharacters(in: .whitespaces))
                 i = close + 1
             } else if !token.allSatisfy(\.isWhitespace) {
                 result.append(token)

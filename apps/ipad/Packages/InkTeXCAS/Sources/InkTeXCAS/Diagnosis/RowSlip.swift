@@ -93,8 +93,11 @@ struct RowSlip {
             let isPlain = p.magnitude.isOne && q.magnitude.isOne && !isMatrix
             // A zero that was not there before says enough.
             let isCleared = isMatrix && new.indices.contains { new[$0].isZero && !b[$0].isZero && right[$0].isZero }
-            guard let at = gap(new, right), isCleared || isLike(new, at, isMatrix || isPlain) else { continue }
+            guard let at = gap(new, right) else { continue }
             let (u, v) = (p * a[at], q * b[at])
+            // 5y = 21 for 2(2x+3y) = 24 and 4x-y = 3: with the other sign, 6y and y make 5y.
+            let isTurned = at != last && !new[last].isZero && !u.isZero && !v.isZero && (new[at] == u - v || new[at] == v - u)
+            guard isCleared || isTurned || isLike(new, at, isMatrix || isPlain) else { continue }
             let kind: Kind, weight: Int
             if new[at].isZero, at != last, !isMatrix { (kind, weight) = (.notCancelled, 6) }
             else if !u.isZero, !v.isZero, new[at] == u - v || new[at] == v - u, right[at] != -new[at] || !isMatrix { (kind, weight) = (.otherSign, 6) }

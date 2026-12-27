@@ -568,7 +568,7 @@ w :: \vec a\times\vec b=\begin{pmatrix}2\cdot6-3\cdot5\\3\cdot4-1\cdot6\\1\cdot5
 --c :: A(1|2) ;; B(4|6) ;; |AB|=\sqrt{3^2+4^2}=5
 --c :: A(1|2) ;; B(4|6) ;; \overline{AB}=\sqrt{(4-1)^2+(6-2)^2}=\sqrt{25}=5
 --c :: A(1|2) ;; B(4|6) ;; d(A,B)=\sqrt{(4-1)^2+(6-2)^2}=\sqrt{25}=5
---- :: A(1|2) ;; B(4|6) ;; M=(2.5|4)
+--c :: A(1|2) ;; B(4|6) ;; M=(2.5|4)
 --w :: A(1|2) ;; B(4|6) ;; M=\frac{A+B}{2}=(2.5|3)
 -cc :: A(1,2,3), B(4,6,3) ;; \vec{AB}=B-A=(3,4,0) ;; \vec{BA}=(-3,-4,0)
 -w :: A(1,2,3), B(4,6,3) ;; \vec{AB}=B-A=(5,8,6)
@@ -1060,7 +1060,7 @@ c :: \operatorname{tr}(P^{-1}AP)=\operatorname{tr}(A)
 -cw :: A\vec v=3\vec v ;; A\vec v-3\vec v=\vec 0 ;; (A+3E)\vec v=\vec 0 ## \left(-A+3E\right)\vec{v}=0
 -i :: A\vec v=3\vec v ;; (A-3)\vec v=\vec 0 ## \left(A-3E\right)\vec{v}=0
 -- :: A\vec v=\lambda\vec v ;; A^2\vec v=2\lambda\vec v
--w :: A\vec v=\lambda\vec v ;; A^{-1}\vec v=\lambda\vec v ## sign of the exponent in $A^{-1}$
+-w :: A\vec v=\lambda\vec v ;; A^{-1}\vec v=\lambda\vec v ## undoes that: divide by $\lambda$ here
 -c :: Ax=\lambda x ;; (A-\lambda I)x=0
 
 # solved wrongly
@@ -1600,7 +1600,7 @@ w :: \det\begin{pmatrix}2&5\\1&-3\end{pmatrix}=2\cdot(-3)-5\cdot1=-6-5=-1 ## -11
 --c- :: x+y=a ;; y=2x ;; 3x=a ;; a=6
 --ccc :: x+y=a ;; y=2x ;; 3x=a ;; x=\frac a3 ;; y=\frac{2a}{3}
 --ccw :: x+y=a ;; y=2x ;; 3x=a ;; x=\frac a3 ;; y=\frac{a}{6} ## y=\frac{2}{3}a
---- :: y=mx+b ;; y=2x+1 ;; m=2
+--c :: y=mx+b ;; y=2x+1 ;; m=2
 # sets of points, values with other lines in between
 --i :: x+y=10 ;; x^2+y^2=58 ;; L=\{(3|7)\} ## \left\{\left(3,\ 7\right),\ \left(7,\ 3\right)\right\}
 --c :: x+y=10 ;; x^2+y^2=58 ;; (3,7)
@@ -1676,10 +1676,10 @@ w :: 17\cdot18\equiv3\cdot4\equiv12\equiv4\pmod7 ## 12\equiv5\pmod{7}
 --c :: 3x+2y=12 ;; x-y=-1 ;; \text{Adding: } 4x+y=11
 --c :: 3x+2y=12 ;; x-y=-1 ;; \text{Substitute } x=y-1:\ 3(y-1)+2y=12
 --cc :: 3x+2y=12 ;; x-y=-1 ;; \text{from (2): } x=y-1 ;; \text{in (1): } 3(y-1)+2y=12
---cw :: 3x+2y=12 ;; x-y=-1 ;; \text{from (2): } x=y-1 ;; \text{in (1): } 3(y+1)+2y=12 ## 5y-3=12
+--cw :: 3x+2y=12 ;; x-y=-1 ;; \text{from (2): } x=y-1 ;; \text{in (1): } 3(y+1)+2y=12 ## Above it says $x=y-1$
 --cccc :: 3x+2y=12 ;; x-y=-1 ;; x=y-1 ;; 3(y-1)+2y=12 ;; 5y=15 ;; y=3
 --ccccc :: 3x+2y=12 ;; x-y=-1 ;; x=y-1 ;; 3(y-1)+2y=12 ;; 5y=15 ;; y=3 ;; x=3-1=2
---ccccw :: 3x+2y=12 ;; x-y=-1 ;; x=y-1 ;; 3(y-1)+2y=12 ;; 5y=15 ;; y=3 ;; x=3+1=4 ## x=2
+--ccccw :: 3x+2y=12 ;; x-y=-1 ;; x=y-1 ;; 3(y-1)+2y=12 ;; 5y=15 ;; y=3 ;; x=3+1=4 ## x=3-1
 --cccccw :: 3x+2y=12 ;; x-y=-1 ;; x=y-1 ;; 3(y-1)+2y=12 ;; 5y=15 ;; y=3 ;; 3x+6=12 ;; x=3 ## x=2
 # follow-through
 --wc :: 3x+2y=12 ;; x-y=-1 ;; x=-y-1 ;; 3(-y-1)+2y=12 ## x=y-1
@@ -1736,7 +1736,7 @@ w :: 17\cdot18\equiv3\cdot4\equiv12\equiv4\pmod7 ## 12\equiv5\pmod{7}
 --ccc :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; E: x-2y+z=5 ;; 5t=5 ;; t=1 ;; \vec x=\begin{pmatrix}3\\1\\4\end{pmatrix}
 --c :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; E: x-2y+z-5=0 ;; (1+2t)-2(2-t)+(3+t)-5=0
 --w :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; E: x-2y+z-5=0 ;; (1+2t)-2(2-t)+(3-t)-5=0 ## 1+2t-2\left(2-t\right)+\left(3+t\right)-5=0
---- :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; h:\vec x=\begin{pmatrix}0\\1\\1\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix} ;; 1+2t=s
+--c :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; h:\vec x=\begin{pmatrix}0\\1\\1\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix} ;; 1+2t=s
 --ccw :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; E: x-2y+z=5 ;; 5t=5 ;; t=1 ;; \vec x=\begin{pmatrix}3\\3\\4\end{pmatrix} ## \vec{x}=\begin{pmatrix}3\\1\\4\end{pmatrix}
 --ccc :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; E: x-2y+z=5 ;; 5t=5 ;; t=1 ;; \vec{OS}=\begin{pmatrix}1\\2\\3\end{pmatrix}+1\cdot\begin{pmatrix}2\\-1\\1\end{pmatrix}=\begin{pmatrix}3\\1\\4\end{pmatrix}
 --ccw :: g:\vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+t\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; E: x-2y+z=5 ;; 5t=5 ;; t=1 ;; \vec{OS}=\begin{pmatrix}3\\3\\4\end{pmatrix} ## \vec{OS}=\begin{pmatrix}3\\1\\4\end{pmatrix}
@@ -1762,7 +1762,7 @@ c :: \frac{7}{2}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3.5\\3.5\end{pma
 # line and plane
 --cccw :: x=1+t, y=2, z=3+t ;; x+y+z=8 ;; 1+t+2+3+t=8 ;; 2t=2 ;; t=1 ;; x=2, y=2, z=3 ## z=4
 # two lines
---cccc :: \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix}=\begin{pmatrix}2\\0\\0\end{pmatrix}+t\begin{pmatrix}0\\3\\1\end{pmatrix} ;; 1+s=2 ;; 2+s=3t ;; s=t ;; s=1 ;; t=1
+-ccccc :: \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix}=\begin{pmatrix}2\\0\\0\end{pmatrix}+t\begin{pmatrix}0\\3\\1\end{pmatrix} ;; 1+s=2 ;; 2+s=3t ;; s=t ;; s=1 ;; t=1
 c-cc :: \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix}=\begin{pmatrix}1+s\\2+s\\s\end{pmatrix} ;; 1+s=2,\ 2+s=3t,\ s=t ;; s=1 ;; t=1
 # area and angle
 --cw :: \vec u=\begin{pmatrix}1\\2\\2\end{pmatrix} ;; \vec v=\begin{pmatrix}2\\0\\1\end{pmatrix} ;; \vec u\times\vec v=\begin{pmatrix}2\\3\\-4\end{pmatrix} ;; |\vec u\times\vec v|=\sqrt{4+9-16}=\sqrt{-3} ## |\vec{u}\times\vec{v}|=\sqrt{29}
@@ -1848,7 +1848,7 @@ c-cc :: \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix}
 --cccc :: a+b=30 ;; a-b=4 ;; 2a=34 ;; a=17 ;; b=13 ;; 17\cdot13=221
 --cccc :: 3k+2b=13 ;; k+b=5 ;; k=5-b ;; 3(5-b)+2b=13 ;; 15-b=13 ;; b=2
 --ccwc :: 3k+2b=13 ;; k+b=5 ;; k=5-b ;; 3(5-b)+2b=13 ;; 15-5b=13 ;; b=0.4 ## 15-b=13
---cwcc :: 3k+2b=13 ;; k+b=5 ;; k=5-b ;; 3\cdot5-b+2b=13 ;; 15+b=13 ;; b=-2 ## 15-b=13
+--cwcc :: 3k+2b=13 ;; k+b=5 ;; k=5-b ;; 3\cdot5-b+2b=13 ;; 15+b=13 ;; b=-2 ## 3\cdot 5-3b+2b=13
 # matrices of a system
 -cc :: \begin{pmatrix}4&3\\2&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}18\\4\end{pmatrix} ;; \begin{pmatrix}x\\y\end{pmatrix}=\frac{1}{-10}\begin{pmatrix}-1&-3\\-2&4\end{pmatrix}\begin{pmatrix}18\\4\end{pmatrix} ;; \begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3\\2\end{pmatrix}
 -w :: \begin{pmatrix}4&3\\2&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}18\\4\end{pmatrix} ;; \begin{pmatrix}x\\y\end{pmatrix}=\frac{1}{10}\begin{pmatrix}-1&-3\\-2&4\end{pmatrix}\begin{pmatrix}18\\4\end{pmatrix} ## x=3,\ y=2
@@ -1859,8 +1859,8 @@ c-cc :: \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}1\\1\\1\end{pmatrix}
 # eigenvalues, whole pages
 -cccc :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \det(A-\lambda I)=(2-\lambda)^2-1 ;; \lambda^2-4\lambda+3=0 ;; (\lambda-1)(\lambda-3)=0 ;; \lambda_1=1,\ \lambda_2=3
 -cwc- :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \det(A-\lambda I)=(2-\lambda)^2-1 ;; \lambda^2-4\lambda+5=0 ;; \lambda=2\pm i ;; |\lambda|=\sqrt5 ## \lambda^{2}-4\lambda+3=0
----c :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \lambda=3 ;; v=\begin{pmatrix}1\\1\end{pmatrix} ;; Av=\begin{pmatrix}3\\3\end{pmatrix}=3v
----w :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \lambda=3 ;; v=\begin{pmatrix}1\\1\end{pmatrix} ;; Av=\begin{pmatrix}3\\3\end{pmatrix}=2v
+--cc :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \lambda=3 ;; v=\begin{pmatrix}1\\1\end{pmatrix} ;; Av=\begin{pmatrix}3\\3\end{pmatrix}=3v
+--cw :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \lambda=3 ;; v=\begin{pmatrix}1\\1\end{pmatrix} ;; Av=\begin{pmatrix}3\\3\end{pmatrix}=2v
 # congruences
 -ccw :: 7x\equiv3\pmod{11} ;; 8\cdot7x\equiv8\cdot3\pmod{11} ;; x\equiv24\pmod{11} ;; x\equiv3\pmod{11} ## x\equiv 2\pmod{11}
 -w :: 7x\equiv3\pmod{11} ;; x\equiv\frac37\equiv1\pmod{11} ## \frac{3}{7}\equiv2\pmod{11}
@@ -1933,7 +1933,7 @@ w :: 3^{100}\equiv(3^4)^{25}\equiv2^{25}\equiv2\pmod5 ## \left(3^{4}\right)^{25}
 --w :: \vec a=(1,-2,3) ;; \vec b=(4,0,-1) ;; \vec a\times\vec b=(2,11,8) ## \vec{a}\times\vec{b}=\left(2,13,8\right)
 --cc :: \vec a=(1,-2,3) ;; \vec b=(4,0,-1) ;; 2\vec a-\vec b=(2,-4,6)-(4,0,-1) ;; =(-2,-4,7)
 --cw :: \vec a=(1,-2,3) ;; \vec b=(4,0,-1) ;; 2\vec a-\vec b=(2,-4,6)-(4,0,-1) ;; =(-2,-4,5) ## \left(-2,-4,7\right)
---cc- :: A(1,2,3) ;; B(4,6,3) ;; \vec{AB}=(3,4,0) ;; |\vec{AB}|=\sqrt{9+16+0}=5 ;; M=(2.5,4,3)
+--ccc :: A(1,2,3) ;; B(4,6,3) ;; \vec{AB}=(3,4,0) ;; |\vec{AB}|=\sqrt{9+16+0}=5 ;; M=(2.5,4,3)
 --cw :: A(1,2,3) ;; B(4,6,3) ;; \vec{AB}=(3,4,0) ;; |\vec{AB}|=\sqrt{9+16+0}=7 ## 5
 --w :: A(1,2,3) ;; B(4,6,3) ;; \vec{AB}=(-3,-4,0) ## \vec{AB}=\left(3,4,0\right)
 --w :: A(1,2,3) ;; B(4,6,3) ;; \vec{AB}=(5,8,6) ## \vec{AB}=\left(3,4,0\right)
@@ -1981,8 +1981,8 @@ w :: 3^{100}\equiv(3^4)^{25}\equiv2^{25}\equiv2\pmod5 ## \left(3^{4}\right)^{25}
 --w :: A=\begin{pmatrix}2&0&0\\0&3&4\\0&4&9\end{pmatrix} ;; (A-11I)\vec v=\vec 0 ;; \vec v=\begin{pmatrix}0\\2\\1\end{pmatrix} ## \vec{v}=\begin{pmatrix}0\\2\\4\end{pmatrix}
 --c :: A=\begin{pmatrix}2&0&0\\0&3&4\\0&4&9\end{pmatrix} ;; (A-11E)\vec x=\begin{pmatrix}0\\0\\0\end{pmatrix} ;; \vec x=t\begin{pmatrix}0\\1\\2\end{pmatrix}
 --c :: A=\begin{pmatrix}2&0&0\\0&3&4\\0&4&9\end{pmatrix} ;; (A-11E)\vec x=\begin{pmatrix}0\\0\\0\end{pmatrix} ;; \vec x=\begin{pmatrix}0\\t\\2t\end{pmatrix},\ t\in\mathbb{R}
--c-- :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; \lambda=2\text{ or }\lambda=5 ;; \lambda=2:\ v=\begin{pmatrix}1\\-2\end{pmatrix} ;; \lambda=5:\ v=\begin{pmatrix}1\\1\end{pmatrix}
--c-cc-c- :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; \lambda=2\text{ or }\lambda=5 ;; \begin{pmatrix}2&1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix} ;; 2x+y=0 ;; y=-2x ;; x=1 ;; y=-2 ;; v=\begin{pmatrix}1\\-2\end{pmatrix}
+-ccc :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; \lambda=2\text{ or }\lambda=5 ;; \lambda=2:\ v=\begin{pmatrix}1\\-2\end{pmatrix} ;; \lambda=5:\ v=\begin{pmatrix}1\\1\end{pmatrix}
+-c-cc-cc :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; \lambda=2\text{ or }\lambda=5 ;; \begin{pmatrix}2&1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix} ;; 2x+y=0 ;; y=-2x ;; x=1 ;; y=-2 ;; v=\begin{pmatrix}1\\-2\end{pmatrix}
 
 # complex numbers with names, whole pages
 --cccc :: z=2+3i ;; w=1-i ;; z+w=3+2i ;; zw=2-2i+3i-3i^2 ;; =2+i+3 ;; =5+i
@@ -1994,8 +1994,8 @@ w :: 3^{100}\equiv(3^4)^{25}\equiv2^{25}\equiv2\pmod5 ## \left(3^{4}\right)^{25}
 -ccc :: z=1+\sqrt3i ;; |z|=\sqrt{1+3}=2 ;; \arg z=\frac{\pi}{3} ;; z=2e^{i\pi/3}
 -ccw :: z=1+\sqrt3i ;; |z|=\sqrt{1+3}=2 ;; \arg z=\frac{\pi}{3} ;; z=2e^{i\pi/6} ## z=2e^{\frac{\pi i}{3}}
 -cwc :: z=1+\sqrt3i ;; |z|=\sqrt{1+3}=2 ;; \arg z=\frac{\pi}{6} ;; z=2e^{i\pi/6} ## \arg z=\frac{\pi}{3}
--c-cc :: z=1+\sqrt3i ;; |z|=2 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ) ;; z^3=8(\cos180^\circ+i\sin180^\circ)=-8
--c-cw :: z=1+\sqrt3i ;; |z|=2 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ) ;; z^3=6(\cos180^\circ+i\sin180^\circ)=-6 ## z^3=8\left(\cos 180^{\circ}+i\sin 180^{\circ}\right)
+-cccc :: z=1+\sqrt3i ;; |z|=2 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ) ;; z^3=8(\cos180^\circ+i\sin180^\circ)=-8
+-cccw :: z=1+\sqrt3i ;; |z|=2 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ) ;; z^3=6(\cos180^\circ+i\sin180^\circ)=-6 ## z^3=8\left(\cos 180^{\circ}+i\sin 180^{\circ}\right)
 -c :: z=3-4i ;; z\cdot\overline{z}=9+16=25
 -w :: z=3-4i ;; z\cdot\overline{z}=9-16=-7 ## z\cdot\overline{z}=9+16
 -c :: z=3-4i ;; \overline z=3+4i
@@ -2040,13 +2040,13 @@ cw :: 47\equiv2\pmod9 ;; 47\cdot38\equiv2\cdot3\equiv6\pmod9 ## 47\cdot 38\equiv
 
 # polar forms with whole turns, lengths and angles before the polar form
 -cc :: z=1+i\sqrt3 ;; |z|=2 ;; z=2(\cos60^\circ+i\sin60^\circ)
--c-c :: z=1+i\sqrt3 ;; |z|=2 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ)
--c-c :: z=1+i\sqrt3 ;; |z|=2 ;; \varphi=\frac\pi3 ;; z=2(\cos\frac\pi3+i\sin\frac\pi3)
---c :: z=1+i\sqrt3 ;; \varphi=\frac\pi3 ;; z=2(\cos\frac\pi3+i\sin\frac\pi3)
---c :: z=1+i\sqrt3 ;; \varphi=\frac\pi3 ;; z=2e^{i\pi/3}
---w :: z=1+i\sqrt3 ;; \varphi=\frac\pi3 ;; z=2e^{i\pi/6}
---c :: z=1+i\sqrt3 ;; \varphi=60^\circ ;; z=2e^{i\pi/3}
---c :: z=1+i\sqrt3 ;; \varphi=60^\circ ;; z^2=-2+2i\sqrt3
+-ccc :: z=1+i\sqrt3 ;; |z|=2 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ)
+-ccc :: z=1+i\sqrt3 ;; |z|=2 ;; \varphi=\frac\pi3 ;; z=2(\cos\frac\pi3+i\sin\frac\pi3)
+-cc :: z=1+i\sqrt3 ;; \varphi=\frac\pi3 ;; z=2(\cos\frac\pi3+i\sin\frac\pi3)
+-cc :: z=1+i\sqrt3 ;; \varphi=\frac\pi3 ;; z=2e^{i\pi/3}
+-cw :: z=1+i\sqrt3 ;; \varphi=\frac\pi3 ;; z=2e^{i\pi/6}
+-cc :: z=1+i\sqrt3 ;; \varphi=60^\circ ;; z=2e^{i\pi/3}
+-cc :: z=1+i\sqrt3 ;; \varphi=60^\circ ;; z^2=-2+2i\sqrt3
 -c-cc :: z=1+i\sqrt3 ;; r=\sqrt{1+3}=2 ;; \tan\varphi=\sqrt3 ;; \varphi=60^\circ ;; z=2(\cos60^\circ+i\sin60^\circ)
 -cw :: x^2\equiv4\pmod7 ;; x\equiv\pm2\pmod7 ;; x_1\equiv2,\ x_2\equiv4\pmod7
 -ic :: 6x\equiv9\pmod{15} ;; 2x\equiv3\pmod{15} ;; x\equiv9\pmod{15}
@@ -2084,8 +2084,8 @@ cw :: 47\equiv2\pmod9 ;; 47\cdot38\equiv2\cdot3\equiv6\pmod9 ## 47\cdot 38\equiv
 -w :: (AB)^{-1} ;; =A^{-1}B^{-1} ## \left(AB\right)^{-1}=B^{-1}A^{-1}
 -- :: (A+B)^2 ;; =A^2+2AB+B^2
 # lines and planes
----c-c :: g:\vec x=\begin{pmatrix}1\\0\\2\end{pmatrix}+s\begin{pmatrix}1\\1\\0\end{pmatrix} ;; h:\vec x=\begin{pmatrix}3\\1\\1\end{pmatrix}+t\begin{pmatrix}0\\1\\1\end{pmatrix} ;; 1+s=3 ;; s=2 ;; 2=1+t ;; t=1
----c- :: \vec u=\begin{pmatrix}1\\2\\0\end{pmatrix} ;; \vec v=\begin{pmatrix}0\\1\\1\end{pmatrix} ;; E: 2x-y+z=3 ;; \vec u\times\vec v=\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; \vec n=\begin{pmatrix}2\\-1\\1\end{pmatrix}
+--cccc :: g:\vec x=\begin{pmatrix}1\\0\\2\end{pmatrix}+s\begin{pmatrix}1\\1\\0\end{pmatrix} ;; h:\vec x=\begin{pmatrix}3\\1\\1\end{pmatrix}+t\begin{pmatrix}0\\1\\1\end{pmatrix} ;; 1+s=3 ;; s=2 ;; 2=1+t ;; t=1
+---cc :: \vec u=\begin{pmatrix}1\\2\\0\end{pmatrix} ;; \vec v=\begin{pmatrix}0\\1\\1\end{pmatrix} ;; E: 2x-y+z=3 ;; \vec u\times\vec v=\begin{pmatrix}2\\-1\\1\end{pmatrix} ;; \vec n=\begin{pmatrix}2\\-1\\1\end{pmatrix}
 -c :: E: 2x-y+2z=6 ;; \vec n=\begin{pmatrix}2\\-1\\2\end{pmatrix}
 -w :: E: 2x-y+2z=6 ;; \vec n=\begin{pmatrix}2\\1\\2\end{pmatrix} ## \vec{n}=\begin{pmatrix}2\\-1\\2\end{pmatrix}
 -cc :: E: 2x-y+2z=6 ;; \vec n=\begin{pmatrix}2\\-1\\2\end{pmatrix} ;; |\vec n|=\sqrt{4+1+4}=3
@@ -2305,9 +2305,9 @@ cw :: 47\equiv2\pmod9 ;; 47\cdot38\equiv2\cdot3\equiv6\pmod9 ## 47\cdot 38\equiv
 # Exam pages of mixed notation: systems from word problems
 --cccc :: a+k=12 ;; 2a+1.5k=21 ;; a=12-k ;; 2(12-k)+1.5k=21 ;; 24-0.5k=21 ;; k=6
 --ccccc :: a+k=12 ;; 2a+1.5k=21 ;; a=12-k ;; 24-2k+1.5k=21 ;; -0.5k=-3 ;; k=6 ;; a=6
---cwccc :: a+k=12 ;; 2a+1.5k=21 ;; a=12-k ;; 24-k+1.5k=21 ;; 0.5k=-3 ;; k=-6 ;; a=18 ## 24-0.5k=21
+--cwccc :: a+k=12 ;; 2a+1.5k=21 ;; a=12-k ;; 24-k+1.5k=21 ;; 0.5k=-3 ;; k=-6 ;; a=18 ## 24-2k+1.5k=21
 --cccc :: 3a+2b=16 ;; a+4b=12 ;; 6a+4b=32 ;; 5a=20 ;; a=4 ;; b=2
---cw :: 3a+2b=16 ;; a+4b=12 ;; 6a+4b=32 ;; 7a=20 ## 7a=28
+--cw :: 3a+2b=16 ;; a+4b=12 ;; 6a+4b=32 ;; 7a=20 ## $6a-a$ is $5a$, not $7a$
 --w :: 3a+2b=16 ;; a+4b=12 ;; 6a+4b=16 ## 6a+4b=32
 --wccc :: 3a+2b=16 ;; a+4b=12 ;; 6a+4b=16 ;; 5a=4 ;; a=\frac45 ;; b=\frac{14}5 ## 6a+4b=32
 ---ccc :: 10x+y=k ;; x+y=9 ;; 10y+x=k+27 ;; 9y-9x=27 ;; y-x=3 ;; y=6
@@ -2346,7 +2346,7 @@ cw :: 47\equiv2\pmod9 ;; 47\cdot38\equiv2\cdot3\equiv6\pmod9 ## 47\cdot 38\equiv
 -c :: A=\begin{pmatrix}2&1\\5&3\end{pmatrix} ;; A^{-1}=\begin{pmatrix}3&-1\\-5&2\end{pmatrix}
 -w :: A=\begin{pmatrix}2&1\\5&3\end{pmatrix} ;; A^{-1}=\begin{pmatrix}3&1\\5&2\end{pmatrix} ## A^{-1}=\begin{pmatrix}3&-1\\-5&2\end{pmatrix}
 -cc :: A=\begin{pmatrix}2&1\\4&3\end{pmatrix} ;; \det A=6-4=2 ;; A^{-1}=\frac12\begin{pmatrix}3&-1\\-4&2\end{pmatrix}
--cw :: A=\begin{pmatrix}2&1\\4&3\end{pmatrix} ;; \det A=6-4=2 ;; A^{-1}=\begin{pmatrix}3&-1\\-4&2\end{pmatrix} ## A^{-1}=\begin{pmatrix}\frac{3}{2}&-\frac{1}{2}\\-2&1\end{pmatrix}
+-cw :: A=\begin{pmatrix}2&1\\4&3\end{pmatrix} ;; \det A=6-4=2 ;; A^{-1}=\begin{pmatrix}3&-1\\-4&2\end{pmatrix} ## A^{-1}=\frac{1}{2}\begin{pmatrix}3&-1\\-4&2\end{pmatrix}
 -wc :: A=\begin{pmatrix}2&1\\4&3\end{pmatrix} ;; \det A=6+4=10 ;; A^{-1}=\frac1{10}\begin{pmatrix}3&-1\\-4&2\end{pmatrix} ## \det A=2
 --w :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; B=\begin{pmatrix}0&1\\1&0\end{pmatrix} ;; AB=\begin{pmatrix}3&4\\1&2\end{pmatrix} ## AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}
 --w :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; B=\begin{pmatrix}0&1\\1&0\end{pmatrix} ;; AB=\begin{pmatrix}0&2\\3&0\end{pmatrix} ## AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}
@@ -2382,8 +2382,8 @@ cw :: 47\equiv2\pmod9 ;; 47\cdot38\equiv2\cdot3\equiv6\pmod9 ## 47\cdot 38\equiv
 --c :: z_1=2+i ;; z_2=1-3i ;; \frac{z_1}{z_2}=\frac{(2+i)(1+3i)}{10}
 --cw :: z_1=2+i ;; z_2=1-3i ;; \frac{z_1}{z_2}=\frac{(2+i)(1+3i)}{10} ;; \frac{z_1}{z_2}=\frac{5+7i}{10} ## \frac{z_1}{z_2}=\frac{-1+7i}{10}
 --w :: z_1=2+i ;; z_2=1-3i ;; \frac{z_1}{z_2}=\frac{(2+i)(1+3i)}{-8} ## \frac{z_1}{z_2}=\frac{-1+7i}{10}
----c :: z=1+i ;; r=\sqrt2 ;; \varphi=\frac\pi4 ;; z=\sqrt2\left(\cos\frac\pi4+i\sin\frac\pi4\right)
----w :: z=-1+i ;; r=\sqrt2 ;; \varphi=\frac{3\pi}4 ;; z=\sqrt2e^{i\pi/4} ## z=\sqrt{2}e^{\frac{3\pi i}{4}}
+-ccc :: z=1+i ;; r=\sqrt2 ;; \varphi=\frac\pi4 ;; z=\sqrt2\left(\cos\frac\pi4+i\sin\frac\pi4\right)
+-ccw :: z=-1+i ;; r=\sqrt2 ;; \varphi=\frac{3\pi}4 ;; z=\sqrt2e^{i\pi/4} ## z=\sqrt{2}e^{\frac{3\pi i}{4}}
 -c :: z=1+i ;; z^8=16
 -cc :: z^2-4z+13=0 ;; z=\frac{4\pm\sqrt{16-52}}2 ;; z=2\pm3i
 -cw :: z^2-4z+13=0 ;; z=\frac{4\pm\sqrt{16-52}}2 ;; z=2\pm6i ## z=2\pm 3i
@@ -2436,7 +2436,7 @@ cc :: (3)+(2)(5)=13 ;; 3+10=13
 --cc :: A(1|2|3) ;; B(4|0|5) ;; \overrightarrow{AB}=\begin{pmatrix}3\\-2\\2\end{pmatrix} ;; |\overrightarrow{AB}|=\sqrt{17}
 --wc :: A(1|2|3) ;; B(4|0|5) ;; \overrightarrow{AB}=\begin{pmatrix}5\\2\\8\end{pmatrix} ;; |\overrightarrow{AB}|=\sqrt{93} ## \overrightarrow{AB}=\begin{pmatrix}3\\-2\\2\end{pmatrix}
 --cw :: A(1|2|3) ;; B(4|0|5) ;; \overrightarrow{AB}=\begin{pmatrix}3\\-2\\2\end{pmatrix} ;; |\overrightarrow{AB}|=\sqrt{9-4+4} ## |\overrightarrow{AB}|=\sqrt{17}
---- :: A(1|2|3) ;; B(4|0|5) ;; M\left(\frac52|1|4\right)
+--c :: A(1|2|3) ;; B(4|0|5) ;; M\left(\frac52|1|4\right)
 --cc :: A(1|2) ;; B(5|5) ;; \vec{AB}=\begin{pmatrix}4\\3\end{pmatrix} ;; |\vec{AB}|=5
 --cw :: A(1|2) ;; B(5|5) ;; \vec{AB}=\begin{pmatrix}4\\3\end{pmatrix} ;; |\vec{AB}|=7 ## |\vec{AB}|=5
 -c :: \vec v=\begin{pmatrix}3\\4\end{pmatrix} ;; \vec v_0=\frac15\begin{pmatrix}3\\4\end{pmatrix}
@@ -2494,8 +2494,8 @@ w :: \begin{pmatrix}2&1\\1&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin
 -c :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; A^2=\begin{bmatrix}7&10\\15&22\end{bmatrix}
 -w :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; A^2=\begin{bmatrix}1&4\\9&16\end{bmatrix} ## A^2=\begin{pmatrix}7&10\\15&22\end{pmatrix}
 -cc :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; \det A=4-6=-2 ;; A^{-1}=-\frac12\begin{bmatrix}4&-2\\-3&1\end{bmatrix}
--cw :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; \det A=4-6=-2 ;; A^{-1}=-\frac12\begin{bmatrix}4&2\\3&1\end{bmatrix} ## A^{-1}=\begin{pmatrix}-2&1\\\frac{3}{2}&-\frac{1}{2}\end{pmatrix}
--cw :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; \det A=4-6=-2 ;; A^{-1}=\frac12\begin{bmatrix}4&-2\\-3&1\end{bmatrix} ## A^{-1}=\begin{pmatrix}-2&1\\\frac{3}{2}&-\frac{1}{2}\end{pmatrix}
+-cw :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; \det A=4-6=-2 ;; A^{-1}=-\frac12\begin{bmatrix}4&2\\3&1\end{bmatrix} ## A^{-1}=-\frac{1}{2}\begin{pmatrix}4&-2\\-3&1\end{pmatrix}
+-cw :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; \det A=4-6=-2 ;; A^{-1}=\frac12\begin{bmatrix}4&-2\\-3&1\end{bmatrix} ## A^{-1}=-\frac{1}{2}\begin{pmatrix}4&-2\\-3&1\end{pmatrix}
 -c :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; A^T=\begin{bmatrix}1&3\\2&4\end{bmatrix}
 -w :: A=\begin{bmatrix}1&2\\3&4\end{bmatrix} ;; A^T=\begin{bmatrix}4&2\\3&1\end{bmatrix} ## A^T=\begin{pmatrix}1&3\\2&4\end{pmatrix}
 -ccc :: A=\begin{bmatrix}4&1\\2&3\end{bmatrix} ;; (4-\lambda)(3-\lambda)-2=0 ;; \lambda^2-7\lambda+10=0 ;; \lambda=5,2
@@ -2562,8 +2562,8 @@ w :: \begin{pmatrix}1\\2\\3\end{pmatrix}\times\begin{pmatrix}4\\5\\6\end{pmatrix
 -cc :: z^2+4z+13=0 ;; (z+2)^2=-9 ;; z=-2\pm3i
 -cc :: (1+i)z=3-i ;; z=\frac{3-i}{1+i} ;; z=1-2i
 -cw :: (1+i)z=3-i ;; z=\frac{3-i}{1+i} ;; z=2-2i ## z=1-2i
---cc :: z=1+i\sqrt3 ;; r=2,\ \varphi=\frac{\pi}{3} ;; z=2e^{i\pi/3} ;; z^3=8e^{i\pi}=-8
---cw :: z=1+i\sqrt3 ;; r=2,\ \varphi=\frac{\pi}{3} ;; z=2e^{i\pi/3} ;; z^3=6e^{i\pi}=-6 ## z^3=8e^{\pi i}
+-ccc :: z=1+i\sqrt3 ;; r=2,\ \varphi=\frac{\pi}{3} ;; z=2e^{i\pi/3} ;; z^3=8e^{i\pi}=-8
+-ccw :: z=1+i\sqrt3 ;; r=2,\ \varphi=\frac{\pi}{3} ;; z=2e^{i\pi/3} ;; z^3=6e^{i\pi}=-6 ## z^3=8e^{\pi i}
 -c :: z=3-4i ;; |z|=\sqrt{3^2+(-4)^2}=5
 -w :: z=3-4i ;; |z|=\sqrt{3^2-4^2} ## |z|=5
 # Remainders and the Chinese remainder theorem
@@ -2585,8 +2585,8 @@ w :: 7^{222}=7^{2\cdot111}=49^{111}\equiv(-1)^{111}\equiv 1\pmod 5 ## \left(-1\r
 -- :: 3x+4=2y ;; 5y-1=x
 -- :: 2a+3=b ;; 4a-1=3b
 --- :: I: 1+2s=3-t ;; II: 2-s=1+t ;; III: 3s=2+t
---ccc :: I: 1+2s=3-t ;; II: 2-s=1+t ;; III: 3s=3+t ;; s=1 ;; t=0
----cc :: \text{I}\ 1+2s=3-t ;; \text{II}\ 2-s=1+t ;; \text{III}\ 3s=3+t ;; s=1 ;; t=0
+---cc :: I: 1+2s=3-t ;; II: 2-s=1+t ;; III: 3s=3+t ;; s=1 ;; t=0
+--ccc :: \text{I}\ 1+2s=3-t ;; \text{II}\ 2-s=1+t ;; \text{III}\ 3s=3+t ;; s=1 ;; t=0
 --- :: 1+2s=3-t \quad (1) ;; 2-s=1+t \quad (2) ;; 3s=2+t \quad (3)
 --ccc :: 1+2s=3-t ;; 2-s=1+t ;; 3s=3+t ;; s=1 ;; t=0
 --cc :: 1+2s=3-t ;; 2-s=1+t ;; s=1-t ;; 1+2(1-t)=3-t
@@ -2624,10 +2624,10 @@ w :: 7^{222}=7^{2\cdot111}=49^{111}\equiv(-1)^{111}\equiv 1\pmod 5 ## \left(-1\r
 --w :: 6+3\lambda=-3+4\mu ;; 5-2\lambda=1+3\mu ;; 3\lambda-4\mu=9 ## 3\lambda-4\mu=-9
 
 # A line put into a second line, and the angle between them
---- :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t
-----c :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t ;; 2-s=1+t ;; 3s=3+t
-----ccc :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t ;; 2-s=1+t ;; 3s=3+t ;; s=1 ;; t=0
------ :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix}=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t ;; 2-s=1+t
+--c :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t
+--ccc :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t ;; 2-s=1+t ;; 3s=3+t
+--ccccc :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t ;; 2-s=1+t ;; 3s=3+t ;; s=1 ;; t=0
+---cc :: g: \vec x=\begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix} ;; h: \vec x=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; \begin{pmatrix}1\\2\\0\end{pmatrix}+s\begin{pmatrix}2\\-1\\3\end{pmatrix}=\begin{pmatrix}3\\1\\3\end{pmatrix}+t\begin{pmatrix}-1\\1\\1\end{pmatrix} ;; 1+2s=3-t ;; 2-s=1+t
 c- :: \vec u\cdot\vec v=-2-1+3=0 ;; \vec u\perp\vec v
 # Systems with fractions and decimals
 --ccc :: \frac x2+\frac y3=4 ;; \frac x4-\frac y3=-1 ;; \frac{3x}{4}=3 ;; x=4 ;; y=6
@@ -2656,8 +2656,8 @@ c- :: \vec u\cdot\vec v=-2-1+3=0 ;; \vec u\perp\vec v
 ---w :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=1 ## y=3
 ---cw :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=3 ;; x=7 ## x=5
 ---cc :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=3 ;; x=6-1=5
----cw :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=3 ;; x=6+1=7 ## x=5
----cw :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=3 ;; x=-6-1=-7 ## x=5
+---cw :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=3 ;; x=6+1=7 ## x=6-1
+---cw :: x-2y+z=0 ;; y-z=2 ;; z=1 ;; y=3 ;; x=-6-1=-7 ## x=6-1
 # Checking at the end
 --cccc :: 2x+y=7 ;; x-y=2 ;; 3x=9 ;; x=3 ;; y=1 ;; 2\cdot3+1=7
 --ccccc :: 2x+y=7 ;; x-y=2 ;; 3x=9 ;; x=3 ;; y=1 ;; 2\cdot3+1=7\ \checkmark ;; 3-1=2\ \checkmark
@@ -2716,3 +2716,508 @@ cccw :: 3^2\equiv 2 \pmod 7 ;; 3^3\equiv 6 \pmod 7 ;; 3^6\equiv 1 \pmod 7 ;; 3^{
 ---- :: x+y=5 ;; x-y=1 ;; x+y=7 ;; x-y=3
 ----c :: x+y=5 ;; x-y=1 ;; x+y=7 ;; x-y=3 ;; 2x=10
 --w :: x+y=5 ;; 2x+y=7 ;; x+y=7
+
+# The second equation is already solved for a letter
+--ccc :: x+y=6 ;; y=2x+6 ;; x+2x+6=6 ;; x=0 ;; y=6
+--ccc :: x+y=4 ;; y=4x ;; 5x=4 ;; x=0,8 ;; y=3,2
+--ccc :: x+y=12 ;; y=x+4 ;; x+x+4=12 ;; x=4 ;; y=8
+--cc :: 2x-y=7 ;; y=2x-1 ;; 1=7 ;; L=\{\} ## This can never be true
+-- :: 3x+3y=6 ;; y=2x+2
+-- :: 3x-y=5 ;; y=x-5
+-- :: y-2x=1 ;; y=x+1
+--ccc :: 2x+3y=12 ;; x=y+1 ;; 2(y+1)+3y=12 ;; y=2 ;; x=3
+--w :: 2x+3y=12 ;; x=y+1 ;; 2y+1+3y=12 ## Multiply every term in the brackets by $2$, also $1$
+-- :: x+y+z=6 ;; z=x+y
+---ccc :: x+y+z=36 ;; z=x+y ;; y=2x ;; 2z=36 ;; z=18 ;; x=6
+-- :: 2x-3y=0 ;; y=2x
+--cc :: 2a+2b=20 ;; a=b+4 ;; 2(b+4)+2b=20 ;; b=3
+--ccc :: I:\ x+y=6 ;; II:\ y=2x+6 ;; x+2x+6=6 ;; x=0 ;; y=6
+-- :: (1)\ x+y=5 ;; (2)\ y=x+5
+-- :: g:\ x+y=5 ;; h:\ y=x+5
+-- :: x+y=5 \quad (I) ;; y=x+5 \quad (II)
+# But a slip in solving the first one is a slip
+-w :: x+y=10 ;; y=10+x ## changes when it moves to the other side
+-w :: 2x+y=6 ;; y=6+2x ## changes when it moves to the other side
+-w :: 2x+y=6 ;; y=2x-6 ## Mind the order
+-w :: I:\ 2x+y=6 ;; I':\ y=6+2x ## changes when it moves to the other side
+-w :: I:\ 2x+y=6 ;; \Rightarrow y=6+2x ## changes when it moves to the other side
+-w :: x+2y=6 \quad |-2y ;; x=6+2y ## changes when it moves to the other side
+-w :: 5x+3y=15 ;; y=5-5x ## Divide every term by $3$
+-w :: 5x+3y=15 ;; y=5+\frac{5}{3}x ## changes when it moves to the other side
+-w :: 5x+3y=15 ;; y=15-5x ## So far only one side is divided
+-w :: x+y+z=6 ;; z=6-x+y ## changes when it moves to the other side
+-w :: x^2+y=6 ;; y=x^2+6 ## changes when it moves to the other side
+-w :: 4s=12t ;; s=4t ## s=3t
+# A product and a second equation in x and y
+--ccc :: xy=6 ;; y=x+1 ;; x^2+x-6=0 ;; x_1=2,\ x_2=-3 ;; y_1=3,\ y_2=-2
+--ccw :: xy=6 ;; y=x+1 ;; x^2+x-6=0 ;; x_1=2,\ x_2=-3 ;; y_1=3,\ y_2=-4
+--w :: xy=6 ;; y=x+1 ;; x^2+x+6=0 ## The sign of $6$ changes
+--c :: xy=12 ;; x=y+1 ;; y(y+1)=12
+--ccc :: x\cdot y=12 ;; y=x-1 ;; x(x-1)=12 ;; x^2-x-12=0 ;; x=4,\ x=-3
+--cc :: a\cdot b=48 ;; a=3b ;; 3b^2=48 ;; b=\pm4
+--cc :: xy=100 ;; y=2x ;; 2x^2=100 ;; x=\pm5\sqrt2
+--w :: xy=100 ;; y=2x ;; 3x=100
+--c :: U\cdot I=60 ;; U=15I ;; 15I^2=60
+--c :: F\cdot s=200 ;; F=10+2s ;; (10+2s)s=200
+-- :: x^2y=12 ;; y=x+1
+-- :: pV=100 ;; p=2V
+-- :: (x+1)(y+2)=12 ;; y=2x
+--ccc :: x^2+y^2=25 ;; y=x+1 ;; x^2+(x+1)^2=25 ;; x^2+x-12=0 ;; x=3,\ x=-4
+-- :: x^2+y=6 ;; y=6-2x
+-w :: xy=6 ;; y=6x ## Do not multiply by it
+-w :: xy=6 ;; y=\frac{x}{6} ## $6$ goes above and $x$ below
+-w :: 2xy=10 ;; y=\frac{10}{x} ## y=\frac{5}{x}
+-w :: x(2+k)=6 ;; x=3+k ## all of it goes into the denominator
+# Two lines or curves, each of them finished
+--ccccc :: y=4x-4 ;; y=x-4 ;; 4x-4=x-4 ;; 3x=0 ;; x=0 ;; y=-4 ;; S(0|-4)
+--cc :: y=2x+1 ;; y=x+1 ;; x=0 ;; y=1
+--cw :: y=2x+1 ;; y=x+1 ;; x=0 ;; y=2
+--c :: g:\ y=4x-4 ;; h:\ y=x-4 ;; x=0
+--cccc :: y=4-x ;; y=x-4 ;; 4-x=x-4 ;; 2x=8 ;; x=4 ;; y=0
+--cc :: y=x-1 ;; y=-x+1 ;; x=1 ;; y=0
+-- :: y=x+3 ;; y=4x
+--- :: y=x^2 ;; y=-x^2 ;; \text{gespiegelt}
+---c :: y=x^2 ;; y=x^2+3 ;; y=(x-2)^2+3 ;; y=x^2-4x+7
+-w :: y=x^2-4x+5 ;; y=(x-2)^2+5 ## already contains $4$
+-w :: y=(x-2)^2+3 ;; y=x^2-4x+3
+-w :: y=x^2-5x+6 ;; y=(x-2)(x+3)
+# Where two curves meet, however the two sides look
+--cc :: f(x)=4x-4 ;; g(x)=x-4 ;; 4x-4=x-4 ;; x=0
+--ccc :: f(x)=x^2+1 ;; g(x)=(x+1)^2 ;; x^2+1=(x+1)^2 ;; 0=2x ;; x=0
+--cc :: f(x)=(x+1)^2 ;; g(x)=x^2+1 ;; (x+1)^2=x^2+1 ;; x=0
+--ccc :: f(x)=2x+2 ;; g(x)=2(x+2) ;; 2x+2=2(x+2) ;; 2=4 ;; L=\{\} ## This can never be true
+---c- :: h_1=3x+2 ;; h_2=3x-2 ;; h_1=h_2 ;; 2=-2 ;; \text{parallel} ## This can never be true
+---cc :: h_1=3x+2 ;; h_2=2x-2 ;; h_1=h_2 ;; 3x+2=2x-2 ;; x=-4
+---w :: h_1=3x+2 ;; h_2=2x-2 ;; h_1=h_2 ;; 3x+2=2x+2
+--cw :: f(x)=x^2 ;; g(x)=2x+3 ;; x^2=2x+3 ;; x^2-2x+3=0 ## The sign of $3$ changes
+---ccc :: y_1=x^2 ;; y_2=2x+3 ;; x^2=2x+3 ;; x^2-2x-3=0 ;; x_1=3,\ x_2=-1 ;; y_1=9,\ y_2=1
+---ccw :: y_1=x^2 ;; y_2=2x+3 ;; x^2=2x+3 ;; x^2-2x-3=0 ;; x_1=3,\ x_2=-1 ;; y_1=9,\ y_2=-1 ## Put $x_{2}=-1$ into
+---cccc :: y_1=4x-4 ;; y_2=x-4 ;; y_1=y_2 ;; 4x-4=x-4 ;; x=0 ;; y_1=-4 ;; y_2=-4
+
+# Where a line meets both axes: with one letter zero, the other one starts again
+--cc-cc :: 2x+3y=6 ;; y=0 ;; 2x=6 ;; x=3 ;; x=0 ;; 3y=6 ;; y=2
+--cc-cc :: 2x+3y=6 ;; S_x:\ y=0 ;; 2x=6 ;; x=3 ;; S_y:\ x=0 ;; 3y=6 ;; y=2
+-cccc :: 2x+3y=6 ;; S_x:\ 2x=6 ;; x=3 ;; S_y:\ 3y=6 ;; y=2
+--ccc :: 2x+3y=6 ;; 2x=6 ;; x=3 ;; 3y=6 ;; y=2
+--ccc :: 5x-2y=10 ;; -2y=10 ;; y=-5 ;; 5x=10 ;; x=2
+-cccc :: 3x-4y=12 ;; x=0:\ -4y=12 ;; y=-3 ;; y=0:\ 3x=12 ;; x=4
+--c-c :: x-5y=10 ;; x=0 ;; y=-2 ;; y=0 ;; x=10
+--ccc-ccc :: 3x-4y=12 ;; N:\ y=0 ;; 3x=12 ;; x=4 ;; N(4|0) ;; S_y:\ x=0 ;; -4y=12 ;; y=-3 ;; S_y(0|-3)
+--ccc :: \frac{x}{3}+\frac{y}{2}=1 ;; \frac{x}{3}=1 ;; x=3 ;; \frac{y}{2}=1 ;; y=2
+-ccc :: y=2x-6 ;; S_y:\ y=-6 ;; N:\ 2x-6=0 ;; x=3
+--cc-c :: y=2x-6 ;; y=0 ;; 0=2x-6 ;; x=3 ;; x=0 ;; y=-6
+-ccc :: y=x^2-4x+3 ;; S_y:\ y=3 ;; N:\ x^2-4x+3=0 ;; x_1=1,\ x_2=3
+--cccc :: x^2+4y^2=16 ;; x^2=16 ;; x=\pm4 ;; 4y^2=16 ;; y^2=4 ;; y=\pm2
+--ccccc :: 2x+3y+6z=12 ;; 2x=12 ;; x=6 ;; 3y=12 ;; y=4 ;; 6z=12 ;; z=2
+-cccccc :: E:\ 2x+3y+4z=12 ;; S_x:\ 2x=12 ;; x=6 ;; S_y:\ 3y=12 ;; y=4 ;; S_z:\ 4z=12 ;; z=3
+-ccwc :: 3x-4y=12 ;; S_x:\ 3x=12 ;; x=4 ;; S_y:\ 4y=12 ;; y=3 ## Put $x=0$ into $3x-4y=12$ again
+--cwc :: 3x-4y=12 ;; 3x=12 ;; x=4 ;; 4y=12 ;; y=3 ## -4y=12
+-cw :: 2x+3y=6 ;; S_x:\ 2x=6 ;; x=2 ## x=3
+--cc-cw :: 2x+3y=6 ;; y=0 ;; 2x=6 ;; x=3 ;; x=0 ;; 3y=6 ;; y=3 ## y=2
+--cc-wc :: 2x+3y=6 ;; y=0 ;; 2x=6 ;; x=3 ;; x=1 ;; 3y=5 ;; y=\frac{5}{3} ## 3y=4
+--wc-cc :: 3x-4y=12 ;; x=0 ;; 4y=12 ;; y=3 ;; y=0 ;; 3x=12 ;; x=4 ## -4y=12
+--w :: 2x+3y=6 ;; x=1 ;; 3y=6 ## 3y=4
+
+# Points one after the other: x, y, and the next x
+--ccccc :: x^2+y^2=25 ;; y=x+1 ;; x^2+x-12=0 ;; x=3 ;; y=4 ;; x=-4 ;; y=-3
+--cccw :: x^2+y^2=25 ;; y=x+1 ;; x^2+x-12=0 ;; x=3 ;; y=4 ;; x=-5 ## does not solve $x^{2}+x-12=0$
+--ccccw :: x^2+y^2=25 ;; y=x+1 ;; x^2+x-12=0 ;; x=3 ;; y=4 ;; x=-4 ;; y=-5 ## Put $x=-4$ into $y=x+1$ again
+--ccccc :: x^2+y^2=25 ;; y=x+1 ;; x^2+x-12=0 ;; x_1=3 ;; y_1=4 ;; x_2=-4 ;; y_2=-3
+--ccc :: x^2+y^2=25 ;; y=x+1 ;; x^2+x-12=0 ;; x=3\Rightarrow y=4 ;; x=-4\Rightarrow y=-3
+--ccccc :: xy=-6 ;; y=x-7 ;; x^2-7x+6=0 ;; x=1 ;; y=1-7=-6 ;; x=6 ;; y=6-7=-1
+--ccccw :: xy=-6 ;; y=x-7 ;; x^2-7x+6=0 ;; x=1 ;; y=-6 ;; x=6 ;; y=1
+--ccccc :: y^2=4x ;; y=x-3 ;; x^2-10x+9=0 ;; x=9 ;; y=6 ;; x=1 ;; y=-2
+--cccccc :: y=-x^2+4x-2 ;; y=3x-4 ;; -x^2+4x-2=3x-4 ;; -x^2+x+2=0 ;; x=2 ;; y=2 ;; x=-1 ;; y=-7
+--ccc-c- :: f(x)=x^2+x-5 ;; g(x)=x-4 ;; x^2+x-5=x-4 ;; x^2-1=0 ;; x=-1 ;; y=-5 ;; x=1 ;; y=-3
+---ccccc :: f(x)=x^2-5x+7 ;; g(x)=3 ;; x^2-5x+7=3 ;; x^2-5x+4=0 ;; x_1=1 ;; y_1=3 ;; x_2=4 ;; y_2=3
+-cc-c- :: f(x)=x^3-3x ;; f'(x)=3x^2-3=0 ;; x=1 ;; y=-2 ;; x=-1 ;; y=2
+-ccccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3=0 ;; x_1=1 ;; y_1=-2 ;; x_2=-1 ;; y_2=2
+-ccccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3=0 ;; x=1 ;; f(1)=-2 ;; x=-1 ;; f(-1)=2
+-ci- :: f(x)=x^3-3x ;; f'(x)=3x^2-3=0 ;; x=1 ;; y=-2 ## $x=-1$ also works
+-cc-w- :: f(x)=x^3-3x ;; f'(x)=3x^2-3=0 ;; x=1 ;; y=-2 ;; x=-2 ;; y=-2 ## does not solve $3x^{2}-3=0$
+--cccccc :: u=x^2 ;; u^2-5u+4=0 ;; u=1 ;; x=1 ;; x=-1 ;; u=4 ;; x=2 ;; x=-2
+-c---ccc :: 2x-2=4 ;; x=3 ;; y=5 ;; x+y=6 ;; x-y=2 ;; 2x=8 ;; x=4 ;; y=2
+
+# The unknown vector on both sides: fixed vectors, eigenvectors, long-term distributions
+-ccc-c :: \begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}p\\q\end{pmatrix} ;; 0.9p+0.2q=p ;; 0.2q=0.1p ;; p=2q ;; p+q=1 ;; p=\frac{2}{3},\ q=\frac{1}{3}
+-cw :: \begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}p\\q\end{pmatrix} ;; 0.9p+0.2q=p ;; 0.2q=1.9p ## The sign of $0.9p$ changes
+-cccc :: \begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}\begin{pmatrix}p\\1-p\end{pmatrix}=\begin{pmatrix}p\\1-p\end{pmatrix} ;; 0.9p+0.2(1-p)=p ;; 0.7p+0.2=p ;; 0.2=0.3p ;; p=\frac{2}{3}
+-cccw :: \begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}\begin{pmatrix}p\\1-p\end{pmatrix}=\begin{pmatrix}p\\1-p\end{pmatrix} ;; 0.9p+0.2(1-p)=p ;; 0.7p+0.2=p ;; 0.2=0.3p ;; p=\frac{3}{2}
+-cc :: \begin{pmatrix}p&q\end{pmatrix}\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix}=\begin{pmatrix}p&q\end{pmatrix} ;; 0.9p+0.2q=p ;; p=2q
+-ccc- :: \begin{pmatrix}0.5&0.2&0.3\\0.3&0.5&0.3\\0.2&0.3&0.4\end{pmatrix}\begin{pmatrix}x\\y\\z\end{pmatrix}=\begin{pmatrix}x\\y\\z\end{pmatrix} ;; -0.5x+0.2y+0.3z=0 ;; 0.3x-0.5y+0.3z=0 ;; 0.2x+0.3y-0.6z=0 ;; x+y+z=1
+--cc-cc :: A\vec{x}=\vec{x} ;; \begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix}\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}p\\q\end{pmatrix} ;; -0.1p+0.2q=0 ;; 0.1p-0.2q=0 ;; p+q=1 ;; p=\frac{2}{3} ;; q=\frac{1}{3}
+--ccc-cc :: A=\begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix} ;; A\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x\\y\end{pmatrix} ;; 0.9x+0.2y=x ;; -0.1x+0.2y=0 ;; x=2y ;; x+y=300 ;; y=100 ;; x=200
+---cc :: A=\begin{pmatrix}0.9&0.2\\0.1&0.8\end{pmatrix} ;; \vec{v}=\begin{pmatrix}x\\y\end{pmatrix} ;; A\vec{v}=\vec{v} ;; 0.9x+0.2y=x ;; x=2y
+-cc :: \begin{pmatrix}4&-1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3x\\3y\end{pmatrix} ;; 4x-y=3x ;; y=x
+-cccc :: \begin{pmatrix}4&-1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=3\begin{pmatrix}x\\y\end{pmatrix} ;; 4x-y=3x ;; 2x+y=3y ;; x=y ;; \vec{v}=\begin{pmatrix}1\\1\end{pmatrix}
+-cw :: \begin{pmatrix}4&-1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=3\begin{pmatrix}x\\y\end{pmatrix} ;; 4x-y=3x ;; x=-y ## x=y
+-cc :: \begin{pmatrix}3&1\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\lambda\begin{pmatrix}x\\y\end{pmatrix} ;; 3x+y=\lambda x ;; 2y=\lambda y
+-cc :: \begin{pmatrix}3&0\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3x\\3y\end{pmatrix} ;; 2y=3y ;; y=0
+-ccc :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}+\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}x\\y\end{pmatrix} ;; x+2y+1=x ;; 2y=-1 ;; y=-\frac{1}{2}
+-c :: 2\begin{pmatrix}x\\y\end{pmatrix}-\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}x\\y\end{pmatrix} ;; x=1,\ y=2
+-cccc :: \begin{pmatrix}x\\1\end{pmatrix}+\begin{pmatrix}2\\y\end{pmatrix}=\begin{pmatrix}2x\\5\end{pmatrix} ;; x+2=2x ;; x=2 ;; 1+y=5 ;; y=4
+-cccc :: \begin{pmatrix}2x\\y+1\end{pmatrix}=\begin{pmatrix}x+3\\5\end{pmatrix} ;; 2x=x+3 ;; x=3 ;; y+1=5 ;; y=4
+-ccccc :: \begin{pmatrix}1\\2\end{pmatrix}+r\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}+s\begin{pmatrix}1\\-1\end{pmatrix} ;; 1+3r=2+s ;; 2+4r=1-s ;; 3+7r=3 ;; r=0 ;; s=-1
+-cccc :: \begin{pmatrix}1&2\\0&1\end{pmatrix}\begin{pmatrix}a&b\\c&d\end{pmatrix}=\begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}1&2\\0&1\end{pmatrix} ;; a+2c=a ;; c=0 ;; b+2d=2a+b ;; a=d
+
+# A product that is worked out, with and without a slip
+c :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x+2y\\3x+4y\end{pmatrix}
+w :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x+3y\\2x+4y\end{pmatrix} ## Go along the rows of the first matrix
+w :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x+2y\\3x-4y\end{pmatrix} ## Check entry 2
+w :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3x\\7y\end{pmatrix}
+w :: \begin{pmatrix}1\\2\end{pmatrix}+r\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}4r\\6r\end{pmatrix} ## are not like terms
+w :: 2\begin{pmatrix}x\\y\end{pmatrix}+3\begin{pmatrix}x\\y\end{pmatrix}=4\begin{pmatrix}x\\y\end{pmatrix}
+c :: \begin{pmatrix}3&0\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3x\\2y\end{pmatrix}
+# Several exercises on one page: what was found in a) says nothing about b)
+-c-c :: a)\ a_1=7,\ d=3 ;; a_n=7+(n-1)\cdot3 ;; b)\ a_1=5,\ q=3 ;; a_6=5\cdot3^5=1215
+-c-w :: a)\ a_1=7,\ d=3 ;; a_n=7+(n-1)\cdot3 ;; b)\ a_1=5,\ q=3 ;; a_6=5\cdot3^6=3645 ## the exponent of $q$ is $5$
+-cc--cccc :: a)\ f(x)=x^2,\ g(x)=3x ;; x^2-3x=0 ;; x_1=3,\ x_2=0 ;; b)\ y=-2x+2 ;; y=-3x+4 ;; -2x+2=-3x+4 ;; x=2 ;; y=-2 ;; S(2|-2)
+-c :: a)\ y=x+1 ;; \vec{n}=\begin{pmatrix}1\\0\\0\end{pmatrix}\times\begin{pmatrix}0\\1\\0\end{pmatrix}=\begin{pmatrix}0\\0\\1\end{pmatrix}
+cc :: a)\ \vec{n}=\begin{pmatrix}0\\2\\-4\end{pmatrix}\times\begin{pmatrix}-1\\-3\\-4\end{pmatrix}=\begin{pmatrix}-20\\4\\2\end{pmatrix} ;; b)\ \vec{n}=\begin{pmatrix}2\\2\\-1\end{pmatrix}\times\begin{pmatrix}2\\0\\-2\end{pmatrix}=\begin{pmatrix}-4\\2\\-4\end{pmatrix}
+---- :: a)\ d=-1 ;; b)\ 2x_1+x_2=d ;; A(1|-4|0):\ d=-2 ;; E:\ 2x_1+x_2=-2
+-c-c :: a)\ f(x)=x^2-4 ;; f(3)=5 ;; b)\ f(x)=x^2-9 ;; f(3)=0
+-c-w :: a)\ f(x)=x^2-4 ;; f(3)=5 ;; b)\ f(x)=x^2-9 ;; f(3)=1 ## Check $3^{2}-9$: it is $0$
+-c-cc-cw :: a)\ f(x)=x^2-4 ;; f(3)=5 ;; b)\ f(x)=x^2-9 ;; f'(x)=2x ;; f'(3)=6 ;; c)\ f(x)=x^3 ;; f'(x)=3x^2 ;; f'(3)=6 ## Put $x=3$ into $3x^{2}$ again
+-cw :: a)\ f(x)=x^2-4x ;; f'(x)=2x-4 ;; b)\ f(2)=-5 ## Check $2^{2}-4\cdot 2$
+--c-cc-w :: f(x)=x^2-2x ;; a)\ f(x)=0 ;; x_1=0,\ x_2=2 ;; b)\ f(x)=3 ;; x^2-2x-3=0 ;; x_1=3,\ x_2=-1 ;; c)\ f(x)=8 ;; x_1=4,\ x_2=2
+-ccccc-cc :: 1.\ f(x)=ax^3+bx ;; f'(x)=3ax^2+b ;; f(-2)=26:\ -8a-2b=26 ;; f'(-2)=-29:\ 12a+b=-29 ;; a=-2,\ b=-5 ;; f(x)=-2x^3-5x ;; 2.\ f(x)=130\cdot1,55^x ;; f(2)=130\cdot1,55^2=312,33 ;; f(0)=130
+--ccccc :: a)\ a=1,\ b=2 ;; b)\ f(x)=ax^3+bx ;; f'(x)=3ax^2+b ;; f(-2)=18:\ -8a-2b=18 ;; f'(-2)=-25:\ 12a+b=-25 ;; a=-2,\ b=-1 ;; f(x)=-2x^3-x
+-cc-cc :: 1.\ a=3,\ b=4 ;; c^2=a^2+b^2=25 ;; c=5 ;; 2.\ a=5,\ c=13 ;; b^2=c^2-a^2=144 ;; b=12
+-cc-cw :: 1.\ a=3,\ b=4 ;; c^2=a^2+b^2=25 ;; c=5 ;; 2.\ a=5,\ c=13 ;; b^2=c^2-a^2=144 ;; b=11
+-c-w :: (a)\ \vec{v}=\begin{pmatrix}3\\4\end{pmatrix} ;; |\vec{v}|=5 ;; (b)\ \vec{v}=\begin{pmatrix}5\\12\end{pmatrix} ;; |\vec{v}|=12 ## $5$ is missing
+-cc-cc :: a)\ A(1|2),\ B(4|6) ;; \vec{AB}=\begin{pmatrix}3\\4\end{pmatrix} ;; |\vec{AB}|=5 ;; b)\ A(0|1),\ B(5|13) ;; \vec{AB}=\begin{pmatrix}5\\12\end{pmatrix} ;; |\vec{AB}|=13
+-c-c :: a)\ E:\ 2x+y-z=4 ;; \vec{n}=\begin{pmatrix}2\\1\\-1\end{pmatrix} ;; b)\ E:\ x-3y+z=2 ;; \vec{n}=\begin{pmatrix}1\\-3\\1\end{pmatrix}
+-c-w :: a)\ E:\ 2x+y-z=4 ;; \vec{n}=\begin{pmatrix}2\\1\\-1\end{pmatrix} ;; b)\ E:\ x-3y+z=2 ;; \vec{n}=\begin{pmatrix}1\\3\\1\end{pmatrix} ## in $x-3y+z=2$, with their signs
+---c---w :: \text{Aufgabe 1} ;; V=\pi r^2h ;; r=2,\ h=5 ;; V=20\pi ;; \text{Aufgabe 2} ;; V=\frac{4}{3}\pi r^3 ;; r=3 ;; V=27\pi ## The factor $\frac{4}{3}$ is missing
+---c---c :: \text{Exercise 1} ;; s=\frac{1}{2}at^2 ;; a=2,\ t=3 ;; s=9 ;; \text{Exercise 2} ;; s=vt ;; v=5,\ t=4 ;; s=20
+--cc--cc :: a)\ m=2,\ P(1|3) ;; 3=2\cdot1+b ;; b=1 ;; y=2x+1 ;; b)\ m=-1,\ P(2|3) ;; 3=-1\cdot2+b ;; b=5 ;; y=-x+5
+--cc--cw :: a)\ x+y=5 ;; x-y=1 ;; x=3 ;; y=2 ;; b)\ 2x+y=7 ;; x+y=4 ;; x=3 ;; y=2
+---cc---cc :: \text{Aufgabe 1} ;; x+y=5 ;; x-y=1 ;; x=3 ;; y=2 ;; \text{Aufgabe 2} ;; x+y=7 ;; x-y=3 ;; x=5 ;; y=2
+-c-c-w :: \text{a)}\ x^2=9 ;; x=\pm3 ;; \text{b)}\ x^2=16 ;; x=\pm4 ;; \text{c)}\ x^2=25 ;; x=\pm4
+-c-w :: a)\ y'=2y ;; y=Ce^{2x} ;; b)\ y'=3y ;; y=Ce^{2x} ## this gives $\frac{dy}{dx}=2y$, not $3y$
+-c-w :: a)\ \sin\alpha=0,5 ;; \alpha=30^\circ ;; b)\ \cos\alpha=0,5 ;; \alpha=30^\circ ## belongs to $\sin$, not to $\cos$
+-c-w :: a)\ P(A)=0,3 ;; P(\bar{A})=0,7 ;; b)\ P(A)=0,45 ;; P(\bar{A})=0,65
+-c-c-c-w :: 1.\ a)\ x+3=5 ;; x=2 ;; b)\ x-3=5 ;; x=8 ;; 2.\ a)\ 2x=8 ;; x=4 ;; b)\ 3x=9 ;; x=4
+--ccc :: a)\ y=x^2-4x ;; b)\ y=-3 ;; x^2-4x=-3 ;; x=1 ;; x=3
+-cc :: a)\ a=2,\ b=3 ;; b)\ A=a\cdot b=6 ;; c)\ U=2a+2b=10
+-cw :: a=2,\ b=3 ;; a)\ A=a\cdot b=6 ;; b)\ U=2a+2b=12
+# The next sequence with the same letter, without a label
+-cc-c :: a^2+20^2=22^2 ;; a^2=84 ;; a=9,17 ;; a_1=1,\ q=3 ;; a_6=1\cdot3^5=243
+-cc-c :: a_1=2,\ d=3 ;; a_n=2+(n-1)\cdot3 ;; a_5=2+4\cdot3=14 ;; a_1=1,\ q=4 ;; a_5=1\cdot4^4=256
+-cc-w :: a_1=2,\ d=3 ;; a_n=2+(n-1)\cdot3 ;; a_5=2+4\cdot3=14 ;; a_1=1,\ q=4 ;; a_5=1\cdot4^5=1024 ## From $a_{1}$ to $a_{5}$ there are $4$ steps
+--ccc--cc :: a_4=-12,\ a_{10}=-36 ;; 6d=-24 ;; d=-4 ;; a_1=0 ;; a_n=0-4(n-1) ;; a_3=0,\ a_8=15 ;; 5d=15 ;; d=3 ;; a_1=-6
+--cccw :: a_4=-12,\ a_{10}=-36 ;; 6d=-24 ;; d=-4 ;; a_1=0 ;; a_n=0-4(n-1) ;; a_4=-13
+-w :: a_n=3n+1 ;; a_1=4,\ a_2=8,\ a_3=11 ## Check $3\cdot 2+1$: it is $7$
+--cc-cc :: a_1=3 ;; a_{n+1}=2a_n+1 ;; a_2=7 ;; a_3=15 ;; a_1=1 ;; a_2=3 ;; a_3=7
+--cc--cw :: u_0=4 ;; r=3 ;; u_n=4+3n ;; u_{10}=34 ;; u_0=5 ;; q=2 ;; u_n=5\cdot2^n ;; u_3=30
+# (b) is a label also in front of letters and vectors
+-w :: (b)\ v=5 ;; v^2=26 ## Check $5^{2}$: it is $25$
+-w :: (b)\ A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; \det A=-1 ## here $1\cdot 4-2\cdot 3$
+w :: (b)\ \begin{pmatrix}5\\12\end{pmatrix}+\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}6\\12\end{pmatrix} ## Look at entry 2
+c-w :: i)\ \lim_{x\to0}\frac{\sin x}{x}=1 ;; ii)\ 2x+4=8 ;; x=3
+cw :: i)\ \lim_{x\to0}\frac{\sin x}{x}=1 ;; ii)\ \lim_{x\to0}\frac{\sin 2x}{x}=1 ## Here $u=2x$
+# An equation that has its answer is over
+-c-c-w :: x^2=9 ;; x=\pm3 ;; x^2=16 ;; x=\pm4 ;; x^2=25 ;; x=\pm4
+-c-w :: x^2-2x-8<0 ;; -2<x<4 ;; x^2-9<0 ;; -2<x<4
+-ccccc :: |2x-3|=x ;; 2x-3=x ;; x=3 ;; -2x+3=x ;; x=1 ;; L=\{1;3\}
+# A comma between two names separates, the one behind it is a decimal comma
+-w :: n=50,\ p=0,3 ;; \mu=n\cdot p=16 ## Check $50\cdot 0{,}3$: it is $15$
+-c :: n=50,\ p=0,3 ;; \mu=n\cdot p=15
+-c :: f(x)=x^2-5x+6 ;; f(x)=0,\ x=2,3
+-cw :: r=3,\ h=5 ;; a)\ V=\pi r^2h=45\pi ;; b)\ O=2\pi r^2+2\pi rh=58\pi ## it is $48\pi$, not $58\pi$
+-c- :: a)\ a=2,\ b=3 ;; U=2a+2b=10 ;; b)\ U=2a+2b=20
+
+# Every row with its own note, all of them written down before one is changed
+--ccccc :: 4x+y=-20\ |\cdot4 ;; 4x-4y=-20\ |\cdot1 ;; 16x+4y=-80 ;; 4x-4y=-20 ;; 20x=-100 ;; x=-5 ;; y=0
+--ccccc :: 5x+3y=20\ |\cdot2 ;; 5x-2y=20\ |\cdot3 ;; 10x+6y=40 ;; 15x-6y=60 ;; 25x=100 ;; x=4 ;; y=0
+--cccc :: x+2y=8\ |\cdot3 ;; 3x+2y=4 ;; 3x+6y=24 ;; 4y=20 ;; y=5 ;; x=-2
+--ccccc :: x+y=5\ |-y ;; x-y=1\ |+y ;; x=5-y ;; x=1+y ;; 5-y=1+y ;; y=2 ;; x=3
+--ccccc :: \text{I: }2x+3y=12\ |\cdot3 ;; \text{II: }3x-2y=5\ |\cdot2 ;; 6x+9y=36 ;; 6x-4y=10 ;; 13y=26 ;; y=2 ;; x=3
+--cw :: 2x+3y=12\ |\cdot3 ;; 3x-2y=5\ |\cdot2 ;; 6x+9y=36 ;; 6x-4y=5 ## Multiply every term by $2$, also $5$
+--wc :: 2x+3y=12\ |\cdot3 ;; 3x-2y=5\ |\cdot2 ;; 6x+9y=12 ;; 6x-4y=10 ## Multiply every term by $3$, also $12$
+--cw :: 2x+3y=12\ |\cdot3 ;; 3x-2y=5\ |\cdot(-2) ;; 6x+9y=36 ;; -6x-4y=-10 ## with its sign: $-2y$ becomes $4y$
+--cw :: 2x+3y=12\ |\cdot3 ;; 3x-2y=5\ |\cdot(-2) ;; 6x+9y=36 ;; 6x+4y=-10 ## $3x$ becomes $-6x$
+-w :: 3x-2y=5\ |\cdot2 ;; 6x+4y=10 ## $-2y$ becomes $-4y$
+-w :: 4x-8y=12\ |:(-4) ;; -x-2y=-3 ## Divide every term by $-4$, with its sign
+-w :: 5x+3y=20\ |\cdot2 ;; 10x+3y=20
+-w :: 2x+4y=10\ |:2 ;; x+2y=10 ## Only one side was divided
+-c :: 2x+4y=10\ |:2 ;; x+2y=5
+-w :: 2x-3=5x+1 ;; 4x-6=10x-2 ## $1$ becomes $2$
+
+# Rows with a staircase, and rows that lack a letter from the start
+---ccc :: x+y+z=6 ;; 2y+3z=9 ;; 3z=9 ;; z=3 ;; y=0 ;; x=3
+---cw :: x+y+z=6 ;; 2y+3z=9 ;; 3z=9 ;; z=3 ;; y=1 ## $2y+3z$ is $11$, not $9$
+---w :: x+y+z=6 ;; 2y+3z=9 ;; 3z=9 ;; z=2
+---ccc :: x+2y-z=3 ;; y+2z=5 ;; 4z=8 ;; z=2 ;; y=1 ;; x=3
+---cw :: x+2y-z=3 ;; y+2z=5 ;; 4z=8 ;; z=2 ;; y=2 ## $y+2z$ is $6$, not $5$
+---c :: 2x-2y=0 ;; 2x+2y-z=-3 ;; -x+z=0 ;; x=y=z
+---ccc :: 2x-2y=0 ;; 2x+2y-z=-3 ;; -x+z=0 ;; x=y=z ;; 3x=-3 ;; x=-1
+--- :: 3x+2y-3z=0 ;; -2y-2z=2 ;; 2z=-2
+---ccw :: x+y=5 ;; y+z=7 ;; x+z=6 ;; x=2 ;; y=3 ;; z=5 ## $y+z$ is $8$, not $7$
+---cccccc :: x+y+z=6 ;; x+2y+3z=14 ;; x+4y+9z=36 ;; y+2z=8 ;; 3y+8z=30 ;; 2z=6 ;; z=3 ;; y=2 ;; x=1
+
+# Coordinate equations of two lines in space
+-- :: 1-3r=-2-3s ;; -3-3r=-2+s
+-- :: 3-3\lambda=3\mu ;; 3-3\lambda=6-3\mu
+---cc :: 2+3r=5-s ;; -2-2r=-5+s ;; -1-2r=-7+2s ;; r=0 ;; s=3
+-cc :: \begin{pmatrix}2\\3\\-3\end{pmatrix}+r\begin{pmatrix}1\\-2\\2\end{pmatrix}=\begin{pmatrix}2\\2\\0\end{pmatrix}+s\begin{pmatrix}0\\-1\\3\end{pmatrix} ;; 3-2r=2-s ;; -3+2r=3s
+-ccccc :: \begin{pmatrix}2\\-2\\-1\end{pmatrix}+r\begin{pmatrix}3\\-2\\-2\end{pmatrix}=\begin{pmatrix}5\\-5\\-7\end{pmatrix}+s\begin{pmatrix}-1\\1\\2\end{pmatrix} ;; 2+3r=5-s ;; -2-2r=-5+s ;; -1-2r=-7+2s ;; r=0 ;; s=3
+-cwc :: \begin{pmatrix}2\\-2\\-1\end{pmatrix}+r\begin{pmatrix}3\\-2\\-2\end{pmatrix}=\begin{pmatrix}5\\-5\\-7\end{pmatrix}+s\begin{pmatrix}-1\\1\\2\end{pmatrix} ;; 2+3r=5-s ;; -2-2r=-5-s ;; -1-2r=-7+2s ## Look at the second coordinates of both lines again: one sign is different here
+--cw :: g:\ \vec{x}=\begin{pmatrix}2\\-2\\-1\end{pmatrix}+r\begin{pmatrix}3\\-2\\-2\end{pmatrix} ;; h:\ \vec{x}=\begin{pmatrix}5\\-5\\-7\end{pmatrix}+s\begin{pmatrix}-1\\1\\2\end{pmatrix} ;; 2+3r=5-s ;; -2-2r=-5-s ## second coordinates
+--cccccw :: g:\ \vec{x}=\begin{pmatrix}2\\-2\\-1\end{pmatrix}+r\begin{pmatrix}3\\-2\\-2\end{pmatrix} ;; h:\ \vec{x}=\begin{pmatrix}5\\-5\\-7\end{pmatrix}+s\begin{pmatrix}-1\\1\\2\end{pmatrix} ;; 2+3r=5-s ;; -2-2r=-5+s ;; -1-2r=-7+2s ;; r=0 ;; s=3 ;; S(2|-2|1) ## check the third coordinate
+--ccccc :: g:\ \vec{x}=\begin{pmatrix}1\\0\end{pmatrix}+t\begin{pmatrix}2\\1\end{pmatrix} ;; h:\ \vec{x}=\begin{pmatrix}4\\3\end{pmatrix}+s\begin{pmatrix}1\\2\end{pmatrix} ;; 1+2t=4+s ;; t=3+2s ;; t=1 ;; s=-1 ;; S(3|1)
+---ccc :: \text{I: }1+2s=3-t ;; \text{II: }2-s=1+t ;; \text{III: }3s=4+t ;; s=1 ;; t=0 ;; 3=4 ## no solution
+-w :: 2+4r=6-2s\ |:2 ;; 1+2r=3-2s ## Divide every term by $2$, also $2s$
+
+# Names of equations: the next name is the next equation, whatever it looks like
+-- :: (1)\ -x-3y=2 ;; (2)\ y=2+x
+--ccc :: (1)\ -x-3y=2 ;; (2)\ y=2+x ;; (2)\text{ in }(1):\ -x-3(2+x)=2 ;; -4x=8 ;; x=-2
+-- :: \text{I: }3m-n=-1 ;; \text{II: }n=1-3m
+-- :: \text{I}\ 3m-n=-1 ;; \text{II}\ n=1-3m
+-w :: 3m-n=-1 ;; n=1-3m
+-- :: p:\ y=x^2+3x-2 ;; g:\ y=-4
+--ccc :: \text{(I)}\ 2x+y=7 ;; \text{(II)}\ x-y=-1 ;; 3x=6 ;; x=2 ;; y=3
+--ccc :: (I)\ 2x+y=7 ;; (II)\ x-y=-1 ;; (I)+(II)\ 3x=6 ;; x=2 ;; y=3
+--wc :: (I)\ 2x+y=7 ;; (II)\ x-y=-1 ;; (I)+(II)\ 3x=8 ;; x=\frac83 ## The left sides are added
+--cccc :: \text{I}\ x+y=6 ;; \text{II}\ x-y=2 ;; \text{I}+\text{II}\ 2x=8 ;; x=4 ;; \text{in I: }4+y=6 ;; y=2
+--wc :: \text{I}\ x+y=6 ;; \text{II}\ x-y=2 ;; \text{I}+\text{II}\ 2x=10 ;; x=5 ## Check $6+2$
+---wc :: \text{I}\ x+y+z=6 ;; \text{II}\ x-y+z=2 ;; \text{III}\ 2x+y-z=1 ;; \text{I}-\text{II}\ 2y=8 ;; y=4 ## The left sides are subtracted
+--ccc :: I\ x+y=6 ;; II\ x-y=2 ;; I+II\ 2x=8 ;; x=4 ;; y=2
+--cccw :: \text{I: }x=2y ;; \text{II: }x+3y=10 ;; \text{I in II: }2y+3y=10 ;; 5y=10 ;; y=2 ;; x=5 ## Put $y=2$ into $x=2y$ again
+--ccc :: g:\ 2x+y=4 ;; h:\ x=1 ;; 2+y=4 ;; y=2 ;; S(1|2)
+-c :: \text{I}R=U ;; \text{I}=\frac{U}{R}
+
+# A second equation that looks like the first one solved with a slip: what comes next tells
+-w :: 3a+2b=8 ;; a=-2b+8
+--cccc :: 3a+2b=8 ;; a=-2b+8 ;; 3(-2b+8)+2b=8 ;; -4b=-16 ;; b=4 ;; a=0
+--cccw :: 3a+2b=8 ;; a=-2b+8 ;; 3(-2b+8)+2b=8 ;; -4b=-16 ;; b=4 ;; a=1 ## it is $0$, not $1$
+--cw :: 3a+2b=8 ;; a=-2b+8 ;; 3(-2b+8)+2b=8 ;; -6b+8+2b=8 ## Multiply every term in the brackets by $3$
+--cccc :: -x-3y=-12 ;; y=4+3x ;; -x-3(4+3x)=-12 ;; -10x=0 ;; x=0 ;; y=4
+--ccc :: xy=7 ;; x=7y ;; 7y^2=7 ;; y^2=1 ;; y=\pm1
+--cc :: UI=5 ;; U=5I ;; 5I^2=5 ;; I^2=1
+--wcc :: x+y=5 ;; x-y=1 ;; x=5+y ;; 5+y-y=1 ;; 5=1
+
+# p and q as unknowns, not as the numbers of a quadratic equation
+--ccccc :: pq=-6 ;; q=p+7 ;; p^2+7p+6=0 ;; p=-1 ;; q=6 ;; p=-6 ;; q=1
+--ciw :: pq=-6 ;; q=p+7 ;; p^2+7p+6=0 ;; p=-1 ;; q=5 ## Put $p=-1$ into $q=p+7$ again
+
+# A curve moved step by step, points on the axes and the vertex
+---c :: y=x^2 ;; y=(x+3)^2 ;; y=(x+3)^2-1 ;; y=x^2+6x+8
+--c :: y=-x^2-4 ;; y=-(x+1)^2-4 ;; y=-x^2-2x-5
+----c :: y=x^2 ;; y=2x^2 ;; y=2(x-1)^2 ;; y=2(x-1)^2-4 ;; y=2x^2-4x-2
+--- :: y=x^3 ;; y=(x-1)^3 ;; y=(x-1)^3+2
+---- :: y=\sqrt{x} ;; y=\sqrt{x-3} ;; y=2\sqrt{x-3} ;; y=2\sqrt{x-3}+1
+--- :: y=\frac1x ;; y=\frac{1}{x-2} ;; y=\frac{1}{x-2}+3
+---- :: y=\sin x ;; y=\sin(x-\frac\pi2) ;; y=2\sin(x-\frac\pi2) ;; y=2\sin(x-\frac\pi2)+1
+---- :: y=|x| ;; y=|x-3| ;; y=|x-3|-2 ;; y=-|x-3|-2
+---- :: y=2^x ;; y=2^{-x} ;; y=-2^{-x} ;; y=-2^{-x}+3
+--- :: y=\ln x ;; y=\ln(x+2) ;; y=\ln(x+2)-1
+---c :: f(x)=x^2 ;; g(x)=(x+3)^2 ;; h(x)=(x+3)^2-1 ;; h(x)=x^2+6x+8
+--cc :: f(x)=(x+3)^2 ;; f(x)=(x+3)^2-1 ;; f(x)=x^2+6x+8 ;; f(0)=8
+--cccc :: y=x^2 ;; y=(x-1)^2+3 ;; x^2=(x-1)^2+3 ;; 2x=4 ;; x=2 ;; y=4
+-w :: y=x^2-4x+3 ;; y=(x-2)^2+1 ## already contains $4$
+-cw :: y=x^2-4x+3 ;; y=(x-2)^2-4+3 ;; y=(x-2)^2+1 ## it is $-1$, not $1$
+---w :: y=x^2 ;; y=(x+3)^2 ;; y=(x+3)^2-1 ;; y=x^2+6x+7 ## The number $7$ should be $8$
+---w :: y=x^2 ;; y=2(x-1)^2 ;; y=2(x-1)^2-4 ;; y=2x^2-2x-2 ## the middle term is doubled, $-2x$
+-w :: y=(x+3)^2-1 ;; y=x^2+9-1 ## the middle term $6x$ is missing
+-c :: 3x+4y=12 ;; S_x(4|0),\ S_y(0|3)
+-w :: 3x+4y=12 ;; S_x(3|0),\ S_y(0|4) ## With $x=3$ and $y=0$, $3x+4y$ is $9$, not $12$
+-cc :: g:\ y=2x-6 ;; S_y(0|-6) ;; S_x(3|0)
+-cw :: g:\ y=2x-6 ;; S_y(0|-6) ;; S_x(-3|0) ## Check the sign of the first number
+-w :: y=2x-6 ;; S_x(0|3) ## the two numbers changed places
+-w :: y=2x-6 ;; S_y(-6|0) ## the two numbers changed places
+-w :: y=x^2-4 ;; S_y(0|4) ## put $0$ into $y=x^{2}-4$ again
+-c :: y=x^2-4 ;; N_1(-2|0),\ N_2(2|0)
+-c :: y=x^2-2 ;; N_1(1,41|0),\ N_2(-1,41|0)
+-c :: y=3x-1 ;; S_x(0,33|0)
+-cc :: y=x^2-4x+3 ;; y=(x-2)^2-1 ;; S(2|-1)
+-cw :: y=x^2-4x+3 ;; y=(x-2)^2-1 ;; S(-2|-1) ## Check the sign of the first number
+-w :: f(x)=(x+3)^2-1 ;; S(3|-1) ## at $x=-3$, not at $x=3$
+--c :: y=2x-1 ;; y=x+1 ;; S_y(0|1)
+--c :: y=2x-1 ;; y=x+1 ;; S_y(0|-1)
+--c :: y=2x-1 ;; y=x+1 ;; S(2|3)
+--w :: y=2x-1 ;; y=x+1 ;; S(3|2) ## The values are swapped
+-- :: y=2x-1 ;; P(2|4)
+-cc :: x^2+y^2=25 ;; S_x(5|0) ;; S_y(0|-5)
+-c-ccc :: y=x^2-4x+3 ;; S_y(0|3) ;; 0=x^2-4x+3 ;; x_1=1,\ x_2=3 ;; S_{x1}(1|0),\ S_{x2}(3|0) ;; S(2|-1)
+-cc-cc :: f(x)=x^2-2x-3 ;; f(0)=-3 ;; S_y(0|-3) ;; x^2-2x-3=0 ;; x_1=-1,\ x_2=3 ;; N_1(-1|0),\ N_2(3|0)
+
+# Rows with a known value, planes with names, the next system
+---ccccc :: a+b+c=3 ;; 4a+2b+c=7 ;; c=1 ;; a+b=2 ;; 4a+2b=6 ;; 2a=2 ;; a=1 ;; b=1
+---cw :: a+b+c=3 ;; 4a+2b+c=7 ;; c=1 ;; a+b=2 ;; 4a+2b=8 ## The sign of $1$ changes when it moves
+--w :: 2x+3y+2z=10 ;; z=2 ;; 2x+3y=8 ## it is $6$, not $8$
+--c :: 2x+3y+z=10 ;; z=-1 ;; 2x+3y=11
+--w :: 2x+3y+z=10 ;; z=-1 ;; 2x+3y=9 ## The sign of $1$ changes when it moves
+----ccccccccc :: f(x)=ax^2+bx+c ;; f(0)=1 ;; f(1)=3 ;; f(2)=7 ;; c=1 ;; a+b+c=3 ;; 4a+2b+c=7 ;; a+b=2 ;; 4a+2b=6 ;; 2a=2 ;; a=1 ;; b=1 ;; f(x)=x^2+x+1
+--c :: E_1:\ x+y+z=5 ;; E_2:\ z=1 ;; x+y=4
+--w :: E_1:\ x+y+z=5 ;; E_2:\ z=1 ;; x+y=6 ## The sign of $1$ changes when it moves
+--- :: E_1:\ x+y+z=5 ;; E_2:\ z=1 ;; E_3:\ x+y=8
+--c :: E:\ x_1+x_2+x_3=5 ;; F:\ x_3=1 ;; x_1+x_2=4
+--cc-c :: E:\ 2x+y-2z=4 ;; F:\ y=2 ;; 2x-2z=2 ;; x-z=1 ;; z=t ;; x=1+t
+---cw :: E:\ x+y+z=3 ;; F:\ x-y=1 ;; y=t ;; x=1+t ;; z=2-t ## Put $x=1+t$ into $x+y+z=3$ again
+--c :: I:\ x+y=5 ;; II:\ y=3 ;; x=2
+--w :: (1)\ a+b=5 ;; (2)\ a=3 ;; b=3 ## $a+b$ is $6$, not $5$
+--w :: (1)\ x+y=5 ;; (2)\ x-y=1 ;; (3)\ x=4
+---c :: I:\ x+y+z=6 ;; II:\ x-y+z=2 ;; III:\ y=2 ;; x+z=4
+---ccccccc-- :: x+y+z=6 ;; x-y+z=2 ;; 2x+y-z=1 ;; 2y=4 ;; y=2 ;; x+z=4 ;; 2x-z=-1 ;; 3x=3 ;; x=1 ;; z=3 ;; x+y=8 ;; x-y=2
+--cc--cc :: x+y=5 ;; x-y=1 ;; x=3 ;; y=2 ;; 2x+y=7 ;; x+y=4 ;; x=3 ;; y=1
+--cc--cw :: x+y=5 ;; x-y=1 ;; x=3 ;; y=2 ;; 2x+y=7 ;; x+y=4 ;; x=3 ;; y=2 ## With $x=3$ and $y=2$, $2x+y$ is $8$, not $7$
+--w :: g:\ 2x+y=4 ;; h:\ y=x ;; S:\ x=2 ## Put $y=x$ into $2x+y=4$
+--w :: y=x^2 ;; y=x+2 ;; x=3 ## Set $x^{2}=x+2$
+--w :: 3x+2y=12 ;; y=x+1 ;; x=3 ## Put $y=x+1$ into $3x+2y=12$
+--- :: y=x^2 ;; S(2|-1) ;; y=(x-2)^2-1
+--- :: y=x^2 ;; S(0|-1) ;; y=x^2-1
+---c :: y=2x^2 ;; S(-3|4) ;; y=2(x+3)^2+4 ;; y=2x^2+12x+22
+--- :: f(x)=x^2 ;; S(2|-1) ;; g(x)=(x-2)^2-1
+--w :: y=2x^2 ;; S(-3|4) ;; y=2(x-3)^2+4 ## is zero for $x=3$, but $S$ lies at $x=-3$
+-c-cww :: y=x^2-4x+3 ;; S_y(0|3) ;; 0=x^2-4x+3 ;; x_1=1,\ x_2=3 ;; S_{x1}(-1|0),\ S_{x2}(-3|0) ;; S(2|1) ## the height $0$ at $x=1$, not at $x=-1$
+--cc :: 2x=6 ;; 3y=9 ;; x=3 ;; y=3
+--wc :: 2x=6 ;; 3y=9 ;; x=4 ;; y=3 ## divide both sides by $2$
+--cw :: 2x=6 ;; 3y=9 ;; x=3 ;; y=4 ## it is not $4$
+--c :: 1+r=2 ;; 2=1+s ;; r=1,\ s=1
+--w :: 2x+1=7 ;; 3y=9 ;; x=4,\ y=3 ## The sign of $1$ changes when it moves
+---ccc :: x+3=7 ;; y-2=5 ;; 3z=12 ;; x=4 ;; y=7 ;; z=4
+--cc :: \frac{x}{3}=\frac{4}{6} ;; \frac{y}{5}=\frac{4}{6} ;; x=2 ;; y=3,33
+--cc-- :: 2x=6 ;; 3y=9 ;; x=3 ;; y=3 ;; x=5 ;; y=7
+--cc :: a)\ 2x=6 ;; b)\ 3y=9 ;; a)\ x=3 ;; b)\ y=3
+---c :: g:\ \vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+r\begin{pmatrix}1\\0\\1\end{pmatrix} ;; h:\ \vec x=\begin{pmatrix}2\\1\\1\end{pmatrix}+s\begin{pmatrix}0\\1\\3\end{pmatrix} ;; r=1 ;; S(2|2|4)
+--cccc-c :: g:\ \vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+r\begin{pmatrix}1\\0\\1\end{pmatrix} ;; h:\ \vec x=\begin{pmatrix}2\\1\\1\end{pmatrix}+s\begin{pmatrix}0\\1\\3\end{pmatrix} ;; I:\ 1+r=2 ;; II:\ 2=1+s ;; III:\ 3+r=1+3s ;; r=1,\ s=1 ;; 4=4 ;; S(2|2|4)
+--ccccw :: g:\ \vec x=\begin{pmatrix}1\\2\\3\end{pmatrix}+r\begin{pmatrix}1\\0\\1\end{pmatrix} ;; h:\ \vec x=\begin{pmatrix}2\\1\\1\end{pmatrix}+s\begin{pmatrix}0\\1\\3\end{pmatrix} ;; 1+r=2 ;; 2=1+s ;; r=1 ;; s=1 ;; \vec{OS}=\begin{pmatrix}2\\2\\3\end{pmatrix} ## check the third coordinate
+-cccccc :: \begin{pmatrix}1\\2\\3\end{pmatrix}+r\begin{pmatrix}1\\0\\1\end{pmatrix}=\begin{pmatrix}2\\1\\1\end{pmatrix}+s\begin{pmatrix}0\\1\\3\end{pmatrix} ;; 1+r=2 ;; 2=1+s ;; 3+r=1+3s ;; r=1 ;; s=1 ;; S(2|2|4)
+-cccccw :: \begin{pmatrix}1\\2\\3\end{pmatrix}+r\begin{pmatrix}1\\0\\1\end{pmatrix}=\begin{pmatrix}2\\1\\1\end{pmatrix}+s\begin{pmatrix}0\\1\\3\end{pmatrix} ;; 1+r=2 ;; 2=1+s ;; 3+r=1+3s ;; r=1 ;; s=1 ;; S(2|2|3) ## check the third coordinate
+-cccc- :: \begin{pmatrix}1\\2\\3\end{pmatrix}+r\begin{pmatrix}1\\0\\1\end{pmatrix}=\begin{pmatrix}2\\1\\1\end{pmatrix}+s\begin{pmatrix}0\\1\\3\end{pmatrix} ;; 1+r=2 ;; 2=1+s ;; r=1 ;; s=1 ;; P(1|0|0)
+--ccccc :: x+ay=1 ;; ax+y=1 ;; x=1-ay ;; a(1-ay)+y=1 ;; a-a^2y+y=1 ;; y(1-a^2)=1-a ;; y=\frac{1-a}{1-a^2}=\frac{1}{1+a}
+--ccw :: x+ay=1 ;; ax+y=1 ;; x=1-ay ;; a(1-ay)+y=1 ;; a-ay+y=1 ## Multiply every term in the brackets by $a$
+--ccw :: x+y=s ;; x-y=d ;; 2x=s+d ;; x=\frac{s+d}{2} ;; y=\frac{d-s}{2} ## Mind the order
+--ccwc :: 2x+3y=12\ |\cdot3 ;; 3x+2y=13\ |\cdot2 ;; 6x+9y=36 ;; 6x+4y=26 ;; 5y=62 ;; y=12,4 ## $3\cdot 12-2\cdot 13=10$
+--cwc :: 2x+3y=12\ |\cdot3 ;; 3x+2y=13\ |\cdot(-2) ;; 6x+9y=36 ;; -6x+4y=-26 ;; 13y=10 ## $2y$ becomes $-4y$
+--ccwccc :: x+y=100 ;; 0,5x+2y=125 ;; x=100-y ;; 0,5(100-y)+2y=125 ;; 50+0,5y+2y=125 ;; 2,5y=75 ;; y=30 ;; x=70 ## $0{,}5$ times $-y$
+-cc :: \begin{cases}2x+y=7\\x-y=2\end{cases} ;; \begin{cases}2x+y=7\\3x=9\end{cases} ;; \begin{cases}y=1\\x=3\end{cases}
+-w :: \begin{cases}2x+y=7\\x-y=2\end{cases} ;; \begin{cases}2x+y=7\\3x=5\end{cases} ## $7+2=9$
+-c-c-c :: 1.\ y=2x+3 ;; x=2:\ y=7 ;; 2.\ y=x^2-1 ;; x=2:\ y=3 ;; 3.\ y=\frac{6}{x} ;; x=2:\ y=3
+-c-w :: a)\ a_n=2n+1 ;; a_5=11 ;; b)\ a_n=3\cdot2^n ;; a_3=18 ## $2^{3}$ means $3$ factors $2$
+--cccc :: f(x)=x^2 ;; g(x)=2x+3 ;; x^2-2x-3=0 ;; x_1=3,\ x_2=-1 ;; y_1=9 ;; y_2=1
+--cccw :: f(x)=x^2 ;; g(x)=2x+3 ;; x^2-2x-3=0 ;; x_1=3,\ x_2=-1 ;; y_1=9 ;; y_2=-1 ## Put $x=-1$ into $g(x)=2x+3$ again to find $y$
+--ccw :: f(x)=x^2 ;; g(x)=2x+3 ;; x^2-2x-3=0 ;; x_1=3,\ x_2=-1 ;; y_1=1,\ y_2=9 ## Put $x=3$ into
+---cc :: f(x)=x^2 ;; g(x)=2 ;; x^2=2 ;; x_1=1,41,\ x_2=-1,41 ;; y_1=2,\ y_2=2
+--ccccw :: f(x)=3x-5 ;; g(x)=-2x+5 ;; 3x-5=-2x+5 ;; 5x=10 ;; x=2 ;; y=3\cdot2-5=1 ;; S(1|2) ## The values are swapped
+--ccccc :: x^2+y^2=13 ;; x^2-y^2=5 ;; 2x^2=18 ;; x^2=9 ;; x=\pm3 ;; y^2=4 ;; y=\pm2
+--cwc :: \frac1x+\frac1y=\frac12 ;; x=2y ;; \frac{1}{2y}+\frac1y=\frac12 ;; \frac{2}{3y}=\frac12 ;; y=\frac43 ## Do not add the denominators
+--wcc :: l=2b ;; 2l+2b=36 ;; 2b+2b=36 ;; b=9 ;; l=18 ## here $b$ is put in for $l$
+--ccccc :: s=80t ;; s=100(t-0,5) ;; 80t=100(t-0,5) ;; 80t=100t-50 ;; 20t=50 ;; t=2,5 ;; s=200
+--cwc :: s=80t ;; s=100(t-0,5) ;; 80t=100(t-0,5) ;; 80t=100t-0,5 ;; 20t=0,5 ## also $0{,}5$
+---ccc :: x+2y-z=3 ;; 2y+z=5 ;; z=t ;; 2y=5-t ;; y=2,5-0,5t ;; x=3-5+t+t=-2+2t
+---ccw :: x+2y-z=3 ;; 2y+z=5 ;; z=t ;; 2y=5-t ;; y=2,5-0,5t ;; x=3-5-t+t=-2 ## into $x+2y-z=3$ again
+---cwcc :: x+2y-z=3 ;; 2y+z=5 ;; 3z=3 ;; z=1 ;; 2y=6 ;; y=3 ;; x=-2 ## The sign of $1$ changes when it moves
+--cc :: 2x+y=5\quad(A) ;; x-y=1\quad(B) ;; 3x=6\quad(A+B) ;; x=2
+--w :: 2x+y=5\quad(A) ;; x-y=1\quad(B) ;; 3x=4\quad(A+B) ## $5+1=6$
+--c :: 2x+y=5\ (A) ;; x-y=1\ (B) ;; 3x=6\ (A+B)
+--cc :: A:\ 2x+y=5 ;; B:\ x-3y=1 ;; A-2B:\ 7y=3 ;; y=\frac37
+--wc :: A:\ 2x+y=5 ;; B:\ x-y=1 ;; A+B:\ 3x=4 ;; x=\frac43 ## add the right sides as well
+--cc-c :: (A)\ 2x+y=5 ;; (B)\ x-y=1 ;; (A)+(B):\ 3x=6 ;; x=2 ;; (B):\ 2-y=1 ;; y=1
+--c :: x+y=5\quad(a) ;; x-y=1\quad(b) ;; 2x=6\quad(a+b)
+--cc :: \text{Gl. 1: }2x+y=5 ;; \text{Gl. 2: }x-y=1 ;; \text{Gl. 1 + Gl. 2: }3x=6 ;; x=2
+--w :: \text{(1) }2x+y=5 ;; \text{(2) }x-3y=1 ;; \text{(1) - 2(2): }7y=5 ## Check $5-2\cdot 1$: it is $3$, not $5$
+-c :: C=2(A+B) ;; C=2A+2B
+--- :: (A)\ x=2 ;; (B)\ x=3 ;; (C)\ x=4
+---cccccccc :: x+y+z=6\ (1) ;; 2x-y+z=3\ (2) ;; x+2y-z=2\ (3) ;; (1)+(3):\ 2x+3y=8 ;; (2)+(3):\ 3x+y=5 ;; y=5-3x ;; 2x+15-9x=8 ;; -7x=-7 ;; x=1 ;; y=2 ;; z=3
+--cw :: 0,2x+0,3y=1,3 ;; 0,5x-0,2y=0,4 ;; 2x+3y=13 ;; 5x-2y=0,4 ## Multiply both sides
+ccc :: A=2\cdot3=6 ;; B=3\cdot4=12 ;; C=\frac{B}{A}=2
+ccw :: A=2\cdot3=6 ;; B=3\cdot4=12 ;; C=\frac{B}{A}=3 ## it is $2$, not $3$
+ccw :: A=2\cdot3=6 ;; B=3\cdot4=12 ;; C=A+B=19 ## it is $18$, not $19$
+ccc :: a=2+3=5 ;; b=4\cdot3=12 ;; c=\sqrt{a^{2}+b^{2}}=13
+ccw :: a=2+3=5 ;; b=4\cdot3=12 ;; c=\sqrt{a^{2}+b^{2}}=17 ## A root of a sum is not the sum of the roots
+-cc :: x=3 ;; y=2\cdot3+1=7 ;; x+y=10
+---cc :: -2+2\lambda=-6+3\mu ;; 2\lambda=8-3\mu ;; 4-2\lambda=\mu ;; \lambda=1 ;; \mu=2
+-w :: -2+2\lambda=-6+3\mu ;; 2\lambda=-4-3\mu ## Check the sign of $3\mu$
+-c :: -2+2\lambda=-6+3\mu ;; 2\lambda=-4+3\mu
+--ccccc :: 2x+3y=7 ;; 4x-y=7 ;; D=2\cdot(-1)-3\cdot4=-14 ;; D_x=7\cdot(-1)-3\cdot7=-28 ;; D_y=2\cdot7-7\cdot4=-14 ;; x=\frac{D_x}{D}=2 ;; y=\frac{D_y}{D}=1
+--ccw :: 2x+3y=7 ;; 4x-y=7 ;; D=2\cdot(-1)-3\cdot4=-14 ;; D_x=7\cdot(-1)-3\cdot7=-28 ;; x=\frac{D_x}{D}=-2 ## minus divided by minus is plus
+--w :: 2x+3y=7 ;; 4x-y=7 ;; D=2\cdot(-1)-3\cdot4=-10 ## Check the sign of $2\cdot \left(-1\right)$
+ccc :: A_1=2\cdot3=6 ;; A_2=3\cdot4=12 ;; A=A_1+A_2=18
+ccw :: A_1=2\cdot3=6 ;; A_2=3\cdot4=12 ;; A=A_1+A_2=19 ## it is $18$, not $19$
+cccccc :: A_1=2\cdot3=6 ;; A_2=3\cdot4=12 ;; A=A_1+A_2=18 ;; A_1=5\cdot3=15 ;; A_2=2\cdot4=8 ;; A=A_1+A_2=23
+cccccw :: A_1=2\cdot3=6 ;; A_2=3\cdot4=12 ;; A=A_1+A_2=18 ;; A_1=5\cdot3=15 ;; A_2=2\cdot4=8 ;; A=A_1+A_2=33 ## Check $15+8$
+ccw :: U_1=2\cdot3=6 ;; U_2=3\cdot4=12 ;; n=\frac{U_2}{U_1}=3 ## it is $2$, not $3$
+-ccw :: a_1=3 ;; a_2=3+4=7 ;; a_3=7+4=11 ;; d=a_3-a_2=5 ## Check $11-7$
+ccw :: P_1=\frac{2}{3}\cdot\frac{1}{2}=\frac{1}{3} ;; P_2=\frac{1}{3}\cdot\frac{1}{2}=\frac{1}{6} ;; P=P_1+P_2=\frac{2}{9} ## Fractions need a common denominator before you add them
+ccc :: V_1=\frac{10}{3}=3,3 ;; V_2=\frac{20}{3}=6,7 ;; V=V_1\cdot V_2=22,2
+ccc :: A_1=\pi\cdot1,5^2=7,07 ;; A_2=\pi\cdot2,5^2=19,63 ;; A=A_2-A_1=12,57
+ccw :: A_1=\pi\cdot1,5^2=7,07 ;; A_2=\pi\cdot2,5^2=19,63 ;; A=A_2-A_1=11,56 ## it is $12{,}56$, not $11{,}56$
+cc :: x_1=3+2=5 ;; x_1=3-2=1
+cccc :: x_1=3+2=5 ;; x_2=3-2=1 ;; y_1=2x_1+1=11 ;; y_2=2x_2+1=3
+ccc :: n_1=2\cdot3=6 ;; 2n_1=12 ;; n_1+1=7
+--cc :: \begin{pmatrix}1&0\\-3&4\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=\begin{pmatrix}x_1\\x_2\end{pmatrix} ;; x_1=x_1 ;; -3x_1+4x_2=x_2 ;; x_1=x_2
+-c- :: \begin{pmatrix}1&0\\-3&4\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=\begin{pmatrix}x_1\\x_2\end{pmatrix} ;; -3x_1+4x_2=x_2 ;; x_1=x_1
+--cc :: \begin{pmatrix}1&0\\-3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x\\y\end{pmatrix} ;; x=x ;; -3x+4y=y ;; x=y
+--cw :: \begin{pmatrix}1&0\\-3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}x\\y\end{pmatrix} ;; x=x ;; -3x+4y=y ;; x=-y
+--- :: 2x+y=2x ;; -3x+4y=2y ;; x=x
+--cc :: \begin{pmatrix}3&0\\1&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=3\begin{pmatrix}x\\y\end{pmatrix} ;; 3x=3x ;; x+3y=3y ;; x=0
+-cc :: 2x+y=0 ;; 4x+2y=0 ;; x=1,\ y=-2
+-cci :: x+y=2 ;; 2x+2y=4 ;; y=2-x ;; x=1,\ y=1 ## infinitely many solutions
+-ccc :: \begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=2\begin{pmatrix}x\\y\end{pmatrix} ;; 4x+y=2x ;; y=-2x ;; x=1,\ y=-2
+-ccw :: \begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=2\begin{pmatrix}x\\y\end{pmatrix} ;; 4x+y=2x ;; 2x+3y=2y ;; x=1,\ y=2 ## the left side is $6$ and the right side $2$
+-ccc :: \begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix}=2\begin{pmatrix}x_1\\x_2\end{pmatrix} ;; 4x_1+x_2=2x_1 ;; x_2=-2x_1 ;; x_1=1,\ x_2=-2
+-cci :: \begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=2\begin{pmatrix}x\\y\end{pmatrix} ;; 4x+y=2x ;; y=-2x ;; x=0,\ y=0 ## infinitely many solutions
+-ccc :: \begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=2\begin{pmatrix}x\\y\end{pmatrix} ;; 4x+y=2x ;; y=-2x ;; \vec{v}=\begin{pmatrix}1\\-2\end{pmatrix}
+-ccw :: \begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=2\begin{pmatrix}x\\y\end{pmatrix} ;; 4x+y=2x ;; y=-2x ;; \vec{v}=\begin{pmatrix}1\\2\end{pmatrix} ## These values do not fit $4x+y=2x$
+---ccw :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; \lambda_1=2 ;; \begin{pmatrix}2&1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix} ;; 2x+y=0 ;; y=-2x ;; \vec{v}_1=\begin{pmatrix}-2\\1\end{pmatrix} ## These values do not fit $2x+y=0$
+-ccc-cc-cc :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; (4-\lambda)(3-\lambda)-2=0 ;; \lambda^2-7\lambda+10=0 ;; \lambda_1=2,\ \lambda_2=5 ;; 2x+y=0 ;; y=-2x ;; \vec{v}_1=\begin{pmatrix}1\\-2\end{pmatrix} ;; -x+y=0 ;; y=x ;; \vec{v}_2=\begin{pmatrix}1\\1\end{pmatrix}
+-cc-cc :: 2x+y=0 ;; y=-2x ;; x=1,\ y=-2 ;; -x+y=0 ;; y=x ;; x=1,\ y=1
+-c-cc :: 2x+y=0 ;; x=1,\ y=-2 ;; -x+y=0 ;; y=x ;; x=1,\ y=1
+-c-w :: 2x+y=0 ;; x=1,\ y=-2 ;; -x+y=0 ;; y=-x ## The sign of $x$ changes
+-cccc-cccc :: \begin{pmatrix}1&2\\3&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=4\begin{pmatrix}x\\y\end{pmatrix} ;; x+2y=4x ;; 3x+2y=4y ;; y=\frac{3}{2}x ;; \vec{v}_1=\begin{pmatrix}2\\3\end{pmatrix} ;; \begin{pmatrix}1&2\\3&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=-\begin{pmatrix}x\\y\end{pmatrix} ;; x+2y=-x ;; 3x+2y=-y ;; y=-x ;; \vec{v}_2=\begin{pmatrix}1\\-1\end{pmatrix}
+-cc-ccc :: \begin{pmatrix}0,9&0,2\\0,1&0,8\end{pmatrix}\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}p\\q\end{pmatrix} ;; 0,2q=0,1p ;; p=2q ;; p+q=1 ;; q=\frac{1}{3} ;; p=\frac{2}{3} ;; \vec{x}=\begin{pmatrix}0,67\\0,33\end{pmatrix}
+-cc-ccw :: \begin{pmatrix}0,9&0,2\\0,1&0,8\end{pmatrix}\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}p\\q\end{pmatrix} ;; 0,2q=0,1p ;; p=2q ;; p+q=1 ;; q=\frac{1}{3} ;; p=\frac{2}{3} ;; \vec{x}=\begin{pmatrix}0,33\\0,67\end{pmatrix}
+-- :: \begin{pmatrix}0,9&0,2\\0,1&0,8\end{pmatrix}\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}p\\q\end{pmatrix} ;; \vec{v}_0=\begin{pmatrix}100\\200\end{pmatrix}
+-cccc :: \begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}\begin{pmatrix}x\\y\\z\end{pmatrix}=-\begin{pmatrix}x\\y\\z\end{pmatrix} ;; y+z=-x ;; x+y+z=0 ;; \vec{v}_1=\begin{pmatrix}1\\-1\\0\end{pmatrix} ;; \vec{v}_2=\begin{pmatrix}1\\0\\-1\end{pmatrix}
+-ccw :: \begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}\begin{pmatrix}x\\y\\z\end{pmatrix}=-\begin{pmatrix}x\\y\\z\end{pmatrix} ;; y+z=-x ;; x+y+z=0 ;; \vec{v}_1=\begin{pmatrix}1\\1\\0\end{pmatrix} ## These values do not fit $y+z=-x$
+-cc- :: \begin{pmatrix}2&1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix} ;; 2x+y=0 ;; \vec{v}_1=\begin{pmatrix}1\\-2\end{pmatrix} ;; \vec{v}_2=\begin{pmatrix}1\\1\end{pmatrix}
+-cc-ccc :: \begin{pmatrix}2&1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix} ;; 2x+y=0 ;; \vec{v}_1=\begin{pmatrix}1\\-2\end{pmatrix} ;; \begin{pmatrix}-1&1\\2&-2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix} ;; -x+y=0 ;; x=y ;; \vec{v}_2=\begin{pmatrix}1\\1\end{pmatrix}
+-cw :: f(x)=ax^3+bx^2+cx+d ;; f'(x)=3ax^2+2bx+c ;; f'(2)=0:\ 12a+2b+c=0 ## look at the number in front of $b$
+-ccccw :: f(x)=ax^3+bx^2+cx+d ;; f'(x)=3ax^2+2bx+c ;; f(0)=0:\ d=0 ;; f'(0)=0:\ c=0 ;; f(2)=4:\ 8a+4b=4 ;; f'(2)=0:\ 12a+2b=0 ## look at the number in front of $b$
+-cw :: f(x)=ax^2+bx+c ;; f(1)=2:\ a+b+c=2 ;; f(-1)=4:\ -a-b+c=4 ## Put the minus sign in brackets
+-cw :: f(x)=ax^2+bx+c ;; f(1)=2 \Rightarrow a+b+c=2 ;; f(-1)=4 \Rightarrow a+b+c=4 ## Put $x=-1$ into
+-cccccccccc :: f(x)=ax^3+bx^2+cx+d ;; f'(x)=3ax^2+2bx+c ;; f''(x)=6ax+2b ;; f(0)=0:\ d=0 ;; f'(0)=0:\ c=0 ;; f(2)=4:\ 8a+4b=4 ;; f'(2)=0:\ 12a+4b=0 ;; 4a=-4 ;; a=-1 ;; b=3 ;; f(x)=-x^3+3x^2
+--ccccccccc :: y=x^2-4x+3 ;; y=x-1 ;; x^2-4x+3=x-1 ;; x^2-5x+4=0 ;; x_{1,2}=\frac{5\pm\sqrt{25-16}}{2} ;; x_1=4 ;; x_2=1 ;; y_1=3 ;; y_2=0 ;; S_1(4|3) ;; S_2(1|0)
+--cccccc-ccccc :: 1.\ 3x+2y=12 ;; 5x-2y=4 ;; 8x=16 ;; x=2 ;; 3\cdot2+2y=12 ;; 2y=6 ;; y=3 ;; 2.\ y=2x-1 ;; y=-x+5 ;; 2x-1=-x+5 ;; 3x=6 ;; x=2 ;; y=3 ;; S(2|3)
+--cccc--ccccc :: a)\ 2x+3y=13 ;; x=5-y ;; 2(5-y)+3y=13 ;; 10-2y+3y=13 ;; y=3 ;; x=2 ;; b)\ x^2+y^2=25 ;; y=x+1 ;; x^2+(x+1)^2=25 ;; 2x^2+2x-24=0 ;; x^2+x-12=0 ;; x_1=3,\ x_2=-4 ;; y_1=4,\ y_2=-3
+---cccccccc :: I:\ 2x+y+z=7 ;; II:\ x-y+z=2 ;; III:\ x+y-z=0 ;; I+II:\ 3x+2z=9 ;; II+III:\ 2x=2 ;; x=1 ;; 3+2z=9 ;; z=3 ;; 1+y-3=0 ;; y=2 ;; L=\{(1|2|3)\}
+c :: \begin{cases}2x+y=7\\x-y=2\end{cases} \Leftrightarrow \begin{cases}3x=9\\x-y=2\end{cases} \Leftrightarrow \begin{cases}x=3\\y=1\end{cases}
+w :: \begin{cases}2x+y=7\\x-y=2\end{cases} \Leftrightarrow \begin{cases}3x=8\\x-y=2\end{cases} ## Check $7+2$
+-cc :: \begin{cases}2x+y=7\\x-y=2\end{cases} ;; \Leftrightarrow \begin{cases}3x=9\\x-y=2\end{cases} ;; \Leftrightarrow \begin{cases}x=3\\y=1\end{cases}
+-cw :: \begin{cases}2x+y=7\\x-y=2\end{cases} ;; \Leftrightarrow \begin{cases}3x=9\\x-y=2\end{cases} ;; \Leftrightarrow \begin{cases}x=3\\y=-1\end{cases} ## These values do not fit $2x+y=7$
+c :: \begin{cases}2x+y=7\\x-y=2\end{cases} \Rightarrow 3x=9 \Rightarrow x=3
+w :: \begin{cases}2x+y=7\\x-y=2\end{cases} \Rightarrow 3x=5 ## add the right sides as well
+c :: \left\{\begin{array}{l}2x+y=7\\x-y=2\end{array}\right. \Leftrightarrow \left\{\begin{array}{l}x=3\\y=1\end{array}\right.
+c :: \begin{cases}2x+y=7\\x-y=2\end{cases} \Leftrightarrow \begin{cases}y=7-2x\\x-(7-2x)=2\end{cases} \Leftrightarrow \begin{cases}y=7-2x\\3x=9\end{cases} \Leftrightarrow \begin{cases}y=1\\x=3\end{cases}
+w :: \begin{cases}2x+y=7\\x-y=2\end{cases} \Leftrightarrow \begin{cases}y=7-2x\\x-(7-2x)=2\end{cases} \Leftrightarrow \begin{cases}y=7-2x\\-x=9\end{cases}
+c :: \begin{cases}x+y=5\\xy=6\end{cases} \Leftrightarrow \begin{cases}y=5-x\\x(5-x)=6\end{cases} \Leftrightarrow \begin{cases}y=5-x\\x^2-5x+6=0\end{cases} \Leftrightarrow \begin{cases}x=2\\y=3\end{cases}\text{ ou }\begin{cases}x=3\\y=2\end{cases}
+-c :: \begin{cases}x+y=5\\xy=6\end{cases} ;; \begin{cases}x=2\\y=3\end{cases}\vee\begin{cases}x=3\\y=2\end{cases}
+-w :: \begin{cases}x+y=5\\xy=6\end{cases} ;; \begin{cases}x=2\\y=3\end{cases}\vee\begin{cases}x=1\\y=4\end{cases} ## These values do not fit $xy=6$
+w :: \begin{cases}x^2+y^2=25\\y=x+1\end{cases} \Leftrightarrow \begin{cases}x^2+(x+1)^2=25\\y=x+1\end{cases} \Leftrightarrow \begin{cases}x^2+x-12=0\\y=x+1\end{cases} \Leftrightarrow \begin{cases}x=3\\y=4\end{cases}\vee\begin{cases}x=-4\\y=-5\end{cases} ## Put $x=-4$ into $y=x+1$ again
+--c :: 2x+y=7 ;; x-y=2 ;; (1)\Rightarrow y=7-2x
+--w :: 2x+y=7 ;; x-y=2 ;; (1)\Rightarrow y=2x-7 ## it is $7-2x$
+--w :: (1)\ 2x+y=7 ;; (2)\ x-y=2 ;; (2)\Rightarrow x=y-2 ## $y$ is subtracted here
+--w :: 2x+y=7 ;; x-y=2 ;; \text{aus (1): }y=2x-7 ## it is $7-2x$
+--w :: 2x+y=7 ;; x-y=2 ;; \text{Aus }(1):\ y=2x-7 ## it is $7-2x$
+--c :: 2x+y=7 ;; x-y=2 ;; \text{aus (1) folgt }y=7-2x
+--w :: 2x+y=7 ;; x-y=2 ;; \text{from I: }y=2x-7 ## it is $7-2x$
+--ccc :: 2x+y=7 ;; x-y=2 ;; \text{Aus II: }x=2+y ;; \text{II in I: }2(2+y)+y=7 ;; 3y=3
+--w :: 2x+y=7 ;; x-y=2 ;; \text{II in I: }2(2-y)+y=7 ## Here $2-y$ is put in for $x$
+--cccc :: 2x+y=7 ;; x-y=2 ;; \text{Aus (2) folgt: }x=y+2 ;; \text{in (1) einsetzen: }2(y+2)+y=7 ;; 3y=3 ;; y=1
+--cw :: 2x+y=7 ;; x-y=2 ;; \text{Aus I: }y=7-2x ;; \text{eingesetzt in II: }x-7-2x=2 ## The minus in front of the brackets changes every sign inside
+--ccc :: 2x+y=7 ;; x-y=2 ;; \text{De (2): }x=y+2 ;; \text{Dans (1): }2(y+2)+y=7 ;; 3y=3
+--w :: y=2x-1 ;; y=-x+5 ;; \text{Gleichsetzen: }2x-1=x+5 ## Above it says $y=-x+5$
+--w :: y=2x-1 ;; y=-x+5 ;; \text{Schnittpunkt: }(2|4) ## Put $x=2$ into $y=2x-1$ again
+--w :: 2x+y=7 ;; x-y=2 ;; \text{Additionsverfahren: }3x=5 ## add the right sides as well
+--cccw :: p:\ y=x^2 ;; g:\ y=2x+3 ;; x^2=2x+3 ;; x^2-2x-3=0 ;; (x-3)(x+1)=0 ;; A(3|6) ## Put $x=3$ into
+--cccc :: p:\ y=x^2 ;; g:\ y=2x+3 ;; x^2=2x+3 ;; x^2-2x-3=0 ;; (x-3)(x+1)=0 ;; A(3|9)
+--ccw :: y=2x-1 ;; y=-x+5 ;; 2x-1=-x+5 ;; x=2 ;; P(2|4) ## Put $x=2$ into
+--ccc- :: y=2x-1 ;; y=-x+5 ;; 2x-1=-x+5 ;; x=2 ;; P(2|3) ;; Q(2|0)
+--cc-- :: y=2x-1 ;; y=-x+5 ;; 2x-1=-x+5 ;; x=2 ;; A(2|0) ;; B(0|5)
+--ccccc- :: p:\ y=x^2 ;; g:\ y=2x+3 ;; x^2=2x+3 ;; x_1=3 ;; x_2=-1 ;; A(3|9) ;; B(-1|1) ;; C(-1|5)
+--ccccc- :: p:\ y=x^2 ;; g:\ y=2x+3 ;; x^2=2x+3 ;; x_1=3 ;; x_2=-1 ;; A(3|9) ;; B(-1|1) ;; C(3|1)
+--cccccc :: p:\ y=x^2 ;; g:\ y=2x+3 ;; x^2=2x+3 ;; x_1=3 ;; x_2=-1 ;; A(3|9) ;; B(-1|1) ;; M(1|5)
+--ccccw :: p:\ y=x^2 ;; g:\ y=2x+3 ;; x^2=2x+3 ;; x_1=3 ;; x_2=-1 ;; A(3|9) ;; B(1|-1) ## swapped
+--cccc- :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3 ;; y=2 ;; P(3|2) ;; Q(2|3)

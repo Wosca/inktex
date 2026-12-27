@@ -15,7 +15,7 @@ enum Statements {
             let inner = tokens[1..<end]
             // (x = 2): y = 7
             guard end + 1 == tokens.count || tokens[end + 1] == ":", isStatement(inner) else { break }
-            tokens = Array(inner) + tokens[(end + 1)...]
+            tokens = Array(inner) + tokens[(end + 1)...] + (first == "(" && end + 1 == tokens.count && isNumberedValue(inner) ? ["\"rejected"] : [])
         }
         return tokens
     }
@@ -31,6 +31,12 @@ enum Statements {
             if depth == 0, isRelation(token) { isFound = true }
         }
         return isFound && inner.last.map { !isRelation($0) } == true
+    }
+
+    /// `x_{2} = -5`: in brackets, it stands there only because it came out as well.
+    private static func isNumberedValue(_ inner: ArraySlice<String>) -> Bool {
+        guard let first = inner.first, ExpressionParser.isName(first), inner.dropFirst().first == "_", let equals = inner.firstIndex(of: "=") else { return false }
+        return !inner[(equals + 1)...].contains { ExpressionParser.isName($0) || isRelation($0) || [",", ";", "\\vee"].contains($0) }
     }
 
     /// Where the bracket at the start closes.

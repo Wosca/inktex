@@ -16,11 +16,16 @@ struct Difference {
         // A product that should multiply out to the line above
         if new.isProductOfSums || new.isNegatedSum, a.isPolynomial, b.isPolynomial, a.top.terms.count > 1 { return factoring(a, b, new) }
         if let mistake = cancelling(old, new, a) ?? parts(a, b, old, new) ?? multiple(a, b, old, new) { return mistake }
-        // The same denominator, or none
-        let isFraction = !a.isPolynomial, isWritten = { if case .quotient = new.unsigned.1 { return true } else { return false } }()
         if let mistake = lostFactor(a, b, old, new) { return mistake }
-        if a.bottom == b.bottom, !isFraction || isWritten, let mistake = coefficients(a.top, b.top, new, in: isFraction ? new.unsigned.1.upperPart : new, isFraction ? " in the numerator" : "", from: isFraction ? [] : old.terms) { return mistake }
+        if a.isPolynomial { if b.isPolynomial, let mistake = coefficients(a.top, b.top, new, in: new, "", from: old.terms) { return mistake } } else if a.bottom == b.bottom, let mistake = numerator(old, new) { return mistake }
         return values(old, new)
+    }
+
+    /// `\frac{3x+1}{2\sqrt{x+1}}` for `\sqrt{x+1}+\frac{x}{2\sqrt{x+1}}`: over the denominator that is written, the numerator has to be `3x+2`.
+    private func numerator(_ old: Expr, _ new: Expr) -> Mistake? {
+        guard case .quotient(let top, let bottom) = new.unsigned.1, let own = algebra.form(top), own.isPolynomial,
+              let right = algebra.form(.multiply([new.unsigned.isNegative ? old.negated : old, bottom])), right.isPolynomial else { return nil }
+        return coefficients(right.top, own.top, top, in: top, " in the numerator")
     }
 
     /// `x^{2}-9 = x+3`: one of the factors is all that is left.

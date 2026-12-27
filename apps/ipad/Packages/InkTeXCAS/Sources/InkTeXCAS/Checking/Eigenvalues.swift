@@ -23,12 +23,12 @@ extension Judge {
         let marked = plain.sides.map { side in side.map { $0.latex.contains("I") || $0.expr.variables.contains(where: isIdentityName) } ?? false }
         guard marked.contains(true), !plain.exprs.contains(where: { $0.contains(where: isRowSum) }) else { return plain }
         let sides = plain.sides.map { $0?.expr.map { node in node.name.map(isIdentityName) == true ? .one : node } }
-        let size = sides.lazy.compactMap { $0.flatMap(self.size) }.first
+        let size = sides.lazyCompactMap { $0.flatMap(self.size) }.first
         return Chain(plain.sides.indices.map { i in
             guard let side = plain.sides[i], let e = sides[i] else { return nil }
             guard marked[i] else { return side }
             let whole = e.map { node -> Expr in
-                guard case .sum(let all) = node, let n = all.lazy.compactMap(self.size).first else { return node }
+                guard case .sum(let all) = node, let n = all.lazyCompactMap(self.size).first else { return node }
                 return .sum(all.map { $0.hasMatrix ? $0 : diagonal($0, n) })
             }
             return Side(whole.hasMatrix ? whole : size.map { diagonal(whole, $0) } ?? whole, latex: side.latex)

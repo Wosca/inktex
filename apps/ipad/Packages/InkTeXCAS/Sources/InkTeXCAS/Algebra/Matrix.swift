@@ -42,7 +42,7 @@ extension Algebra {
             guard case .scalar(let bottom) = try value(b) else { throw AlgebraFailure.undefined }
             return try scaled(try value(a), try divide(.one, bottom))
         case .power(let a, let n):
-            guard let n = n.int, abs(n) <= 20 else { throw AlgebraFailure.unsupported }
+            guard let n = n.int, abs(n) <= 20 || abs(n) <= 1000 && a.variables.isEmpty else { throw AlgebraFailure.unsupported }
             guard case .matrix(let rows) = try value(a) else {
                 // |\vec a|^{2}
                 guard case .scalar(let size) = try value(a) else { throw AlgebraFailure.unsupported }
@@ -51,9 +51,12 @@ extension Algebra {
             // \vec a^{2} is \vec a\cdot\vec a.
             if n == 2, rows[0].count == 1, rows.count > 1 { return try product(.matrix(rows), .matrix(rows)) }
             guard rows.count == rows[0].count else { throw AlgebraFailure.undefined }
-            let base = n < 0 ? try inverse(rows) : rows
-            var result = Self.identity(rows.count)
-            for _ in 0..<abs(n) { result = try product(result, base) }
+            var square = n < 0 ? try inverse(rows) : rows, result = Self.identity(rows.count), rest = abs(n)
+            while rest > 0 {
+                if rest % 2 == 1 { result = try product(result, square) }
+                rest /= 2
+                if rest > 0 { square = try product(square, square) }
+            }
             return .matrix(result)
         case .transpose(let a):
             guard case .matrix(let rows) = try value(a) else { throw AlgebraFailure.unsupported }
@@ -117,7 +120,8 @@ extension Algebra {
     func product(_ a: [[Fraction]], _ b: [[Fraction]]) throws -> [[Fraction]] {
         guard a[0].count == b.count else { throw AlgebraFailure.undefined }
         return try a.map { row in
-            try b[0].indices.map { j in try row.indices.reduce(.zero) { try add($0, try multiply(row[$1], b[$1][j])) } }
+            guard !Deadline.isOver else { throw AlgebraFailure.tooLarge }
+            return try b[0].indices.map { j in try row.indices.reduce(.zero) { try add($0, try multiply(row[$1], b[$1][j])) } }
         }
     }
 
@@ -162,6 +166,7 @@ extension Algebra {
             let lead = rows[at][column]
             rows[at] = try rows[at].map { try divide($0, lead) }
             for i in rows.indices where i != at && !rows[i][column].isZero {
+                guard !Deadline.isOver else { throw AlgebraFailure.tooLarge }
                 let factor = rows[i][column]
                 rows[i] = try zip(rows[i], rows[at]).map { try subtract($0, try multiply(factor, $1)) }
             }

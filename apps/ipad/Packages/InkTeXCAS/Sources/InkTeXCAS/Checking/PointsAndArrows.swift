@@ -24,9 +24,9 @@ extension Judge {
         }
     }
 
-    /// `A(1|2)`, a capital letter with coordinates
+    /// `A(1|2)` or `P_{1}(1|2)`, a capital letter with coordinates
     private func isPoint(_ name: String) -> Bool {
-        guard name.utf8.count == 1, name.first!.isUppercase, case .matrix(let rows)? = state.scope.values[name] else { return false }
+        guard name.utf8.count == 1 || name.hasSuffix("}"), name.first!.isUppercase, case .matrix(let rows)? = state.scope.values[name] else { return false }
         return rows[0].count == 1 && (2...3).contains(rows.count)
     }
 
@@ -49,7 +49,7 @@ extension Judge {
                     if let length = distance(all[all.count - 2], last) { return .times(rest + [length]) }
                     if case .power(let b, let n) = last, let length = distance(all[all.count - 2], b) { return .times(rest + [.power(length, n)]) }
                     return node
-                case .function(.abs, .variable(let name)) where name.hasPrefix("\\overline{"): return .variable(name)
+                case .function(.abs, .variable(let name)) where name.hasPrefix("\\overline{"), .function(.conjugate, .variable(let name)) where name.hasPrefix("\\overline{"): return .variable(name)
                 case .apply("d", 0, let ends) where ends.count == 2: return distance(ends[0], ends[1]) ?? node
                 default: return node
                 }
@@ -60,11 +60,25 @@ extension Judge {
 }
 
 extension Scope {
+    /// `A` and `B` for `AB`, `P_{1}` and `P_{2}` for `P_1P_2`. Nothing if there is more than letters and an index for each.
+    static func points(_ text: Substring) -> [String] {
+        var result: [String] = [], rest = text
+        while let c = rest.popFirst() {
+            guard c.isLetter else { return [] }
+            guard rest.first == "_" else { result.append(String(c)); continue }
+            rest.removeFirst()
+            guard let end = rest.first == "{" ? rest.firstIndex(of: "}") : rest.indices.first else { return [] }
+            result.append("\(c)_{\(rest[...end].filter { $0 != "{" && $0 != "}" })}")
+            rest = rest[rest.index(after: end)...]
+        }
+        return result
+    }
+
     /// `\vec{AB}` is `B-A` for two points, `\overline{AB}` is how long that is. `nil` if one of the points is unknown.
     func arrow(_ name: String) -> Expr? {
-        guard name.last == "}", let mark = ["\\vec{", "\\overrightarrow{", "\\overline{"].first(where: name.hasPrefix), case let ends = name.dropFirst(mark.count).dropLast().map(String.init), ends.count == 2, ends[0] != ends[1], ends.allSatisfy({ $0.first!.isUppercase }) else { return nil }
+        guard name.last == "}", let mark = ["\\vec{", "\\overrightarrow{", "\\overline{"].first(where: name.hasPrefix), case let ends = Self.points(name.dropFirst(mark.count).dropLast()), ends.count == 2, ends[0] != ends[1], ends.allSatisfy({ $0.first!.isUppercase }) else { return nil }
         func place(_ name: String) -> Expr? {
-            [name, "\\vec{O\(name)}", "\\overrightarrow{O\(name)}"].lazy.compactMap { values[$0] }.first { if case .matrix(let rows) = $0 { return rows[0].count == 1 } else { return false } }
+            [name, "\\vec{O\(name)}", "\\overrightarrow{O\(name)}"].lazyCompactMap { values[$0] }.first { if case .matrix(let rows) = $0 { return rows[0].count == 1 } else { return false } }
         }
         guard let end = place(ends[1]) else { return nil }
         let start = place(ends[0])

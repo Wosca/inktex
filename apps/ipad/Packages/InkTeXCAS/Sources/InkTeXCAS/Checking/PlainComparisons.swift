@@ -38,6 +38,8 @@ extension Judge {
 
     private func reason(_ a: Expr, _ b: Expr, _ order: Int) -> String {
         let (small, large) = order < 0 ? (a, b) : (b, a)
+        // 0.\overline{9} < 1
+        if order == 0, a.latex == b.latex { return "Both sides are exactly \(a.inline), so they are equal." }
         if order == 0 { return "\(a.inline) and \(b.inline) are equal." }
         let values = [small, large].map { algebra.form($0)?.constant }
         guard let p = values[0], let q = values[1] else {
@@ -61,7 +63,7 @@ extension Judge {
             return "Use a common denominator: " + [over(a, order < 0 ? p : q), over(b, order < 0 ? q : p)].joined(separator: " and ") + "."
         }
         if p.isNegative, q.isNegative { return "On the number line \(small.inline) lies further to the left than \(large.inline), so it is the smaller number." }
-        if case .decimal(_, let places) = small, case .decimal(_, let others) = large, places > others { return "More digits do not make a number larger. Compare the first digit behind the point: \(large.inline) is larger than \(small.inline)." }
+        if case .decimal(_, let places) = small, case .decimal(_, let others) = large, places > others { return "More digits do not make a number larger. Compare the first digit after the decimal point: \(large.inline) is larger than \(small.inline)." }
         return "\(small.inline) is smaller than \(large.inline). The open side of the sign points to the larger number."
     }
 }

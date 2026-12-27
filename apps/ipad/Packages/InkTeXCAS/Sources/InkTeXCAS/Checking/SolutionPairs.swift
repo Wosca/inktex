@@ -29,7 +29,7 @@ struct SolutionPairs: Equatable {
 
 extension Judge {
     /// Equations that hold together, and the points where they do.
-    private func crossings() -> (given: [Chain], points: [Solver.Point])? {
+    func crossings() -> (given: [Chain], points: [Solver.Point])? {
         let given = state.known.filter(\.isEquation), names = given.flatMap(\.exprs).variables
         guard given.count > 1, (2...4).contains(names.count), !state.hasMatrixLetters, !given.flatMap(\.exprs).contains(where: \.usesCalculus), let points = points(given), !points.isEmpty, points.allSatisfy({ names.isSubset(of: $0.keys) }) else { return nil }
         return (given, points)
@@ -45,7 +45,8 @@ extension Judge {
         default: return nil
         }
         let parts = claims.compactMap(SolutionPairs.Part.init)
-        guard !parts.isEmpty, parts.count == claims.count, let (given, points) = crossings(), case let names = given.flatMap(\.exprs).variables, parts.allSatisfy({ names.contains($0.name) && !names.contains($0.latex) }) else { return nil }
+        // x_{2} = -2 is a second solution below z = x^{2} and z_{1} = 4, z_{2} = 9: the letter z only stands for a part of the equation.
+        guard !parts.isEmpty, parts.count == claims.count, state.trail.links.isEmpty, let (given, points) = crossings(), case let names = given.flatMap(\.exprs).variables, parts.allSatisfy({ names.contains($0.name) && !names.contains($0.latex) }) else { return nil }
         var pairs = state.pairs.flatMap { $0.equation == given[0] ? $0 : nil } ?? SolutionPairs(equation: given[0])
         for part in parts { pairs.points[part.index, default: [:]][part.name] = part.chain }
         state.pairs = pairs
@@ -67,6 +68,42 @@ extension Judge {
         }
         guard case .wrong(let mistake, _, let follows) = result else { return result }
         return .wrong(mistake, correction: corrected.contains("") ? nil : corrected.joined(separator: ",\\ "), follows: follows)
+    }
+
+    /// `y_{1} = 9, y_{2} = 1` for the curves `y_{1} = x^{2}` and `y_{2} = 2x+3` that meet at `x_{1} = 3` and `x_{2} = -1`: the numbers now belong to the points, not to the curves.
+    func heightsOfCurves(_ claim: Claim) -> Finding? {
+        let claims: [Claim] = if case .all(let all) = claim { all } else { [claim] }
+        let parts = claims.compactMap(SolutionPairs.Part.init)
+        guard !parts.isEmpty, parts.count == claims.count else { return nil }
+        if let result = heights(parts) { return result }
+        var result = Finding.correct(), right: [String] = []
+        for part in parts {
+            let curves = state.scope.values.filter { $0.key.hasPrefix(part.name + "_{") && $0.value.variables.count == 1 }.sorted { $0.key < $1.key }
+            guard curves.count > 1, let own = curves.first(where: { $0.key == part.latex }), let x = own.value.variables.first, curves.allSatisfy({ $0.value.variables == [x] }) else { return nil }
+            let place = "\(x)_{\(part.index)}"
+            guard let at = state.found[place] ?? state.trail.values[place], at.variables.isEmpty else { return nil }
+            let heights = curves.map { $0.value.replacing(x, with: at) }
+            if heights.contains(where: { identity.compare($0, part.chain.exprs[1], isApproximate: true).isEqual }) { right.append("\(part.latex)=\(part.chain.exprs[1].latex)"); continue }
+            guard heights.dropFirst().allSatisfy({ identity.compare($0, heights[0], explains: false).isEqual }) else { return nil }
+            right.append("\(part.latex)=\(tidy(heights[0]).latex)")
+            if result.rank == 1 { result = .wrong(Mistake(.substitution, "Put $\(place)=\(at.latex)$ into $\(own.value.latex)$ again.", weight: 5)) }
+        }
+        guard case .wrong(let mistake, _, _) = result else { return result }
+        return .wrong(mistake, correction: right.joined(separator: ",\\ "))
+    }
+
+    /// `y_{1} = -2` for `f(x) = x^{3}-3x` at `x_{1} = 1`. The next line may be `x_{2} = -1`, so nothing else changes. If it does not fit, it may belong to another function, unless two of them meet there.
+    private func heights(_ parts: [SolutionPairs.Part]) -> Finding? {
+        let functions = state.scope.functions.values.filter { $0.parameters.count == 1 && $0.body.variables == Set($0.parameters) }
+        guard !functions.isEmpty, let x = functions.first?.parameters.first, parts.allSatisfy({ part in part.name != x && !functions.contains { $0.parameters[0] != x } && !state.known.contains { $0.variables.contains(part.name) } }) else { return nil }
+        let places = parts.map { part in state.trail.values["\(x)_{\(part.index)}"] }
+        guard places.allSatisfy({ $0?.variables.isEmpty == true }) else { return nil }
+        let heights = places.map { place in functions.map { $0.body.replacing(x, with: place!) } }
+        let fits = zip(parts, heights).map { part, all in all.contains { identity.compare($0, part.chain.exprs[1], isApproximate: true).isEqual } }
+        guard let i = fits.firstIndex(of: false) else { return .correct() }
+        guard functions.count > 1, heights.allSatisfy({ all in all.dropFirst().allSatisfy { identity.compare(all[0], $0, explains: false).isEqual } }) else { return .silent }
+        let simplest = state.scope.functions.filter { functions.contains($0.value) }.map { "\($0.key)(\(x))=\($0.value.body.latex)" }.min { ($0.count, $0) < ($1.count, $1) }!
+        return .wrong(Mistake(.differentSolution, "Put $\(x)=\(places[i]!.latex)$ into $\(simplest)$ again to find $\(parts[i].name)$.", weight: 4), correction: zip(parts, heights).map { "\($0.latex)=\(tidy($1[0]).latex)" }.joined(separator: ",\\ "))
     }
 
     /// Whether these values belong to one solution, and the solution that was meant.

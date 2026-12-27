@@ -29,7 +29,7 @@ struct MatrixOrder {
 
     private func sample(_ names: Set<String>, _ round: Int, _ columns: Set<String>, asNumbers: Bool = false) -> MatrixSample {
         // What depends on the size, such as \det(2A) = 8\det A, holds for one of two sizes only.
-        let known = names.sorted().lazy.compactMap { if case .matrix(let rows)? = scope.values[$0], rows.count == rows[0].count { return rows.count } else { return nil } }.first
+        let known = names.sorted().lazyCompactMap { if case .matrix(let rows)? = scope.values[$0], rows.count == rows[0].count { return rows.count } else { return nil } }.first
         let n = asNumbers ? 1 : known ?? 3 - round
         var result = MatrixSample(size: n, readsOneAsUnit: hasUnit)
         for name in names.sorted() {
@@ -153,6 +153,7 @@ struct MatrixOrder {
 
     /// A term with the wrong sign, or an inverse too many.
     func sign(_ link: Chain) -> (mistake: Mistake, right: Chain?)? {
+        if let found = copied(link) { return found }
         for side in [1, 0] {
             let versions: [(Expr, Expr)] = link.exprs[side].changed { node in
                 if case .power(let base, _) = node, node.isInverse { return [(base, node)] }
@@ -171,6 +172,32 @@ struct MatrixOrder {
             }
         }
         return nil
+    }
+
+    /// `A^{-1}\vec v = 2\vec v` or `A^{2}\vec v = 2\vec v` below `A\vec v = 2\vec v`, and `\det A^{-1} = 2` below `\det A = 2`: what holds for `A` was copied.
+    private func copied(_ link: Chain) -> (mistake: Mistake, right: Chain?)? {
+        guard let old, case let (a, b, value, wrong) = (old.exprs[0], link.exprs[0], old.exprs[1], link.exprs[1]) else { return nil }
+        func raised(_ c: Expr, _ n: Int) -> Expr { c.rational?.raised(to: n).map { Expr($0) } ?? (n == -1 ? .quotient(.one, c) : .power(c, Expr(n))) }
+        if case .determinant(let m) = a, case .determinant(.power(m, let k)) = b, let n = k.int, value == wrong, !value.isZero {
+            return (Mistake(.determinant, n == -1 ? "$\\det A^{-1}=\\frac{1}{\\det A}$." : "$\\det A^{\(n)}=(\\det A)^{\(n)}$.", weight: 7), Chain(b, .equal, raised(value, n)))
+        }
+        guard case .product(let p) = a, case .product(let q) = b, p.count == 2, q.count == 2, p[1] == q[1], case .power(p[0], let k) = q[0], let n = k.int, n == -1 || n > 1 else { return nil }
+        let (m, v, own) = (p[0], p[1], q[0])
+        /// `-3` for `-3\vec v`
+        func factor(_ e: Expr) -> Expr? {
+            var rest = e.unsigned.1.factors
+            guard let i = rest.firstIndex(of: v) else { return nil }
+            rest.remove(at: i)
+            return e.unsigned.isNegative ? Expr.times(rest).negated : .times(rest)
+        }
+        guard let c = factor(value) else {
+            guard n == -1, value == wrong else { return nil }
+            return (Mistake(.matrixProduct, "\(own.inline) from the left on both sides takes \(m.inline) away from \(v.inline). It stays on the other side.", weight: 7), Chain(v, .equal, .multiply([own, value])))
+        }
+        guard !c.isOne, let d = factor(wrong), d == c || c.rational != nil && [.multiply([Expr(n), c]), raised(c, n).negated].contains(where: { $0.rational == d.rational }) else { return nil }
+        let start = "Multiplying by \(m.inline) brings the factor \(c.inline)"
+        let hint = n == -1 ? start + ", and \(own.inline) undoes that: divide by \(c.inline) here." : start + " every time, and \(own.inline) does it $\(n)$ times: $\(Expr.power(c, k).latex)$."
+        return (Mistake(.matrixProduct, hint, weight: 7), Chain(b, .equal, .multiply([raised(c, n), v])))
     }
 
     /// A wrong result for a letter of the equation above.

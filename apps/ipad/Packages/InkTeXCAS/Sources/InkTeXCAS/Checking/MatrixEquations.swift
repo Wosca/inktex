@@ -44,9 +44,11 @@ extension Judge {
     /// A slip in working out the determinant, dot product or length in the equation above.
     mutating func expansion(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
         guard let source = state.source, source.claim == current.written, !new.variables.isEmpty, isSolved(new) || new.chain?.isEquation == true, new.variables.isSubset(of: current.written.variables) else { return nil }
-        var best: Mistake?
-        for slip in ScalarSlips(algebra: algebra).slips(source.left) where slip.mistake.weight > best?.weight ?? 0 && budget.check() {
-            if fit(.chain(Chain(slip.value, .equal, source.right)), new) == .same { best = slip.mistake }
+        var best: Mistake?, rank = 0
+        for slip in ScalarSlips(algebra: algebra).slips(source.left) where 2 * slip.mistake.weight + 1 > rank && budget.check() {
+            // 6+4a = 0 has the terms of 6+4a and not those of -6-4a.
+            let own = 2 * slip.mistake.weight + (algebra.form(slip.value) == new.chain.flatMap { algebra.form($0.exprs[0]) } ? 1 : 0)
+            if own > rank, fit(.chain(Chain(slip.value, .equal, source.right)), new) == .same { (best, rank) = (slip.mistake, own) }
         }
         if best == nil, let m = source.matrix, let x = single(current.written) {
             if case .values(_, let values) = target(new) { best = eigenvalues(m, values) } else if let chain = new.chain { best = coefficients(m, chain.exprs[0] - chain.exprs[1], x) }
@@ -94,8 +96,10 @@ extension Judge {
         default: guard collect(claim), points.count > 1 || claim.chain != nil else { return nil }
         }
         guard !points.isEmpty else { return nil }
-        // S and I are where graphs meet.
-        if let finding = checkedPoints(points, isSure: letters.isSubset(of: ["S", "I"]), isWhole: isSet) { return finding == .silent ? nil : finding }
+        // S and I are where graphs meet. C(3|1) below A(3|9) and B(-1|1) is the corner of a triangle.
+        let isMeeting = letters.isSubset(of: ["S", "I"])
+        if !isMeeting, let (_, all) = crossings(), all.allSatisfy(hasName), !points.contains(where: hasName) { return nil }
+        if let finding = checkedPoints(points, isSure: isMeeting || points.count == 1 && isNextSolution(points[0]), isWhole: isSet) { return finding == .silent ? nil : finding }
         let before = state, finding = follow(points.count == 1 ? points[0] : .any(points), step)
         // Any other point may have a name as well.
         if !letters.isEmpty, !{ if case .correct = finding { return true } else { return false } }() {
@@ -103,6 +107,26 @@ extension Judge {
             return nil
         }
         return finding
+    }
+}
+
+extension Judge {
+    /// `B(-1|5)` below `x_{2} = -1`: the place of a solution that has no point yet, whatever the point is called.
+    private func isNextSolution(_ point: Claim) -> Bool {
+        // A(2|0) may as well be the foot of a height.
+        guard let current = state.claim?.written, single(current) == "x", case let place = plainValues(point), Set(place.keys) == ["x", "y"], let x = place["x"], let height = place["y"], height != 0, let (_, all) = crossings() else { return false }
+        let here = all.filter { $0["x"].map { abs(number($0.expr) - number(x)) < 1e-9 } == true }
+        return here.count == 1 && !hasName(here[0])
+    }
+
+    /// Whether `A(3|9)` stands on the page for this solution.
+    private func hasName(_ point: Solver.Point) -> Bool { hasName(point.mapValues(\.expr)) }
+
+    private func hasName(_ point: Claim) -> Bool { hasName(plainValues(point)) }
+
+    private func hasName(_ values: [String: Expr]) -> Bool {
+        let place = values.sorted { $0.key < $1.key }.map { number($0.value) }
+        return state.spots.contains { $0.place.count == place.count && zip($0.place, place).allSatisfy { abs(number($0) - $1) < 1e-9 } }
     }
 }
 

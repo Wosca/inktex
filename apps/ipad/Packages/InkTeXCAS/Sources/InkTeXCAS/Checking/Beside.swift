@@ -11,6 +11,7 @@ extension Judge {
     /// Splits off the conditions of a line, and reads equations side by side as alternatives where no value could solve all of them: `x-2 = 0, x-3 = 0`.
     func arranged(_ claim: Claim, _ latex: String) -> (claim: Claim, given: [Claim]) {
         if let chain = claim.chain, let (link, bound) = boundedLink(chain) { return (.chain(link), [.chain(bound)]) }
+        if case let plain = withoutSign(claim), plain != claim { return (plain, []) }
         // x = y = 4
         if let chain = claim.chain, chain.sides.count > 2, chain.exprs.count == chain.sides.count, chain.modulus == nil, chain.relations.allSatisfy({ $0 == .equal }), let value = chain.exprs.last, WrittenNumber(value) != nil, case let names = chain.exprs.dropLast().compactMap(\.name), names.count == chain.exprs.count - 1, Set(names).count == names.count {
             return (.all(names.map { .chain(Chain(.variable($0), .equal, value)) }), [])
@@ -45,7 +46,7 @@ extension Judge {
         guard let chain = state.claim?.written.chain, chain.isEquation, let x = single(.chain(chain)), e.variables == [x], e.name == nil, let side = chain.exprs[1].isZero ? chain.exprs[0] : chain.exprs[0].isZero ? chain.exprs[1] : nil, side.steps > 1, side != e, isFactoring(e, of: side, x) else { return nil }
         let before = state
         switch follow(.chain(Chain(e, .equal, .zero)), step) {
-        case .correct(nil, let fault): return .correct(note: "Write $=0$ behind it as well, so that it stays an equation.", follows: fault)
+        case .correct(nil, let fault): return .correct(note: "Write $=0$ after it as well, so that it stays an equation.", follows: fault)
         case let finding: if case .wrong = finding { return finding }
         }
         state = before
@@ -65,6 +66,8 @@ extension Judge {
     /// What a line says apart from its formulas: which case comes now, and which values are thrown out.
     mutating func remark(_ step: Step) -> Finding? {
         if step.isCountOnly { return step.count.flatMap { judge($0) } ?? .silent }
+        // \text{when } x = 2, f''(x) = 8 > 0 is no condition for x.
+        if step.claim.chain?.left.flatMap({ rate($0.expr) }) != nil { return nil }
         if let result = wrongCase(step) { return result }
         if step.isCase, let current = recent?.written, let x = single(current), single(step.claim) == x, !current.isBound, state.bounds.question == nil, !isCase(step.claim, Step(claim: step.claim), [state.origin ?? current], x) {
             (state.trail.isFormal, state.trail.only) = (false, step.claim.isBound ? step.claim : nil)
@@ -113,9 +116,10 @@ extension Judge {
 
     /// `\sqrt{4} \neq -2` tries the candidate -2 in `\sqrt{x+6} = x`.
     mutating func tried(_ new: Claim) -> Finding? {
-        guard new.variables.isEmpty, let x = state.claim.flatMap({ single($0.written) }), let chain = new.chain, chain.sides.count == 2, chain.exprs.count == 2, chain.relations[0] == .unequal, let problem = problem(x)?.chain, problem.isEquation else { return nil }
-        let (a, b) = (number(chain.exprs[0]), number(chain.exprs[1]))
-        guard a.isFinite, b.isFinite, abs(a - b) > 1e-9 else { return nil }
+        // \sqrt{1} = 1 \neq -1
+        guard new.variables.isEmpty, let x = state.claim.flatMap({ single($0.written) }), let chain = new.chain, chain.sides.count > 1, chain.exprs.count == chain.sides.count, chain.relations.last == .unequal, chain.relations.dropLast().allSatisfy({ $0 == .equal }), let problem = problem(x)?.chain, problem.isEquation else { return nil }
+        let (a, b) = (number(chain.exprs[0]), number(chain.exprs[chain.exprs.count - 1]))
+        guard a.isFinite, b.isFinite, abs(a - b) > 1e-9, chain.exprs.dropFirst().dropLast().allSatisfy({ abs(number($0) - a) <= 1e-9 * max(1, abs(a)) }) else { return nil }
         throwOut(between: a, b, x, problem)
         return .correct()
     }
@@ -167,7 +171,7 @@ extension Judge {
     }
 
     /// The candidate for which the two sides of the problem have these values.
-    private mutating func throwOut(between a: Double, _ b: Double, _ x: String, _ problem: Chain) {
+    mutating func throwOut(between a: Double, _ b: Double, _ x: String, _ problem: Chain) {
         for value in state.pending.filter(\.isExtra).flatMap(\.values) where sides(value, x, problem, are: a, b) { state.bounds.restrictions.append(.chain(Chain(.variable(x), .unequal, Solver.written(value)))) }
         dismiss()
     }
@@ -196,7 +200,7 @@ extension Judge {
             return finding.rank > 1 ? finding : Finding.worse(finding, judge(.noSolution, step))
         }
         var solutions: [Expr] = [], count = 0
-        for claim in all {
+        for claim in all.map(withoutSign) {
             for chain in claim.chains {
                 if chain.exprs.count == 2, chain.variables.isEmpty, let problem = problem(x)?.chain, problem.isEquation {
                     // `2 = -2 \text{ is false}`

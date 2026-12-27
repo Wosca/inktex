@@ -49,7 +49,7 @@ final class MistakeKindTests: XCTestCase {
         }
         for example in try examples() {
             XCTAssertEqual(example.hint.filter { $0 == "$" }.count % 2, 0, example.hint)
-            XCTAssert([".", "?", "$", ":"].contains { example.hint.hasSuffix($0) }, example.hint)
+            XCTAssert([".", "?", ":"].contains { example.hint.hasSuffix($0) }, example.hint)
             XCTAssertLessThan(example.hint.count, 260, example.hint)
             // What is shown as the right step can be read again.
             if example.kind != .sets, let correction = example.correction { XCTAssertNil(MathLine(latex: correction).obstacle, correction) }

@@ -8,13 +8,17 @@ struct Cycle: Equatable {
     /// Half a unit of the last digit, for values with a decimal point.
     var error = 0.0
 
+    /// How far apart two numbers for the same solution may be. Fast oscillations such as `\sin 1000t` have all their solutions close together.
+    var slack: Double { Cycle.slack(period) }
+    static func slack(_ period: Double) -> Double { 1e-6 * min(1, period) }
+
     /// The same solutions over several periods.
     func repeated(_ count: Int) -> [Double] { (0..<count).flatMap { k in roots.map { $0 + Double(k) * period } } }
 
     func contains(_ value: Double, within allowed: Double = 0) -> Bool {
         roots.contains { root in
             let turns = (value - root) / period
-            return abs(turns - turns.rounded()) * period <= max(2e-6, allowed, error * 1.2)
+            return abs(turns - turns.rounded()) * period <= max(2 * slack, allowed, error * 1.2)
         }
     }
 
@@ -24,10 +28,13 @@ struct Cycle: Equatable {
         return period
     }
 
+    /// Whether one period is so many times the other that nobody compares them turn by turn: `x = 10^{7}\pi n` for `\sin x = 0`.
+    static func areFar(_ a: Double, _ b: Double) -> Bool { !(max(a, b) < 1000 * min(a, b)) }
+
     /// The shortest period that two of them share, if there is one within reason.
     static func common(_ a: Double, _ b: Double) -> Double? {
         let (long, short) = (max(a, b), min(a, b))
-        guard short > 1e-9 else { return nil }
+        guard short > 1e-9, !areFar(a, b) else { return nil }
         return (1...24).lazy.map { long * Double($0) }.first { whole in
             let turns = whole / short
             return abs(turns - turns.rounded()) < 1e-7 * max(1, turns)
@@ -92,10 +99,11 @@ struct Cycles {
     /// Into one period, in order, each once.
     private static func tidy(_ roots: [Double], _ period: Double) -> [Double] {
         var result: [Double] = []
+        let slack = Cycle.slack(period)
         for root in roots.map({ root -> Double in
             let rest = root - (root / period).rounded(.down) * period
-            return period - rest < 1e-6 ? 0 : rest
-        }).sorted() where result.last.map({ root - $0 > 2e-6 }) ?? true { result.append(root) }
+            return period - rest < slack ? 0 : rest
+        }).sorted() where result.last.map({ root - $0 > 2 * slack }) ?? true { result.append(root) }
         return result
     }
 
@@ -190,6 +198,7 @@ struct Cycles {
             if Solver.holds(left, right, x, root) == true { result.append(root) }
         }
         for k in 7...(count + 7) {
+            if k & 3 == 0, Deadline.isOver { return nil }
             let (i, a, b) = (k - 8, values[k], values[k + 1])
             guard !a.isNaN else { continue }
             if !b.isNaN, a * b < 0 {
