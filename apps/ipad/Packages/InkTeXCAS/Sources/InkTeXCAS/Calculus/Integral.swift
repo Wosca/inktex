@@ -35,8 +35,14 @@ struct Integrator {
         case .product(let all):
             let constant = all.filter { !$0.depends(on: x) }
             if !constant.isEmpty { return integrate(.times(all.filter { $0.depends(on: x) })).map { .multiply(constant + [$0]) } }
+            // x(x+1), but not x(x^{2}+1)^{3}
+            if all.contains(where: { $0.terms.count > 1 }), !e.contains(where: { if case .power(let u, _) = $0 { return u.terms.count > 1 } else { return false } }), let f = algebra.form(e), f.isPolynomial, f.top.terms.count < 5, case let sum = algebra.expr(f), sum.terms.count > 1 { return integrate(sum) }
         case .quotient(let a, let b):
             if !b.depends(on: x) { return integrate(a).map { .divide($0, b) } }
+            let outside = a.factors.filter { !$0.depends(on: x) && !$0.isOne }
+            if !outside.isEmpty, a.depends(on: x) { return integrate(.quotient(.times(a.factors.filter { $0.depends(on: x) }), b)).map { .multiply(outside + [$0]) } }
+            // \frac{3x+5}{(x+1)^{2}}
+            if case .sum = a, b.factors.contains(where: { factor in if case .power(let base, _) = factor { return base.terms.count > 1 } else { return factor.terms.count > 1 } }), let result = rational(e) { return result }
             if case .sum(let all) = a, !(b.terms.count > 1) {
                 var parts: [Expr] = []
                 for term in all {
@@ -85,6 +91,8 @@ struct Integrator {
         }
         switch e {
         case .variable: return .quotient(.power(e, .two), .two)
+        // f'(2x)
+        case .apply(let name, let primes, let arguments) where primes > 0 && arguments.count == 1: return over(arguments[0]) { .apply(name, primes: primes - 1, [$0]) }
         case .power(let u, let n) where !n.depends(on: x):
             if n.int == -1 { return over(u) { .function(.ln, .function(.abs, $0)) } }
             if case .function(.sec, let v) = u, n.int == 2 { return over(v) { .function(.tan, $0) } }
@@ -188,8 +196,14 @@ struct Integrator {
         return nil
     }
 
-    /// Partial fractions with linear factors.
-    private mutating func rational(_ e: Expr) -> Expr? {
+    /// `P(x)+\sum\frac{c_{1}x+c_{0}}{q(x)^{k}}` for a quotient of polynomials.
+    struct PartialFractions {
+        /// The coefficients of `P`, constant first.
+        var whole: [Rational]
+        var parts: [(c0: Rational, c1: Rational, factor: Poly, power: Int)]
+    }
+
+    func partialFractions(_ e: Expr) -> PartialFractions? {
         guard let f = algebra.form(e), !f.isPolynomial else { return nil }
         let atom = algebra.atom(variable)
         guard f.atoms == [atom] else { return nil }
@@ -222,28 +236,35 @@ struct Integrator {
         }
         let rows = (0..<n).map { i in columns.map { Fraction($0[i]) } + [Fraction((i < rest.count ? rest[i] : .zero).divided(by: content)!)] }
         guard let (solved, pivots) = try? algebra.rowReduced(rows, columns: n), pivots.count == n else { return nil }
-        var parts: [Expr] = whole.enumerated().filter { !$0.element.isZero }.map { .multiply([Expr($0.element), .divide(.raise(variable, Expr($0.offset + 1)), Expr($0.offset + 1))]) }
-        var i = 0
+        var result = PartialFractions(whole: whole, parts: []), i = 0
         for (factor, power) in factors {
             for k in 1...power {
-                if factor.degree(in: atom) == 1 {
-                    let c = solved[i][n].constant!
-                    i += 1
-                    guard !c.isZero else { continue }
-                    let u = algebra.expr(factor)
-                    guard let part = standard(k == 1 ? .quotient(.one, u) : .power(u, Expr(-k))) else { return nil }
-                    parts.append(.multiply([Expr(c), part]))
-                } else {
-                    let c0 = solved[i][n].constant!, c1 = solved[i + 1][n].constant!
-                    i += 2
-                    // (c1 x + c0)/q = (c1/2a) q'/q + rest/q
-                    let q = factor.coefficients(in: atom).map { $0.constant! }, half = c1.divided(by: q[2] * 2)!, left = c0 - half * q[1]
-                    if !half.isZero { parts.append(.multiply([Expr(half), .function(.ln, algebra.expr(factor))])) }
-                    if !left.isZero {
-                        guard let part = inverseTrigonometric(Expr(left), algebra.expr(factor), isRoot: false) else { return nil }
-                        parts.append(part)
-                    }
-                }
+                let isLinear = factor.degree(in: atom) == 1
+                result.parts.append((solved[i][n].constant!, isLinear ? .zero : solved[i + 1][n].constant!, factor, k))
+                i += isLinear ? 1 : 2
+            }
+        }
+        return result
+    }
+
+    private mutating func rational(_ e: Expr) -> Expr? {
+        guard let split = partialFractions(e) else { return nil }
+        let atom = algebra.atom(variable)
+        var parts: [Expr] = split.whole.enumerated().filter { !$0.element.isZero }.map { .multiply([Expr($0.element), .divide(.raise(variable, Expr($0.offset + 1)), Expr($0.offset + 1))]) }
+        for (c0, c1, factor, power) in split.parts {
+            let u = algebra.expr(factor)
+            if factor.degree(in: atom) == 1 {
+                guard !c0.isZero else { continue }
+                guard let part = standard(power == 1 ? .quotient(.one, u) : .power(u, Expr(-power))) else { return nil }
+                parts.append(.multiply([Expr(c0), part]))
+                continue
+            }
+            // (c1 x + c0)/q = (c1/2a) q'/q + rest/q
+            let q = factor.coefficients(in: atom).map { $0.constant! }, half = c1.divided(by: q[2] * 2)!, left = c0 - half * q[1]
+            if !half.isZero { parts.append(.multiply([Expr(half), .function(.ln, u)])) }
+            if !left.isZero {
+                guard let part = inverseTrigonometric(Expr(left), u, isRoot: false) else { return nil }
+                parts.append(part)
             }
         }
         return .add(parts)
@@ -333,6 +354,13 @@ struct Integrator {
 extension Expr {
     /// An antiderivative without a constant, or `nil`.
     func antiderivative(by x: String, _ algebra: Algebra) -> Expr? {
+        if let known = algebra.antiderivatives[x]?[self] { return known }
+        let result = integrated(by: x, algebra)
+        algebra.antiderivatives[x, default: [:]][self] = result
+        return result
+    }
+
+    private func integrated(by x: String, _ algebra: Algebra) -> Expr? {
         guard size(limit: 150) < 150, !hasMatrix, !isComplex else { return nil }
         var integrator = Integrator(by: x, algebra)
         guard let result = integrator.integrate(self) else { return nil }

@@ -33,7 +33,9 @@ public enum GraphChecker {
         public init() {}
     }
 
-    public static func check(ink: [[CGPoint]], labels: [Label]) -> Result {
+    public static func check(ink: [[CGPoint]], labels: [Label]) -> Result { Worker.shared.run { checked(ink, labels) } }
+
+    private static func checked(_ ink: [[CGPoint]], _ labels: [Label]) -> Result {
         let graphs = Graph.find(in: ink)
         var result = Result()
         guard !graphs.isEmpty else { return result }

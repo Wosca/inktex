@@ -169,9 +169,11 @@ inktex/
    | v4 Base FP16 | 401 MB | The full-size model: slower, more memory |
    | Page Coordinator v2 FP16 | 59 MB | Needed for Full Page mode |
 
-**Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays eight examples.
+**Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays eleven examples.
 
-**Check my work** (Full page) looks for mistakes on the iPad itself, without a language model or a network connection. It compares each line of working with the one above, using exact polynomials and many test values, and shows what a wrong step should have been, which solutions got lost, and whether derivatives and integrals are right. For a sketched graph it finds the axes and the curve, compares the shape with the equation beside it, and draws the labelled function as a dashed line. It says nothing about steps it cannot decide, so no mark does not mean correct.
+**Check my work** (Full page) looks for mistakes on the iPad itself, without a language model or a network connection. It compares each line of working with the ones above, from arithmetic and algebra to equations, inequalities, systems, calculus, matrices, complex numbers, chances and units. Tap a mark to see what kind of mistake it is, what to look at, and the corrected step. If a later line goes on correctly from a slip, only the slip is marked as wrong. If another reading of the handwriting would make the line right, it says so. For a sketched graph it finds the axes and the curve, compares the shape with the equation beside it, and draws the labelled function as a dashed line. It says nothing about steps it cannot decide, so no mark does not mean correct.
+
+The algebra engine is a Swift package of its own, [`apps/ipad/Packages/InkTeXCAS`](apps/ipad/Packages/InkTeXCAS), written for this project without other libraries. `swift test` in that folder runs its tests without a simulator.
 
 To export the page coordinator yourself:
 

@@ -7,7 +7,8 @@ struct Scan {
     var breaks: [Double] = []
     var isZeroEverywhere = false
     /// More roots than anyone would list, as for `\sin x = 0`.
-    var hasMany: Bool { roots.count > 12 }
+    var hasMany: Bool { roots.count > Self.many }
+    static let many = 12
 
     /// Dense around zero, wide outside, with all the round numbers that answers tend to be.
     private static let grid: [Double] = {
@@ -21,7 +22,8 @@ struct Scan {
         return x
     }
 
-    static func run(_ f: Expr, _ x: String, _ env: Env) -> Scan {
+    /// `isListed`: all roots are wanted. Otherwise the search ends as soon as there are too many.
+    static func run(_ f: Expr, _ x: String, _ env: Env, isListed: Bool = true) -> Scan {
         var env = env, result = Scan()
         env.push(x, Lanes(0))
         func at(_ points: Eight) -> Lanes {
@@ -68,7 +70,7 @@ struct Scan {
         }
         func size(at root: Double) -> Lanes { at(Eight(repeating: root)) }
 
-        for i in 0..<n {
+        for i in 0..<n where isListed || !result.hasMany {
             if values[i].isNaN {
                 if i > 0, !values[i - 1].isNaN { edge(from: grid[i - 1], to: grid[i], isLeftDefined: true) }
                 if i + 1 < n, !values[i + 1].isNaN { edge(from: grid[i], to: grid[i + 1], isLeftDefined: false) }
@@ -109,7 +111,9 @@ struct Scan {
             if let near = Rational(near: end, largestDivisor: 400, tolerance: 1e-8) { end = near.double }
             result.breaks.append(end)
             let y = size(at: end)
-            if y.v[0].isFinite, abs(y.v[0]) <= y.e[0] * 40 + 1e-12 { add(end) }
+            // At a singular end, as of \ln x at 0, the error is large as well, but so is the value.
+            let isSmall = abs(y.v[0]) <= 1e-2
+            if y.v[0].isFinite, isSmall, abs(y.v[0]) <= y.e[0] * 40 + 1e-12 { add(end) }
         }
         result.roots.sort()
         return result

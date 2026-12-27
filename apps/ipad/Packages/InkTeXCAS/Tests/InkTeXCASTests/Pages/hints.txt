@@ -1,0 +1,1106 @@
+# Whole numbers: the right value, or the rule that was broken
+w :: 7+5\cdot 2=24 ## Multiply before you add
+w :: 20-8:4=3 ## Divide before you subtract
+w :: 30-12-5=23 ## 13
+w :: 24:6:2=8 ## Divide from left to right: first $24:6$
+w :: 12\div 3\cdot 2=2 ## from left to right
+c :: 12\div 3\cdot 2=8
+w :: -7\cdot(-3)=-21 ## minus times minus is plus
+w :: -24:(-6)=-4 ## minus divided by minus is plus
+w :: 14\times 7=88 ## Check $14\times 7$: it is $98$, not $88$
+w :: 4\times 10^3=400 ## 4000
+w :: 3^2=6 ## $3^{2}$ means $3\cdot 3$, not $3\cdot 2$
+w :: (-3)^3=-9 ## $\left(-3\right)\cdot \left(-3\right)\cdot \left(-3\right)$
+w :: \sqrt{81}=40.5 ## not a half
+-w :: (-2)^4 ;; =-16 ## an even power removes the minus
+-w :: -2^4 ;; =16 ## The power comes before the minus
+-w :: (-1)^7 ;; =1 ## an odd power keeps the minus
+-w :: 5\cdot 2^3 ;; =10^3 ## 40
+-w :: 180^\circ-(35^\circ+72^\circ) ;; =83^\circ ## 73^{\circ}
+-w :: 6(2x+1)-3\cdot 4 ;; =12x+6-7 ## Check $-3\cdot 4$: it is $-12$, not $-7$
+# Several values and factors in one calculation
+w :: s=\frac{1}{2}\cdot 9.81\cdot 2^2=39.24 ## The factor $\frac{1}{2}$ is missing
+w :: s=\frac{1}{2}\cdot 9.81\cdot 2^2=9.81 ## The exponent $2$ of $2^{2}$ is missing
+w :: V=\frac{4}{3}\pi\cdot 3^3=108\pi ## The division by $3$ is missing
+w :: A=\pi\cdot 3^2=6\pi ## 9\pi
+w :: U=2\pi\cdot 5=25\pi ## Check $2\cdot 5$
+c :: A=\pi\cdot 3^2=9\pi\approx 28.27
+w :: 250\cdot(1-0.2)=230 ## Check $250\cdot \left(1-0.2\right)$
+w :: P(A)=1-0.3\cdot 0.4=0.28 ## Multiply before you subtract
+-w :: s=5\cdot 3+\frac12\cdot 2\cdot 3^2 ;; s=15+18 ## s=15+9
+-w :: \sqrt{13^2-5^2} ;; =\sqrt{194} ## is subtracted here, not added
+-w :: \sqrt{5^2+12^2} ;; =17 ## not the sum of the roots
+-c :: \sqrt{5^2+12^2} ;; =13
+# Decimals and percent keep their notation
+w :: 1.2+0.35=0.47 ## it is $1.55$
+w :: 0.3\cdot 0.2=0.6 ## the decimal point is in the wrong place
+w :: 3.6\cdot 25=9 ## the decimal point is in the wrong place
+w :: 1.5\cdot 2=1.10 ## it is $3$
+w :: 1.5+2=1.7 ## it is $3.5$
+c :: 2.3+4=10
+w :: 80\cdot 15\%=1200 ## $15\%$ means $15$ divided by $100$
+w :: \frac{45}{60}\cdot 100\%=45\% ## it is $75\%$
+c :: \frac{45}{60}=0.75=75\%
+w :: \frac{3}{5}=65\% ## 60\%
+w :: 3\cdot 10^4\cdot 2\cdot 10^3=6\cdot 10^{12} ## 6\cdot 10^{7}
+w :: \frac{8\cdot 10^5}{2\cdot 10^2}=4\cdot 10^7 ## 4\cdot 10^{3}
+w :: 0.0023=2.3\cdot 10^{-2} ## Count how many places the point moves
+c :: 0.0023=2.3\cdot 10^{-3}
+# Fractions with a new denominator
+w :: \frac{2}{5}=\frac{8}{10} ## the numerator is multiplied by $4$ and the denominator by $2$
+w :: \frac{1}{4}=\frac{1}{12} ## \frac{3}{12}
+w :: \frac{12}{18}=\frac{2}{9} ## \frac{6}{9}
+w :: \frac{2}{3}=\frac{5}{7} ## $2\cdot 7=14$, but $5\cdot 3=15$
+c :: \frac{12}{18}=\frac{6}{9}=\frac{2}{3}
+w :: \frac{2}{3}+\frac{1}{4}=\frac{8+1}{12} ## $\frac{1}{4}$ becomes $\frac{3}{12}$
+w :: \frac{2}{3}+\frac{1}{4}=\frac{8}{12}+\frac{1}{12} ## \frac{8}{12}+\frac{3}{12}
+w :: \frac{1}{2}+\frac{1}{3}=\frac{2}{5} ## Do not add the denominators
+w :: \frac{1}{4}+\frac{1}{6}=\frac{1}{10} ## Do not add the denominators
+w :: 2+\frac{1}{3}=\frac{3}{3} ## with the denominator $3$ first
+w :: \frac{2}{3}\cdot\frac{4}{5}=\frac{10}{12} ## goes straight across
+w :: \frac{2}{3}:\frac{4}{5}=\frac{8}{15} ## The second fraction has to be turned over
+w :: \frac{2}{3}:\frac{4}{5}=\frac{12}{10} ## Turn the second fraction over, not the first
+c :: \frac{2}{3}:\frac{4}{5}=\frac{10}{12}=\frac{5}{6}
+w :: 2\frac{3}{4}=\frac{9}{4} ## \frac{11}{4}
+w :: \frac{17}{5}=3\frac{1}{5} ## 3\frac{2}{5}
+w :: \frac{6x+9}{3}=2x+9 ## $9$ has to be divided as well
+-w :: \frac{6x-9}{-3} ;; =-2x-3 ## $-9$ divided by $-3$ is $3$
+# Fractions with letters
+-w :: \frac{x}{3}+\frac{x}{2} ;; =\frac{2x+x}{6} ## $\frac{x}{2}$ becomes $\frac{3x}{6}$
+-w :: 1-\frac{x-2}{3} ;; =\frac{3-x-2}{3} ## Put it in brackets
+-w :: \frac{2}{x-1}-\frac{1}{x+1} ;; =\frac{2(x+1)-x-1}{(x-1)(x+1)} ## The minus belongs to all of $x-1$
+-w :: \frac{1}{x+h}-\frac{1}{x} ;; =\frac{x-x+h}{x(x+h)} ## The minus belongs to all of $x+h$
+-ccw :: \frac{2}{x-1}-\frac{1}{x+1} ;; =\frac{2(x+1)-(x-1)}{(x-1)(x+1)} ;; =\frac{2x+2-x+1}{(x-1)(x+1)} ;; =\frac{x+1}{(x-1)(x+1)} ## \frac{x+3}{\left(x-1\right)\left(x+1\right)}
+-w :: \frac{a}{a-b}+\frac{b}{b-a} ;; =\frac{a+b}{a-b} ## $\frac{b}{b-a}$ is $-\frac{b}{a-b}$
+-c :: \frac{a}{a-b}+\frac{b}{b-a} ;; =1
+-w :: \frac{x}{y}:\frac{x^2}{y^3} ;; =\frac{y^4}{x^3} ## Only the second fraction is turned over
+-c :: \frac{x}{y}:\frac{x^2}{y^3} ;; =\frac{y^2}{x}
+-cw :: \frac{x^2-9}{x^2+3x} ;; =\frac{(x-3)(x+3)}{x(x+3)} ;; =\frac{x+3}{x} ## are different factors, so they do not cancel
+-ccw :: \frac{x^2-9}{x^2+3x} ;; =\frac{(x-3)(x+3)}{x(x+3)} ;; =\frac{x-3}{x} ;; =-3 ## cannot be cancelled
+-cw :: \frac{(x+h)^2-x^2}{h} ;; =\frac{2xh+h^2}{h} ;; =2x+h^2 ## 2x+h
+-w :: \frac{(x+h)^2-x^2}{h} ;; =\frac{x^2+h^2-x^2}{h} ## $2xh$ is missing
+-w :: \frac{15ab}{5b} ;; =3ab ## The division by $b$ is missing
+-w :: \frac{12x^2y}{4xy^2} ;; =3xy ## \frac{3x}{y}
+-w :: 1-\frac{x-2}{3} ;; =\frac{1-(x-2)}{3} ## $1$ becomes $\frac{3}{3}$
+# Collecting terms
+-w :: 2x+3x ;; =6x ## it is $5x$, not $6x$
+-w :: 2x+3x ;; =5x^2 ## keeps the power
+-w :: 7x-x ;; =7 ## counts as $1x$
+-w :: 7x-x ;; =6 ## so the $x$ stays
+-w :: 3\sqrt{5}-\sqrt{5} ;; =3 ## 2\sqrt{5}
+-w :: x+x+x ;; =x^3 ## $3x$
+-w :: 3x+5y ;; =8xy ## not like terms
+-w :: a+a^2 ;; =a^3 ## only added when you multiply
+-w :: 2x\cdot 3x ;; =5x^2 ## Multiply the numbers in front
+-cw :: 3(2x-1)-2(x-4) ;; =6x-3-2x+8 ;; =8x+5 ## Check $6x-2x$
+-ccw :: 3(2x-1)-2(x-4) ;; =6x-3-2x+8 ;; =6x-2x-3+8 ;; =4x-5 ## Check $-3+8$
+-w :: x(x+3)-x^2 ;; =2x^2+3x ## Check $x^{2}-x^{2}$
+-c :: 4a-(2a-3b)+b ;; =2a+4b
+# Brackets
+-w :: 3(2x-1)-2(x-4) ;; =6x-3-2x-8 ## 6x-3-2x+8
+-w :: 4a-(2a-3b)+b ;; =2a-2b ## changes every sign inside
+-w :: 5-2(x+1) ;; =3(x+1) ## Multiply before you subtract
+-w :: 3(x+4) ;; =3x+4 ## also $4$
+-w :: (a+b)(c+d) ;; =ac+bd ## $ad+bc$ is missing
+-w :: (x-3)(x+3) ;; =x^2-6 ## Check $-3\cdot 3$
+-w :: (x-3)(x-3) ;; =x^2-9 ## $-6x$ is missing
+-w :: (2x-3)^2 ;; =4x^2-6x+9 ## the middle term is doubled
+-w :: (2x-3)^2 ;; =2x^2-12x+9 ## the $2$ is squared as well
+-w :: (2x-3)^2 ;; =4x^2-12x-9 ## the last term is positive
+-w :: (x+2)^3 ;; =x^3+8 ## x^{3}+6x^{2}+12x+8
+-c :: -(x-5)^2 ;; =-x^2+10x-25
+# Factorising: the student's kind of factors in the corrected line
+-w :: 6x^2+9x ;; =3x(2x+9) ## 3x\left(2x+3\right)
+-w :: 6x^2+9x ;; =3(2x+3) ## 3x\left(2x+3\right)
+-w :: x^2-7x+12 ;; =(x+3)(x+4) ## they have to add up to $-7$, not $7$
+-w :: x^2+6x+9 ;; =(x+9)^2 ## \left(x+3\right)^{2}
+-w :: 4x^2-9 ;; =(2x-3)^2 ## Multiply out to check
+-w :: ab-b ;; =b(a-b) ## b\left(a-1\right)
+-c :: x^3-x ;; =x(x-1)(x+1)
+-w :: x^2-10x+3 ;; =(x-5)^2+3 ## already contains $25$
+-w :: x^2-10x+3 ;; =(x-10)^2-97 ## $-10x$ is needed
+-w :: 2x^2+8x+1 ;; =2(x+2)^2-3 ## 2\left(x+2\right)^{2}-7
+-c :: 3x^2-12x+7 ;; =3(x-2)^2-5
+# Powers and roots
+-w :: a^3\cdot a^{-5} ;; =a^8 ## $3-5$ is $-2$, not $8$
+-w :: x^{\frac{1}{2}}\cdot x^{\frac{1}{3}} ;; =x^{\frac{2}{5}} ## $\frac{1}{2}+\frac{1}{3}$ is $\frac{5}{6}$
+-w :: \frac{a^{-2}}{a^3} ;; =a ## $-2-3$ is $-5$, not $1$
+-w :: (a^{-2})^{-3} ;; =a^{-5} ## $-2\cdot \left(-3\right)$ is $6$
+-w :: 2x^3\cdot 3x^4 ;; =6x^{12} ## $3+4$ is $7$, not $12$
+-w :: (3a^2b)^3 ;; =27a^6b ## also to $b$
+-w :: \left(\frac{2x}{y}\right)^2 ;; =\frac{2x^2}{y^2} ## also to $2$
+-w :: 2a^{-1} ;; =\frac{1}{2a} ## only belongs to $a$
+-w :: 2^{-3} ;; =-8 ## one over
+-w :: 2^{-3} ;; =\frac{1}{6} ## \frac{1}{8}
+-w :: 27^{\frac{2}{3}} ;; =3 ## is still a power
+-w :: 5x^0 ;; =1 ## only belongs to $x$
+-w :: \sqrt{x^2+y^2} ;; =x+y ## not the sum of the roots
+-w :: \sqrt{9x^2} ;; =9x ## also to $9$
+-w :: \sqrt{75} ;; =25\sqrt{3} ## comes out of the root as $5$
+-w :: \sqrt{2}+\sqrt{8} ;; =\sqrt{10} ## cannot be put under one root
+-w :: \frac{1}{\sqrt{2}} ;; =\frac{\sqrt{2}}{4} ## \frac{\sqrt{2}}{2}
+-c :: \frac{1}{\sqrt{5}-2} ;; =\sqrt{5}+2
+# Logarithms
+-w :: \log_2 32 ;; =6 ## $2^{6}$ is $64$, not $32$
+-w :: \ln(x^2)+\ln x ;; =\ln(x^2+x) ## \ln x^{3}
+-w :: \ln(x^2)+\ln x ;; =2\ln x ## 3\ln x
+-w :: 2\ln x-\ln y ;; =\ln\frac{2x}{y} ## \ln\frac{x^{2}}{y}
+-w :: \ln\frac{x^2}{y} ;; =\frac{2\ln x}{\ln y} ## 2\ln x-\ln y
+-w :: \ln(e^3) ;; =e^3 ## undo each other
+-w :: \frac{\ln 8}{\ln 2} ;; =\ln 4 ## not the logarithm of a quotient
+-w :: \log 0.01 ;; =2 ## $10^{2}$ is $100$
+-c :: \log_3 81-\log_3 9 ;; =4-2
+# Trigonometry: angles in the notation of the line
+-w :: \arcsin\frac{1}{2} ;; =60^\circ ## 30^{\circ}
+-w :: \arctan 1 ;; =\frac{\pi}{2} ## \frac{\pi}{4}
+-w :: 150^\circ\cdot\frac{\pi}{180^\circ} ;; =\frac{2\pi}{3} ## \frac{5\pi}{6}
+-w :: \sin 60^\circ ;; =\frac{1}{2} ## This is $\cos 60^{\circ}$
+-w :: 1-\cos^2 x ;; =-\sin^2 x ## \sin^{2} x
+-w :: \frac{\sin 2x}{\sin x} ;; =\cos x ## The factor $2$ is missing
+-w :: \cos(\alpha+\beta) ;; =\cos\alpha\cos\beta+\sin\alpha\sin\beta ## Check the sign
+# Counting and complex numbers
+w :: \binom{6}{3}=\frac{6\cdot 5\cdot 4}{3}=40 ## $3!=3\cdot 2\cdot 1$, not only $3$
+w :: \frac{7!}{5!}=\frac{7}{5} ## $7!$ is $7\cdot 6\cdot 5!$
+w :: 3!+4!=7! ## $3!$ is $6$ and $4!$ is $24$
+-w :: |3-4i| ;; =7 ## 5
+-w :: \frac{1}{i} ;; =i ## Multiply above and below by $i$
+-w :: (2+3i)(1-i) ;; =2-2i+3i-3 ## Check the sign of $3i$ times $-i$
+# Notes about a last line that is not finished
+-c :: 4x=10 ;; x=\frac{10}{4} ## This can be simplified to $x=\frac{5}{2}$
+-c :: 3x=\sqrt{18} ;; x=\frac{\sqrt{18}}{3} ## x=\sqrt{2}
+c :: \frac{10}{4}=\frac{5}{2}
+
+# decimals and fractions, minus of a minus
+-w :: 0.05 ;; =\frac{5}{10} ## 2 decimal places, so it is $\frac{5}{100}$
+-w :: 0.125 ;; =\frac{1}{4} ## $\frac{1}{4}$ is $0.25$, not $0.125$
+-- :: 0.67 ;; =\frac{2}{3}
+-- :: 0.66 ;; =\frac{2}{3}
+-- :: 3.14 ;; =\frac{22}{7}
+-c :: 0.6 ;; =\frac{3}{5}
+-w :: -(-5) ;; =-5 ## Minus a negative number is plus
+
+# numerators and denominators
+-w :: \frac{2}{5}\cdot\frac{3}{4} ;; =\frac{5}{20} ## The numerator is $2\cdot 3=6$, not $5$
+-w :: \frac{2}{5}:\frac{3}{4} ;; =\frac{8}{12} ## The denominator is $5\cdot 3=15$, not $12$
+-w :: \frac{2x}{3}\cdot\frac{x}{5} ;; =\frac{3x}{15} ## $2x\cdot x=2x^{2}$, not $3x$
+-w :: \frac{2x}{3}\cdot\frac{x+1}{5} ;; =\frac{2x^2+2x}{8} ## \frac{2x^{2}+2x}{15}
+-w :: \frac{2x+1}{x+3}-\frac{x-4}{x+3} ;; =\frac{x+4}{x+3} ## $2x+1-\left(x-4\right)=x+5$, not $x+4$
+-w :: \frac{7}{12}+\frac{5}{12} ;; =\frac{12}{24} ## The denominator $12$ stays
+-w :: \frac{2}{x}+\frac{3}{x} ;; =\frac{5}{x^2} ## The denominator $x$ stays
+-cw :: \frac{5}{6}+\frac{3}{8} ;; =\frac{20}{24}+\frac{9}{24} ;; =\frac{29}{48} ## Only the numerators are added
+-w :: 4\cdot\frac{3}{8} ;; =\frac{12}{32} ## \frac{12}{8}
+-w :: \frac34:2 ;; =\frac32 ## Dividing $\frac{3}{4}$ by $2$ multiplies the denominator
+-w :: (100-36):4 ;; =91 ## The brackets come first: work out $100-36$
+-w :: \frac{x^2+3x+6}{x} ;; =x+3+6 ## divided by $x$, also $6$
+-w :: (12+8-6):2 ;; =6+4-6 ## 6+4-3
+
+# exponents
+-cw :: \frac{a^5b^2}{a^2b^4} ;; =a^{5-2}b^{2-4} ;; =a^3b^2 ## $2-4$ is $-2$, not $2$
+-w :: (2x^3)^4 ;; =16x^7 ## $3\cdot 4$ is $12$, not $7$
+-w :: \left(\frac{x^2}{y^3}\right)^2 ;; =\frac{x^4}{y^5} ## $3\cdot 2$ is $6$, not $5$
+-w :: \frac{x^3\cdot x^4}{x^5} ;; =x^{3} ## $3+4-5$ is $2$, not $3$
+-w :: e^{2x}\cdot e^{3x} ;; =e^{6x} ## $2x+3x$ is $5x$, not $6x$
+-w :: \frac{x^{2n+1}}{x^{n-1}} ;; =x^{n} ## $2n+1-\left(n-1\right)$ is $n+2$, not $n$
+-w :: 2^x\cdot 2^3 ;; =2^{3x} ## here that is $x+3$, not $3x$
+-w :: (a^m)^n ;; =a^{m+n} ## here that is $mn$, not $m+n$
+-c :: \frac{8^{x}}{2^{x}} ;; =4^{x}
+-c :: 2^{n}+2^{n} ;; =2^{n+1}
+-cc :: 3^{n+1}\cdot 3^{n-1} ;; =3^{2n} ;; =9^{n}
+
+# powers of ten
+-w :: 3.2\cdot 10^4+5\cdot 10^3 ;; =8.2\cdot 10^7 ## the same power of ten before you add: $5\cdot 10^{3}$ is $0.5\cdot 10^{4}$
+-w :: 6\cdot 10^{-3}-2\cdot 10^{-5} ;; =4\cdot 10^{-3} ## before you subtract: $2\cdot 10^{-5}$ is $0.02\cdot 10^{-3}$
+-c :: 6\cdot 10^{-3}+2\cdot 10^{-5} ;; =6.02\cdot 10^{-3}
+-w :: \sqrt{4\cdot 10^6} ;; =2\cdot 10^4 ## halve the exponents for a square root
+-w :: (3\cdot 10^{-4})^2 ;; =9\cdot 10^{-6} ## $-4\cdot 2$ is $-8$, not $-6$
+
+# signs turned around
+-w :: (3-x)(x+1) ;; =x^2-2x-3 ## Every sign is turned around
+-w :: \sin^2x-\cos^2x ;; =\cos 2x ## Only the sign is wrong here
+
+# Roots as powers of one letter
+-cc :: \sqrt[3]{x^2}\cdot\sqrt[6]{x} ;; =x^{\frac23+\frac16} ;; =x^{\frac56}
+-w :: \sqrt[3]{x^2}\cdot\sqrt[6]{x} ;; =\sqrt[18]{x^2} ## $\frac{2}{3}+\frac{1}{6}$ is $\frac{5}{6}$
+-w :: \sqrt[3]{x^2} ;; =x^{\frac32} ## $\sqrt[3]{x^{2}}$ is $x^{\frac{2}{3}}$
+-w :: \sqrt{x}\sqrt[3]{x} ;; =\sqrt[5]{x} ## \sqrt[6]{x^{5}}
+-w :: \sqrt[3]{\sqrt{x}} ;; =\sqrt[5]{x} ## $\frac{1}{2}\cdot \frac{1}{3}$ is $\frac{1}{6}$
+-w :: \frac{x}{\sqrt{x}} ;; =x^{\frac32} ## subtract the exponents
+-w :: \sqrt{16x^4} ;; =4x ## Taking a root divides the exponent
+-w :: \sqrt{16x^4} ;; =8x^2 ## A square root is not a half
+-w :: \sqrt[3]{27x^6} ;; =9x^2 ## $3^{3}$ is $27$
+-w :: \sqrt[3]{8a^3b^6} ;; =2ab^3 ## 2ab^{2}
+-w :: \sqrt{\frac{x^6}{y^4}} ;; =\frac{x^3}{y^3} ## $\frac{4}{2}$ is $2$, not $3$
+-w :: \sqrt[3]{27} ;; =9 ## not $27$ divided by $3$
+
+# Roots below a fraction line
+-cc :: \frac{1}{2+\sqrt{3}} ;; =\frac{2-\sqrt{3}}{4-3} ;; =2-\sqrt{3}
+-w :: \frac{6}{\sqrt{3}} ;; =\frac{6\sqrt{3}}{9} ## $\sqrt{3}\cdot \sqrt{3}=3$, not $9$
+-w :: \frac{1}{2+\sqrt{3}} ;; =\frac{2-\sqrt{3}}{4+3} ## =1$, not $7$
+-w :: (\sqrt{5}-1)^2 ;; =25-2\sqrt5+1 ## the root and the square undo each other
+-w :: \sqrt{50}-\sqrt{18}+\sqrt{8} ;; =\sqrt{40} ## Simplify each root first
+
+# Exponents that are fractions, negative or sums
+-w :: 16^{\frac34} ;; =4 ## $\sqrt[4]{16}$ is $2$, and $2^{3}$ is $8$
+-w :: \left(\frac{2}{3}\right)^{-2} ;; =\frac{3}{2} ## The power $2$ stays
+-w :: \frac{3}{x^{-2}} ;; =3x^{-2} ## 3x^{2}
+-c :: \frac{3}{x^{-2}} ;; =3x^{2}
+-w :: \frac{3}{x^2} ;; =3x^2 ## The exponent changes its sign
+-w :: \frac{3}{x^{0}} ;; =\frac{3}{x} ## to the power of $0$
+-c :: \frac{3}{x^{0}} ;; =3
+-w :: 2^{x+3} ;; =6\cdot 2^x ## not $2\cdot 3$
+-cc :: 2^{x+3} ;; =2^x\cdot 2^3 ;; =8\cdot 2^x
+-w :: 3^{x-2} ;; =\frac{3^x}{6} ## \frac{3^{x}}{9}
+-w :: 2^{x+1} ;; =4^x ## only $2$ has the exponent $x$
+-w :: 5\cdot 3^{x} ;; =15^x ## only belongs to $3$ here
+-w :: 2^x\cdot 5^x ;; =7^x ## multiply the bases, do not add them
+-w :: \frac{6^x}{2^x} ;; =4^x ## divide the bases, do not subtract them
+-w :: (x^3+1)^2 ;; =x^9+2x^3+1 ## $\left(x^{3}\right)^{2}$ is $x^{6}$
+-w :: (e^x+1)^2 ;; =e^{x^2}+2e^x+1 ## e^{2x}+2e^{x}+1
+-w :: e^{\ln x+2} ;; =x+e^2 ## e^{2}x
+
+# Powers before plus and minus
+-w :: 5^2-3^2 ;; =2^2 ## work out $5^{2}$ and $3^{2}$ first
+-w :: 3^2+4^2 ;; =7^2 ## Powers come before plus
+-w :: \sqrt{3^2+4^2} ;; =7 ## A root of a sum
+
+# Cancelling
+-cc :: \frac{2x+4}{6x+8} ;; =\frac{2(x+2)}{2(3x+4)} ;; =\frac{x+2}{3x+4}
+-w :: \frac{2x+4}{6x+8} ;; =\frac{x+4}{3x+8} ## also $4$ and $8$
+-w :: \frac{4x+6}{8} ;; =\frac{2x+6}{4} ## Cancelling $2$ divides every term
+-w :: \frac{10a+5b}{15a-10b} ;; =\frac{2a+5b}{3a-10b} ## \frac{2a+b}{3a-2b}
+-w :: \frac{x}{3x} ;; =3 ## a $1$ is left above
+-w :: \frac{2x+1}{(2x+1)(x-3)} ;; =x-3 ## \frac{1}{x-3}
+-w :: \frac{x-2}{2-x} ;; =0 ## is $-1$, not $0$
+-w :: \frac{x^2-4}{x^2-2x} ;; =\frac{4}{2x} ## $x^{2}$ is part of a sum
+-w :: \frac{x^2+y^2}{x+y} ;; =x+y ## cannot be divided term by term
+-w :: \frac{1}{x}-\frac{1}{x+2} ;; =\frac{x+2+x}{x(x+2)} ## $\frac{1}{x+2}$ is subtracted
+-w :: \frac{\frac1x-\frac1y}{x-y} ;; =\frac{1}{xy} ## the numerator is $y-x$, not $x-y$
+-w :: (x+2)(x+3) ;; =x^2+6x+6 ## Check $3x+2x$
+
+# Logarithms on the right side of the fraction line
+-cc :: 2\ln x-\frac12\ln y+\ln 3 ;; =\ln x^2-\ln\sqrt y+\ln 3 ;; =\ln\frac{3x^2}{\sqrt y}
+-w :: 2\ln x-\frac12\ln y+\ln 3 ;; =\ln\frac{3x^2}{y^2} ## $\frac{1}{2}\ln y$ is $\ln\sqrt{y}$
+-w :: 2\ln x-\frac12\ln y+\ln 3 ;; =\ln\frac{x^2}{3\sqrt{y}} ## belongs above the fraction line
+-w :: \ln a-\ln b-\ln c ;; =\ln\frac{ac}{b} ## belongs below the fraction line
+-w :: \log_3 54-\log_3 2 ;; =\log_3 108 ## Subtracting logarithms divides
+-cc :: \log_3 54-\log_3 2 ;; =\log_3 27 ;; =3
+-w :: \log_4 8 ;; =\frac23 ## $4$ to which power is $8$
+
+# Angles
+-w :: \sin x\cos x ;; =\sin 2x ## $\sin 2x$ is twice $\sin x\cos x$
+-c :: \sin(3x)\cos(3x) ;; =\frac{\sin 6x}{2}
+-w :: \cos^2x-\sin^2x ;; =\sin 2x ## \cos 2x
+-w :: 1-\cos^2 x ;; =\sin x ## the square stays
+-w :: 1-\cos^2x ;; =\cos^2 x ## \sin^{2} x
+-w :: \frac{\sin 2x}{1+\cos 2x} ;; =\frac{2\sin x\cos x}{2\sin^2 x} ## \frac{2\sin x\cos x}{2\cos^{2} x}
+-w :: \cos(x+\frac{\pi}{4}) ;; =\frac{\sqrt2}{2}(\cos x+\sin x) ## \frac{\sqrt{2}}{2}\left(\cos x-\sin x\right)
+-w :: \cos(a-b) ;; =\cos a\cos b-\sin a\sin b ## \cos a\cos b+\sin a\sin b
+-w :: \tan(a+b) ;; =\tan a+\tan b ## \frac{\tan a+\tan b}{1-\tan a\tan b}
+-cc :: \cos 75^\circ ;; =\cos(45^\circ+30^\circ) ;; =\frac{\sqrt6-\sqrt2}{4}
+-w :: \cos 75^\circ ;; =\frac{\sqrt6+\sqrt2}{4} ## This is $\sin 75^{\circ}$
+
+# Factorials
+-cc :: \binom{8}{3} ;; =\frac{8\cdot 7\cdot 6}{3!} ;; =56
+-wc :: \binom{8}{3} ;; =\frac{8\cdot 7\cdot 6}{3} ;; =112 ## The denominator is $3!=3\cdot 2\cdot 1$
+-w :: \frac{n!}{(n-2)!} ;; =n-1 ## n\left(n-1\right)
+-w :: \frac{n!}{(n+1)!} ;; =n+1 ## $n+1$ is left below
+-w :: \frac{10!}{8!} ;; =80 ## $10\cdot 9$ is left above
+-w :: 5\cdot 4! ;; =20! ## belongs to $4$ only
+
+# Brackets with a square or a factor in front
+-w :: a^2-(a-b)^2 ;; =a^2-a^2-2ab+b^2 ## $-2ab$ becomes $+2ab$
+-w :: -(x-3)^2 ;; =-x^2-6x+9 ## -x^{2}+6x-9
+-cc :: -(x-3)^2 ;; =-(x^2-6x+9) ;; =-x^2+6x-9
+-w :: 3(x-2)^2 ;; =3x^2-4x+4 ## also $4x$ and $4$
+-w :: 3(x-2)^2 ;; =(3x-6)^2 ## only belongs to $x-2$ here
+-w :: 5-2(x-1)^2 ;; =5-2x^2-4x+2 ## $-2$ times $-2x$ is $4x$
+-cc :: 5-2(x-1)^2 ;; =5-2x^2+4x-2 ;; =3+4x-2x^2
+-w :: 7-2(x+3) ;; =5(x+3) ## Multiply before you subtract
+-w :: x(x+2)-x(x-3) ;; =-x ## minus times minus is plus
+-w :: 240\cdot(1-0.15) ;; =240-0.15 ## 240-36
+-w :: 3\%\cdot 200 ;; =0.3\cdot 200 ## 0.03\cdot 200
+
+# Factorising
+-w :: a^3+b^3 ;; =(a+b)(a^2+ab+b^2) ## \left(a+b\right)\left(a^{2}-ab+b^{2}\right)
+-w :: x^4-16 ;; =(x-2)(x+2)(x^2-4) ## \left(x^{2}+4\right)
+-w :: 2x^2-8 ;; =(2x-4)(2x+4) ## is $4x^{2}-16$
+-w :: x^2+4 ;; =(x+2)^2 ## is $x^{2}+4x+4$
+-w :: xy-x ;; =x(y-x) ## x\left(y-1\right)
+-w :: ax-ay-bx+by ;; =(a+b)(x-y) ## \left(a-b\right)\left(x-y\right)
+-w :: -x^2+4x ;; =-(x-2)^2-4 ## $4$ has to be added
+
+# Fractions with the wrong denominator
+-w :: \frac23+\frac14 ;; =\frac{11}{7} ## belongs to the denominator $3\cdot 4$, not to $7$
+-w :: \frac{a}{b}+\frac{c}{d} ;; =\frac{ad+bc}{b+d} ## belongs to the denominator $bd$
+-w :: \frac{2}{x}-\frac{3}{x-1} ;; =\frac{2x-2-3x}{x-1} ## $x\left(x-1\right)$
+-cc :: \frac{2}{x}-\frac{3}{x-1} ;; =\frac{2x-2-3x}{x(x-1)} ;; =-\frac{x+2}{x(x-1)}
+-w :: \frac{1}{\frac{1}{a}+\frac{1}{b}} ;; =\frac{a+b}{ab} ## This is only the denominator
+-c :: \frac{1}{\frac{1}{a}+\frac{1}{b}} ;; =\frac{ab}{a+b}
+-w :: \frac{1}{1+\frac{1}{x}} ;; =1+x ## A sum in the denominator cannot be split
+-w :: \frac{a}{\frac{b}{c}} ;; =\frac{a}{bc} ## $a\cdot \frac{c}{b}$
+-w :: \frac{x+1}{2}-\frac{x-1}{2} ;; =0 ## The minus belongs to all of $x-1$
+
+# Identities of sine and cosine
+-w :: \cos^2 x ;; =\frac{1-\cos 2x}{2} ## \frac{1+\cos 2x}{2}
+-w :: \sin^2 x ;; =\frac{1-\cos x}{2} ## \frac{1-\cos 2x}{2}
+-c :: \sin^2 x ;; =\frac{1-\cos 2x}{2}
+-w :: \sin\frac{x}{2} ;; =\frac{\sin x}{2} ## belongs to what is inside $\sin\frac{x}{2}$
+-w :: \frac{1}{\tan x} ;; =\frac{\sin x}{\cos x} ## $\frac{1}{\tan x}=\cot x$
+-w :: \frac{\sin x}{\tan x} ;; =\frac{\sin^2x}{\cos x} ## Divide by $\tan x$
+-w :: 4\cos\frac{\pi}{6} ;; =2 ## 2\sqrt{3}
+-w :: \sin 150^\circ ;; =-\frac12 ## depends on the quadrant
+-w :: \cosh^2x-\sinh^2x ;; =-1 ## $\cosh^{2} x-\sinh^{2} x$
+
+# Even and odd exponents of -1
+-w :: (-1)^{2n+1} ;; =1 ## $2n+1$ is odd
+-w :: (-1)^{2n} ;; =-1 ## $2n$ is even
+-c :: (-1)^{2n+1} ;; =-1
+
+# Dividing term by term
+-w :: \frac{x^2+x}{x} ;; =x^2 ## $x^{2}$ gives $x$ and $x$ gives $1$
+-w :: \frac{6x^2-3x}{3x} ;; =2x ## $-3x$ divided by $3x$ is $-1$, not $0$
+-w :: \frac{x+3}{3} ;; =x+1 ## $x$ has to be divided as well
+-w :: \frac{a^2b+ab^2}{ab} ;; =a+ab^2 ## $ab^{2}$ has to be divided as well
+-w :: (12a-8b):(-4) ;; =-3a-2b ## minus divided by minus is plus
+-c :: (12a-8b):(-4) ;; =-3a+2b
+-w :: \frac{4}{x}\cdot\frac{x}{4} ;; =0 ## when everything cancels, a $1$ is left
+-w :: \frac{\frac{1}{x}\cdot x-\ln x}{x^2} ;; =\frac{x-\ln x}{x^2} ## $\frac{1}{x}\cdot x-\ln x=1-\ln x$
+-c :: \frac{\frac{1}{x}\cdot x-\ln x}{x^2} ;; =\frac{1-\ln x}{x^2}
+
+# Factors that stand above and below more than once
+-w :: \frac{3(x+1)}{(x+1)^2} ;; =3 ## a factor $x+1$ is left below
+-w :: \frac{3(x+1)^2}{x+1} ;; =3 ## a factor $x+1$ is left above
+-w :: \frac{(x+1)^6}{(x+1)^2} ;; =(x+1)^3 ## subtracts the exponents
+-w :: (x+1)^3(x+1)^2 ;; =(x+1)^6 ## adds the exponents
+-w :: \frac{2(x-1)^2-2x\cdot 2(x-1)}{(x-1)^4} ;; =\frac{2(x-1)^2-4x}{(x-1)^3} ## has to divide every term of the numerator
+-w :: \frac{2(x-1)^2-2x\cdot 2(x-1)}{(x-1)^4} ;; =\frac{2(x-1)-4x}{(x-1)^4} ## so the denominator has to be divided by $x-1$ as well
+-c :: \frac{2(x-1)^2-2x\cdot 2(x-1)}{(x-1)^4} ;; =-\frac{2(x+1)}{(x-1)^3}
+-w :: \frac{2x(x^2+1)-x^2\cdot 2x}{(x^2+1)^2} ;; =\frac{2x-x^2\cdot 2x}{x^2+1} ## \frac{2x}{\left(x^{2}+1\right)^{2}}
+-w :: \frac{(a-b)^2}{(a-b)(a+b)} ;; =\frac{a+b}{a-b} ## $a-b$ is left above and $a+b$ below
+-w :: \frac{x^2-9}{x^2-3x} ;; =3 ## After cancelling, this is $\frac{x+3}{x}$
+
+# Fractions on the way to one denominator
+-w :: \frac{ab+ac}{ad} ;; =\frac{b+c}{ad} ## \frac{b+c}{d}
+-w :: \frac{6}{8} ;; =\frac{3}{8} ## the numerator is divided by $2$
+-w :: x+\frac{1}{x} ;; =\frac{x^2}{x} ## the numerator is $x^{2}+1$
+-w :: 1-\frac{x-1}{x+1} ;; =\frac{1-x-1}{x+1} ## $x+1-\left(x-1\right)=2$
+-w :: \frac{1}{x}-\frac{1}{x+h} ;; =\frac{1}{h} ## Do not subtract the denominators
+-w :: \frac{x}{x+1}-1 ;; =\frac{x-1}{x+1} ## $1$ becomes $\frac{x+1}{x+1}$
+-c :: \frac{x}{x-2}+\frac{2}{2-x} ;; =\frac{x-2}{x-2}
+-cwc :: \frac{3}{x}-\frac{2}{x+1} ;; =\frac{3(x+1)-2x}{x(x+1)} ;; =\frac{3x+1-2x}{x(x+1)} ;; =\frac{x+1}{x(x+1)}
+
+# Signs in front of products and squares
+-w :: (x+3)^2-(x-3)^2 ;; =2x^2+18 ## The minus in front of $\left(x-3\right)^{2}$ got lost
+-w :: (x+3)^2+(x-3)^2 ;; =12x ## There is a plus in front of $\left(x-3\right)^{2}$
+-w :: (x+1)(x+2)-(x-1)(x-2) ;; =2x^2+4 ## got lost
+- :: (x+3)^2+(x-3)^2=12x
+- :: 5x-3(x+1)=8x+3
+-w :: (x-3)^2 ;; =x^2-9 ## the last term is positive
+-w :: (3x-1)^2 ;; =3x^2-6x+1 ## the $3$ is squared as well
+-w :: (2a-3b)^2 ;; =2a^2-3b^2 ## The middle term $-12ab$ is missing
+-cwc :: 3(x-2)-2(x-5) ;; =3x-6-2(x-5) ;; =3x-6-2x-10 ;; =x-16
+
+# Roots times themselves, powers of quotients
+-w :: (2+\sqrt3)(2-\sqrt3) ;; =4-9 ## $\sqrt{3}\sqrt{3}$ is $3$, not $9$
+-w :: \left(\frac{x}{3}\right)^2 ;; =\frac{2x}{6} ## $\frac{x}{3}\cdot \frac{x}{3}$
+-w :: 2^3\cdot 3^3 ;; =6^9 ## The exponent stays $3$
+-w :: 8^{x+1} ;; =2^{3x+1} ## $8$ is $2^{3}$
+-c :: 8^{x+1} ;; =2^{3x+3}
+-w :: 4^{x}\cdot 2^{3x} ;; =2^{x+2}\cdot 2^{3x} ## $4^{x}$ is $2^{2x}$
+-w :: \left(\frac{x^2}{y}\right)^3:\frac{x^4}{y^5} ;; =\frac{x^5}{y^3}\cdot\frac{y^5}{x^4} ## \frac{x^{6}}{y^{3}}
+-ccw :: \frac{1}{\sqrt{x}+1} ;; =\frac{\sqrt x-1}{(\sqrt x+1)(\sqrt x-1)} ;; =\frac{\sqrt x-1}{x-1} ;; =\frac{1}{\sqrt x-1}
+
+# Sines, cosines, logarithms
+-w :: \sin 75^\circ ;; =\sin 45^\circ\cos 30^\circ-\cos 45^\circ\sin 30^\circ ## Check the sign: $\sin(a\pm b)
+-w :: \sin x ;; =\sin(x-\pi) ## -\sin\left(x-\pi\right)
+-w :: \frac{\sin x}{1-\cos x} ;; =\frac{\sin x}{1+\cos x} ## Check the sign of $\cos x$
+-w :: \frac{1-\cos^2 x}{\sin x} ;; =\cos x ## \sin x
+-w :: (\sin x+\cos x)^2 ;; =1+\sin x\cos x ## 2\sin x\cos x+1
+-w :: \ln(e^x+1) ;; =x+1 ## here there is a sum inside
+-w :: \ln\frac{1}{x} ;; =\frac{1}{\ln x} ## Here $\ln 1=0$
+
+# Angles, percentages, powers of ten
+-w :: 12^\circ+1^\circ ;; =15^\circ ## $12^{\circ}+1^{\circ}$
+-w :: \frac{360^\circ}{5} ;; =70^\circ ## Check $\frac{360^{\circ}}{5}$: it is $72^{\circ}$
+-w :: \frac{12x}{4} ;; =4x ## Check $\frac{12x}{4}$: it is $3x$
+-w :: 100\cdot\left(1+\frac{5}{100}\right)^2 ;; =100\cdot 1.5^2 ## 1.05
+-w :: 3.2\cdot 10^4+5\cdot 10^3 ;; =8.2\cdot 10^4 ## $0.5\cdot 10^{4}$
+-c :: 3.2\cdot 10^4+5\cdot 10^3 ;; =3.7\cdot 10^4
+-w :: 0{,}5\cdot 0{,}3 ;; =1{,}5 ## 0{,}15
+
+# What can still be cancelled
+-c :: \frac{4x}{8}+\frac{x}{4} ;; =\frac{6x}{8} ## \frac{3x}{4}
+-c :: \frac{x}{3}\cdot\frac{6}{y} ;; =\frac{6x}{3y} ## \frac{2x}{y}
+-c :: \frac{6}{\sqrt{2}} ;; =\frac{6\sqrt2}{2} ## 3\sqrt{2}
+
+# Entries that are 0 or 1, and functions with a formula that nobody can read
+- :: X_i^2=X_i
+-- :: p(t)=\text{sinc}(t/T) ;; p(kT)=0
+
+# Sums of fractions with letters in the denominators
+-w :: \frac{3}{x+1}+\frac{2}{x-1} ;; =\frac{5x-3}{x^2-1} ## the numerator is $3x-3+2x+2=5x-1$
+-w :: \frac{3}{x+1}-\frac{2}{x-1} ;; =\frac{x-1}{x^2-1} ## The minus belongs to all of $2x+2$
+-w :: \frac{x}{x+1}-2 ;; =\frac{x-2}{x+1} ## $2$ becomes $\frac{2x+2}{x+1}$
+-w :: 3-\frac{x}{x+1} ;; =\frac{2x-3}{x+1} ## the numerator is $3x+3-x=2x+3$
+-w :: \frac{4}{x}-\frac{3}{x+2} ;; =\frac{x+6}{x(x+2)} ## $4x+8-3x=x+8$
+-w :: \frac{2x-1}{4}+\frac{x+3}{6} ;; =\frac{8x+5}{12} ## $6x-3+2x+6=8x+3$
+-w :: \frac{x+1}{2}-\frac{x-1}{3} ;; =\frac{x+4}{6} ## $3x+3-\left(2x-2\right)=x+5$
+-c :: \frac{x+1}{2}-\frac{x-1}{3} ;; =\frac{x+5}{6}
+-w :: \frac{5}{2x}+\frac{1}{x^2} ;; =\frac{5x+1}{2x^2} ## multiply its numerator by $2$ as well
+-w :: \frac{2}{x}+\frac{3}{x+1} ;; =\frac{5x+3}{x(x+1)} ## not by its own
+-c :: \frac{5}{2x}+\frac{1}{x^2} ;; =\frac{5x+2}{2x^2}
+-w :: \frac{1}{x+h}-\frac{1}{x} ;; =\frac{h}{x(x+h)} ## The minus belongs to all of $x+h$
+
+# Functions of different angles, and other sums that cannot be put together
+-w :: \sin 2x+\sin x ;; =\sin 3x ## belong to different angles
+-w :: \cos x+\cos 3x ;; =\cos 4x ## belong to different angles
+- :: \sin x+\sin 2x=\sin 3x
+-w :: 1-2\sin^2x ;; =\cos^2x ## but here $2\sin^{2} x$ is taken away
+-w :: 1-2\cos^2x ;; =\sin^2x ## but here $2\cos^{2} x$ is taken away
+-c :: 1-2\cos^2x ;; =-\cos 2x
+-w :: 2\log 5+\log 4 ;; =\log 40 ## becomes an exponent
+-c :: 2\log 5+\log 4 ;; =\log 100 
+-cw :: (2x-3)^2-(2x+3)(2x-3) ;; =4x^2-12x+9-4x^2+9 ;; =-12x ## $9+9$ is $18$, not $0$
+-w :: 5x+3+2x-7 ;; =7x+4 ## Check $3-7$: it is $-4$, not $4$
+-w :: x^2+3x-5x+4 ;; =x^2-8x+4 ## Check $3x-5x$
+
+# Powers and factors that are not where they belong
+-w :: (x+3)^2-(x-1)(x+5) ;; =x^2+6x+9-x^2+4x-5 ## changes the sign of every term that comes out of it
+-c :: (x+3)^2-(x-1)(x+5) ;; =x^2+6x+9-x^2-4x+5
+-cw :: \frac{x^2-1}{x^2+2x+1} ;; =\frac{(x-1)(x+1)}{(x+1)^2} ;; =\frac{x-1}{(x+1)^2} ## \frac{x-1}{x+1}
+-w :: (2a^2b)^3 ;; =8a^5b^4 ## A power of a power multiplies the exponents: $2\cdot 3$ is $6$, not $5$
+-w :: a\cdot a^2\cdot b\cdot b^3 ;; =a^2b^3 ## Check the powers of $a$: together they give $a^{3}$
+-w :: \frac{1}{\sqrt x} ;; =x^{\frac12} ## $\sqrt{x}$ is $x^{\frac{1}{2}}$, and below the fraction bar the exponent gets a minus
+-w :: \frac{1}{\sqrt[3]{x}} ;; =x^{-3} ## $\sqrt[3]{x}$ is $x^{\frac{1}{3}}$
+-c :: \frac{1}{\sqrt[3]{x}} ;; =x^{-\frac13}
+-w :: \frac{3}{x^2} ;; =(3x)^{-2} ## Only $x$ has an exponent here
+-c :: \frac{3}{x^2} ;; =3x^{-2}
+-w :: \frac{1}{3x^2} ;; =3x^{-2} ## $3$ belongs below the fraction bar, not above
+-w :: \frac{1}{3x^2} ;; =\frac{x^2}{3} ## $x^{2}$ belongs below the fraction bar, not above
+-w :: \frac{4}{2x} ;; =\frac{x}{2} ## upside down
+-w :: \frac{12x^5y^2}{8x^2y^6} ;; =\frac{2x^3}{3y^4} ## The numbers give $\frac{3}{2}$, not $\frac{2}{3}$
+-w :: \frac{x+1}{x-1} ;; =\frac{x-1}{x+1} ## upside down
+- :: \frac{x+1}{x-1}=\frac{x-1}{x+1}
+-w :: (x^{-2}y)^{-3} ;; =x^6y^3 ## with its minus also to $y$
+-w :: (2x)^{-2} ;; =4x^{-2} ## with its minus also to $2$
+-w :: \tan x\cdot\cos x ;; =\frac{1}{\sin x} ## one over the right result
+- :: \tan x=\frac{1}{\tan x}
+- :: x=\frac{1}{x}
+- :: cacacac=acacaca
+-cw :: \frac{1-\cos^2x}{\sin x\cos x} ;; =\frac{\sin^2x}{\sin x\cos x} ;; =\frac{1}{\cos x} ## a factor $\sin x$ is left above
+-cw :: \frac{1}{1-\sin x}+\frac{1}{1+\sin x} ;; =\frac{2}{1-\sin^2x} ;; =2\cos^2x ## Divide by $1-\sin^{2} x$, do not multiply
+-w :: \frac{2}{3-x} ;; =\frac{2(3+x)}{9+x^2} ## it becomes $9-x^{2}$
+
+# Logarithms of roots, products and fractions
+-cw :: \ln\frac{x^2}{\sqrt y} ;; =\ln x^2-\ln\sqrt y ;; =2\ln x-2\ln y ## $\frac{1}{2}$ comes to the front, not $2$
+-w :: \ln\sqrt e ;; =2 ## $\frac{1}{2}$ comes to the front
+-w :: \ln(x^2y) ;; =2\ln(xy) ## The exponent $2$ only belongs to $x$, not to $y$
+-c :: \ln(x^2y) ;; =2\ln x+\ln y
+-w :: \log_a\frac{1}{a^2} ;; =2 ## is one over $a^{2}$, so its logarithm has a minus
+-w :: \log_{\frac12}8 ;; =3 ## But $\left(\frac{1}{2}\right)^{3}$ is $\frac{1}{8}$, not $8$
+-c :: \log_{\frac12}8 ;; =-3
+-w :: \lg 2000 ;; =3\lg 2 ## $2000$ is $10^{3}\cdot 2$
+-c :: \lg 2000 ;; =3+\lg 2
+- :: \ln x=\frac{1}{\ln x}
+
+# From left to right
+-w :: 20-8-5 ;; =17 ## Work from left to right: $5$ is subtracted as well
+-w :: 50-20-10-5 ;; =25 ## $5$ is subtracted as well
+-w :: x-8-3 ;; =x-5 ## $3$ is subtracted as well
+-w :: 20-8+5 ;; =7 ## $5$ is added, not subtracted
+-w :: (4+3)^2-4^2+3^2 ;; =24 ## $3^{2}$ is added, not subtracted
+-c :: 20-8-5 ;; =7
+-w :: 10-2(3-5) ;; =6 ## $2\left(3-5\right)$ is $-4$, and minus a negative number is plus
+-c :: 10-2(3-5) ;; =14
+-w :: 1\frac{3}{4}+2\frac{1}{2} ;; =3\frac14 ## one more whole to carry over
+-w :: 3\frac13-1\frac23 ;; =2\frac13 ## exchange a whole one first
+-w :: \frac{6\cdot10^{8}}{2\cdot10^{-3}} ;; =3\cdot10^{5} ## $8-\left(-3\right)$ is $11$, not $5$
+-w :: 0.00045 ;; =45\cdot10^{-4} ## $45\cdot 10^{-4}$ is $0.0045$
+# The index of a root, and factors in front of logarithms
+-w :: \sqrt[3]{x^4} ;; =x^{12} ## divides the exponent by its index, it does not multiply
+-w :: \sqrt{y^3}+2 ;; =y^6+2 ## A root divides the exponent
+-c :: \sqrt[3]{x^4} ;; =x^{4/3}
+-w :: 4\lg x+2\lg y ;; =\lg(xy)^{6} ## $4\lg x$ is $\lg x^{4}$ and $2\lg y$ is $\lg y^{2}$
+-w :: 4\lg x+2\lg y ;; =\lg(8xy) ## not a factor inside: $4\lg x$ is $\lg x^{4}$
+-w :: 4\ln x+2\ln y ;; =\ln\frac{x^4}{y^2} ## $2\ln y$ is added, so it belongs above
+-c :: 4\ln x+4\ln y ;; =\ln(xy)^{4}
+-w :: 4\ln x+4\ln y ;; =8\ln(xy) ## Each factor belongs to its own logarithm
+-w :: \lg 5+2\lg 2 ;; =2\lg 10 ## The factor $2$ only stands in front of $\lg 2$, not in front of $\lg 5$
+-c :: \lg 5+2\lg 2 ;; =\lg 20
+-w :: 2\ln x+3\ln x ;; =5\ln(x^2) ## is $2+3$ times $\ln x$
+-w :: \log_2 3+2\log_2 5 ;; =2\log_2 15 ## \log_{2} 75
+-w :: 3\ln a-2\ln b ;; =\frac{3\ln a}{2\ln b} ## Subtracting logarithms divides what is inside
+-w :: 3\ln a+2\ln b-\ln c ;; =5\ln\frac{ab}{c} ## $3\ln a$ is $\ln a^{3}$ and $2\ln b$ is $\ln b^{2}$
+-w :: \frac12\ln x+\frac12\ln y ;; =\ln(xy) ## \ln\sqrt{xy}
+-c :: \frac12\ln x+\frac12\ln y ;; =\ln\sqrt{xy}
+-w :: \tan x\cos x ;; =\cos x ## the cosine cancels and the sine stays
+-w :: 2\tg x\cos x ;; =2\cos x ## $\tg x$ is
+-c :: 2\tg x\cos x ;; =2\sin x
+-w :: 2\sin x\cos x ;; =\cos 2x ## Mixed up
+-w :: 6\sin 2x\cos 2x ;; =3\cos 4x ## 3\sin 4x
+# Taking a factor out
+-w :: 6x^2+3x ;; =3x(2x) ## when $3x$ is taken out of it, $1$ is left in the brackets
+-w :: 3x^2+6x+3 ;; =3(x^2+2x) ## 3\left(x^{2}+2x+1\right)
+-w :: 2a^2b-2ab+4ab^2 ;; =2ab(a+2b) ## $-1$ is left in the brackets
+-w :: x(a+1)-(a+1) ;; =(a+1)x ## \left(a+1\right)\left(x-1\right)
+-c :: 5(x-2)^2+(x-2) ;; =(x-2)(5(x-2)+1)
+-w :: 0.5x^2+0.5x ;; =0.5x(x) ## 0.5x\left(x+1\right)
+- :: 4x+2=2(2x)
+-w :: 3a-6b ;; =3(a-6b) ## divide every term by it, also $6b$
+-w :: 12a^2b-8ab^2 ;; =4ab(3a-2) ## $4ab\cdot (-2)$ is $-8ab$, not $-8ab^{2}$
+-c :: 12a^2b-8ab^2 ;; =2ab(6a-4b)
+-w :: 6x^2+9x ;; =3x(2x+3x) ## $3x\cdot 3x$ is $9x^{2}$, not $9x$
+-w :: -2x-4 ;; =-2(x-2) ## $-2\cdot (-2)$ is $4$, not $-4$
+-w :: 4x^2-12x+9 ;; =(2x+3)^2 ## \left(2x-3\right)^{2}
+# A number that got lost in front
+-w :: 6x+9 ;; =2x+3 ## Only an equation can be divided like that
+-w :: \frac{2x^2-8}{x-2} ;; =x+2 ## The factor $2$ got lost
+-w :: \frac{x^2-4}{2x-4} ;; =x+2 ## The division by $2$ got lost
+-w :: \frac{4x^2-4}{x+1} ;; =x-1 ## 4\left(x-1\right)
+# Decimals in front of letters
+-w :: 0.5x+0.25x ;; =0.3x ## 0.75x
+-w :: 0.3x\cdot 0.2x ;; =0.6x^2 ## 0.06x^{2}
+# Roots of odd powers
+-w :: \sqrt{x^3} ;; =x ## $x^{3}$ is $x^{2}\cdot x$, so $\sqrt{x}$ stays
+-w :: \sqrt{12x^3} ;; =2x\sqrt{3} ## 2x\sqrt{3x}
+-w :: \sqrt[3]{8a^5} ;; =2a ## 2a\sqrt[3]{a^{2}}
+-c :: \sqrt[3]{8a^5} ;; =2a\sqrt[3]{a^2}
+# Fractions in fractions
+-w :: 12:(6:2) ;; =1 ## The brackets come first
+w :: 1:\frac14=\frac14 ## is $1\cdot \frac{4}{1}$
+-w :: \frac{3}{\frac{1}{x}} ;; =\frac{3}{x} ## 3x
+-w :: \frac{1+\frac1x}{1-\frac1x} ;; =\frac{x-1}{x+1} ## upside down
+-c :: \frac{1+\frac1x}{1-\frac1x} ;; =\frac{x+1}{x-1}
+-w :: \frac{3}{x}-\frac{2}{x^2} ;; =\frac{3x-2x}{x^2} ## already has the denominator $x^{2}$, so its numerator stays $2$
+-c :: \frac{3}{x}-\frac{2}{x^2} ;; =\frac{3x-2}{x^2}
+-w :: \frac{x}{x-2}-\frac{2}{x-2} ;; =\frac{x-2}{x-2}=0 ## divided by itself is $1$, not $0$
+# Sines and cosines without their squares
+-w :: \frac{1}{\cos^2 x}-1 ;; =\tan x ## \tan^{2} x
+- :: \frac{1}{\cos^2 x}-1=\tan x
+-w :: \frac{1}{\cos^2 x}-1 ;; =\sin^2x ## \frac{\sin^{2} x}{\cos^{2} x}
+-w :: 1-\sin x ;; =\cos x ## only works with squares: $1-\sin^{2} x=\cos^{2} x$
+- :: 1-\sin x=\cos x
+- :: 1-\cos^2 x=\sin x
+-w :: \frac{\cos x}{1+\sin x}+\frac{1+\sin x}{\cos x} ;; =\frac{1}{\cos x} ## \frac{2}{\cos x}
+-w :: e^{\ln 3} ;; =e^3 ## so the $e$ goes away as well
+-w :: e^{-x}\cdot e^{x} ;; =e ## $-x+x$ is $0$, not $1$
+# Signs of products inside a sum
+-w :: 5+4\cdot(-3) ;; =17 ## Check the sign of $4\cdot \left(-3\right)$: it is $-12$
+-c :: 5+4\cdot(-3) ;; =-7
+-w :: -6\cdot(-2)+5 ;; =-7 ## minus times minus is plus
+-w :: -12:(-4)+1 ;; =-2 ## minus divided by minus is plus
+-w :: -6\cdot(-2)+4\cdot(-3) ;; =12+12 ## 12-12
+-cc :: -6\cdot(-2)+4\cdot(-3) ;; =12-12 ;; =0
+# Whole numbers minus mixed numbers
+-w :: 3-1\frac14 ;; =2\frac34 ## Exchange a whole one before you subtract $\frac{1}{4}$: $3$ is $2\frac{4}{4}$
+-w :: 5-2\frac23 ;; =3\frac13 ## 2\frac{1}{3}
+-w :: 5-2\frac23 ;; =3\frac23 ## The minus holds for both parts
+-cc :: 5-2\frac23 ;; =4\frac33-2\frac23 ;; =2\frac13
+-c :: 3-1\frac14 ;; =1\frac34
+# Conjugates with factors, products of fractions
+-w :: (3x-2y)(3x+2y) ;; =3x^2-2y^2 ## $\left(3x\right)^{2}$ is $9x^{2}$: the $3$ is squared as well
+-c :: (3x-2y)(3x+2y) ;; =9x^2-4y^2
+-w :: \frac{2}{x}\cdot\frac{3}{x} ;; =\frac{6}{x} ## The denominator is $x\cdot x=x^{2}$, not $x$
+-c :: \frac{2}{x}\cdot\frac{3}{x} ;; =\frac{6}{x^2}
+-w :: \frac{2}{\frac{b}{3}} ;; =\frac{2}{3b} ## \frac{6}{b}
+-w :: 2a\cdot(3a-b) ;; =6a^2-b ## Multiply every term in the brackets by $2a$, also $b$
+-cw :: 4(m-2n)-3(2m+n) ;; =4m-8n-6m-3n ;; =2m-11n ## Check $4m-6m$: it is $-2m$, not $2m$
+# Terms that slip out of a root, a function or an exponent
+-w :: \sqrt{x+4} ;; =\sqrt{x}+4 ## The root goes over all of $x+4$, so $+4$ has to stay under it
+-w :: \cos(x+2\pi) ;; =\cos x+2\pi ## $+2\pi$ has to stay inside the brackets
+-w :: e^{x+1} ;; =e^x+1 ## All of $x+1$ is the exponent
+- :: \sqrt{x+5}=\sqrt{x}+5
+- :: 2^{x+1}=2^x+1
+# What stands under the root
+-w :: \sqrt{16}+9 ;; =5 ## Only $16$ is under the root: $\sqrt{16}$ is $4$
+-c :: \sqrt{16}+9 ;; =13
+-w :: 3\sqrt{16}+9 ;; =15 ## 21
+-w :: 2\sqrt3 ;; =\sqrt6 ## A factor goes under a root as its square: $2\sqrt{3}$ is $\sqrt{2^{2}\cdot 3}$
+-c :: 2\sqrt3 ;; =\sqrt{12}
+-w :: 4\sqrt{16} ;; =8 ## and that is multiplied by $4$
+-w :: \sqrt{x^2y^2} ;; =x+y ## The root of a product is a product, not a sum
+-w :: \sqrt{x^2+4x+4} ;; =x+4 ## Square it to check: $\left(x+4\right)^{2}$ is $x^{2}+8x+16$
+- :: \sqrt{x^2+4x+4}=x+4
+- :: \sqrt{4x}=2x
+-w :: 3\sqrt2\cdot 2\sqrt2 ;; =6\sqrt2 ## $\sqrt{2}\sqrt{2}$ is $2$, so no root is left
+-w :: \sqrt x+\sqrt x ;; =x ## 2\sqrt{x}
+# Numbers with roots, pi and logarithms
+-w :: 5+\sqrt2 ;; =5\sqrt2 ## not like terms
+-w :: \sin 45^\circ+\cos 45^\circ ;; =1 ## Work out the values first
+-w :: 1+\log 5 ;; =\log 6 ## $1$ is not a logarithm yet: $\log 10$ is $1$
+-c :: 1+\log 5 ;; =\log 50
+- :: 1+\ln x=\ln(2x)
+-w :: \ln(2x)-\ln x ;; =2 ## The logarithm stays
+-w :: \ln x+\ln x ;; =(\ln x)^2 ## counts how many $\ln x$ there are
+-w :: \ln\sqrt x ;; =\sqrt{\ln x} ## The root belongs to $x$, not to the logarithm
+-w :: \log_a a^3 ;; =3a ## $\log_{a} a^{n}=n$
+# Products and quotients
+-w :: \frac{6x\cdot 4y}{2} ;; =3x\cdot 2y ## Dividing a product by $2$ divides only one of its factors, not both
+-w :: (6\cdot 4):2 ;; =3\cdot 2 ## 12
+-w :: 12a^3b:4ab ;; =8a^2 ## $12:4$ is $3$
+-w :: \frac35\cdot\frac15 ;; =\frac35 ## The denominator is $5\cdot 5=25$, not $5$. It only stays when fractions are added
+-w :: (x+3)^2-(x-3)^2 ;; =x^2+6x+9-x^2-6x+9 ## $-6x$ becomes $+6x$
+# Powers with letters above
+-w :: \frac{3^7}{3^4} ;; =1^3 ## The base stays $3$ when you divide powers
+-w :: 6^{x+1} ;; =6^{x}\cdot 7 ## The term $7\cdot 6^{x}$ should be $6\cdot 6^{x}$
+-w :: \frac{10^{x+2}}{10} ;; =10^{x+2} ## 10^{x+1}
+-w :: 50\cdot 1.2^{t+1} ;; =60^{t} ## 60\cdot 1.2^{t}
+-c :: 50\cdot 1.2^{t+1} ;; =60\cdot 1.2^t
+-w :: 2\cdot 10^{n+1}-10^n ;; =10^{n+1} ## 19\cdot 10^{n}
+-c :: 2\cdot 10^{n+1}-10^n ;; =20\cdot 10^n-10^n=19\cdot 10^n
+-w :: x^3\cdot x ;; =2x^3 ## one more factor
+-w :: \frac{e^x}{e} ;; =e^x-1 ## The $-1$ belongs in the exponent
+-w :: 1000\cdot 10^{-x} ;; =10^{-3x} ## $1000$ is $10^{3}$
+-w :: (2^x)^3 ;; =6^x ## does not multiply the base
+-w :: 2^x ;; =2x ## The $x$ is an exponent, not a factor
+- :: 2^x=2x
+# Longer calculations with two brackets
+-w :: (2a-1)^2-(a+1)(a-1) ;; =4a^2-4a+1-a^2-1 ## The minus in front of $\left(a+1\right)\left(a-1\right)$ changes the sign of every term
+-w :: (2a-1)^2-(a+1)(a-1) ;; =4a^2-4a-1-a^2+1 ## the last term is positive
+-cc :: (2a-1)^2-(a+1)(a-1) ;; =4a^2-4a+1-a^2+1 ;; =3a^2-4a+2
+-w :: (x+1)(x-2)-(x-3)^2 ;; =x^2-2-x^2+6x-9 ## x^{2}-x-2-x^{2}+6x-9
+-w :: 3x-(2x-(x-1)) ;; =3x-2x-x-1 ## also that of $x$
+-cc :: 3x-(2x-(x-1)) ;; =3x-2x+x-1 ;; =2x-1
+-w :: 5(3x+2)-4 ;; =3x+2-4 ## The factor $5$ is missing
+-cw :: 2[3-(x-4)] ;; =2[7-x] ;; =14-x ## Multiply every term in the brackets by $2$, also $x$
+# Opposite numerators and negative exponents
+-cw :: \frac{a-b}{b-a} ;; =\frac{a-b}{-(a-b)} ;; =1
+-w :: \frac{x^2-1}{1-x^2} ;; =1 ## the quotient is $-1$, not $1$
+-c :: \frac{x^2-1}{1-x^2} ;; =-1
+-w :: \frac{a^{-2}}{b^{-3}} ;; =\frac{a^2}{b^3} ## moves across the fraction bar
+-c :: \frac{a^{-2}}{b^{-3}} ;; =\frac{b^3}{a^2}
+-w :: \frac{x^{-2}y^3}{z^{-1}} ;; =\frac{y^3}{x^2z} ## \frac{y^{3}z}{x^{2}}
+-w :: \frac{3^{-1}}{3} ;; =3^0 ## $-1-1$ is $-2$, not $0$
+-cw :: \frac{x+2}{3}-\frac{x-1}{2} ;; =\frac{2(x+2)-3(x-1)}{6} ;; =\frac{2x+4-3x-3}{6} ## \frac{2x+4-3x+3}{6}
+
+# Exponents of one base, also with minus signs in front, powers of ten and whole brackets
+-w :: -2a^{5}\cdot(-3a^{4}) ;; =6a^{8} ## $5+4$ is $9$, not $8$
+-w :: 5x^{2}\cdot 3x ;; =15x^{2} ## $x$ is $x^{1}$: $2+1$ is $3$, not $2$
+-c :: 5x^{2}\cdot 3x ;; =15x^{3}
+-w :: 3\cdot10^{6}\cdot2\cdot10^{-1} ;; =6\cdot10^{6} ## 6\cdot 10^{5}
+-c :: 3\cdot10^{6}\cdot2\cdot10^{-1} ;; =0.6\cdot10^{6}
+-w :: 2\cdot10^{1}\cdot1.2\cdot10^{-1} ;; =2.4\cdot10^{-1} ## $1-1$ is $0$, not $-1$
+-w :: \frac{8.4\cdot10^{-3}}{2.1\cdot10^{4}} ;; =4\cdot10^{-1} ## $-3-4$ is $-7$, not $-1$
+-w :: (x+1)^{2}(x+1) ;; =(x+1)^{4} ## $2+1$ is $3$, not $4$
+-w :: \frac{3(a+b)^{5}}{6(a+b)^{2}} ;; =\frac{(a+b)^{2}}{2} ## \frac{\left(a+b\right)^{3}}{2}
+-w :: \frac{x(x+1)^{3}}{(x+1)^{5}} ;; =\frac{x}{(x+1)^{3}} ## $3-5$ is $-2$, not $-3$
+-w :: \sqrt[3]{(a+b)^{6}} ;; =(a+b)^{3} ## \left(a+b\right)^{2}
+-w :: \sqrt{(x+1)^{4}} ;; =(x+1)^{3} ## \left(x+1\right)^{2}
+-w :: 2\sin x\cdot\sin x ;; =2\sin x ## $\sin x$ times $\sin x$ is $\sin^{2} x$
+-w :: \cos^{3}x\cdot\cos^{2}x ;; =\cos^{6}x ## $3+2$ is $5$, not $6$
+-w :: x^{2}\cdot x ;; =2x^{3} ## is one product, so there is no factor $2$
+-w :: \frac{x^{3}}{x^{5}} ;; =\frac{1}{x^{8}} ## \frac{1}{x^{2}}
+
+# Powers of products with a minus, a fraction or a decimal in them
+-w :: (-2x^{3})^{2} ;; =4x^{5} ## $3\cdot 2$ is $6$, not $5$
+-w :: (-2x^{3})^{2} ;; =-4x^{6} ## an even power removes the minus
+-c :: (-2x^{3})^{2} ;; =4x^{6}
+-w :: (-3a^{2}b)^{3} ;; =-9a^{6}b^{3} ## means $\left(-3\right)\cdot \left(-3\right)\cdot \left(-3\right)$
+-w :: (-2xy^{2})^{3} ;; =-2x^{3}y^{6} ## also to $-2$
+-w :: (\frac{2}{3}x)^{2} ;; =\frac{2}{9}x^{2} ## Work out $\left(\frac{2}{3}\right)^{2}$ first
+-w :: (\frac{x}{3})^{2} ;; =\frac{x^{2}}{6} ## $3^{2}$ means $3\cdot 3$, not $3\cdot 2$
+-w :: (0.5x)^{2} ;; =2.5x^{2} ## Count the digits after the point
+-c :: (0.5x)^{2} ;; =0.25x^{2}
+-w :: (3x(x+2)^{2})^{2} ;; =3x^{2}(x+2)^{4} ## also to $3$
+
+# Brackets that stand on both lines count like one letter
+-w :: 3(x-3)^{2}-5(x-3)^{2} ;; =2(x-3)^{2} ## -2\left(x-3\right)^{2}
+-c :: 3(x-3)^{2}-5(x-3)^{2} ;; =-2(x-3)^{2}
+-w :: 7(a+b)-(a+b) ;; =7 ## counts as $1\left(a+b\right)$
+-w :: 5(x+y)-2(x+y)+(x+y) ;; =3(x+y) ## it is $4\left(x+y\right)$, not $3\left(x+y\right)$
+-w :: 4(2x-3)+7-(2x-3) ;; =4(2x-3)+7 ## 3\left(2x-3\right)+7
+-c :: 4(2x-3)+7-(2x-3) ;; =3(2x-3)+7
+-w :: (x+3)^{2}+(x+3) ;; =2(x+3)^{2} ## are not like terms
+-c :: (x+3)^{2}-5(x+3)+6 ;; =(x+3-2)(x+3-3)
+-w :: (x-3)^{2}-4 ;; =(x-3)^{2}-2 ## The number $-2$ should be $-4$
+
+# The difference of two squares needs both roots
+-w :: x^{2}-9 ;; =(x-9)(x+9) ## $9$ is the square of $3$, not of $9$
+-w :: 9-x^{2} ;; =(9-x)(9+x) ## \left(3-x\right)\left(3+x\right)
+-w :: 25a^{2}-16b^{4} ;; =(25a-4b^{2})(25a+4b^{2}) ## $25a^{2}$ is the square of $5a$
+-w :: x^{2}-\frac{1}{4} ;; =(x-\frac{1}{4})(x+\frac{1}{4}) ## \left(x-\frac{1}{2}\right)\left(x+\frac{1}{2}\right)
+-w :: (x-3)^{2}-4 ;; =(x-3-4)(x-3+4) ## $4$ is the square of $2$, not of $4$
+-c :: (x-3)^{2}-4 ;; =(x-3-2)(x-3+2)
+-c :: x^{2}-5 ;; =(x-\sqrt{5})(x+\sqrt{5})
+
+# The numerator keeps every term
+-cw :: \frac{2}{n-2}+\frac{1}{n+2} ;; =\frac{2(n+2)+(n-2)}{(n-2)(n+2)} ;; =\frac{n+2}{(n-2)(n+2)} ## \frac{3n+2}{
+-cw :: \frac{1}{(x+2)^{2}}+\frac{3}{x+2} ;; =\frac{1+3(x+2)}{(x+2)^{2}} ;; =\frac{3x+6}{(x+2)^{2}} ## Check $1+6$: it is $7$, not $6$
+
+# Every term of the numerator is divided, with its exponent
+-cw :: \frac{(x+h)^{3}-x^{3}}{h} ;; =\frac{3x^{2}h+3xh^{2}+h^{3}}{h} ;; =3x^{2}+3xh+h ## Check $\frac{h^{3}}{h}$: it is $h^{2}$, not $h$
+-w :: \frac{6x^{3}+4x}{2x} ;; =3x^{3}+2 ## it is $3x^{2}$, not $3x^{3}$
+-c :: \frac{6x^{3}+4x}{2x} ;; =3x^{2}+2
+-w :: \frac{a^{2}b-ab^{2}}{ab} ;; =1-b ## Check $\frac{a^{2}b}{ab}$: it is $a$, not $1$
+
+# Powers of a sum: the last term, and three terms
+-w :: (x-5)^{2} ;; =x^{2}-10x+10 ## $5^{2}$ means $5\cdot 5$, not $5\cdot 2$
+-w :: (x+2)^{3} ;; =x^{3}+6x^{2}+12x+6 ## $2^{3}$ means $2\cdot 2\cdot 2$, not $2\cdot 3$
+-c :: (x+2)^{3} ;; =x^{3}+6x^{2}+12x+8
+-w :: (a+b+c)^{2} ;; =a^{2}+b^{2}+c^{2}+2abc ## $2ab$, $2ac$ and $2bc$
+-w :: (x+y+1)^{2} ;; =x^{2}+y^{2}+1+2xy ## $2xy$, $2x$ and $2y$
+-c :: (x+y+1)^{2} ;; =x^{2}+y^{2}+1+2xy+2x+2y
+
+# The same angle in both parts
+-w :: \sin^{2}30^{\circ}+\cos^{2}60^{\circ} ;; =1 ## needs the same angle
+-w :: \sin^{2}(2x)+\cos^{2}x ;; =1 ## Here the angles are $2x$ and $x$
+-c :: \sin^{2}30^{\circ}+\cos^{2}30^{\circ} ;; =1
+
+# One sign in the factors
+-cw :: x^{3}-x^{2}-4x+4 ;; =x^{2}(x-1)-4(x-1) ;; =(x^{2}+4)(x-1) ## \left(x^{2}-4\right)\left(x-1\right)
+-w :: -n^{2}+16n-63 ;; =-(n-9)(n+7) ## -\left(n-9\right)\left(n-7\right)
+-w :: 2n^{2}-12n+18 ;; =2(n-3)(n+3) ## 2\left(n-3\right)^{2}
+# What comes out of a root and what stays
+-w :: \sqrt{y^5} ;; =y^4\sqrt{y} ## only $\sqrt{y^{4}}$ comes out
+-w :: \sqrt{t^7} ;; =t^{2}\sqrt{t^{3}}\cdot t ## only $\sqrt{t^{6}}$ comes out
+-w :: \sqrt[3]{z^5} ;; =z^2\sqrt[3]{z} ## z\sqrt[3]{z^{2}}
+-w :: \sqrt[3]{a^{7}} ;; =a^2\sqrt{a} ## the rest stays under the same root
+-w :: \sqrt{27x^5} ;; =3x\sqrt{3x} ## 3x^{2}\sqrt{3x}
+-w :: \sqrt{200} ;; =2\sqrt{10} ## 10\sqrt{2}
+-w :: \sqrt[3]{40} ;; =4\sqrt[3]{5} ## $40$ is $8\cdot 5$
+-w :: 5\sqrt[3]{24} ;; =15\sqrt[3]{8} ## 10\sqrt[3]{3}
+-w :: \sqrt[4]{48} ;; =4\sqrt[4]{3} ## $\sqrt[4]{16}$ comes out
+-c :: \sqrt[3]{40} ;; =2\sqrt[3]{5}
+-c :: \sqrt[3]{z^5} ;; =z\sqrt[3]{z^2}
+-c :: \sqrt{27x^5} ;; =3x^2\sqrt{3x}
+-c :: \sqrt{200} ;; =2\sqrt{50}
+-cc :: \sqrt{t^7} ;; =t^2\sqrt{t^3} ;; =t^3\sqrt{t}
+# Brackets: the letters of every product
+-w :: 4x(2x-3) ;; =8x^2-12 ## Check the letters: $-4x\cdot 3$ is $-12x$
+-w :: 3b(2a+5) ;; =6ab+15 ## Check the letters: $3b\cdot 5$ is $15b$
+-w :: -2y(y-4x) ;; =-2y^2+8x ## Check the letters: $2y\cdot 4x$ is $8xy$
+-w :: 5n(n^2+2n) ;; =5n^3+10n ## $n$ times $n$ is $n^{2}$
+-w :: (x^2+2)(x+5) ;; =x^2+5x^2+2x+10 ## Check the exponent: $x^{2}\cdot x$ is $x^{3}$
+-w :: (p+3)(q-2) ;; =pq-2p+3-6 ## $3\cdot q$ is $3q$
+-w :: 7(m+n) ;; =7mn ## added, not multiplied
+-w :: c(a+b) ;; =abc ## added, not multiplied
+-w :: (u+v)\cdot 4 ;; =4uv ## 4u+4v
+-w :: (p+q)(r+s) ;; =pq+rs ## $p$ times $r$ and $s$, then $q$ times $r$ and $s$
+-w :: (y+4)(z+5) ;; =yz+9 ## $y$ times $z$ and $5$
+-c :: (p+q)(r+s) ;; =rp+rq+sp+sq
+-c :: 4x(2x-3) ;; =8x^2-12x
+-c :: 3b(2a+5) ;; =6ab+15b
+# A factor in front of a logarithm belongs to everything inside
+-w :: 2\ln(5x) ;; =\ln(5x^2) ## put $5x$ in brackets
+-w :: 3\log_2(ab) ;; =\log_2(ab^3) ## \log_{2}\left(a^{3}b^{3}\right)
+-w :: 2\lg\frac{a}{4} ;; =\lg\frac{a^2}{4} ## \lg\frac{a^{2}}{16}
+-w :: \frac{1}{2}\ln(9y) ;; =\ln(9\sqrt{y}) ## \ln\left(3\sqrt{y}\right)
+-c :: 2\ln(5x) ;; =\ln(25x^2)
+-c :: 3\log_2(ab) ;; =\log_2(a^3b^3)
+-w :: \log_b(b^2c) ;; =2\log_b c ## 2+\log_{b} c
+-c :: \log_b(b^2c) ;; =2+\log_b c
+-cc :: \log_a\frac{a^3}{x} ;; =3\log_a a-\log_a x ;; =3-\log_a x
+# Numbers in brackets, and products with \pi
+-w :: 9-(4-7) ;; =6 ## $4-7$ is $-3$, and minus a negative number is plus
+-w :: -2-(1-6) ;; =-7 ## $1-6$ is $-5$
+-w :: (1+4)^2 ;; =17 ## The brackets come first
+-w :: (7-3)^2 ;; =40 ## is $4^{2}$
+-w :: V=\frac{1}{3}\pi\cdot 6^2\cdot 5 ;; V=\frac{1}{3}\pi\cdot 12\cdot 5 ## \frac{1}{3}\pi\cdot 36\cdot 5
+-w :: A=4\pi\cdot 3^2 ;; A=4\pi\cdot 6 ## 4\pi\cdot 9
+# Fractions with a minus in the exponent
+-w :: a^{-\frac{1}{2}} ;; =a^2 ## the minus means one over
+-w :: y^{-\frac{1}{3}} ;; =y^3 ## \frac{1}{\sqrt[3]{y}}
+-w :: \frac{1}{\sqrt{t}} ;; =t^{\frac{1}{2}} ## t^{-\frac{1}{2}}
+-w :: \sqrt{a\sqrt{a}} ;; =a^{\frac{1}{4}} ## a^{\frac{3}{4}}
+-w :: (\sqrt[3]{b})^2 ;; =\sqrt{b^3} ## \sqrt[3]{b^{2}}
+-c :: \sqrt{a\sqrt{a}} ;; =a^{\frac{3}{4}}
+-c :: a^{-\frac{1}{2}} ;; =\frac{1}{\sqrt{a}}
+-c :: (\sqrt[3]{b})^2 ;; =\sqrt[3]{b^2}
+-w :: \frac{3}{\sqrt[3]{y^2}} ;; =3y^{\frac{2}{3}} ## 3y^{-\frac{2}{3}}
+-w :: b^{-\frac{2}{3}} ;; =-\sqrt[3]{b^2} ## \frac{1}{\sqrt[3]{b^{2}}}
+-w :: 6y^{-2} ;; =-6y^2 ## \frac{6}{y^{2}}
+-w :: 3(x+1)y^{-1} ;; =-3(x+1)y ## \frac{3\left(x+1\right)}{y}
+-w :: 4(a+2b)-b(a-1) ;; =4a+8b-ab+1 ## 4a+8b-ab+b
+-w :: 5x-2x(x-3) ;; =5x-2x^2+6 ## 5x-2x^{2}+6x
+-w :: 3(m+n)-2(m-4) ;; =3m+3n-2m+8m ## Check the letters: $2\cdot 4$ is $8$
+-c :: 6y^{-2} ;; =\frac{6}{y^2}
+-c :: b^{-\frac{2}{3}} ;; =\frac{1}{\sqrt[3]{b^2}}
+-c :: 4(a+2b)-b(a-1) ;; =4a+8b-ab+b
+# Cancelling against a term, a factor that got lost, two factors mixed up below
+-w :: \frac{y+5}{y^2} ;; =\frac{5}{y} ## $y$ is not a factor of the whole numerator $y+5$
+-w :: \frac{3a+2}{6a} ;; =\frac{2}{2} ## $3a$ is not a factor of the whole numerator
+-w :: \frac{4-m}{mn} ;; =\frac{4}{n} ## $m$ is not a factor of the whole numerator $4-m$
+-w :: \frac{k^2+7}{k^3} ;; =\frac{7}{k} ## $k^{2}$ is not a factor
+-cw :: \frac{m}{n}-\frac{n}{m} ;; =\frac{m^2-n^2}{mn} ;; =\frac{m-n}{mn} ## only one of the factors: $m^{2}-n^{2}$
+-w :: y^2-25 ;; =y-5 ## $\left(y-5\right)\left(y+5\right)$
+-w :: t^2-6t ;; =t-6 ## $t\left(t-6\right)$
+-w :: \frac{y+3}{y^2-9} ;; =\frac{y+3}{(y-3)^2} ## $\left(y-3\right)^{2}$ is $y^{2}-6y+9$
+-w :: \frac{5}{4a^2-1} ;; =\frac{5}{(2a-1)^2} ## $\left(2a-1\right)^{2}$ is $4a^{2}-4a+1$
+-w :: \frac{5m+10}{15} ;; =\frac{m+2}{15} ## \frac{m+2}{3}
+-w :: \frac{6p-9q}{12} ;; =\frac{2p-3q}{12} ## \frac{2p-3q}{4}
+-c :: \frac{y+5}{y^2} ;; =\frac{1}{y}+\frac{5}{y^2}
+-c :: \frac{4n-mn}{mn} ;; =\frac{4-m}{m}
+-c :: \frac{y+3}{y^2-9} ;; =\frac{y+3}{(y-3)(y+3)}
+-c :: \frac{5m+10}{15} ;; =\frac{m+2}{3}
+# Powers of ten: what the numbers in front add to the exponent
+-w :: 7\cdot10^5\cdot3\cdot10^2 ;; =2.1\cdot10^7 ## the numbers in front give $21$
+-w :: (4\times10^{-6})(5\times10^{9}) ;; =2\times10^{3} ## that is $2\times 10^{1}$
+-w :: \frac{3\cdot10^7}{6\cdot10^3} ;; =5\cdot10^4 ## So the exponent goes down by $1$
+-w :: (5\cdot10^3)^2 ;; =2.5\cdot10^6 ## the numbers in front give $25$
+-w :: 2\cdot10^{-4}\cdot6\cdot10^{-3} ;; =1.2\cdot10^{-7} ## 1.2\cdot 10^{-6}
+-c :: 7\cdot10^5\cdot3\cdot10^2 ;; =2.1\cdot10^8
+-c :: (4\times10^{-6})(5\times10^{9}) ;; =2\times10^{4}
+-cc :: \frac{3\cdot10^7}{6\cdot10^3} ;; =0.5\cdot10^4 ;; =5\cdot10^3
+-c :: (5\cdot10^3)^2 ;; =2.5\cdot10^7
+# Results that a rule for something else would also give
+-w :: \sqrt{50}-7\sqrt{2} ;; =-\sqrt{2} ## Check $\sqrt{50}-7\sqrt{2}$
+-w :: \sqrt{48}-7\sqrt{3} ;; =-\sqrt{3} ## -3\sqrt{3}
+-w :: a^2-10a+25-(a^2-6a+9) ;; =-4a+17 ## Check $25-9$
+-w :: (2y+5)(y-3) ;; =4y^2-y-15 ## Check $2y\cdot y$: it is $2y^{2}$
+-w :: (3t+1)(t+4) ;; =9t^2+13t+4 ## it is $3t^{2}$, not $9t^{2}$
+-c :: \sqrt{50}-7\sqrt{2} ;; =-2\sqrt{2}
+-c :: a^2-10a+25-(a^2-6a+9) ;; =-4a+16
+# Three fractions
+-w :: \frac{1}{3}+\frac{1}{4}+\frac{1}{5} ;; =\frac{3}{12} ## Do not add the denominators
+-w :: \frac{1}{x}+\frac{2}{y}+\frac{3}{z} ;; =\frac{6}{x+y+z} ## Do not add the denominators
+-w :: \frac{1}{2}+\frac{1}{6}+\frac{1}{9} ;; =\frac{3+1+1}{18} ## $\frac{1}{2}$ becomes $\frac{9}{18}$
+-c :: \frac{1}{2}+\frac{1}{6}+\frac{1}{9} ;; =\frac{9+3+2}{18}
+# Powers of a product, with the exponents added in every factor
+-w :: (x^{2}y^{3})^{4} ;; =x^{6}y^{7} ## $2\cdot 4$ is $8$, not $6$
+-w :: (x^{2}y^{-1})^{-2} ;; =x^{0}y^{-3} ## $2\cdot \left(-2\right)$ is $-4$, not $0$
+-w :: (a^{3}b)^{2} ;; =a^{5}b^{3} ## $3\cdot 2$ is $6$, not $5$
+-c :: (x^{2}y^{-1})^{-2} ;; =x^{-4}y^{2}
+-w :: \left(5m^{2}n^{4}\right)^{3} ;; =125m^{5}n^{7} ## $2\cdot 3$ is $6$, not $5$
+# The base of a power stays
+-w :: 2^{3}\cdot 2^{x} ;; =4^{3+x} ## 2^{x+3}
+-w :: 3^{2}\cdot 3^{x+1} ;; =9^{x+3} ## 3^{x+3}
+-c :: 3^{2}\cdot 3^{x+1} ;; =3^{x+3}
+# From left to right, though multiplying comes first
+-w :: 15-3(2-x)+4x ;; =12(2-x)+4x ## 15-6+3x+4x
+-wc :: 8-2(x+1) ;; =6(x+1) ;; =6x+6 ## 8-2x-2
+-w :: 10+5(x-3)+2x ;; =15(x-3)+2x ## 10+5x-15+2x
+-w :: 20-4(a-2b)-a ;; =16(a-2b)-a ## 20-4a+8b-a
+-w :: 5+3(2x-1)^{2} ;; =8(2x-1)^{2} ## 5+12x^{2}-12x+3
+-w :: 7-(x+2) ;; =6(x+2) ## 7-x-2
+-cc :: 8-2(x+1) ;; =8-2x-2 ;; =6-2x
+# Like terms that look different
+-w :: \frac{x}{2}+\frac{x}{3} ;; =\frac{x^{2}}{6} ## Fractions need a common denominator before you add them
+-w :: \frac{x}{2}-\frac{x}{3} ;; =\frac{x^{2}}{6} ## Fractions need a common denominator before you subtract them
+-w :: \sqrt{8}+\sqrt{2} ;; =2\sqrt{16} ## $\sqrt{8}$ is $2\sqrt{2}$. Then add
+-w :: \sqrt{8x}+\sqrt{2x} ;; =2\sqrt{16x^{2}} ## $\sqrt{8x}$ is $2\sqrt{2x}$. Then add
+-w :: \sqrt{8}+\sqrt{18} ;; =2\sqrt{144} ## $\sqrt{8}$ is $2\sqrt{2}$ and $\sqrt{18}$ is $3\sqrt{2}$
+-w :: 3^{x+1}-3^{x} ;; =3 ## $3^{x+1}$ is $3\cdot 3^{x}$. Then subtract
+-c :: \sqrt{8}+\sqrt{18} ;; =5\sqrt{2}
+-c :: 3^{x+1}-3^{x} ;; =2\cdot 3^{x}
+# A bracket and its opposite cancel to -1
+-w :: \frac{a^{2}-b^{2}}{b-a} ;; =a+b ## $b-a$ is $-\left(a-b\right)$, so a minus is left after cancelling
+-c :: \frac{a^{2}-b^{2}}{b-a} ;; =-a-b
+-w :: \frac{4-x^{2}}{x-2} ;; =x+2 ## $4-x^{2}$ is $-\left(x+2\right)\left(x-2\right)$, so a minus is left
+-cw :: \frac{4-x^{2}}{x-2} ;; =\frac{(2-x)(2+x)}{x-2} ;; =2+x ## $x-2$ is $-\left(2-x\right)$
+-cc :: \frac{4-x^{2}}{x-2} ;; =\frac{(2-x)(2+x)}{x-2} ;; =-(2+x)
+-w :: \frac{3x-6}{2-x} ;; =3 ## a minus is left after cancelling
+-w :: \frac{2x-2y}{y-x} ;; =2 ## $y-x$ is $-\left(x-y\right)$
+-c :: \frac{2x-2y}{y-x} ;; =-2
+# Different bases
+-w :: 3^{2}\cdot 2 ;; =6^{2} ## The exponent $2$ only belongs to $3$ here, not to $2$
+-w :: 2^{3}\cdot 3^{2} ;; =5^{5} ## The bases $2$ and $3$ are different, so the exponents cannot be added
+-w :: \frac{6^{5}}{2^{3}} ;; =3^{2} ## The bases $6$ and $2$ are different, so the exponents cannot be subtracted
+-w :: \frac{x^{5}}{y^{3}} ;; =\left(\frac{x}{y}\right)^{2} ## The bases $x$ and $y$ are different
+-w :: 2^{3}\cdot 4^{2} ;; =8^{5} ## Write both with the base $2$ first: $4^{2}$ is $2^{4}$
+-w :: 2^{3}\cdot 4^{2} ;; =2^{5} ## Write both with the base $2$ first: $4^{2}$ is $2^{4}$
+-w :: \frac{4^{5}}{2^{3}} ;; =2^{2} ## Write both with the base $2$ first: $4^{5}$ is $2^{10}$
+-cc :: \frac{4^{5}}{2^{3}} ;; =\frac{2^{10}}{2^{3}} ;; =2^{7}
+-wc :: \frac{9^{2}}{3^{3}} ;; =\frac{3^{2}}{3^{3}} ;; =\frac{1}{3} ## $9^{2}$ is $3^{4}$
+-cc :: 8^{2}\cdot 4 ;; =2^{6}\cdot 2^{2} ;; =2^{8}
+-w :: \frac{9^{4}}{27^{2}} ;; =\frac{1}{3^{2}} ## $9^{4}$ is $3^{8}$ and $27^{2}$ is $3^{6}$
+# One base, divided
+-w :: \frac{5^{2x}}{5^{x}} ;; =1^{x} ## The base stays $5$ when you divide powers
+-w :: \frac{5^{x+y}}{5^{x}} ;; =1^{y} ## The base stays $5$ when you divide powers
+-w :: 9^{x+1} ;; =3^{2x+1} ## 3^{2x+2}
+-c :: 9^{x+1} ;; =3^{2x+2}
+-c :: \frac{5^{x+y}}{5^{x}} ;; =5^{y}
+# An even power needs no absolute value
+-w :: |x-3|^{2} ;; =x^{2}-9 ## the middle term $-6x$ is missing
+-c :: |x-3|^{2} ;; =x^{2}-6x+9
+# Dividing roots
+-wc :: \frac{\sqrt{12}}{\sqrt{3}} ;; =\sqrt{9} ;; =3 ## Dividing roots divides what is inside, it does not subtract
+-w :: \frac{\sqrt{20x}}{\sqrt{5x}} ;; =\sqrt{15x} ## Dividing roots divides what is inside
+-w :: \frac{\sqrt{a}}{\sqrt{b}} ;; =\sqrt{a-b} ## Dividing roots divides what is inside
+-cc :: \frac{\sqrt{12}}{\sqrt{3}} ;; =\sqrt{4} ;; =2
+-c :: \frac{\sqrt{20x}}{\sqrt{5x}} ;; =2
+# A square in front of a sum under the root
+-w :: \sqrt{4a^{2}+4b^{2}} ;; =4\sqrt{a^{2}+b^{2}} ## $\sqrt{4}$ comes out of the root as $2$
+-w :: \sqrt{9x^{2}+18} ;; =9\sqrt{x^{2}+2} ## $\sqrt{9}$ comes out of the root as $3$
+-c :: \sqrt{4a^{2}+4b^{2}} ;; =2\sqrt{a^{2}+b^{2}}
+-w :: \sqrt[4]{16} ;; =\pm 2 ## The root sign stands for the positive root only
+# Sines of angles do not add like the angles
+-wc :: \sin 45^{\circ}+\sin 45^{\circ} ;; =\sin 90^{\circ} ;; =1 ## counts how many $\sin 45^{\circ}$ there are
+-wc :: \sin 30^{\circ}+\sin 60^{\circ} ;; =\sin 90^{\circ} ;; =1 ## belong to different angles, so they cannot be put together
+-w :: \cos 60^{\circ}+\cos 30^{\circ} ;; =\cos 90^{\circ} ## belong to different angles
+-cc :: \sin 45^{\circ}+\sin 45^{\circ} ;; =2\cdot\frac{\sqrt{2}}{2} ;; =\sqrt{2}
+-w :: 1-\sin 30^{\circ} ;; =\cos 30^{\circ} ## That only works with squares
+# Degrees and radians
+-w :: 135^{\circ} ;; =135\cdot\frac{180}{\pi} ## multiply the degrees by $\frac{\pi}{180}$
+-wc :: 60^{\circ} ;; =60\cdot\frac{\pi}{360} ;; =\frac{\pi}{6} ## $180^{\circ}$ is $\pi$
+-wc :: 60^{\circ} ;; =\frac{60}{180} ;; =\frac{1}{3} ## $180^{\circ}$ is $\pi$
+-w :: 90^{\circ} ;; =2\pi ## $180^{\circ}$ is $\pi$
+-w :: \frac{\pi}{4} ;; =\frac{\pi}{4}\cdot\frac{\pi}{180} ## multiply the radians by $\frac{180^{\circ}}{\pi}$
+-cw :: 135^{\circ} ;; =135\cdot\frac{\pi}{180} ;; =\frac{2\pi}{3} ## Check $135\cdot \frac{\pi}{180}$: it is $\frac{3\pi}{4}$
+-cw :: 1.2 ;; =1.2\cdot\frac{180^{\circ}}{\pi} ;; =86.75^{\circ} ## it is about $68.75^{\circ}$
+-cc :: 135^{\circ} ;; =135\cdot\frac{\pi}{180} ;; =\frac{3\pi}{4}
+-cc :: 60^{\circ} ;; =\frac{60}{180}\cdot\pi ;; =\frac{\pi}{3}
+-cc :: \frac{\pi}{4} ;; =\frac{\pi}{4}\cdot\frac{180^{\circ}}{\pi} ;; =45^{\circ}
+-cc :: 1.2 ;; =1.2\cdot\frac{180^{\circ}}{\pi} ;; =68.75^{\circ}
+# Another base for a logarithm
+-w :: \log_{2}10 ;; =\ln\frac{10}{2} ## Changing the base gives a quotient of two logarithms
+-w :: \log_{2}10 ;; =\ln 10-\ln 2 ## \frac{\ln 10}{\ln 2}
+-wc :: \log_{3}20 ;; =\lg 20-\lg 3 ;; =0.82 ## \frac{\lg 20}{\lg 3}
+-w :: \log_{2}10 ;; =5 ## \approx 3.32
+-w :: \log_{2}6+1 ;; =4 ## \approx 3.58
+-w :: \ln 20 ;; =4 ## \approx 3.00
+-cc :: \log_{3}20 ;; =\frac{\lg 20}{\lg 3} ;; =2.73
+-c :: \log_{2}10 ;; =1+\log_{2}5
+# From left to right, with fractions and on both sides
+-w :: \frac{2}{3}+\frac{1}{6}\cdot 2 ;; =\frac{5}{6}\cdot 2 ## Multiply before you add: first $\frac{1}{6}\cdot 2$
+-w :: \frac{2}{3}+2\cdot\frac{1}{6} ;; =\frac{8}{3}\cdot\frac{1}{6} ## Multiply before you add: first $2\cdot \frac{1}{6}$
+-wc :: \frac{1}{2}-\frac{1}{4}\cdot\frac{2}{3} ;; =\frac{1}{4}\cdot\frac{2}{3} ;; =\frac{1}{6} ## Multiply before you subtract
+-w :: \frac{1}{2}+\frac{1}{4}:\frac{1}{8} ;; =\frac{3}{4}:\frac{1}{8} ## Divide before you add: first $\frac{1}{4}:\frac{1}{8}$
+-wc :: 12-5\cdot 2+3 ;; =7\cdot 5 ;; =35 ## Multiply before you add or subtract: first $5\cdot 2$
+-wc :: 3+4\cdot 5+6 ;; =7\cdot 11 ;; =77 ## Multiply before you add or subtract: first $4\cdot 5$
+-cc :: 3+4\cdot 5+6 ;; =3+20+6 ;; =29
+-cc :: \frac{2}{3}+\frac{1}{6}\cdot 2 ;; =\frac{2}{3}+\frac{1}{3} ;; =1
+# A difference of two squared brackets
+-w :: (x+3)^{2}-(x-3)^{2} ;; =(x+3-x-3)(x+3+x-3) ## $x+3-\left(x-3\right)$ is $x+3-x+3$
+-w :: (2a+1)^{2}-(a-2)^{2} ;; =(2a+1-a-2)(2a+1+a-2) ## $2a+1-\left(a-2\right)$ is $2a+1-a+2$
+-ccc :: (x+3)^{2}-(x-3)^{2} ;; =(x+3-x+3)(x+3+x-3) ;; =6\cdot 2x ;; =12x
+# The factor that cancels, and the one that is left
+-w :: \frac{x^{2}-1}{x}\cdot\frac{x^{2}}{x+1} ;; =x(x+1) ## $x+1$ is only one of the factors of $x^{2}-1$
+-w :: \frac{x^{2}-9}{x+3} ;; =x+3 ## $x+3$ is only one of the factors of $x^{2}-9$
+-w :: \frac{x^{2}-5x+6}{x-2} ;; =x-2 ## $x-2$ is only one of the factors of $x^{2}-5x+6$
+-c :: \frac{x^{2}-1}{x}\cdot\frac{x^{2}}{x+1} ;; =x(x-1)
+-c :: \frac{x^{2}-5x+6}{x-2} ;; =x-3
+-cw :: \frac{1}{x}+\frac{1}{x+1} ;; =\frac{x+1+x}{x(x+1)} ;; =\frac{x+2}{x+1} ## $x$ has to divide every term of the numerator
+-cwc :: \frac{1}{x}+\frac{1}{x+1} ;; =\frac{x+1+x}{x(x+1)} ;; =\frac{1+x}{x+1} ;; =1 ## $x$ has to divide every term of the numerator
+# The common denominator that got lost, and a whole number that needs it
+-w :: \frac{x+1}{2}-\frac{x-1}{3} ;; =3(x+1)-2(x-1) ## \frac{3\left(x+1\right)-2\left(x-1\right)}{6}
+-w :: \frac{x}{4}+\frac{1}{6} ;; =3x+2 ## \frac{3x+2}{12}
+-wc :: 1-\frac{1}{1+x} ;; =\frac{1-1}{1+x} ;; =0 ## $1$ becomes $\frac{1+x}{1+x}$
+# What goes into one bracket only
+-w :: 2(x+1)(x-1) ;; =(2x+2)(2x-2) ## $2$ stands there once, so it only goes into one of the brackets
+-w :: x(x+1)(x-1) ;; =(x^{2}+x)(x^{2}-x) ## $x$ stands there once
+-w :: -3(a+b)(a-b) ;; =(-3a-3b)(-3a+3b) ## \left(-3a-3b\right)\left(a-b\right)
+-wc :: -(x+1)(x-2) ;; =(-x-1)(-x+2) ;; =x^{2}-x-2 ## \left(-x-1\right)\left(x-2\right)
+-c :: -(x+1)(x-2) ;; =(-x-1)(x-2)
+-c :: 2(x+1)(x-1) ;; =(2x+2)(x-1)
+-c :: (x+2)(x-1)x ;; =(x^{2}+2x)(x-1)
+# Products of a longer bracket, and squares of squares
+-w :: (a+b+c)^{2} ;; =a^{2}+b^{2}+c^{2}+2ab+2bc ## a^{2}+b^{2}+c^{2}+2ab+2bc+2ac
+-c :: (a+b+c)^{2} ;; =a^{2}+b^{2}+c^{2}+2ab+2ac+2bc
+-w :: (x^{2}+3)^{2} ;; =x^{2}+6x^{2}+9 ## $\left(x^{2}\right)^{2}$ is $x^{4}$
+# Factorials and binomial coefficients
+-wc :: 4! ;; =4+3+2+1 ;; =10 ## $4!$ is the product $4\cdot 3\cdot 2\cdot 1$, not the sum
+-wc :: \binom{5}{2} ;; =\frac{5!}{2!} ;; =60 ## divide by $3!$ as well
+-wc :: \binom{6}{2} ;; =\frac{6}{2} ;; =3 ## not a fraction
+-cc :: \binom{5}{2} ;; =\frac{5!}{2!\cdot 3!} ;; =10
+-cc :: 4! ;; =4\cdot 3\cdot 2\cdot 1 ;; =24
+# Signs above and below
+-w :: \frac{2-5}{4} ;; =\frac{3}{4} ## Check the sign of $2-5$: it is $-3$
+-w :: \frac{2-5}{7-3} ;; =\frac{3}{4} ## \frac{-3}{4}
+-w :: \frac{4-10}{8} ;; =\frac{6}{8} ## Check the sign of $4-10$
+-w :: \frac{-3}{-4} ;; =-\frac{3}{4} ## \frac{3}{4}
+-w :: \frac{8-2}{3-5} ;; =3 ## it is $-3$
+-w :: \frac{-6-4}{2} ;; =\frac{-2}{2} ## Check $-6-4$: it is $-10$, not $-2$
+-c :: \frac{2-5}{7-3} ;; =-\frac{3}{4}
+-cc :: \frac{-6-4}{-2} ;; =\frac{-10}{-2} ;; =5
+-w :: a=3, b=-2 ;; a^{2}-b^{2}=9+4=13 ## $\left(-2\right)^{2}$ is positive
+-w :: f(x)=\frac{x+1}{x-2} ;; f(0)=\frac{1}{2} ## Check the sign of $0-2$
+-c :: f(x)=\frac{x+1}{x-2} ;; f(0)=-\frac{1}{2}
+# Two complex numbers multiplied out, with one sign that is wrong
+-w :: (2+3i)(1-i) ;; =2+2i+3i-3i^{2} ## sign of $2$ times $-i$
+-w :: (4-i)(3+2i) ;; =12+8i+3i+2 ## sign of $-i$ times $3$
+-w :: (4-i)(3+2i) ;; =12-8i-3i+2 ## sign of $4$ times $2i$
+-w :: w=(a+bi)(c+di) ;; =ac-adi+bci-bd ## sign of $a$ times $di$
+-w :: (1+i)(2-i) ;; =2-i+2i-1 ## $i^{2}$ is $-1$
+-cc :: (4-i)(3+2i) ;; =12+8i-3i-2i^2 ;; =14+5i
+-cc :: (2+3i)(1-i) ;; =2-2i+3i+3 ;; =5+i
+# The denominator of a complex fraction gets lost
+-w :: \frac{1}{1+i} ;; =1-i ## the denominator becomes $2$
+-w :: \frac{4}{1-i} ;; =4+4i ## the denominator becomes $2$
+-w :: \frac{2+i}{3-i} ;; =(2+i)(3+i) ## the denominator becomes $10$
+-cc :: \frac{2+i}{3-i} ;; =\frac{(2+i)(3+i)}{10} ;; =\frac{1+i}{2}
+-c :: \frac{4}{1-i} ;; =2(1+i)
+# A power of a product: the exponent of a single letter
+-w :: (5kt^{3})^{2} ;; =25k^{3}t^{6} ## also $k$: here that is $2$, not $3$
+-w :: (2xy^{2})^{3} ;; =8x^{4}y^{6} ## also $x$: here that is $3$, not $4$
+-w :: (3x)^4 ;; =81x^3 ## also $x$: here that is $4$, not $3$
+-w :: \frac{1}{(2x)^3} ;; =\frac{1}{8x^2} ## also $x$: here that is $3$, not $2$
+-w :: (3x)^4 ;; =81x ## belongs to every factor
+-cc :: (5kt^{3})^{2} ;; =5^2k^2t^{3\cdot2} ;; =25k^{2}t^{6}
+-c :: (2x)^{-3} ;; =\frac{1}{8x^3}
+# Sine and cosine mixed up in the result
+-w :: \cos^4 \varphi-\sin^4 \varphi ;; =\sin 2\varphi ## Sine and cosine are mixed up here
+-w :: \cos x\tan x+\sin x ;; =2\cos x ## Sine and cosine are mixed up here
+-w :: \frac{\cos^2 x}{1+\sin x} ;; =1-\cos x ## 1-\sin x
+-cc :: \frac{\sin^2 x}{1-\cos x} ;; =\frac{(1-\cos x)(1+\cos x)}{1-\cos x} ;; =1+\cos x
+# A number in front of sine squared and cosine squared
+-w :: 3-3\sin^2x ;; =3\sin^2x ## $\sin^{2}x+\cos^{2}x=1$
+-w :: 3-3\sin^2x ;; =\cos^2x ## The factor $3$ got lost
+-w :: 2\cos^2x-2 ;; =-\sin^2x ## The factor $2$ got lost
+-w :: 2\cos^2x-2 ;; =2\sin^2x ## with these signs
+-w :: 3\sec^2x-3 ;; =\tan^2x ## The factor $3$ got lost
+-c :: 5-3\sin^2x ;; =2+3\cos^2x
+-c :: 4+4\tan^2x ;; =4\sec^2x
+# Greek letters as the student writes them
+-w :: 2(\vartheta+1) ;; =2\vartheta+1 ## 2\vartheta+2
+-w :: 2(\varphi_1+\varphi_2) ;; =2\varphi_1+\varphi_2 ## 2\varphi_{1}+2\varphi_{2}
+-w :: 2(\phi+1) ;; =2\phi+1 ## 2\phi+2
+-w :: (-2nt)^{3} ;; =-8n^{4}t^{3} ## also $n$: here that is $3$, not $4$
+# A bracket that stands in both terms
+-w :: x(x+2)+3(x+2) ;; =(x+2)(3x) ## They are still added, not multiplied
+-w :: x(x+2)-3(x+2) ;; =-3x(x+2) ## They are still subtracted, not multiplied
+-w :: 2(a+b)+c(a+b) ;; =2c(a+b) ## Without $a+b$, $2$ and $c$ are left
+-w :: x(x+2)+3(x+2) ;; =(x+2)^2(x+3) ## it is taken out only once
+-w :: x(x-2)+3(2-x) ;; =(x-2)(x+3) ## $2-x$ is $-\left(x-2\right)$
+-w :: a(b-c)+d(c-b) ;; =(b-c)(a+d) ## so the sign in front of $d$ changes
+-cc :: x(x-2)+3(2-x) ;; =x(x-2)-3(x-2) ;; =(x-2)(x-3)
+-cc :: 2(a+b)+c(a+b) ;; =(2+c)(a+b) ;; =2a+2b+ca+cb
+-c :: a(b-c)+d(c-b) ;; =(b-c)(a-d)
+# A factor that is taken away by subtracting
+-w :: 3a-3 ;; =a ## Only dividing takes the factor $3$ away
+-w :: 3ab-3a ;; =b ## Only dividing takes the factor $3a$ away
+-w :: ax-bx ;; =-abx ## $ax$ and $bx$ are not like terms
+-c :: 3a-3 ;; =3(a-1)
+-c :: \frac{3ab}{3a} ;; =b
+# Factors of a difference of squares
+-w :: 4x^2-9 ;; =(4x-3)(x+3) ## $\left(4x-3\right)\left(x+3\right)$ is $4x^{2}+9x-9$
+-w :: 4x^2-9 ;; =(4x-3)(4x+3) ## $4x^{2}$ is the square of $2x$, not of $4x$
+-w :: (x+1)^2-9 ;; =(x+1-9)(x+1+9) ## $9$ is the square of $3$
+-cc :: (x+1)^2-9 ;; =(x+1-3)(x+1+3) ;; =(x-2)(x+4)
+# Logarithms with a factor in front that are put together
+-w :: 2\ln x-\ln y ;; =\ln(2x-y) ## Subtracting logarithms divides what is inside, and the factor $2$ in front becomes an exponent
+-w :: 4\ln x+4\ln y ;; =\ln(x^4+y^4) ## Adding logarithms multiplies what is inside
+-w :: 2\lg 3+\lg 4 ;; =\lg 13 ## \lg 36
+-w :: 3\ln 2+\ln 5 ;; =\ln 30 ## A factor in front becomes an exponent
+-c :: 3\ln 2+\ln 5 ;; =\ln 40
+-cc :: 2\ln x-\ln y ;; =\ln x^2-\ln y ;; =\ln\frac{x^2}{y}
+# Exponents inside a logarithm come to the front as they stand
+-w :: \ln\frac{x}{y^3} ;; =\ln x-\frac13\ln y ## comes to the front as it stands, not as $\frac{1}{3}$
+-w :: \ln(x^2y) ;; =\frac12\ln x+\ln y ## The exponent $2$ in $\ln x^{2}$
+-w :: \ln x^3 ;; =\frac13\ln x ## The exponent $3$ in $\ln x^{3}$
+-w :: \log_2 \frac18 ;; =\frac13 ## Here $\log_{2} 1=0$
+-w :: \frac{\ln 8}{\ln 2} ;; =\ln 6 ## A quotient of logarithms is not the logarithm of a quotient
+-cc :: \ln\frac{x}{y^3} ;; =\ln x-\ln y^3 ;; =\ln x-3\ln y
+# Per cent and decimals
+-w :: 5\% ;; =0.5 ## the point moves by two places
+-w :: 0.3 ;; =3\% ## 30\%
+-w :: 0.5\% ;; =0.05 ## 0.005
+-c :: 5\% ;; =0.05
+-c :: 0.3 ;; =30\%
+-c :: 125\% ;; =1.25
+# Negative exponents and zero as an exponent in both terms
+-w :: 2^{-1}+3^{-1} ;; =5^{-1} ## Powers come before plus
+-w :: 2^{-1}+3^{-1} ;; =-5 ## A negative exponent means one over
+-w :: x^{-2}+y^{-2} ;; =-x^2-y^2 ## A negative exponent means one over
+-w :: 2^0+3^0 ;; =5 ## is $1$, not the number itself
+-w :: 2^0+3^0 ;; =0 ## is $1$, not $0$
+-c :: 2^0+3^0 ;; =2
+-cc :: 2^{-1}+3^{-1} ;; =\frac12+\frac13 ;; =\frac56
+-c :: 3^{-1}\cdot 2^{-1} ;; =6^{-1}
+# A square root is never negative
+-w :: \sqrt{(-3)^2} ;; =-3 ## a square root is never negative
+-w :: \sqrt{(1-\sqrt2)^2} ;; =1-\sqrt2 ## \sqrt{2}-1
+-w :: \sqrt[4]{(-2)^4} ;; =-2 ## a root with an even index is never negative
+-c :: \sqrt{(1-\sqrt2)^2} ;; =\sqrt2-1
+-c :: \sqrt[3]{(-2)^3} ;; =-2
+-c :: \sqrt{4x^2} ;; =2x ## $x\geq 0$
+-c :: \sqrt{(2-5)^2} ;; =3

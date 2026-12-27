@@ -11,6 +11,6 @@ let package = Package(
         .target(name: "InkTeXCAS"),
         // Checks lines from standard input and measures the time per step.
         .executableTarget(name: "casprobe", dependencies: ["InkTeXCAS"]),
-        .testTarget(name: "InkTeXCASTests", dependencies: ["InkTeXCAS"]),
+        .testTarget(name: "InkTeXCASTests", dependencies: ["InkTeXCAS"], resources: [.copy("Pages")]),
     ]
 )

@@ -1,0 +1,265 @@
+- :: (123)(12) = (13)
+c :: 5>3
+- :: E=mc^{2}
+- :: H(0)=H(1)=0
+- :: I_n^{-1}=I_n
+- :: P(0)=5
+- :: P^{2}=P
+- :: [x,y]=xy-yx
+- :: \beta=\log(2\sqrt{\pi})=1.27
+- :: \det A=3
+- :: \frac{d}{dx}(\mu y)=\mu q(x)
+- :: \frac{x+3}{3}=x
+- :: \int p(x)dx=1
+- :: \int_{-\infty}^{\infty}\frac{\cos x}{x^{2}+a^{2}}dx=\frac{\pi e^{-a}}{a}
+- :: \int_{-\infty}^{\infty}\frac{\sin x}{x^2+1}dx=\frac{\pi}{e}
+- :: \lim_{n\to\infty}a_{n}=0
+- :: \pi(20)-\pi(10)=4
+c :: \pi\approx\frac{22}{7}
+- :: \sin(2x)=2\sin x
+c :: \sqrt{x^{2}}=x ## This holds for $x\geq 0$
+- :: \sum_{n=0}^{\infty}(-1)^{n}=\frac{1}{2}
+- :: b=-c=\sin\alpha
+- :: f(x)=\max(x,2)
+- :: i^{2}=-1
+- :: q^{2}=(p-k)^{2}=p^{2}+k^{2}-2pk\cos\theta
+- :: u(t,x)=f(x-ct)
+- :: x+3=7
+- :: x^{2}+2x=15
+- :: |a|=|b|+|c|=0
+-- :: M=\frac{m}{\sqrt{1-v^{2}/c^{2}}} ;; p=\gamma(u)m_{0}u
+-- :: \sin x=0 ;; x=\pi
+-- :: f(x)=2x ;; g(x)=x^{2}
+-- :: x+y=5 ;; x=3
+-- :: x=1.5\cdot 0.33 ;; x=0.5
+-- :: y=x^{2} ;; y=2x+1
+--w :: 2(x+3)=14 ;; \sum_{n}n ;; 2x+3=14
+--- :: c=\frac{|r-r^{\prime}|}{t-t^{\prime}} ;; x^{\prime}=\gamma(x-vt) ;; 1/\sqrt{1-(v/c)^{2}}
+--c :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; B=\begin{pmatrix}0&1\\1&0\end{pmatrix} ;; AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}
+--cc :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3
+--ccc :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3 ;; y=2
+--ccw :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3 ;; y=3
+-c :: (x-2)(x+3)=0 ;; x\in\{2,-3\}
+-c :: (x-3)^{2}=0 ;; x=3
+-c :: -2x>6 ;; x<-3
+-c :: 2^{x}=8 ;; x=3
+-c :: 2x+3=2x+5 ;; 3=5
+-c :: 2x+3=2x+5 ;; \text{no solution}
+-c :: 3^{x}=81 ;; x=4
+-c :: 3x\equiv 1\pmod{7} ;; x\equiv 5\pmod{7}
+cc :: I^2=2\pi[-\frac{1}{2}e^{-r^2}]_0^{\infty}=\pi ;; I=\sqrt{\pi}
+-c :: X(z)=\sum_{n=0}^{\infty}nz^{-n} ;; X(z)=-\frac{d}{dz}\sum_{n=0}^{\infty}z^{-n}\cdot z
+-c :: \Phi(t) = e^{A t} ;; \dot{\Phi}(t) = A \Phi(t)
+-c :: \begin{cases}x+y=5\\x-y=1\end{cases} ;; x=3, y=2
+-c :: \frac{x}{2}+3=7 ;; x+6=14
+-c :: \sin x=\frac{1}{2} ;; x=\frac{\pi}{6}+2\pi n
+-c :: \sin^{2}x+\cos^{2}x ;; =1
+-c :: c^2 \Delta t^2 = c^2 \Delta \tau^2 + v^2 \Delta t^2 ;; \Delta \tau^2 = \Delta t^2 (1 - v^2/c^2)
+-c :: f(x)=(2x+1)^{3} ;; f^{\prime}(x)=6(2x+1)^{2}
+-c :: f(x)=x^{2}+1 ;; f(3)=10
+-c :: f(x)=x^{3}-4x ;; f^{\prime}(x)=3x^{2}-4
+-c :: v(t)=3t^{2}-t ;; v(2)=10
+-c :: v(t)=3t^{2}-t ;; v^{\prime}(t)=6t-1
+-c :: v=u+at ;; t=\frac{v-u}{a}
+-c :: w_C = 12.01/44.01 \times 100 ;; w_C = 27.3\%
+-c :: x+y=5 ;; y=5-x
+-c :: x^{2}+4=0 ;; \text{no solution}
+-c :: x^{2}+4=0 ;; x=\pm 2i
+-c :: x^{2}+y^{2}=25 ;; 2x+2y\frac{dy}{dx}=0
+-c :: x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{12}}{2}
+-c :: x^{2}<9 ;; -3<x<3
+-c :: x^{2}=5 ;; x=\pm\sqrt{5}
+-c :: x^{2}>9 ;; x<-3 \text{ or } x>3
+-c :: x^{2}\geq 9 ;; x\in(-\infty,-3]\cup[3,\infty)
+-c :: y=x^{3} ;; \frac{dy}{dx}=3x^{2}
+-c :: |x-2|<3 ;; -1<x<5
+-c :: |x|=3 ;; x=\pm 3
+-c- :: \omega = 2\pi f ;; f = \frac{\omega}{2\pi} ;; T = \frac{2\pi}{\omega}
+-cc :: (\lambda-2)\lambda=0 ;; \lambda\in\{0,2\} ;; \lambda_2=2
+-cc :: 3(x-2)-2x ;; =3x-6-2x ;; =x-6
+-cc :: 3x-2<7 ;; 3x<9 ;; x<3
+-cc :: 5-2x\geq 1 ;; -2x\geq -4 ;; x\leq 2
+-cc :: \frac{x}{3}=\frac{2}{5} ;; 5x=6 ;; x=\frac{6}{5}
+-cc :: \ln(x+1)=2 ;; x+1=e^{2} ;; x=e^{2}-1
+-cc :: \sqrt{x+1}=3 ;; x+1=9 ;; x=8
+-cc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3
+-cc :: e^{2x}=5 ;; 2x=\ln 5 ;; x=\frac{\ln 5}{2}
+-cc :: f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime\prime}(x)=6x
+-cc :: f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=12
+-cc :: s=-\zeta\omega_{0}\pm\omega_{0}\sqrt{\zeta^{2}-1} ;; s_{1}=-\omega_{0}(\zeta-\sqrt{\zeta^{2}-1}) ;; s_{2}=-\omega_{0}(\zeta+\sqrt{\zeta^{2}-1})
+-cc :: s^{2}+4s+5=0 ;; s=\frac{-4\pm\sqrt{16-20}}{2} ;; s=\frac{-4\pm2i}{2}=-2\pm i
+-cc :: x^{2}+y^{2}=25 ;; 2x+2y\frac{dy}{dx}=0 ;; \frac{dy}{dx}=-\frac{x}{y}
+-cc :: x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{12}}{2} ;; x=2\pm\sqrt{3}
+-cc :: x^{2}-5x+6=0 ;; (x-2)(x-3)=0 ;; x=2,x=3
+-cc :: x^{2}-9=0 ;; (x-3)(x+3)=0 ;; x=\pm 3
+-cc :: x^{2}=9 ;; x=3 ;; x=-3
+-cc :: y=x\ln x ;; y^{\prime}=\ln x+x\cdot\frac{1}{x} ;; y^{\prime}=\ln x+1
+-ccc :: 2(x+3)=14 ;; 2x+6=14 ;; 2x=8 ;; x=4
+-ccc :: 5x-3=2x+9 ;; 3x-3=9 ;; 3x=12 ;; x=4
+-ccc :: \frac{2}{x}+\frac{3}{x+1}=2 ;; 2(x+1)+3x=2x(x+1) ;; 2x^{2}-3x-2=0 ;; x=2,x=-\frac{1}{2}
+-ccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3
+-ci :: x^{2}-9=0 ;; x^{2}=9 ;; x=3
+-cw :: 5-2x\geq 1 ;; -2x\geq -4 ;; x\geq 2
+-cw :: f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=6
+-cw :: x^{2}+y^{2}=25 ;; 2x+2y\frac{dy}{dx}=0 ;; \frac{dy}{dx}=\frac{x}{y}
+-cwc :: 5x-3=2x+9 ;; 3x-3=9 ;; 3x=6 ;; x=2
+-cwc :: 5x-3=2x+9 ;; 3x-3=9 ;; 3x=6 ;; x=4
+-i :: x=\sqrt{x+6} ;; x^{2}=x+6
+-i :: x^{2}=16 ;; x=4
+-i :: x^{2}=4x ;; x=4
+-i :: x^{2}=9 ;; x=3
+-i :: x^{2}>9 ;; x>3
+-i- :: x^{2}=9 ;; x=3 ;; 2x+1=7
+-ccw :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3, x=-2
+-w :: (x-2)(x+3)=0 ;; x=-2, x=3
+-w :: -2x=6 ;; x=3
+-w :: -2x>6 ;; x>-3
+-w :: 2^{x}=8 ;; x=4
+-w :: 2^{x}=8 ;; x=\frac{8}{2}
+-w :: 2x+3=11 ;; 2x=14
+-w :: 2x\leq 6 ;; x<3
+-w :: 2x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{8}}{2}
+-w :: 3x=12 ;; x=9
+-w :: \begin{cases}x+y=5\\x-y=1\end{cases} ;; x=2, y=3
+-w :: \frac{3}{x}=6 ;; x=18
+-w :: \frac{3}{x}=6 ;; x=2
+-w :: \frac{x}{2}+3=7 ;; x+3=14
+-w :: \ln x=2 ;; x=2e
+-w :: f(x)=(2x+1)^{3} ;; f^{\prime}(x)=3(2x+1)^{2}
+-w :: f(x)=x^{2}+1 ;; f(3)=7
+-w :: f(x)=x^{3}-4x ;; f^{\prime}(x)=3x^{2}-4x
+-w :: v(t)=3t^{2}-t ;; v(2)=12
+-w :: v=u+at ;; t=\frac{v+u}{a}
+-w :: x^{2}+y^{2}=25 ;; 2x+2y=0
+-w :: x^{2}-4=0 ;; \text{no solution}
+-w :: x^{2}-4x+1=0 ;; x=\frac{-4\pm\sqrt{12}}{2}
+-w :: x^{2}-5x+6=0 ;; (x-1)(x-6)=0
+-w :: x^{2}<9 ;; x<3
+-w :: x^{2}=16 ;; x=8
+-w :: y=2(x+1) ;; y=2x+1
+-wc :: 3(x+2)-2(x-1) ;; =3x+6-2x-2 ;; =x+4
+-wc :: 3(x-2)-2x ;; =3x-2-2x ;; =x-2
+-wcc :: 2(x+3)=14 ;; 2x+3=14 ;; 2x=11 ;; x=\frac{11}{2}
+-wcc :: 5x-3=2x+9 ;; 7x-3=9 ;; 7x=12 ;; x=\frac{12}{7}
+c :: (2+3i)(1-i)=2-2i+3i-3i^{2}=5+i
+c :: (\begin{matrix}6\\ 2\end{matrix})=15
+c :: (x+2)^{2}=x^{2}+4x+4
+c :: -3^{2}=-9
+c :: 14-3=11
+c :: 17\equiv 2\pmod{5}
+c :: 180^{\circ}=\pi
+c :: 2\frac{1}{3}=\frac{7}{3}
+c :: 2^{-3}=\frac{1}{8}
+c :: 2x+3x=5x
+c :: 3+4\cdot 2=11
+c :: 5!=120
+c :: 6.02\times 10^{23}\cdot 2=1.204\times 10^{24}
+c :: 7\cdot 8=56
+c :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3\\7\end{pmatrix}
+c :: \binom{5}{2}=10
+c :: \binom{n}{k}+\binom{n}{k-1}=\binom{n+1}{k}
+c :: \cos(2x)=1-2\sin^{2}x
+c :: \det[\begin{matrix}1&-1\\ 1&2\end{matrix}]=3
+c :: \det\begin{pmatrix}1&2\\3&4\end{pmatrix}=4-6=-2
+c :: \frac{1}{1+i}=\frac{1-i}{2}
+c :: \frac{1}{3}=0.\overline{3}
+c :: \frac{1}{3}\approx 0.333
+c :: \frac{2}{3}\div\frac{4}{5}=\frac{5}{6}
+c :: \frac{d}{dx}(x^{2}\sin x)=2x\sin x+x^{2}\cos x
+c :: \frac{d}{dx}\frac{x}{x+1}=\frac{1}{(x+1)^{2}}
+c :: \frac{d}{dx}\sin x=\cos x
+c :: \frac{d}{dx}\sin(x^{2})=2x\cos(x^{2})
+c :: \frac{x^{2}-9}{x-3}=x+3
+c :: \gcd(12,18)=6
+c :: \int 3x^{2}dx=x^{3}+C
+c :: \int x^{2}dx=\frac{x^{3}}{3}+C
+c :: \int xe^{x}dx=xe^{x}-e^{x}+C
+c :: \int\frac{1}{x}dx=\ln|x|+C
+c :: \int_{-\infty}^{\infty}\frac{1}{x^{2}+1}dx=\pi
+c :: \int_{-\infty}^{\infty}e^{-x^{2}}dx=\sqrt{\pi}
+c :: \int_{0}^{1}x^{2}dx=\left[\frac{x^{3}}{3}\right]_{0}^{1}=\frac{1}{3}
+c :: \int_{0}^{2}x\,dx=2
+c :: \lim_{n\to\infty}(\sqrt{n+2}-\sqrt{n})=0
+c :: \lim_{x\to 0^{+}}\ln x=-\infty
+c :: \lim_{x\to 0}\frac{\sin x}{x}=1
+c :: \lim_{x\to 2}\frac{x^{2}-4}{x-2}=\lim_{x\to 2}(x+2)=4
+c :: \lim_{x\to\infty}\frac{2x^{2}+1}{x^{2}-3}=2
+c :: \lim_{x\to\infty}\frac{\sin x}{x}=0
+c :: \ln(ab)=\ln a+\ln b
+c :: \sin 30^{\circ}=\frac{1}{2}
+c :: \sin(2x)=2\sin x\cos x
+c :: \sin\frac{\pi}{6}=\frac{1}{2}
+c :: \sqrt{-4}=2i
+c :: \sqrt{50}=5\sqrt{2}
+c :: \sum_{k=1}^{4}k^{2}=30
+c :: \sum_{k=1}^{n}k=\frac{n(n+1)}{2}
+c :: \sum_{n=0}^{\infty}\frac{1}{2^{n}}=2
+c :: \tan x=\frac{\sin x}{\cos x}
+c :: x^{2}\cdot x^{3}=x^{5}
+c :: |-5|=5
+ccc :: 3(x+2)-2(x-1)=3x+6-2x+2 ;; =x+8 ;; =8+x
+i :: \int 3x^{2}dx=x^{3}
+i :: \int x^{2}dx=\frac{x^{3}}{3}
+i :: \sin 30=\frac{1}{2}
+w :: (-3)^{2}=-9
+w :: (2+3i)(1-i)=2-2i+3i-3=-1+i
+w :: (2x)^{3}=2x^{3}
+w :: (\begin{matrix}6\\ 2\end{matrix})=14
+w :: (x+2)^{2}=x^{2}+4
+w :: (x^{2})^{3}=x^{5}
+w :: -3^{2}=9
+w :: 14-3=12
+w :: 17\equiv 3\pmod{5}
+w :: 2\frac{1}{3}=\frac{6}{3}
+w :: 2^{-3}=-8
+w :: 2x+3=11\Rightarrow 2x=8\Rightarrow x=5
+w :: 2x+3x=5x^{2}
+w :: 2x+3y=5xy
+w :: 3+4\cdot 2=14
+w :: 5!=60
+w :: 5^{0}=0
+w :: 7\cdot 8=54
+w :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}4\\6\end{pmatrix}
+w :: \det\begin{pmatrix}1&2\\3&4\end{pmatrix}=10
+w :: \frac{1}{2}+\frac{1}{3}=\frac{2}{5}
+w :: \frac{2}{3}\approx 0.65
+w :: \frac{2}{3}\div\frac{4}{5}=\frac{8}{15}
+w :: \frac{3}{4}-\frac{1}{4}=\frac{2}{0}
+w :: \frac{d}{dx}(x^{2}\sin x)=2x\cos x
+w :: \frac{d}{dx}\cos x=\sin x
+w :: \frac{d}{dx}\frac{x}{x+1}=1
+w :: \frac{d}{dx}\frac{x}{x+1}=\frac{-1}{(x+1)^{2}}
+w :: \frac{d}{dx}\ln(3x)=\frac{1}{3x}
+w :: \frac{d}{dx}\sin(x^{2})=\cos(x^{2})
+w :: \frac{d}{dx}e^{2x}=e^{2x}
+w :: \frac{x^{2}-9}{x-3}=x-3
+w :: \gcd(12,18)=3
+w :: \int x^{2}dx=2x+C
+w :: \int x^{3}dx=\frac{x^{3}}{3}+C
+w :: \int x^{3}dx=x^{4}+C
+w :: \int xe^{x}dx=\frac{x^{2}}{2}e^{x}+C
+w :: \int\cos x\,dx=-\sin x+C
+w :: \int\frac{1}{x}dx=-\frac{1}{x^{2}}+C
+w :: \int_{1}^{2}x^{2}dx=\left[\frac{x^{3}}{3}\right]_{1}^{2}=\frac{8}{3}
+w :: \int_{1}^{3}2x\,dx=1^{2}-3^{2}
+w :: \lim_{n\to\infty}(1+\frac{1}{n})^n=1
+w :: \lim_{x\to 0}\frac{\sin 3x}{x}=1
+w :: \lim_{x\to 0}\frac{\sin x}{x}=0
+w :: \lim_{x\to\infty}\frac{2x^{2}+1}{x^{2}-3}=\infty
+w :: \lim_{x\to\infty}\frac{\sin x}{x}=1
+w :: \ln(a+b)=\ln a+\ln b
+w :: \ln(ab)=\ln a\cdot\ln b
+w :: \sin 30^{\circ}=\frac{\sqrt{3}}{2}
+w :: \sin(a+b)=\sin a+\sin b
+w :: \sqrt{-4}=-2
+w :: \sqrt{50}=2\sqrt{5}
+w :: \sqrt{x^{2}+9}=x+3
+w :: \sum_{k=1}^{4}k^{2}=14
+w :: \sum_{k=1}^{n}k=\frac{n(n-1)}{2}
+w :: a^{2}-b^{2}=(a-b)(a+b)=(a-b)^{2}
+w :: x^{2}\cdot x^{3}=x^{6}
+w :: |-5|=-5
+-w :: 2x+6=14 ;; 2x=1 ## Check $14-6$: it is $8$, not $1$.
+-w :: 2x+6=14 ;; 2x=9 ## 14-6
+-w :: 2x+3=14 ;; 2x=12 ## Check $14-3$: it is $11$, not $12$.
+-w :: x+4=9 ;; x=6 ## 9-4

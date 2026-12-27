@@ -3,7 +3,7 @@ import XCTest
 
 final class ParserTests: XCTestCase {
     private func assert(_ table: [(String, Double)], line: UInt = #line) {
-        for (latex, expected) in table { XCTAssertEqual(value(latex), expected, accuracy: 1e-9 * max(1, abs(expected)), latex, line: line) }
+        for (latex, expected) in table { XCTAssertEqual(valueOf(latex), expected, accuracy: 1e-9 * max(1, abs(expected)), latex, line: line) }
     }
 
     func testNumbers() {
@@ -12,7 +12,7 @@ final class ParserTests: XCTestCase {
             ("3\\cdot 10^{8}", 3e8), ("1.6\\times 10^{-19}", 1.6e-19), ("50\\%", 0.5), ("\\pi", .pi), ("e", M_E), ("30^{\\circ}", .pi / 6), ("-7", -7), ("−7", -7), ("5!", 120),
             ("\\frac{-3}{4}", -0.75), ("\\tfrac{1}{2}", 0.5), ("\\frac12", 0.5), ("½", 0.5), ("2²", 4), ("√9", 3), ("2×3÷6", 1), ("\\binom{5}{2}", 10), ("{}_{5}C_{2}", 10), ("^{5}C_{2}+1", 11), ("{}_{5}P_{2}", 20),
         ])
-        XCTAssertEqual(value("(\\begin{matrix}5\\\\2\\end{matrix})", .vectorIsBinomial), 10)
+        XCTAssertEqual(valueOf("(\\begin{matrix}5\\\\2\\end{matrix})", .vectorIsBinomial), 10)
     }
 
     func testProductsAndPowers() {
@@ -22,8 +22,8 @@ final class ParserTests: XCTestCase {
             ("\\frac{x+4}{3}", 2), ("\\frac{\\frac{x}{3}}{\\frac{y}{6}}", 4.0 / 3), ("\\left(x+1\\right)^{2}", 9), ("[x+1]^{2}", 9), ("\\{x+1\\}\\cdot 2", 6), ("x(x+1)", 6), ("2(3)(4)", 24),
             ("(x+1)/(y-1)", 1.5), ("5-3-1", 1), ("2-(3-4)", 3), ("--x", 2),
         ])
-        XCTAssertEqual(value("1/2x"), 1, accuracy: 1e-12)
-        XCTAssertEqual(value("1/2x", .slashTakesProduct), 0.25, accuracy: 1e-12)
+        XCTAssertEqual(valueOf("1/2x"), 1, accuracy: 1e-12)
+        XCTAssertEqual(valueOf("1/2x", .slashTakesProduct), 0.25, accuracy: 1e-12)
     }
 
     func testRootsAndBars() {
@@ -51,10 +51,11 @@ final class ParserTests: XCTestCase {
     }
 
     func testMatricesAndVectors() {
-        assert([
-            ("\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}", -2), ("\\det\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}", -2),
-            ("\\begin{pmatrix}1\\\\2\\end{pmatrix}\\cdot\\begin{pmatrix}3\\\\4\\end{pmatrix}", 11),
-        ].filter { value($0.0).isFinite })
+        for (latex, value) in [
+            ("\\begin{vmatrix}1&2\\\\3&4\\end{vmatrix}", "-2"), ("\\det\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}", "-2"),
+        ] { XCTAssertEqual(simplified(latex), value, latex) }
+        check(#"c :: \begin{pmatrix}1\\2\end{pmatrix}\cdot\begin{pmatrix}3\\4\end{pmatrix}=11"#)
+        check(#"w :: \begin{pmatrix}1\\2\end{pmatrix}\cdot\begin{pmatrix}3\\4\end{pmatrix}=10"#)
         for (latex, rows, columns) in [
             ("\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}", 2, 2), ("\\begin{bmatrix}1&2&3\\\\4&5&6\\end{bmatrix}", 2, 3), ("(\\begin{matrix}1&2\\\\3&4\\end{matrix})", 2, 2), ("\\begin{pmatrix}1\\\\2\\\\3\\end{pmatrix}", 3, 1),
         ] {

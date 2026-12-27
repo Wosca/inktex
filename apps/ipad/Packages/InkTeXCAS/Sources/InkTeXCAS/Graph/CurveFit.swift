@@ -130,9 +130,10 @@ struct GraphFunction: Equatable {
 
     /// Its value, with the room that rounded numbers leave.
     func exactValue(at x: Expr) -> (value: Double, error: Double) {
+        let value = expr.replacing(variable, with: x)
         var env = Env()
-        env.roundsDecimals = true
-        let lanes = expr.replacing(variable, with: x).lanes(&env)
+        env.rough = value.decimals
+        let lanes = value.lanes(&env)
         return (lanes.v[0], lanes.e[0])
     }
 

@@ -1,0 +1,1713 @@
+# Integrals, differential equations, limits and sums
+-cc :: \int(2x+3)dx ;; =\int 2xdx+\int 3dx ;; =x^{2}+3x+C
+-w :: \int 7dx ;; =7+C
+-c :: \frac{d}{dx}(xy)=x^{2} ;; xy=\frac{x^{3}}{3}+C
+-c :: \frac{y^{2}}{2}=\frac{x^{2}}{2}+C ;; y^{2}=x^{2}+C
+-w :: f(x)=\sqrt{x} ;; f(4)=16
+--w :: u=x^{2}+1 ;; \int u^{3}du ;; =3u^{2}+C
+-w :: y^{\prime}=2x,y(0)=3 ;; y=x^{2}+1
+--c :: \frac{dy}{dx}=2x ;; y(0)=3 ;; y=x^{2}+3
+---cccc :: \int xe^{x}dx ;; u=x ;; v^{\prime}=e^{x} ;; u^{\prime}=1 ;; v=e^{x} ;; =xe^{x}-\int e^{x}dx ;; =xe^{x}-e^{x}+C
+--cwc :: \int xe^{x}dx ;; u=x,dv=e^{x}dx ;; du=dx,v=e^{x} ;; =xe^{x}+\int e^{x}dx ;; =xe^{x}+e^{x}+C
+w :: \int x(x^{2}+1)^{3}dx=\int u^{3}du=\frac{u^{4}}{4}+C=\frac{(x^{2}+1)^{4}}{4}+C
+-w :: du=2xdx ;; xdx=2du
+-wc :: \int_{-1}^{1}\frac{1}{x^{2}}dx ;; =[-\frac{1}{x}]_{-1}^{1} ;; =-2
+-w :: \int ydy=\int xdx ;; \frac{y^{2}}{2}=x^{2}+C
+-w :: \frac{dy}{dx}=3y ;; y=Ce^{-3x}
+--cwcc :: \int_{0}^{1}2x(x^{2}+1)^{3}dx ;; u=x^{2}+1 ;; du=2xdx ;; =\int_{0}^{1}u^{3}du ;; =[\frac{u^{4}}{4}]_{0}^{1} ;; =\frac{1}{4}
+-w :: u=x^{2}+1 ;; du=xdx
+-w :: f(x)=2x+1 ;; F(x)=2x^{2}+x
+-c-ccw :: \frac{dy}{dx}=3x^{2} ;; y=x^{3}+C ;; y(1)=2 ;; 2=1+C ;; C=1 ;; y=x^{3}-1
+-w :: \int\frac{1}{x^{2}}dx ;; =\frac{1}{x}+C
+-w :: \int\frac{5x+1}{(x-1)(x+2)}dx ;; =\int(\frac{3}{x-1}+\frac{2}{x+2})dx
+-w :: \int(x+2)^{2}dx ;; =\int(x^{2}+4)dx
+-cw :: \int_{-1}^{2}x^{2}dx ;; =[\frac{x^{3}}{3}]_{-1}^{2} ;; =\frac{8}{3}-\frac{1}{3}
+-w :: \int\frac{3}{x}dx ;; =\ln|x|+C
+w :: \sin x=x+\frac{x^{3}}{3!}+\frac{x^{5}}{5!}+\cdots
+-wc :: \sum_{k=1}^{\infty}(\frac{1}{3})^{k} ;; =\frac{1}{1-\frac{1}{3}} ;; =\frac{3}{2}
+-w :: \sum_{k=1}^{3}2^{k} ;; =2+4+6
+-cc :: \int_{0}^{2}x^{2}dx ;; =\left[\frac{x^{3}}{3}\right]^{2}_{0} ;; =\frac{8}{3}
+--w :: \int x\cos xdx ;; u=x ;; =x\sin x+\int\sin xdx
+w :: \int_{-1}^{1}\frac{1}{x^{2}}dx=-2
+# Slips of all kinds in integrals
+-w :: \frac{dy}{dx}=\frac{y}{x} ;; y=x+C
+-w :: \int 5e^{-x}dx ;; =5e^{-x}+C
+-w :: \int 7dx ;; =7+C
+-w :: \int e^{3x+1}dx ;; =\frac{e^{3x+2}}{3x+2}+C
+-w :: \int u^{2}du ;; =2u+C
+-w :: \int x\sqrt{x^{2}+4}dx ;; =\frac{2}{3}(x^{2}+4)^{\frac{3}{2}}+C
+-w :: \int x^{5}e^{3x}\sin 2xdx ;; =e^{3x}+C
+-w :: \int(1-x)^{3}dx ;; =3(1-x)^{2}+C
+-w :: \int(1-x)^{3}dx ;; =\frac{(1-x)^{4}}{3}+C
+-w :: \int(1-x)^{3}dx ;; =\frac{(1-x)^{4}}{4}+C
+-w :: \int(2x+1)^{50}dx ;; =\frac{(2x+1)^{51}}{51}+C
+-w :: \int(2x+3)^{2}dx ;; =\frac{(2x+3)^{3}}{3}\cdot 2+C
+-w :: \int(2x-3)^{15}(x^{2}+1)^{5}dx ;; =\frac{(2x-3)^{16}}{16}+C
+-w :: \int(4x-x^{3})dx ;; =4-3x^{2}+C
+-w :: \int(e^{x}+1)^{2}dx ;; =\int(e^{x^{2}}+2e^{x}+1)dx
+-w :: \int(x+\frac{4}{x})dx ;; =\frac{x^{2}}{2}+\ln|x|+C
+-w :: \int(x^{2}+3)^{2}dx ;; =\frac{(x^{2}+3)^{3}}{3}+C
+-w :: \int(x^{2}+3)^{2}dx ;; =\frac{(x^{2}+3)^{3}}{6x}+C
+-w :: \int\cos 2xdx ;; =-\frac{1}{2}\sin 2x+C
+-w :: \int\cos 2xdx ;; =2\sin 2x+C
+-w :: \int\cos 2xdx ;; =\frac{\sin x^{2}}{2}+C
+-w :: \int\cos 2xdx ;; =\sin 2x+C
+-w :: \int\cos^{2}xdx ;; =\int\frac{1-\cos 2x}{2}dx
+-w :: \int\frac{1}{1-x}dx ;; =\ln|1-x|+C
+-w :: \int\frac{1}{3x}dx ;; =3\ln|x|+C
+-w :: \int\frac{1}{3x}dx ;; =\ln|3x|+C
+-w :: \int\frac{1}{x+2}dx ;; =2\ln|x+2|+C
+-w :: \int\frac{2}{x+3}dx ;; =\ln|x+3|+C
+-w :: \int\frac{3}{x}dx ;; =\frac{1}{3}\ln|x|+C
+-w :: \int\frac{3}{x}dx ;; =\ln|3x|+C
+-w :: \int\frac{3}{x}dx ;; =\ln|x|+C
+-w :: \int\frac{4}{(x+1)^{2}}dx ;; =4\ln|(x+1)^{2}|+C
+-w :: \int\frac{4}{(x+1)^{2}}dx ;; =\frac{4}{x+1}+C
+-w :: \int\frac{x^{2}+2x}{x^{2}}dx ;; =\int(1+2x)dx
+-w :: \int\frac{x^{5}+3x^{4}-2x+7}{x^{4}-5x^{2}+4}dx ;; =\ln|x^{4}-5x^{2}+4|+C
+-w :: \int\frac{x}{x+1}dx ;; =\int(x+\frac{1}{1})dx
+-w :: \int\sin^{10}x\cos^{8}xdx ;; =\frac{\sin^{11}x}{11}\cdot\frac{\cos^{9}x}{9}+C
+-w :: \int_{0}^{2}(3x^{2}+k)dx=14 ;; [x^{3}+k]_{0}^{2}=14
+-w :: \int_{1}^{2}\frac{1}{x^{2}}dx ;; =[-\frac{1}{3x^{3}}]_{1}^{2}
+-w :: \sum_{k=1}^{10000}\sin k ;; =1
+-w :: \sum_{k=1}^{4}2k ;; =2+4+6+10
+-w :: \sum_{k=1}^{\infty}(\frac{1}{3})^{k} ;; =\frac{1}{1-\frac{1}{3}}
+-w :: f(x)=2x+1 ;; \int f(x)dx=2x^{2}+x+C
+-w :: f(x)=2x+1 ;; \int_{0}^{1}f(x)dx=3
+-w :: y^{\prime}=3 ;; y=3+C
+-cwc :: V=\pi\int_{0}^{2}(x^{2})^{2}dx ;; =\pi\int_{0}^{2}x^{4}dx ;; =[\frac{x^{5}}{5}]_{0}^{2} ;; =\frac{32}{5}
+# Whole pages
+- :: \int
+- :: \int x
+- :: \int x dx
+- :: \int=5
+- :: \int_{}^{}=5
+- :: \lim
+- :: \lim_{x\to}x=5
+- :: \lim_{x}
+- :: \sum
+- :: \sum_{k=1}^{n}
+- :: \sum_{}^{}
+-- :: \int ;; =x+C
+-- :: \int x^{2}dx ;; =\frac{x^{3}}{3}+(
+-- :: \int\frac{1}{x}dx ;; =\log x+C
+-- :: \int\frac{x^{3}+2x^{2}-x+5}{(x-1)(x+2)(x^{2}+1)}dx ;; =\int(\frac{A}{x-1}+\frac{B}{x+2}+\frac{Cx+D}{x^{2}+1})dx
+-- :: \int_{0}^{10}\sin(x^{2})e^{\cos x}dx ;; =1
+-- :: \int_{0}^{1}\int_{0}^{1}\int_{0}^{1}e^{x+y+z}dxdydz ;; =(e-1)^{3}
+-- :: \int_{0}^{2}x^{2}dx ;; =\frac{x^{3}}{3}+C
+-- :: \int_{0}^{\infty}\frac{\sin x}{x}dx ;; =\pi
+-- :: \int_{0}^{\pi}\int_{0}^{\pi}\sin(x+y)\cos(xy)dxdy ;; =0
+-- :: \int_{0}^{x}e^{-t^{2}}dt ;; =\frac{\sqrt{\pi}}{2}\operatorname{erf}(x)
+-- :: \int_{0}^{}x^{2}dx ;; =\frac{x^{3}}{3}
+-- :: \int_{0}x^{2}dx ;; =[\frac{x^{3}}{3}]_{0}
+--cccc :: \int x e^{x^{2}}dx ;; u=x^{2} ;; \frac{du}{dx}=2x ;; dx=\frac{du}{2x} ;; =\frac{1}{2}\int e^{u}du ;; =\frac{1}{2}e^{x^{2}}+C
+--w :: \int x e^{x^{2}}dx ;; u=x^{2} ;; \frac{du}{dx}=x
+--w :: \int x(x^{2}+1)^{3}dx ;; u=x^{2}+1 ;; du=xdx
+--w :: u=3x ;; =\int\cos u du ;; =\tan u
+--w :: u=3x ;; \int\cos t dt ;; =t^{7}+C
+--w :: u=3x ;; \int\cos u du ;; =u^{7}+C
+--w :: u=3x ;; \int_{0}^{1}u^{2}du ;; =[u^{2}]_{0}^{1}
+--w :: u=3x,du=3dx ;; \frac{1}{3}\int e^{u}du ;; =3e^{u}+C
+-c :: (a+b)^{4} ;; =\sum_{k=0}^{4}\binom{4}{k}a^{4-k}b^{k}
+-c :: F(x)=\int_{1}^{x}\frac{1}{t}dt ;; F^{\prime}(x)=\frac{1}{x}
+-c :: L=\int_{0}^{1}\sqrt{1+(2x)^{2}}dx ;; =\int_{0}^{1}\sqrt{1+4x^{2}}dx
+-c :: X(z)=\sum_{n=0}^{\infty}nz^{-n} ;; \bullet X(z)=-\frac{d}{dz}\sum_{n=0}^{\infty}z^{-n}\cdot z
+-c :: \frac{dy}{dx}+2y=6 ;; y=3+Ce^{-2x}
+-c :: \frac{dy}{dx}=3y ;; y=Ce^{3x}
+-c :: \frac{dy}{dx}=\frac{1}{x} ;; y=\ln|x|+C
+-c :: \frac{d}{dx}\int_{0}^{x^{2}}\cos t dt ;; =2x\cos(x^{2})
+-c :: \frac{d}{dx}\int_{0}^{x}\sin(t^{2})dt ;; =\sin(x^{2})
+-c :: \int 1dx ;; =x+C
+-c :: \int 2\pi rdr ;; =\pi r^{2}+C
+-c :: \int 2^{x}dx ;; =\frac{2^{x}}{\ln 2}+C
+-c :: \int 3dx ;; =3x+C
+-c :: \int 3x^{2}+2x ;; =x^{3}+x^{2}+C
+-c :: \int 3x^{2}+2x dx ;; =x^{3}+x^{2}+C
+-c :: \int 4e^{x}+\frac{2}{x}dx ;; =4e^{x}+2\ln x+C
+-c :: \int e^{2x}dx ;; =\frac{1}{2}e^{2x}+C
+-c :: \int e^{\sin x}\cos xdx ;; =e^{\sin x}+C
+-c :: \int ydy=\int xdx ;; \frac{y^{2}}{2}=\frac{x^{2}}{2}+C
+-c :: \int(2x+1)(x^{2}+x)^{5}dx ;; =\frac{(x^{2}+x)^{6}}{6}+C
+-c :: \int(2x+1)dx ;; =\int 2xdx+\int 1dx
+-c :: \int(3t^{2}+2t)dt ;; =t^{3}+t^{2}+C
+-c :: \int(6x^{2}-4x+1)dx ;; =2x^{3}-2x^{2}+x+c
+-c :: \int(x+2)^{2}dx ;; =\frac{(x+2)^{3}}{3}+C
+-c :: \int(x^{2}+1)dx+C ;; =\frac{x^{3}}{3}+x+C
+-c :: \int\frac{1}{2x+1}dx ;; =\frac{1}{2}\ln(2x+1)+C
+-c :: \int\frac{1}{2x+1}dx ;; =\frac{1}{2}\ln|2x+1|+C
+-c :: \int\frac{1}{x^{2}+4}dx ;; =\frac{1}{2}\arctan(\frac{x}{2})+C
+-c :: \int\frac{1}{y}dy=\int 2xdx ;; \ln|y|=x^{2}+C
+-c :: \int\frac{2x}{x^{2}+1}dx ;; =\ln(x^{2}+1)+C
+-c :: \int\frac{\ln x}{x}dx ;; =\frac{\ln^{2}x}{2}+C
+-c :: \int\frac{dx}{1+x^{2}} ;; =\arctan x+C
+-c :: \int\frac{dx}{1+x^{2}} ;; =\tan^{-1}x+C
+-c :: \int\frac{dx}{x\ln x} ;; =\ln|\ln x|+C
+-c :: \int\frac{x^{2}+1}{x}dx ;; =\frac{x^{2}}{2}+\ln|x|+C
+-c :: \int\sec x\tan x dx ;; =\sec x+C
+-c :: \int\sec^{2}x dx ;; =\tan x+C
+-c :: \int\sin 3x dx ;; =-\frac{1}{3}\cos 3x+C
+-c :: \int\sin x\cos x dx ;; =-\frac{\cos^{2}x}{2}+C
+-c :: \int\sin x\cos x dx ;; =\frac{\sin^{2}x}{2}+C
+-c :: \int\sqrt[3]{x}dx ;; =\frac{3}{4}x^{4/3}+C
+-c :: \int\tan x dx ;; =\ln|\sec x|+C
+-c :: \lim_{x\to 0}\frac{\sin x-x+\frac{x^{3}}{6}}{x^{5}} ;; =\frac{1}{120}
+-c :: \lim_{x\to 0}\frac{\sin x}{x}\rightarrow\frac{0}{0} ;; \lim_{x\to 0}\frac{\cos x}{1}=1
+-c :: \lim_{x\to 0}\frac{\tan x-\sin x}{x^{3}} ;; =\frac{1}{2}
+-c :: \lim_{x\to 3}\frac{x^{2}-9}{x-3} ;; =\lim_{x\to 3}x+3=6
+-c :: \sum_{k=0}^{n}\binom{n}{k} ;; =2^{n}
+-c :: \sum_{k=1}^{100}(\sqrt{k+1}-\sqrt{k}) ;; =\sqrt{101}-1
+-c :: a=6t ;; v=\int 6tdt=3t^{2}+C
+-c :: g(x)=2x^{2} ;; g^{\prime}(1)=\lim_{h\to 0}\frac{2(1+h)^{2}-2}{h}=4
+-c :: y=Ce^{2x} ;; y^{\prime}=2y
+-c :: y^{\prime}+y=x ;; y=x-1+Ce^{-x}
+-c-c :: \int_{0}^{1}x\,dx ;; =\frac{1}{2} ;; \int_{0}^{2}x\,dx ;; =2
+-c-c :: \int_{0}^{1}x\,dx ;; \frac{1}{2} ;; \int_{0}^{2}x\,dx ;; 2
+-c-c :: \lim_{x\to 2}x^{2} ;; =4 ;; \lim_{x\to 0}\frac{\sin x}{x} ;; =1
+-cc :: \int(x+2)^{2}dx ;; =\int(x^{2}+4x+4)dx ;; =\frac{x^{3}}{3}+2x^{2}+4x+C
+-cc :: \int\frac{1}{\sqrt{1-x^{2}}}dx ;; =\sin^{-1}x+C ;; =\arcsin x+C
+-cc :: \int\frac{1}{x^{3}}dx ;; =\int x^{-3}dx ;; =-\frac{1}{2x^{2}}+C
+-cc :: \int\frac{x^{2}+3x}{x}dx ;; =\int(x+3)dx ;; =\frac{x^{2}}{2}+3x+C
+-cc :: \int\ln x dx ;; =x\ln x-\int 1\,dx ;; =x\ln x-x+C
+-cc :: \int\ln x dx ;; =x\ln x-\int 1dx ;; =x\ln x-x+C
+-cc :: \int\ln x dx ;; =x\ln x-\int dx ;; =x\ln x-x+C
+-cc :: \int\ln x dx ;; =x\ln x-\int x\cdot\frac{1}{x}dx ;; =x\ln x-x+C
+-cc :: \int\sqrt{x}dx ;; =\int x^{\frac{1}{2}}dx ;; =\frac{2}{3}x^{\frac{3}{2}}+C
+-cc :: \lim_{x\to 0}\frac{\sin 5x}{3x} ;; =\lim_{x\to 0}\frac{5\cos 5x}{3} ;; =\frac{5}{3}
+-cc :: \lim_{x\to 1}\frac{x^{3}-1}{x-1} ;; =\lim_{x\to 1}(x^{2}+x+1) ;; =3
+-cc :: \lim_{x\to 1}\frac{x^{3}-1}{x-1} ;; =\lim_{x\to 1}\frac{3x^{2}}{1} ;; =3
+-cc :: \lim_{x\to 1}\frac{x^{3}-1}{x-1} ;; \lim_{x\to 1}\frac{3x^{2}}{1} ;; 3
+-cc :: \lim_{x\to 2}\frac{x^{2}-4}{x-2} ;; \Rightarrow\lim_{x\to 2}\frac{(x-2)(x+2)}{x-2} ;; \Rightarrow 2+2=4
+-cc :: \lim_{x\to\infty}\frac{3x^{2}-x}{2x^{2}+5} ;; =\lim_{x\to\infty}\frac{3-\frac{1}{x}}{2+\frac{5}{x^{2}}} ;; =\frac{3}{2}
+-cc :: \lim_{x\to\infty}\frac{\ln x}{x} ;; =\lim_{x\to\infty}\frac{1/x}{1} ;; =0
+-cc :: \lim_{x\to\infty}\frac{\ln x}{x}=\frac{\infty}{\infty} ;; =\lim_{x\to\infty}\frac{\frac{1}{x}}{1} ;; =0
+-cc :: \sum_{k=0}^{\infty}(\frac{1}{3})^{k} ;; =\frac{1}{1-\frac{1}{3}} ;; =\frac{3}{2}
+-cc :: \sum_{k=1}^{5}(2k+1) ;; =3+5+7+9+11 ;; =35
+-cc :: \sum_{k=1}^{n}(\frac{1}{k}-\frac{1}{k+1}) ;; =1-\frac{1}{n+1} ;; =\frac{n}{n+1}
+-cc :: f(x)=|x| ;; \lim_{h\to 0^{+}}\frac{|h|}{h}=1 ;; \lim_{h\to 0^{-}}\frac{|h|}{h}=-1
+-cc-c :: \lim_{x\to 2}\frac{x^{2}-4}{x-2} ;; =\lim_{x\to 2}(x+2) ;; =4 ;; \lim_{x\to 0}\frac{\sin 2x}{x} ;; =2
+-ccc :: V=\pi\int_{0}^{2}(x^{2})^{2}dx ;; =\pi\int_{0}^{2}x^{4}dx ;; =\pi[\frac{x^{5}}{5}]_{0}^{2} ;; =\frac{32\pi}{5}
+-ccc :: \frac{dy}{dx}=2xy ;; \frac{dy}{y}=2xdx ;; \ln|y|=x^{2}+C ;; y=Ae^{x^{2}}
+-ccc :: \frac{dy}{dx}=\frac{x}{y} ;; ydy=xdx ;; \frac{y^{2}}{2}=\frac{x^{2}}{2}+C_{1} ;; y^{2}=x^{2}+C_{2}
+-ccc :: \frac{dy}{dx}=y,y(0)=5 ;; \ln y=x+C ;; \ln 5=C ;; y=5e^{x}
+-ccc :: \int 2x\,dx ;; =x^{2}+C ;; \int 3x^{2}dx=x^{3}+C ;; \int\cos x\,dx=\sin x+C
+-ccc :: \int x^{2}e^{x}dx ;; =x^{2}e^{x}-2\int xe^{x}dx ;; =x^{2}e^{x}-2(xe^{x}-e^{x})+C ;; =e^{x}(x^{2}-2x+2)+C
+-ccc :: \int\sin^{2}x dx ;; =\int\frac{1-\cos 2x}{2}dx ;; =\frac{x}{2}-\frac{\sin 2x}{4}+C ;; =\frac{1}{2}(x-\sin x\cos x)+C
+-ccc :: \int_{0}^{2}x^{3}dx ;; =\frac{x^{4}}{4}|_{0}^{2} ;; =\frac{16}{4}-0 ;; =4
+-ccc :: \int_{0}^{2}x^{3}dx ;; =\left.\frac{x^{4}}{4}\right|_{0}^{2} ;; =\frac{16}{4}-0 ;; =4
+-ccc :: \int_{0}^{\infty}e^{-x}dx ;; =[-e^{-x}]_{0}^{\infty} ;; =0-(-1) ;; =1
+-ccc :: \int_{0}^{\pi}\sin x dx ;; =[-\cos x]_{0}^{\pi} ;; =-\cos\pi+\cos 0 ;; =2
+-ccc :: \int_{1}^{3}(2x+1)dx ;; =[x^{2}+x]_{1}^{3} ;; =(9+3)-(1+1) ;; =10
+-ccc :: \lim_{x\to 0}\frac{1-\cos x}{x^{2}} ;; =\lim_{x\to 0}\frac{\sin x}{2x} ;; =\lim_{x\to 0}\frac{\cos x}{2} ;; =\frac{1}{2}
+-ccc :: \lim_{x\to 3}\frac{x^{2}-9}{x-3} ;; =\lim_{x\to 3}\frac{(x-3)(x+3)}{x-3} ;; =\lim_{x\to 3}(x+3) ;; =6
+-ccc :: \lim_{x\to 4}\frac{\sqrt{x}-2}{x-4} ;; =\lim_{x\to 4}\frac{x-4}{(x-4)(\sqrt{x}+2)} ;; =\lim_{x\to 4}\frac{1}{\sqrt{x}+2} ;; =\frac{1}{4}
+-ccc :: \lim_{x\to\infty}(\sqrt{x^{2}+x}-x) ;; =\lim_{x\to\infty}\frac{x}{\sqrt{x^{2}+x}+x} ;; =\lim_{x\to\infty}\frac{1}{\sqrt{1+\frac{1}{x}}+1} ;; =\frac{1}{2}
+-ccc :: \lim_{x\to\infty}\frac{x^{2}}{e^{x}} ;; =\lim_{x\to\infty}\frac{2x}{e^{x}} ;; =\lim_{x\to\infty}\frac{2}{e^{x}} ;; =0
+-ccc :: f(x)=\sin x ;; f^{\prime}(x)=\lim_{h\to 0}\frac{\sin(x+h)-\sin x}{h} ;; =\lim_{h\to 0}\frac{\sin x\cos h+\cos x\sin h-\sin x}{h} ;; =\cos x
+-ccc :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{\Delta x\to 0}\frac{(x+\Delta x)^{2}-x^{2}}{\Delta x} ;; =\lim_{\Delta x\to 0}(2x+\Delta x) ;; =2x
+-cccc :: \frac{dy}{dx}+2y=6 ;; e^{2x}\frac{dy}{dx}+2e^{2x}y=6e^{2x} ;; \frac{d}{dx}(e^{2x}y)=6e^{2x} ;; e^{2x}y=3e^{2x}+C ;; y=3+Ce^{-2x}
+-cccc :: \frac{dy}{dx}=2xy ;; \int\frac{1}{y}dy=\int 2xdx ;; \ln y=x^{2}+C ;; y=e^{x^{2}+C} ;; y=Ce^{x^{2}}
+-cccc :: \frac{dy}{dx}=\frac{x}{y} ;; ydy=xdx ;; \int ydy=\int xdx ;; \frac{y^{2}}{2}=\frac{x^{2}}{2}+C ;; y^{2}=x^{2}+C
+-cccc :: \int_{1}^{\infty}\frac{1}{x^{2}}dx ;; =\lim_{b\to\infty}\int_{1}^{b}x^{-2}dx ;; =\lim_{b\to\infty}[-\frac{1}{x}]_{1}^{b} ;; =\lim_{b\to\infty}(-\frac{1}{b}+1) ;; =1
+-cccc :: f(x)=x^{2} ;; \frac{f(x+h)-f(x)}{h}=\frac{(x+h)^{2}-x^{2}}{h} ;; =\frac{2xh+h^{2}}{h} ;; =2x+h ;; f^{\prime}(x)=\lim_{h\to 0}(2x+h)=2x
+-cccc :: f(x)=x^{2} ;; f^{\prime}(3)=\lim_{h\to 0}\frac{f(3+h)-f(3)}{h} ;; =\lim_{h\to 0}\frac{(3+h)^{2}-9}{h} ;; =\lim_{h\to 0}\frac{6h+h^{2}}{h} ;; =\lim_{h\to 0}(6+h)=6
+-cccc :: f(x)=x^{2} ;; f^{\prime}(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a} ;; =\lim_{x\to a}\frac{x^{2}-a^{2}}{x-a} ;; =\lim_{x\to a}(x+a) ;; =2a
+-cccc :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h} ;; =\lim_{h\to 0}\frac{(x+h)^{2}-x^{2}}{h} ;; =\lim_{h\to 0}\frac{2xh+h^{2}}{h} ;; =\lim_{h\to 0}(2x+h)=2x
+-cccc :: y^{\prime}=3x^{2},y(0)=2 ;; y=x^{3}+C ;; 2=0+C ;; C=2 ;; y=x^{3}+2
+-ccccc :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{(x+h)^{2}-x^{2}}{h} ;; =\lim_{h\to 0}\frac{x^{2}+2xh+h^{2}-x^{2}}{h} ;; =\lim_{h\to 0}\frac{h(2x+h)}{h} ;; =\lim_{h\to 0}2x+h ;; =2x
+-cccw :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{(x+h)^{2}-x^{2}}{h} ;; =\lim_{h\to 0}\frac{2xh+h^{2}}{h} ;; =\lim_{h\to 0}2x+h ;; =2x+h
+-ccw :: \frac{dy}{dx}=2xy ;; \frac{dy}{y}=2xdx ;; \ln|y|=x^{2}+C ;; y=e^{x^{2}}+C
+-ccw :: \frac{dy}{dx}=\frac{x}{y} ;; ydy=xdx ;; \frac{y^{2}}{2}=\frac{x^{2}}{2}+C ;; y=x+C
+-ccw :: \frac{dy}{dx}=y,y(0)=5 ;; \ln y=x+C ;; \ln 5=C ;; y=e^{x}+5
+-cw :: \int x\cos x dx ;; =x\sin x-\int\sin x dx ;; =x\sin x-\cos x+C
+-cw :: \int\frac{1}{x^{2}}dx ;; =\int x^{-2}dx ;; =\frac{1}{x}+C
+-cw :: \int\ln x dx ;; =x\ln x-\int 1dx ;; =x\ln x-1+C
+-cw :: \int\sin^{2}x dx ;; =\int\frac{1-\cos 2x}{2}dx ;; =\frac{x}{2}-\frac{\sin 2x}{2}+C
+-cw :: \int_{0}^{1}e^{x}dx ;; =[e^{x}]_{0}^{1} ;; =e
+-cw :: \int_{1}^{3}(2x+1)dx ;; =[x^{2}+x]_{1}^{3} ;; =12
+-cw :: \sum_{k=1}^{5}(2k+1) ;; =3+5+7+9+11 ;; =36
+-cw :: f(x)=3x^{2}-x ;; f^{\prime}(x)=\lim_{h\to 0}\frac{3(x+h)^{2}-(x+h)-(3x^{2}-x)}{h} ;; =\lim_{h\to 0}\frac{3x^{2}+6xh+3h^{2}-x+h-3x^{2}+x}{h}
+-cw :: f(x)=\frac{1}{x} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{\frac{1}{x+h}-\frac{1}{x}}{h} ;; =\lim_{h\to 0}\frac{h}{hx(x+h)}
+-cw :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h} ;; =\lim_{h\to 0}\frac{x^{2}+h-x^{2}}{h}
+-cw :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h} ;; =\lim_{h\to 0}\frac{x^{2}+h^{2}-x^{2}}{h}
+-i :: \int(6x^{2}-4x+1)dx ;; =2x^{3}-2x^{2}+x
+-m :: 5x=35 ;; x=\int | x=7
+-w :: F(x)=\int_{1}^{x}\frac{1}{t}dt ;; F^{\prime}(x)=-\frac{1}{x^{2}}
+-w :: V=\pi\int_{0}^{2}(x^{2})^{2}dx ;; =\pi\int_{0}^{2}x^{2}dx
+-w :: \frac{dy}{dx}+2y=6 ;; y=3+Ce^{2x}
+-w :: \frac{dy}{dx}+\frac{y}{x}=x ;; \mu=e^{\int\frac{1}{x}dx}=\frac{1}{x}
+-w :: \frac{dy}{dx}=3x^{2} ;; y=6x+C
+-w :: \frac{dy}{dx}=3y ;; y=Ce^{-3x}
+-w :: \frac{dy}{dx}=3y ;; y=\frac{3y^{2}}{2}+C
+-w :: \frac{dy}{dx}=3y ;; y=e^{3x}+C
+-w :: \frac{dy}{dx}=\frac{1}{x} ;; y=-\frac{1}{x^{2}}+C
+-w :: \frac{d}{dx}\int_{0}^{x^{2}}\cos t dt ;; =\cos(x^{2})
+-w :: \frac{d}{dx}\int_{0}^{x}\sin(t^{2})dt ;; =\cos(x^{2})
+-w :: \frac{d}{dx}\int_{0}^{x}\sin(t^{2})dt ;; =\sin(x^{2})-\sin 0+2x
+-w :: \int 2^{x}dx ;; =2^{x}+C
+-w :: \int 2^{x}dx ;; =2^{x}\ln 2+C
+-w :: \int 2^{x}dx ;; =\frac{2^{x+1}}{x+1}+C
+-w :: \int 3dx ;; =3+C
+-w :: \int 4e^{x}+\frac{2}{x}dx ;; =4e^{x}+\ln 2x+C
+-w :: \int e^{2x}dx ;; =2e^{2x}+C
+-w :: \int e^{2x}dx ;; =\frac{e^{2x+1}}{2x+1}+C
+-w :: \int e^{2x}dx ;; =e^{2x}+C
+-w :: \int e^{\sin x}\cos xdx ;; =e^{\sin x}\sin x+C
+-w :: \int e^{x^{2}}dx ;; =\frac{e^{x^{2}}}{2x}+C
+-w :: \int u^{3}du ;; =\frac{u^{3}}{3}+C
+-w :: \int x(x+1)dx ;; =\frac{x^{2}}{2}(\frac{x^{2}}{2}+x)+C
+-w :: \int x\cdot e^{x}dx ;; =\frac{x^{2}}{2}e^{x}+C
+-w :: \int x\cos x dx ;; =x\sin x+\int\sin x dx
+-w :: \int x\cos x dx ;; =x\sin x-\cos x+C
+-w :: \int x\sin x dx ;; =x\cos x-\int\cos x dx
+-w :: \int x^{-3}dx ;; =\frac{x^{-2}}{2}+C
+-w :: \int x^{-3}dx ;; =\frac{x^{-4}}{-4}+C
+-w :: \int x^{2}e^{x}dx ;; =x^{2}e^{x}-\int xe^{x}dx
+-w :: \int ydy=\int xdx ;; \frac{y^{2}}{2}=x^{2}+C
+-w :: \int(2x+1)^{3}dx ;; =\frac{(2x+1)^{4}}{2}+C
+-w :: \int(2x+1)^{3}dx ;; =\frac{(2x+1)^{4}}{4}+C
+-w :: \int(2x+3)dx ;; =x^{2}+3+C
+-w :: \int(3t^{2}+2t)dt ;; =t^{3}+2t^{2}+C
+-w :: \int(5-2x)^{4}dx ;; =\frac{1}{10}(5-2x)^{5}+C
+-w :: \int(6x^{2}-4x+1)dx ;; =12x-4+C
+-w :: \int(6x^{2}-4x+1)dx ;; =2x^{3}-2x^{2}+C
+-w :: \int(6x^{2}-4x+1)dx ;; =2x^{3}-4x^{2}+x+C
+-w :: \int(x+2)^{2}dx ;; =\int(x^{2}+4)dx
+-w :: \int\cos u du ;; =u^{7}+C
+-w :: \int\cos^{3}x dx ;; =\frac{\cos^{4}x}{4}+C
+-w :: \int\frac{1}{1+x^{2}}dx ;; =\ln(1+x^{2})+C
+-w :: \int\frac{1}{2x+1}dx ;; =2\ln|2x+1|+C
+-w :: \int\frac{1}{2x+1}dx ;; =\ln|2x+1|+C
+-w :: \int\frac{1}{\sqrt{x}}dx ;; =\int x^{1/2}dx
+-w :: \int\frac{1}{\sqrt{x}}dx ;; =\ln\sqrt{x}+C
+-w :: \int\frac{1}{x(x+1)}dx ;; =\int\frac{1}{x}+\frac{1}{x+1}dx
+-w :: \int\frac{1}{x(x+1)}dx ;; =\int\frac{1}{x}dx\cdot\int\frac{1}{x+1}dx
+-w :: \int\frac{1}{x^{2}+4x+5}dx ;; =\int\frac{1}{(x+2)^{2}-1}dx
+-w :: \int\frac{1}{x^{2}+4}dx ;; =\arctan\frac{x}{2}+C
+-w :: \int\frac{1}{x^{2}}dx ;; =\ln|x^{2}|+C
+-w :: \int\frac{1}{y^{2}}dy=\int dx ;; \frac{1}{y}=x+C
+-w :: \int\frac{1}{y}dy=\int 2xdx ;; \ln|y|=2+C
+-w :: \int\frac{1}{y}dy=\int 2xdx ;; \ln|y|=2x^{2}+C
+-w :: \int\frac{\ln x}{x}dx ;; =\ln x\cdot\ln x+C
+-w :: \int\frac{x^{2}+1}{x}dx ;; =\frac{\frac{x^{3}}{3}+x}{\frac{x^{2}}{2}}+C
+-w :: \int\frac{x^{2}+1}{x}dx ;; =\int(x+1)dx
+-w :: \int\frac{x}{x^{2}+1}dx ;; =\ln(x^{2}+1)+C
+-w :: \int\ln x dx ;; =\frac{1}{x}+C
+-w :: \int\sec^{2}x dx ;; =\frac{\sec^{3}x}{3}+C
+-w :: \int\sin 3x dx ;; =-3\cos 3x+C
+-w :: \int\sin 3x dx ;; =\frac{1}{3}\cos 3x+C
+-w :: \int\sin x dx ;; =\cos x+C
+-w :: \int\sin^{2}x dx ;; =\frac{\sin^{3}x}{3}+C
+-w :: \int\sin^{2}x dx ;; =\int\frac{1+\cos 2x}{2}dx
+-w :: \int\sin^{2}x\cos x dx ;; =\frac{\sin^{3}x}{3}\cdot\sin x+C
+-w :: \int\sin^{3}x dx ;; =\int(1+\cos^{2}x)\sin x dx
+-w :: \int\sqrt[3]{x}dx ;; =\frac{4}{3}x^{4/3}+C
+-w :: \int\sqrt{x}dx ;; =\frac{1}{2\sqrt{x}}+C
+-w :: \int\sqrt{x}dx ;; =\frac{3}{2}x^{\frac{3}{2}}+C
+-w :: \int\tan x dx ;; =\sec^{2}x+C
+-w :: \int_{0}^{k}2xdx=9 ;; [2x^{2}]_{0}^{k}=9
+-w :: \int_{1}^{3}(2x+1)dx ;; =[x^{2}]_{1}^{3}
+-w :: \lim_{h\to 0}(2x+h) ;; =2x+h
+-w :: \lim_{x\to 0}\frac{1-\cos x}{x^{2}} ;; =0
+-w :: \lim_{x\to 2}\frac{x^{2}-4}{x-2} ;; =\lim_{x\to 2}\frac{2x(x-2)-(x^{2}-4)}{(x-2)^{2}}
+-w :: \sum_{k=0}^{\infty}(\frac{1}{2})^{k} ;; =1
+-w :: \sum_{k=0}^{\infty}(\frac{1}{3})^{k} ;; =\frac{1}{1+\frac{1}{3}}
+-w :: \sum_{k=1}^{100}(\sqrt{k+1}-\sqrt{k}) ;; =\sqrt{101}
+-w :: \sum_{k=1}^{5}(2k+1) ;; =1+3+5+7+9
+-w :: \sum_{k=1}^{\infty}\frac{1}{k(k+1)} ;; =\sum_{k=1}^{\infty}(\frac{1}{k}+\frac{1}{k+1})
+-w :: \sum_{k=1}^{n}(2k+1) ;; =n(n+1)+1
+-w :: \sum_{k=1}^{n}(\frac{1}{k}-\frac{1}{k+1}) ;; =1+\frac{1}{n+1}
+-w :: \sum_{n=0}^{\infty}3(\frac{2}{5})^{n} ;; =\frac{1}{1-\frac{2}{5}}
+-w :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{x^{2}+h-x^{2}}{h}
+-w :: f(x)=x^{2} ;; f^{\prime}(x)=\lim_{h\to 0}\frac{x^{2}-(x+h)^{2}}{h}
+-w :: y^{\prime}+y=x ;; y=x+1+Ce^{-x}
+-w :: y^{\prime}+y=x ;; y=x-1+Ce^{x}
+-wc :: \lim_{x\to 0}\frac{\sin 5x}{3x} ;; =\lim_{x\to 0}\frac{\cos 5x}{3} ;; =\frac{1}{3}
+-wc :: \lim_{x\to 0}\frac{\sin 5x}{3x} ;; =\lim_{x\to 0}\frac{\cos 5x}{3} ;; =\frac{\cos 0}{3}=\frac{1}{3}
+c :: (a+b)^{n}=\sum_{k=0}^{n}\binom{n}{k}a^{n-k}b^{k}
+c :: 2.\lim_{x\to 0}\frac{\sin x}{x}=1
+c :: \cos x=\sum_{n=0}^{\infty}\frac{(-1)^{n}x^{2n}}{(2n)!}
+c :: \frac{1}{1-x}=\sum_{n=0}^{\infty}x^{n}
+c :: \int 0dx=C
+c :: \int 1dx=x+C
+c :: \int 3dx=3x+C
+c :: \int 5dx=5x+C
+c :: \int a^{x}dx=\frac{a^{x}}{\ln a}+C
+c :: \int adt=at+C
+c :: \int dx=x+C
+c :: \int e^{kx}dx=\frac{1}{k}e^{kx}+C
+c :: \int kdx=kx+C
+c :: \int udv=uv-\int vdu
+c :: \int uv^{\prime}dx=uv-\int u^{\prime}vdx
+c :: \int x^{2}\,\mathrm{d}x=\frac{x^{3}}{3}+C
+c :: \int x^{2}\mathrm{d}x=\frac{x^{3}}{3}+c
+c :: \int x^{2}\operatorname{d}\!x=\frac{x^{3}}{3}+C
+c :: \int x^{2}\text{d}x=\frac{x^{3}}{3}+C
+c :: \int x^{n}dx=\frac{x^{n+1}}{n+1}+C
+c :: \int x^{n}dx=\frac{x^{n+1}}{n+1}+C,n\neq-1
+c :: \int\frac{1}{a^{2}+x^{2}}dx=\frac{1}{a}\arctan\frac{x}{a}+C
+c :: \int\frac{f^{\prime}(x)}{f(x)}dx=\ln|f(x)|+C
+c :: \int\pi dx=\pi x+C
+c :: \int\sin(ax+b)dx=-\frac{1}{a}\cos(ax+b)+C
+c :: \int_{0}^{1}\frac{1}{\sqrt{x}}dx=2
+c :: \int_{0}^{1}u^{2}du=\frac{1}{3}
+c :: \int_{0}^{4}3dx=[3x]_{0}^{4}=12
+c :: \int_{1}^{2}\frac{1}{x^{2}}dx=\frac{1}{2}
+c :: \lim_{h\to 0}(2x+h)=2x
+c :: \lim_{h\to 0}\frac{(a+h)^{2}-a^{2}}{h}=2a
+c :: \lim_{h\to 0}\frac{e^{h}-1}{h}=1
+c :: \lim_{n\to\infty}\frac{n+1}{n}=1
+c :: \lim_{x\rightarrow 3}(2x+1)=7
+c :: \lim_{x\to -\infty}(\sqrt{x^{2}+2x}+x)=-1
+c :: \lim_{x\to -\infty}\frac{\sqrt{4x^{2}+1}}{x}=-2
+c :: \lim_{x\to -\infty}\frac{x^{3}+x}{x^{2}-1}=-\infty
+c :: \lim_{x\to 0^{+}}e^{1/x}=\infty
+c :: \lim_{x\to 0^{+}}x\ln x=0
+c :: \lim_{x\to 0^{+}}x^{x}=1
+c :: \lim_{x\to 0^{-}}\frac{1}{x}=-\infty
+c :: \lim_{x\to 0^{-}}e^{1/x}=0
+c :: \lim_{x\to 0}(1+x)^{\frac{1}{x}}=e
+c :: \lim_{x\to 0}(\cos x)^{1/x^{2}}=e^{-1/2}
+c :: \lim_{x\to 0}(\frac{1}{x}-\frac{1}{\sin x})=0
+c :: \lim_{x\to 0}\frac{1}{x}=DNE
+c :: \lim_{x\to 0}\frac{e^{x}-1}{x}=1
+c :: \lim_{x\to 1^{-}}\frac{x}{x-1}=-\infty
+c :: \lim_{x\to 2^{+}}\frac{1}{x-2}=+\infty
+c :: \lim_{x\to 2^{-}}\frac{|x-2|}{x-2}=-1
+c :: \lim_{x\to 2}5=5
+c :: \lim_{x\to 3}(2x+1)=7
+c :: \lim_{x\to 5^{+}}\sqrt{x-5}=0
+c :: \lim_{x\to a}x^{2}=a^{2}
+c :: \lim_{x\to\infty}(1+\frac{2}{x})^{x}=e^{2}
+c :: \lim_{x\to\infty}\frac{\sqrt{4x^{2}+1}}{x}=2
+c :: \lim_{x\to\infty}\frac{e^{x}}{x^{100}}=\infty
+c :: \lim_{x\to\infty}\frac{x^{3}+x}{x^{2}-1}=\infty
+c :: \lim_{x\to\infty}x^{1/x}=1
+c :: \lim_{x\to\infty}xe^{-x}=0
+c :: \ln(1+x)=\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^{n}}{n}
+c :: \mu=e^{\int\frac{2}{x}dx}=e^{2\ln x}=x^{2}
+c :: \sin x=\sum_{n=0}^{\infty}\frac{(-1)^{n}x^{2n+1}}{(2n+1)!}
+c :: \sum_{i=1}^{n}c=nc
+c :: \sum_{k=0}^{4}\binom{4}{k}=2^{4}=16
+c :: \sum_{k=1}^{20}(3k+2)=3\cdot\frac{20\cdot 21}{2}+2\cdot 20=670
+c :: \sum_{k=1}^{3}5=15
+c :: e^{x}=\sum_{n=0}^{\infty}\frac{x^{n}}{n!}
+c :: f^{\prime}(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}
+c :: f^{\prime}(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}
+c-cc-cw-cc-cc-cc-cc-cc-cc-cc-cc-cw-c-ccc :: \int 2x\,dx=x^{2}+C ;; f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=12 ;; 5-2x\geq 1 ;; -2x\geq -4 ;; x\geq 2 ;; |x-2|<3 ;; -1<x<5 ;; \int 2x\,dx=x^{2}+C ;; f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=12 ;; 3(x-2)-2x ;; =3x-6-2x ;; =x-6 ;; \ln(x+1)=2 ;; x+1=e^{2} ;; x=e^{2}-1 ;; \frac{x}{3}=\frac{2}{5} ;; 5x=6 ;; x=\frac{6}{5} ;; 2x+3=11 ;; 2x=8 ;; x=4 ;; \ln(x+1)=2 ;; x+1=e^{2} ;; x=e^{2}-1 ;; f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=12 ;; 5-2x\geq 1 ;; -2x\geq -4 ;; x\geq 2 ;; y=x^{3} ;; \frac{dy}{dx}=3x^{2} ;; x^{2}-5x+6=0 ;; (x-2)(x-3)=0 ;; x=2,x=3 ;; \int 2x\,dx=x^{2}+C
+cc :: \int(3x^{2}+4x-5)dx=\frac{3x^{3}}{3}+\frac{4x^{2}}{2}-5x+C ;; =x^{3}+2x^{2}-5x+C
+i :: \int 2xdx=x^{2} | \int 2xdx=x^{2}+c
+w :: \int 3dx=\frac{3^{2}}{2}+C
+w :: \int x^{2}dx=x^{3}+C | \int x^{2}dx=\frac{x^{3}}{3}+C
+w :: \int_{-1}^{1}\frac{1}{x^{2}}dx=\left[-\frac{1}{x}\right]_{-1}^{1}=-2
+w :: \int_{-1}^{1}\frac{1}{x}dx=0
+w :: \int_{-1}^{2}\frac{1}{x^{2}}dx=-\frac{3}{2}
+w :: \int_{0}^{1}2x(x^{2}+1)^{3}dx=\int_{0}^{1}u^{3}du
+w :: \int_{0}^{2}\frac{1}{(x-1)^{2}}dx=-2
+w :: \int_{0}^{\pi}\tan x\,dx=0
+w :: \lim_{h\to 0}\frac{\cos(x+h)-\cos x}{h}=\sin x
+w :: \lim_{n\to\infty}\frac{n+1}{n}=\infty
+w :: \lim_{x\to -\infty}\frac{\sqrt{4x^{2}+1}}{x}=2
+w :: \lim_{x\to 0^{+}}x^{x}=0
+w :: \lim_{x\to 0^{-}}\frac{|x|}{x}=1
+w :: \lim_{x\to 0}\frac{1-\cos x}{x^{2}}=1
+w :: \lim_{x\to 0}\frac{\sin 4x}{2x}=0
+w :: \lim_{x\to 0}\frac{\sin 4x}{2x}=4
+w :: \lim_{x\to 0}\frac{\tan x}{x}=0
+w :: \lim_{x\to 0}\frac{e^{x}-1}{x}=0
+w :: \lim_{x\to 0}x\sin\frac{1}{x}=1
+w :: \lim_{x\to 2}\frac{x+1}{x+2}=\frac{1}{2}
+w :: \lim_{x\to 2}\frac{x^{2}-4}{x-2}=2
+w :: \lim_{x\to 2}\frac{x^{2}-4}{x-2}=\frac{0}{0}=0
+w :: \lim_{x\to 3}\frac{x-3}{x^{2}-9}=0
+w :: \lim_{x\to 3}\frac{x-3}{x^{2}-9}=\infty
+w :: \lim_{x\to\infty}(1+\frac{2}{x})^{x}=1
+w :: \lim_{x\to\infty}(\sqrt{x^{2}+x}-x)=0
+w :: \lim_{x\to\infty}\frac{4x^{2}-1}{2x^{2}+x}=-1
+w :: \lim_{x\to\infty}\frac{4x^{2}-1}{2x^{2}+x}=\frac{1}{2}
+w :: \lim_{x\to\infty}\frac{5x+1}{2x-3}=-\frac{1}{3}
+w :: \lim_{x\to\infty}\frac{\ln x}{x}=1
+w :: \lim_{x\to\infty}\frac{\ln x}{x}=\infty
+w :: \lim_{x\to\infty}\frac{x+1}{x^{2}}=1
+w :: \lim_{x\to\infty}\frac{x+1}{x^{2}}=\infty
+w :: \lim_{x\to\infty}\frac{x^{2}}{x+1}=1
+w :: \lim_{x\to\infty}\frac{x}{x^{2}+1}=1
+w :: \mu=e^{\int 2dx}=2e^{x}
+w :: \mu=e^{\int\frac{2}{x}dx}=2x
+w :: \sin x=\sum_{n=0}^{\infty}\frac{(-1)^{n}x^{2n}}{(2n)!}
+w :: \sin x=\sum_{n=0}^{\infty}\frac{x^{2n+1}}{(2n+1)!}
+w :: \sum_{k=0}^{3}2^{k}=0+2+4+8
+w :: \sum_{k=0}^{3}2^{k}=2+4+8
+w :: \sum_{k=0}^{\infty}(\frac{1}{2})^{k}=1
+w :: \sum_{k=0}^{\infty}(\frac{1}{2})^{k}=\frac{1}{2}
+w :: \sum_{k=1}^{20}(3k+2)=3\cdot\frac{20\cdot 21}{2}+2=632
+w :: \sum_{k=1}^{3}(2k+1)=2+4+6+1
+w :: \sum_{k=1}^{3}(2k+1)=3+5+8
+w :: \sum_{k=1}^{3}2^{k}=2+4+6
+w :: \sum_{k=1}^{3}2^{k}=4+8
+w :: \sum_{k=1}^{3}5=5
+w :: \sum_{k=1}^{4}k^{2}=(1+2+3+4)^{2}
+w :: \sum_{k=1}^{4}k^{2}=0+1+4+9
+w :: \sum_{k=1}^{4}k^{2}=1+4+6+8
+w :: \sum_{k=1}^{4}k^{2}=1+4+9
+w :: \sum_{k=1}^{4}k^{2}=4+9+16
+w :: \sum_{k=2}^{4}k=1+2+3+4
+w :: f^{\prime}(x)=\lim_{h\to 0}\frac{f(x)-f(x+h)}{h}
+w :: f^{\prime}(x)=\lim_{h\to 0}\frac{f(x+h)+f(x)}{h}
+-- :: \int_0^L|A|^2\sin^2(k_nx)dx=1 ;; |A|^2\frac{L}{2}=1
+-- :: \int_0^LA^2\sin^2(k_nx)dx=1 ;; A^2\frac{L}{2}=1
+-- :: \int_0^LA^2\sin^2(kx)dx=1 ;; A^2\frac{L}{2}=1
+- :: \int_0^LA^2\sin^2(kx)dx=A^2\frac{L}{2}
+- :: \int_0^L\sin^2(k_nx)dx=\frac{L}{2}
+- :: \int_0^L\sin(k_nx)dx=\frac{1-(-1)^n}{k_n}
+c :: \int_0^L\sin(kx)dx=\frac{1-\cos(kL)}{k}
+w :: \int_0^L\sin(kx)dx=\frac{\cos(kL)-1}{k}
+w :: \int_0^a\cos x\,dx=\cos a
+c :: \int_0^a\cos x\,dx=\sin a
+- :: \int_0^T\cos^2(\omega t)dt=\frac{T}{2}
+- :: \frac{1}{T}\int_0^T\sin^2(\omega t)dt=\frac{1}{2}
+- :: \int_0^T\sin(\omega t)dt=0
+- :: \int_0^{2\pi}\sin(nx)dx=0
+- :: \int_0^L\sin\frac{n\pi x}{L}\sin\frac{m\pi x}{L}dx=0
+- :: \int_0^{\lambda}\cos(kx)dx=0
+w :: \int_0^T\cos^2(\omega t)dt=\frac{T}{4}
+-- :: \int_0^L\cos^2(kx)dx=\frac{L}{2} ;;
+-- :: 1=\int_0^LA^2\sin^2(kx)dx ;; 1=A^2\frac{L}{2}
+--c :: \int_0^LA^2\sin^2(k_nx)dx=1 ;; A^2\frac{L}{2}=1 ;; A=\sqrt{\frac{2}{L}}
+-cc :: \int_0^LA^2\sin^2(\frac{n\pi x}{L})dx=1 ;; A^2\frac{L}{2}=1 ;; A=\sqrt{\frac{2}{L}}
+-w :: \int_0^LA^2\sin^2(kx)dx=1 ;; A^2\frac{L}{3}=1
+-w :: \int_0^LA^2xdx=1 ;; A^2\frac{L}{2}=1
+# Antiderivatives without bounds
+w :: \int 7dx=C ## The integral of a constant is the constant times
+w :: \int 2^xdx=2^x\ln2+C ## Multiplying by it is for the derivative
+w :: \int e^{3x}dx=e^{3x}+C ## The inside has the derivative
+w :: \int f'(2x)dx=2f(2x)+C ## A constant factor is missing or too much
+w :: \int e^{3x}dx=3e^{3x}+C ## Multiplying is for the derivative
+w :: \int(x^2+1)^3dx=(x^2+1)^4+C ## The power rule works for powers of
+w :: \int xf'(x)dx=xf(x)+\int f(x)dx ## Integration by parts has a minus in front of the new
+w :: \int 2^xdx=\frac{2^{x+1}}{x+1}+C ## The power rule needs the variable in the base
+w :: \int\sqrt x\,dx=\frac32x^{\frac32}+C ## Divide by the new exponent, do not multiply
+c-w :: F=\int 6x\,dx=3x^2+C ;; F(0)=2 ;; C=3
+w :: \int\frac{3}{x^2}\,dx=-\frac{1}{x^3}+C ## One more than
+-w :: \int(e^{x}+1)^{2}dx ;; =\int(e^{2x}+1)dx ## so the middle term
+-w :: \int\tan^3xdx ;; =\int\tan x(\sec^2x+1)dx ## The integrand has changed
+-w :: \int\sin^2x\,dx ;; =\int\frac{1+\cos2x}{2}dx ## Check the identity
+w :: \int\tan^2x\,dx=\int(\sec^2x+1)dx=\tan x+x+C ## Check the identity
+-w :: \int\tan x\,dx ;; =\int\frac{\cos x}{\sin x}dx ## The sine stands above
+-w :: \int\frac{e^x}{e^x+1}dx ;; =\frac{e^x}{e^x+x}+C ## The integral of a quotient is not the quotient of the
+-w :: \int x\sqrt{x^2+1}dx ;; =\frac{(x^2+1)^{3/2}}{2}+C ## Differentiating this gives
+-w :: \int\frac{x^{3}+1}{x+1}\,dx ;; =\int(x^{2}+x+1)\,dx ## Check the sign of
+-w :: \int\frac{dx}{x^2+4x+5} ;; =\int\frac{dx}{(x+2)^2-1} ## Together with the rest this has to give
+-w :: \int\frac{dx}{x^2+4x+5} ;; =\int\frac{dx}{(x+2)^2+5} ## Multiply out to check
+-w :: \int\frac{1}{x(x+1)}dx ;; =\int\frac1x+\frac{1}{x+1}dx ## Put the fractions back together to check
+-cw :: \int xf''(x)dx ;; =xf'(x)-\int f'(x)dx ;; =xf'(x)+f(x)+C ## The minus in front of the integral also counts for its
+--w :: \int\sqrt{4-x^2}dx ;; x=2\sin\theta ;; dx=-2\cos\theta d\theta ## The derivative of
+-cw :: \int\cos^4xdx ;; =\int\left(\frac{1+\cos2x}{2}\right)^2dx ;; =\frac12\int(1+2\cos2x+\cos^22x)dx ## Compare what stands under the integral
+--ccccc :: \int\sqrt{1-x^2}dx ;; x=\sin\theta ;; dx=\cos\theta d\theta ;; =\int\cos^2\theta d\theta ;; =\int\frac{1+\cos2\theta}{2}d\theta ;; =\frac{\theta}{2}+\frac{\sin2\theta}{4}+C ;; =\frac{\arcsin x}{2}+\frac{x\sqrt{1-x^2}}{2}+C
+-ccccc :: f''(x)=2,\ f'(0)=3,\ f(0)=1 ;; f'(x)=\int 2\,dx=2x+C ;; C=3 ;; f(x)=\int(2x+3)dx=x^2+3x+D ;; D=1 ;; f(x)=x^2+3x+1
+--cccc :: \int\sqrt{a^2-x^2}dx ;; x=a\sin\theta ;; dx=a\cos\theta d\theta ;; =\int a^2\cos^2\theta d\theta ;; =\frac{a^2}{2}(\theta+\sin\theta\cos\theta)+C ;; =\frac{a^2}{2}\arcsin\frac{x}{a}+\frac{x}{2}\sqrt{a^2-x^2}+C
+--cccc :: \int\frac{dx}{\sqrt{9-x^2}} ;; x=3\sin\theta ;; dx=3\cos\theta\,d\theta ;; =\int\frac{3\cos\theta}{3\cos\theta}d\theta ;; =\theta+C ;; =\arcsin\frac x3+C
+--cccc :: \int\frac{dx}{9+x^2} ;; x=3\tan t ;; dx=\frac{3}{\cos^2t}dt ;; =\int\frac13dt ;; =\frac t3+C ;; =\frac13\arctan\frac x3+C
+c-ccc :: f(x)=\int 2x\,dx=x^2+C ;; f(1)=4 ;; 1+C=4 ;; C=3 ;; f(x)=x^2+3
+-c-cc :: f'(x)=2x ;; f(x)=\int 2x\,dx=x^2+C ;; f(2)=5 ;; 5=4+C ;; C=1
+---cc :: \int f'(x)\,dx=x^{2}+C ;; f(x)=x^{2}+C ;; f(1)=4 ;; C=3 ;; f(x)=x^{2}+3
+-cccc :: \int\cos^4xdx ;; =\int\left(\frac{1+\cos2x}{2}\right)^2dx ;; =\frac14\int(1+2\cos2x+\cos^22x)dx ;; =\frac14\int\left(\frac32+2\cos2x+\frac12\cos4x\right)dx ;; =\frac38x+\frac14\sin2x+\frac{1}{32}\sin4x+C
+-ccc :: \int\frac{1}{x^2-1}dx ;; =\int\frac{1}{(x-1)(x+1)}dx ;; =\frac12\int\left(\frac{1}{x-1}-\frac{1}{x+1}\right)dx ;; =\frac12\ln\left|\frac{x-1}{x+1}\right|+C
+c--c :: \int 2x\,dx=x^2+C ;; F(1)=4 ;; C=3 ;; F(x)=x^2+3
+-ccc :: \int\tan x\,dx ;; =\int\frac{\sin x}{\cos x}\,dx ;; =-\ln|\cos x|+C ;; =\ln|\sec x|+C
+-ccc :: \int\frac{x+3}{x^2+3x+2}dx ;; =\int\left(\frac{2}{x+1}-\frac{1}{x+2}\right)dx ;; =2\ln|x+1|-\ln|x+2|+C ;; =\ln\frac{(x+1)^2}{|x+2|}+C
+c-cc :: y=\int 6x\,dx=3x^2+C ;; y(0)=2 ;; C=2 ;; y=3x^2+2
+-cc :: \int x(x+1)dx ;; =\int(x^2+x)dx ;; =\frac{x^3}{3}+\frac{x^2}{2}+C
+-cc :: \int\frac{e^x}{e^x+1}dx ;; =\ln(e^x+1)+C ;; =\ln|e^x+1|+C
+-cc :: \int(x^2+1)^2dx ;; =\int(x^4+2x^2+1)dx ;; =\frac{x^5}{5}+\frac{2x^3}{3}+x+C
+-cc :: \int xf''(x)dx ;; =xf'(x)-\int f'(x)dx ;; =xf'(x)-f(x)+C
+-cc :: \int\sec x\,dx ;; =\int\frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}\,dx ;; =\ln|\sec x+\tan x|+C
+-cc :: \int e^{x}\cos x\,dx ;; =e^{x}\sin x-\int e^{x}\sin x\,dx ;; =e^{x}\sin x+e^{x}\cos x-\int e^{x}\cos x\,dx
+-cc :: \int\frac{x}{(x+1)^2}\,dx ;; =\int\left(\frac{1}{x+1}-\frac{1}{(x+1)^2}\right)dx ;; =\ln|x+1|+\frac{1}{x+1}+C
+-c :: \int(1-\frac{1}{x^2+1})dx ;; =\int 1dx-\int\frac{1}{x^2+1}dx
+c- :: \mu(x)=e^{\int 2dx}=e^{2x} ;; \frac{d}{dx}(e^{2x}y)=6e^{2x}
+-c :: \int(3x-2)^5dx ;; =\frac{(3x-2)^6}{18}+C
+-c :: \int 3x^2 ;; =x^3+C
+-c :: \int(2x+1)\,\mathrm{d}x ;; =x^2+x+C
+-c :: \int\limits_0^1x^2\,dx ;; =\frac13
+-c :: \int^1_0x^2\,dx ;; =\frac13
+cc :: \int\cosh x\,dx=\sinh x+C ;; \int\sinh x\,dx=\cosh x+C
+-c :: \int(2x\,dx) ;; =x^2+C
+c :: \int(3x^{2}+2)dx=\int 3x^{2}dx+\int 2dx=x^{3}+2x+C
+c :: \int 7dx=7x+C
+c :: \int\sqrt x\,dx=\frac23x\sqrt x+C
+c :: \int\frac{1}{\sqrt x}dx=2\sqrt x+C
+c :: \int e^{3x}dx=\frac13e^{3x}+C
+c :: \int 2^xdx=\frac{2^x}{\ln2}+C
+c :: \int x^n\,dx=\frac{x^{n+1}}{n+1}+C
+c :: \int \frac{f'(x)}{f(x)}dx=\ln|f(x)|+C
+c :: \int f(x)f'(x)dx=\frac{f(x)^2}{2}+C
+c :: \int f'(ax+b)dx=\frac{1}{a}f(ax+b)+C
+c :: \int f'(g(x))g'(x)dx=f(g(x))+C
+c :: \int e^{f(x)}f'(x)dx=e^{f(x)}+C
+c :: \int f'(3x)dx=\frac{f(3x)}{3}+C
+c :: \int 2xf'(x^2)dx=f(x^2)+C
+c :: \int x^2f'(x)dx=x^2f(x)-\int 2xf(x)dx
+c :: \int\frac{4}{(2x-1)^3}dx=4\cdot\frac{(2x-1)^{-2}}{-2\cdot2}+C=-\frac1{(2x-1)^2}+C
+c :: 2\int x(\frac{dx}{2})=\frac{x^2}{2}+C
+c :: \int \left(\frac1x dx\right)=\ln|x|+C
+# Substitution with lines for u and du
+-w :: du=3dx ;; dx=3du ## do the same on both sides
+-w :: u=5-2x ;; du=2dx ## stays when you differentiate
+-w :: u=\ln x ;; du=xdx ## this has to be
+-i :: u=x^{2}+1 ;; du=2x ## is missing here
+--w :: \int e^{5x}dx ;; u=5x ;; du=dx ## stays in front when you differentiate
+--w :: \int(3x-2)^5dx ;; u=3x-2 ;; du=3x\,dx ## still has to be differentiated
+--ic :: v(t)=12t-3t^2 ;; v(t)=0 ;; 3t=12 ;; t=4 ## It got lost when you divided by
+--w :: P=100e^{kt} ;; t=2, P=400 ;; 200=100e^{2k} ## the value is
+-w :: \int\tan x\,dx ;; =\int\frac{d(\cos x)}{\cos x} ## Only the sign is wrong here
+--w :: \int x\sqrt{x+1}\,dx ;; u=x+1 ;; =\int(u+1)\sqrt u\,du ## Replace every
+--cw :: P=100e^{kt} ;; t=2, P=400 ;; 400=100e^{2k} ;; 4=100e^{2k} ## Only one side was divided by
+--wc :: P=100e^{kt} ;; t=2, P=400 ;; 400=100e^{120k} ;; k=\frac{\ln4}{120} ## again and check the result
+--cccccc :: \int\frac{dx}{1+\sqrt x} ;; u=\sqrt x ;; x=u^2 ;; dx=2u\,du ;; =\int\frac{2u}{1+u}du ;; =2\int\left(1-\frac{1}{1+u}\right)du ;; =2u-2\ln|1+u|+C ;; =2\sqrt x-2\ln(1+\sqrt x)+C
+--cc-ccc :: T(t)=20+Ce^{-kt} ;; t=0, T=90 ;; 20+C=90 ;; C=70 ;; t=10, T=55 ;; 20+70e^{-10k}=55 ;; 70e^{-10k}=35 ;; e^{-10k}=\frac12
+--c-cccc :: s=ut+\frac12at^2 ;; t=2, s=20 ;; 20=2u+2a ;; t=4, s=64 ;; 64=4u+8a ;; 24=4a ;; a=6 ;; u=4
+--ccccc :: \int\frac{x}{x^{2}+4}dx ;; t=x^{2}+4 ;; dt=2xdx ;; \frac{dt}{2}=xdx ;; =\int\frac{1}{t}\cdot\frac{dt}{2} ;; =\frac{1}{2}\ln|t|+C ;; =\frac{1}{2}\ln(x^{2}+4)+C
+--ccccc :: \int x\sqrt{x+1}dx ;; u=x+1 ;; du=dx ;; x=u-1 ;; =\int(u-1)\sqrt{u}du ;; =\int(u^{3/2}-u^{1/2})du ;; =\frac{2}{5}u^{5/2}-\frac{2}{3}u^{3/2}+C
+--ccccc :: \int x(x^{2}+1)^{3}\,dx ;; \text{Let }u=x^{2}+1 ;; \frac{du}{dx}=2x\Rightarrow dx=\frac{du}{2x} ;; \int xu^{3}\frac{du}{2x} ;; =\frac{1}{2}\int u^{3}\,du ;; =\frac{1}{2}\cdot\frac{u^{4}}{4}+C ;; =\frac{(x^{2}+1)^{4}}{8}+C
+--ccccc :: \int e^{\sqrt x}dx ;; t=\sqrt x ;; x=t^2 ;; dx=2t\,dt ;; =\int2te^tdt ;; =2te^t-2e^t+C ;; =2e^{\sqrt x}(\sqrt x-1)+C
+--c-c-c :: N=N_0e^{-kt} ;; t=2, N=50 ;; 50=N_0e^{-2k} ;; t=5, N=20 ;; 20=N_0e^{-5k} ;; \frac52=e^{3k} ;; k=\frac13\ln\frac52
+--cccc :: \int 6x(3x^{2}-5)^{4}dx ;; u=3x^{2}-5 ;; du=6xdx ;; =\int u^{4}du ;; =\frac{u^{5}}{5}+C ;; =\frac{(3x^{2}-5)^{5}}{5}+C
+--cccc :: \int x^{2}\sqrt{x^{3}+1}dx ;; u=x^{3}+1 ;; du=3x^{2}dx ;; =\frac{1}{3}\int\sqrt{u}du ;; =\frac{2}{9}u^{3/2}+C ;; =\frac{2}{9}(x^{3}+1)^{3/2}+C
+c-cccc :: \int\tan xdx=\int\frac{\sin x}{\cos x}dx ;; u=\cos x ;; du=-\sin xdx ;; =-\int\frac{1}{u}du ;; =-\ln|u|+C ;; =-\ln|\cos x|+C
+--cccc :: \int\frac{\ln x}{x}dx ;; u=\ln x ;; du=\frac1xdx ;; =\int u\,du ;; =\frac{u^2}{2}+C ;; =\frac{\ln^2x}{2}+C
+cccccc :: v(t)=\int 6t\,dt=3t^2+C ;; v(0)=2\Rightarrow C=2 ;; v(t)=3t^2+2 ;; s(t)=\int(3t^2+2)dt=t^3+2t+D ;; s(0)=1\Rightarrow D=1 ;; s(t)=t^3+2t+1
+-c-ccc :: \int\sec x\,dx ;; =\int\frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}dx ;; u=\sec x+\tan x ;; du=(\sec x\tan x+\sec^2x)dx ;; =\int\frac{du}{u} ;; =\ln|\sec x+\tan x|+C
+-ccccc :: \int\sin^3x\,dx ;; =\int(1-\cos^2x)\sin x\,dx ;; u=\cos x, du=-\sin x\,dx ;; =-\int(1-u^2)du ;; =-u+\frac{u^3}3+C ;; =-\cos x+\frac{\cos^3x}3+C
+-cc-cc :: u''=12x ;; u'=6x^2+C_1 ;; u=2x^3+C_1x+C_2 ;; u(0)=1, u'(0)=2 ;; C_2=1, C_1=2 ;; u=2x^3+2x+1
+-cccc :: \int(3x-2)^5dx ;; t=3x-2,\ dt=3dx ;; =\int t^5\frac{dt}{3} ;; =\frac{t^6}{18}+C ;; =\frac{(3x-2)^6}{18}+C
+--ccc :: \int\frac{e^x}{1+e^x}dx ;; u=1+e^x ;; du=e^xdx ;; =\int\frac{du}{u} ;; =\ln(1+e^x)+C
+---cc :: N(t)=N_0e^{-kt} ;; t=5, N=\frac{N_0}{2} ;; \frac{N_0}{2}=N_0e^{-5k} ;; \frac12=e^{-5k} ;; k=\frac{\ln2}{5}
+--c-c :: x=a\cos t, y=b\sin t ;; t=0, x=3 ;; a=3 ;; t=\frac\pi2, y=2 ;; b=2
+--cc :: \int\frac{(\ln x)^{2}}{x}dx ;; u=\ln x ;; du=\frac{1}{x}dx ;; =\int u^{2}du
+-ccc :: \int e^{3x+1}dx ;; u=3x+1,\ \frac{du}{dx}=3 ;; =\frac13\int e^udu ;; =\frac13e^{3x+1}+C
+-ccc :: \int 2x(x^2+1)^4dx ;; =\int u^4du ;; =\frac{u^5}{5}+C ;; =\frac{(x^2+1)^5}{5}+C
+--cc :: P=100e^{kt} ;; t=2, P=400 ;; 400=100e^{2k} ;; e^{2k}=4
+--c :: u=x^{2}+1 ;; \int u^{3}du ;; =\frac{u^{4}}{4}+C
+-cc :: \int\frac{2x}{x^2+3}dx ;; =\int\frac{d(x^2+3)}{x^2+3} ;; =\ln(x^2+3)+C
+-cc :: \int\tan x\,dx ;; =-\int\frac{d(\cos x)}{\cos x} ;; =-\ln|\cos x|+C
+-cc :: \int\frac{e^{\sqrt x}}{\sqrt x}dx ;; =2\int e^udu ;; =2e^{\sqrt x}+C
+-cc :: \int\cos5x\,dx ;; =\frac15\int\cos u\,du ;; =\frac15\sin5x+C
+--c :: P=50t+C ;; t=1, P=100 ;; 100=50+C
+c-c :: N=\int 6t\,dt=3t^2+C ;; N(0)=2 ;; C=2
+c-c :: \int\sec x\,dx=\int\frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}dx ;; u=\sec x+\tan x ;; du=(\sec x\tan x+\sec^2x)dx=\int\frac{du}{u}=\ln|\sec x+\tan x|+C
+--c :: \int x(1-x^2)^5dx ;; u=1-x^2 ;; =\int u^5\cdot\left(-\frac{du}{2}\right)
+--c :: \int \cos^2x(\sin x\,dx) ;; u=\cos x ;; =\int u^2(-du)
+-c :: du=2xdx ;; xdx=\frac12du
+-c :: t=x^2 ;; t'=2x
+-c :: \int u^2(du)+3 ;; =\frac{u^3}3+3+C
+-c :: \int u(2\,du) ;; =u^2+C
+c :: \int(at+b)dt=\frac{at^2}{2}+bt+C
+c :: \int 2x\,e^{x^2}dx=\int e^{x^2}d(x^2)=e^{x^2}+C
+# Integration by parts, also twice
+w :: \int\ln x\,dx=x\ln x+C ## Differentiating this gives
+-w :: dv=\sin xdx ;; v=\cos x ## the integral of
+w :: \int\ln x\,dx=\frac1x+C ## For the integral use parts
+w :: \int xe^{x^2}dx=e^{x^2}+C ## Differentiating this gives
+-w :: \int xe^x\,dx ;; =xe^x+e^x+C ## The second part is subtracted
+-c-w :: a=6t ;; v=3t^2+C ;; v(0)=2 ;; C=3
+-w :: \int x^2e^xdx ;; =x^2e^x-\int xe^xdx ## Integration by parts
+-w :: \int x\sin x\,dx ;; =-x\cos x-\int\cos x\,dx ## has a minus of its own, so the two make a plus
+--w :: \int\cos^3x\sin x\,dx ;; u=\cos x ;; du=\sin x\,dx ## The derivative of
+-wc :: \int xe^{-x^2}dx ;; =\frac12\int e^udu ;; =-\frac12e^{-x^2}+C ## it does not fit the lines above
+-wc :: \int x\cos x\,dx ;; =-x\sin x+\int\sin x\,dx ;; =-x\sin x-\cos x+C ## Every sign is the wrong way round here
+-w :: I=\int e^x\cos x\,dx=e^x\cos x+e^x\sin x-I ;; I=e^x(\cos x+\sin x)+C ## So divide the right side by
+-ccw :: \int x^2e^xdx ;; =x^2e^x-2\int xe^xdx ;; =x^2e^x-2\left(xe^x-\int e^xdx\right) ;; =x^2e^x-2xe^x-2e^x+C ## minus times minus is plus
+ccw :: \int e^x\sin x\,dx=-e^x\cos x+\int e^x\cos x\,dx ;; =-e^x\cos x+e^x\sin x-\int e^x\sin x\,dx ;; =e^x(\sin x-\cos x)+C ## If it is the one from the start, add it on both sides
+-ccw :: I=\int e^{2x}\sin x\,dx ;; I=\frac12e^{2x}\sin x-\frac12\int e^{2x}\cos x\,dx ;; I=\frac12e^{2x}\sin x-\frac14e^{2x}\cos x-\frac14I ;; \frac34I=\frac12e^{2x}\sin x-\frac14e^{2x}\cos x ## to the left side
+-c-cc----cc :: a=12-6t ;; v=\int(12-6t)dt=12t-3t^2+c ;; v(0)=0 ;; c=0 ;; s=\int(12t-3t^2)dt=6t^2-t^3+d ;; s(0)=0 ;; d=0 ;; v=0 ;; 3t(4-t)=0 ;; t=4 ;; s(4)=96-64=32
+-c-ccc-cc :: a=6t ;; v=3t^2+C ;; v(0)=2 ;; C=2 ;; v=3t^2+2 ;; s=t^3+2t+D ;; s(0)=0 ;; D=0 ;; s=t^3+2t
+--c-cccc :: \int x\ln x\,dx ;; u=\ln x ;; u'=\frac1x ;; v'=x ;; v=\frac{x^2}{2} ;; =\frac{x^2}{2}\ln x-\int\frac{x^2}{2}\cdot\frac1x\,dx ;; =\frac{x^2}{2}\ln x-\frac12\int x\,dx ;; =\frac{x^2}{2}\ln x-\frac{x^2}{4}+C
+--ccccc :: \int x^{2}e^{x}dx ;; u=x^{2},v^{\prime}=e^{x} ;; u^{\prime}=2x,v=e^{x} ;; =x^{2}e^{x}-\int 2xe^{x}dx ;; =x^{2}e^{x}-2(xe^{x}-\int e^{x}dx) ;; =x^{2}e^{x}-2xe^{x}+2e^{x}+C ;; =e^{x}(x^{2}-2x+2)+C
+-c-cc-c :: a=-9.8 ;; v=-9.8t+C ;; v(0)=20 ;; v=-9.8t+20 ;; h=-4.9t^2+20t+D ;; h(0)=5 ;; h=-4.9t^2+20t+5
+--cccc :: \int x\cos(x^2)\,dx ;; u=x^2 ;; \frac{du}{2}=x\,dx ;; =\int\cos u\,\frac{du}{2} ;; =\frac{\sin u}{2}+C ;; =\frac{\sin x^2}{2}+C
+-c-ccc :: a(t)=6t ;; v(t)=3t^2+C ;; t=1, v=2 ;; 3+C=2 ;; C=-1 ;; v(t)=3t^2-1
+-ccccc :: I=\int e^x\cos x\,dx ;; =e^x\cos x+\int e^x\sin x\,dx ;; =e^x\cos x+e^x\sin x-\int e^x\cos x\,dx ;; 2I=e^x\cos x+e^x\sin x ;; =e^x(\cos x+\sin x) ;; I=\frac{e^x}{2}(\cos x+\sin x)+C
+-c-ccc :: v=\int 6t\,dt ;; v=3t^2+C ;; v(1)=2 ;; 2=3+C ;; C=-1 ;; v=3t^2-1
+--ccc :: \int x\sin xdx ;; u=x,dv=\sin xdx ;; du=dx,v=-\cos x ;; =-x\cos x+\int\cos xdx ;; =-x\cos x+\sin x+C
+--ccc :: \int\sin^3x\cos x\,dx ;; u=\sin x ;; du=\cos x\,dx ;; =\int u^3du ;; =\frac{\sin^4x}{4}+C
+--ccc :: \int e^{2x}\cos3xdx=I ;; I=\frac12e^{2x}\cos3x+\frac32\int e^{2x}\sin3xdx ;; I=\frac12e^{2x}\cos3x+\frac34e^{2x}\sin3x-\frac94I ;; \frac{13}{4}I=\frac14e^{2x}(2\cos3x+3\sin3x) ;; I=\frac{e^{2x}}{13}(2\cos3x+3\sin3x)+C
+--ccc :: \int x^2\ln x\,dx ;; f=\ln x, g'=x^2 ;; f'=\frac1x, g=\frac{x^3}3 ;; =\frac{x^3}3\ln x-\int\frac{x^2}3dx ;; =\frac{x^3}3\ln x-\frac{x^3}9+C
+--ccc :: \int x\cos2x\,dx ;; u=x,\ v'=\cos2x ;; u'=1,\ v=\frac12\sin2x ;; =\frac x2\sin2x-\int\frac12\sin2x\,dx ;; =\frac x2\sin2x+\frac14\cos2x+C
+-cccc :: I=\int e^{2x}\sin x\,dx ;; =-e^{2x}\cos x+2e^{2x}\sin x-4I ;; 5I=2e^{2x}\sin x-e^{2x}\cos x ;; =e^{2x}(2\sin x-\cos x) ;; I=\frac{e^{2x}}{5}(2\sin x-\cos x)+C
+--c-c :: v=3t^2 ;; t=2 ;; v=12 ;; a=6t ;; a=12
+--cc :: \int x\cos xdx ;; f(x)=x,g^{\prime}(x)=\cos x ;; f^{\prime}(x)=1,g(x)=\sin x ;; =x\sin x-\int\sin xdx
+-ccc :: v\frac{dv}{ds}=-\omega^2s ;; \frac{v^2}{2}=-\frac{\omega^2s^2}{2}+C ;; v^2=C-\omega^2s^2 ;; v^2=\omega^2(A^2-s^2)
+--cc :: s'=v ;; v=3t^2 ;; s'=3t^2 ;; s=t^3+C
+--cc :: \int 2xe^{x^2}dx ;; u=x^2 ;; \frac{du}{dx}=2x ;; dx=\frac{du}{2x}=\int e^udu=e^u+C
+-cc :: \int x\cos x\,dx ;; =x\sin x-\int\sin x\,dx ;; =x\sin x+\cos x+C
+-cc :: \int xe^{-x^2}dx ;; =-\frac12\int e^udu ;; =-\frac12e^{-x^2}+C
+-cc :: I=\int\sec^3x\,dx ;; I=\sec x\tan x-\int\sec x\tan^2x\,dx ;; I=\sec x\tan x-I+\int\sec x\,dx
+-cc :: v\frac{dv}{ds}=a ;; \frac{v^2}{2}=as+C ;; v^2=2as+C
+-cc :: \int\frac{x^{2}}{x^{2}+1}\,dx ;; =\int\left(1-\frac{1}{x^{2}+1}\right)dx ;; =x-\arctan x+C
+-cc :: \int\sin2x\cos3x\,dx ;; =\frac{1}{2}\int(\sin5x-\sin x)\,dx ;; =-\frac{\cos5x}{10}+\frac{\cos x}{2}+C
+-cc :: \int\sin(\ln x)\,dx ;; =x\sin(\ln x)-\int\cos(\ln x)\,dx ;; =x\sin(\ln x)-x\cos(\ln x)-\int\sin(\ln x)\,dx
+-c :: (e^{x}y)^{\prime}=xe^{x} ;; e^{x}y=xe^{x}-e^{x}+C
+-c :: dv=\sin xdx ;; v=-\cos x
+-c :: \ln v=-\frac{k}{m}t+C ;; v=Ce^{-kt/m}
+-c :: \ln(100-v)=-2t+C ;; v=100-Ce^{-2t}
+-c :: \arctan v=t+C ;; v=\tan(t+C)
+-c :: \int xe^xdx ;; =x\int e^xdx-\int\left(\int e^xdx\right)dx
+c :: \int\frac{1}{1+x^2}dx=\arctan x+C
+c :: \int\sin^2x\cos x\,dx=\int\sin^2x\,d(\sin x)=\frac{\sin^3x}{3}+C
+c :: \int\ln x\,dx=x\ln x-x+C
+c :: \int x\sin(3x)dx=-\frac{x}{3}\cos3x+\frac19\sin3x+C
+c :: \int\ln x\,dx=\int1\cdot\ln x\,dx=x\ln x-\int x\cdot\frac1xdx=x\ln x-x+C
+# Partial fractions
+-w :: 3x+5=A(x+1)+B ;; x=-1:-2=B ## is left on the right
+w :: \frac{2x+3}{x(x+1)^2}=\frac{A}{x}+\frac{B}{(x+1)^2} ## comes twice, so there has to be a fraction for every power
+w :: \frac{x}{(x-1)(x^2+1)}=\frac{A}{x-1}+\frac{B}{x^2+1} ## there has to be a term with
+w :: \frac{x^2+1}{(x-1)(x+2)}=\frac{A}{x-1}+\frac{B}{x+2} ## The degree of the numerator has to be smaller than that
+cw :: \frac{1}{s(s+a)}=\frac As+\frac{B}{s+a} ;; A=\frac1a,\ B=\frac1a ## Put the numbers back into the fractions to check
+cw :: \frac{3x+5}{(x+1)(x+3)}=\frac A{x+1}+\frac B{x+3} ;; 3x+5=A(x+1)+B(x+3) ## Multiply every fraction by
+ccw :: \frac{1}{x^2-1}=\frac{A}{x-1}+\frac{B}{x+1} ;; 1=A(x+1)+B(x-1) ;; x=1\Rightarrow A=2 ## Multiply both sides by
+cc-w :: \frac{7x-1}{(x-1)(x+2)}=\frac{A}{x-1}+\frac{B}{x+2} ;; 7x-1=A(x+2)+B(x-1) ;; x=1 ;; 6=2A ## into both sides again
+-ccw :: \int\frac{x+4}{x^2+2x}dx ;; \frac{x+4}{x(x+2)}=\frac Ax+\frac{B}{x+2} ;; x+4=A(x+2)+Bx ;; A+B=4,\ 2A=1 ## Compare the coefficients of both sides again
+ccw :: \frac{5x-1}{x^2-1}=\frac{A}{x-1}+\frac{B}{x+1} ;; A=2,\ B=3 ;; \frac{5x-1}{x^2-1}=\frac{3}{x-1}+\frac{2}{x+1} ## Put the fractions back together to check
+-ccccccc :: \int\frac{3x+5}{(x+1)(x+2)}dx ;; \frac{3x+5}{(x+1)(x+2)}=\frac{A}{x+1}+\frac{B}{x+2} ;; 3x+5=A(x+2)+B(x+1) ;; x=-1:\ A=2 ;; x=-2:\ B=1 ;; \frac{3x+5}{(x+1)(x+2)}=\frac{2}{x+1}+\frac{1}{x+2} ;; =\int\left(\frac{2}{x+1}+\frac{1}{x+2}\right)dx ;; =2\ln|x+1|+\ln|x+2|+C
+--c-cccc :: y=Ae^{kx} ;; x=0, y=5 ;; A=5 ;; x=2, y=20 ;; 20=5e^{2k} ;; 4=e^{2k} ;; k=\ln2 ;; y=5e^{x\ln2}=5\cdot2^x
+-cccccc :: x'=2x+t ;; x_h=Ce^{2t} ;; x_p=At+B ;; A=2At+2B+t ;; A=-\frac12 ;; B=-\frac14 ;; x=Ce^{2t}-\frac12t-\frac14
+--c-ccc :: y=A\cdot b^x ;; x=0, y=5 ;; A=5 ;; x=2, y=20 ;; 20=5b^2 ;; b^2=4 ;; b=2
+-ccccc :: \int\frac{x+4}{x^2+2x}dx ;; \frac{x+4}{x(x+2)}=\frac Ax+\frac{B}{x+2} ;; x+4=A(x+2)+Bx ;; A+B=1,\ 2A=4 ;; A=2,\ B=-1 ;; =2\ln|x|-\ln|x+2|+C
+cc-c-c :: \frac{7x-1}{(x-1)(x+2)}=\frac{A}{x-1}+\frac{B}{x+2} ;; 7x-1=A(x+2)+B(x-1) ;; x=1 ;; 6=3A ;; x=-2 ;; -15=-3B
+-ccccc :: \int\frac{dx}{x(x^{2}+1)} ;; \frac{1}{x(x^{2}+1)}=\frac{A}{x}+\frac{Bx+C}{x^{2}+1} ;; 1=A(x^{2}+1)+(Bx+C)x ;; A+B=0,\ C=0,\ A=1 ;; B=-1 ;; =\ln|x|-\frac{1}{2}\ln(x^{2}+1)+K
+ccccc :: \frac{x^2+1}{x(x-1)}=1+\frac{A}{x}+\frac{B}{x-1} ;; x^2+1=x(x-1)+A(x-1)+Bx ;; x=0:1=-A ;; x=1:2=B ;; \int\frac{x^2+1}{x(x-1)}dx=x-\ln|x|+2\ln|x-1|+C
+-c-cc :: L\frac{di}{dt}+Ri=V ;; i=\frac VR+Ae^{-\frac{Rt}L} ;; i(0)=0 ;; A=-\frac VR ;; i=\frac VR(1-e^{-\frac{Rt}L})
+--ccc :: A(t)=A_0e^{-\lambda t} ;; \frac{A_0}2=A_0e^{-\lambda T} ;; \frac12=e^{-\lambda T} ;; \lambda T=\ln2 ;; T=\frac{\ln2}\lambda
+--c-c :: A=x^2 ;; x=5 ;; A=25 ;; V=3A ;; V=75
+cccc :: \frac{1}{x^2-1}=\frac{A}{x-1}+\frac{B}{x+1} ;; 1=A(x+1)+B(x-1) ;; x=1\Rightarrow A=\frac12 ;; x=-1\Rightarrow B=-\frac12
+cccc :: \frac{2x+3}{(x+1)^2}=\frac{A}{x+1}+\frac{B}{(x+1)^2} ;; 2x+3=A(x+1)+B ;; A=2,\ A+B=3 ;; B=1
+cccc :: \frac{x}{(x-1)(x^2+1)}=\frac{A}{x-1}+\frac{Bx+C}{x^2+1} ;; x=A(x^2+1)+(Bx+C)(x-1) ;; A+B=0,\ C-B=1,\ A-C=0 ;; A=\frac12,B=-\frac12,C=\frac12
+ccc- :: \frac{1}{n(n+1)}=\frac{A}{n}+\frac{B}{n+1} ;; A=1,\ B=-1 ;; \frac{1}{n(n+1)}=\frac1n-\frac{1}{n+1} ;; A=5
+-ccc :: 3x+5=A(x+1)+B ;; A=3 ;; A+B=5 ;; B=2
+-c :: x^2+1=A(x-1)+Bx+Cx^2 ;; x=0: 1=-A
+-c :: 1=A(x+2)+B(x-1) ;; A=\frac13,B=-\frac13
+c :: \frac{A}{x-1}+\frac{B}{x+1}=\frac{A(x+1)+B(x-1)}{(x-1)(x+1)}
+# Definite integrals, areas and volumes
+w :: \int_0^1xe^xdx=e ## The second part is missing
+w :: \int_0^12x\,dx=2 ## Divide by the new exponent
+w :: \int_{-2}^2x^2dx=0 ## The two halves only cancel if
+-w :: [x^2]_0^{2} ;; =0-4 ## The upper bound comes first
+w :: \int_0^12e^x\,dx=e-1 ## stays in front of the integral
+-w :: \int_0^1\ln x\,dx ;; =1 ## Check the sign of
+w :: \int_{0}^{\pi}\tan xdx=0 ## which lies between the bounds, and it grows too fast there
+w :: \int_0^1f(x)dx=F(0)-F(1) ## The value at the upper bound comes first, and the one at
+-w :: [\sin x]_0^{\pi/2} ;; =-1 ## Check the upper bound
+w :: \int_0^1xe^{x}dx=\frac e2 ## The integral of a product is not the product of the
+w :: \int_0^3(x-1)^2dx=\frac83 ## The value at the lower bound
+w :: \int_1^2\frac{x+1}xdx=\ln2
+-w :: [-\cos x]_{0}^{\pi} ;; =1-1 ## The value at the lower bound is negative
+w :: \int_0^a x^2dx=\frac{a^2}{2} ## The exponent goes up by one
+w :: \int_{0}^{2}x^{2}dx=\frac83+C ## With bounds there is no
+w :: \int_a^bf(x)dx=\int_b^af(x)dx ## Swapping the bounds changes the sign of an integral
+w :: \int_0^1xe^xdx=x\int_0^1e^xdx ## Only a constant may be moved in front of the integral, and
+w :: \int_0^1\frac{dx}{1+x^2}=\ln2 ## stands above the fraction bar
+w :: \int_0^{\frac\pi4}\tan x\,dx=1 ## Put the bounds into an antiderivative, not into
+w :: \int_0^1\sqrt{1-x^2}dx=\frac23
+w :: \int_{0}^{1}\frac{1}{x^{2}}dx=-1 ## and it grows too fast there
+w :: \int_{-2}^2x^3dx=2\int_0^2x^3dx=8 ## Doubling one half only works if
+w :: \int_{1}^{3}2x\,dx=[x^2]_1^3=9-3=6 ## Check the lower bound
+-w :: f(x)=\int_0^x(t^2-4)dt ;; f'(x)=2x ## The function in the integral stays as it is
+w :: \int_0^4(f(x)+1)dx=\int_0^4f(x)dx+1 ## The part without the unknown function has to be
+-w :: \int_0^3f(x)dx=5 ;; \int_3^0f(x)dx=5 ## Put it together from what is known
+w :: \int_0^{\pi/2}x\cos x\,dx=\frac\pi2+1 ## Subtract the value at the lower bound
+-w :: \int_{v_0}^{v}dv=a\int_0^tdt ;; v+v_0=at ## the two sides are not equal
+--w :: s'=3t^2 ;; s(0)=5 ;; s(2)=\int_0^23t^2dt ## The integral says how much
+-cw :: \int_0^t(2s+1)ds ;; =[s^2+s]_0^t ;; =t^2+1 ## the value before is
+w :: V=\pi\int_0^4(\sqrt{x})^2dx=\pi\int_0^4x^2dx ## and multiply the exponents
+-w :: V=\pi\int_0^1(e^x)^2dx ;; V=\pi\int_0^1e^{x^2}dx ## A power of a power multiplies the exponents
+-cw :: \int_{0}^{1}xe^x\,dx ;; =[xe^x-e^x]_0^1 ;; =e-e-1 ## The minus sign belongs to the whole value at the lower
+-w :: s=\int_0^1\sqrt{1+(2x)^2}dx ;; s=\int_0^1(1+2x)dx ## A root of a sum is not the sum of the roots
+-w :: \int_0^1f(x)g(x)dx ;; =\int_0^1f(x)dx\cdot\int_0^1g(x)dx ## The integral of a product is not the product of the
+-ccw :: J=\int_0^12x^2dx ;; 2J=\int_0^14x^2dx ;; =\frac43 ;; J=\frac43
+-cw :: \int_0^1xf''(x)dx ;; =[xf'(x)]_0^1-\int_0^1f'(x)dx ;; =f'(1)-f(1)-f(0) ## Put the bounds in with brackets first, then work out the
+--cw :: \int_0^1\sqrt{1-x^2}dx ;; x=\sin t ;; dx=\cos t\,dt ;; =\int_0^1\cos^2t\,dt ## These bounds are still values of
+-w :: \int_0^{\pi}f(x)\sin xdx ;; =[-f(x)\cos x]_0^{\pi}-\int_0^{\pi}f'(x)\cos xdx ## The minus from integration by parts and the one in the
+-cw :: \int_{-1}^{2}(x^{2}-1)dx ;; =[\frac{x^{3}}{3}-x]_{-1}^{2} ;; =(\frac83-2)-(-\frac13-1)
+-w :: \int_0^2f(x)dx=4,\int_0^5f(x)dx=-1 ;; \int_2^5f(x)dx=\int_0^5f(x)dx-\int_0^2f(x)dx=-1+4=3 ## Put the values from above in
+-w :: \int_0^2f(x)dx=4,\int_0^5f(x)dx=-1 ;; \int_2^5f(x)dx=\int_0^5f(x)dx+\int_0^2f(x)dx=-1+4=3 ## The bounds do not fit together like this
+cw :: A=\int_0^1(x-x^2)dx=\left[\frac{x^2}{2}-\frac{x^3}{3}\right]_0^1 ;; =\frac12-\frac13=\frac13 ## belongs to the denominator
+-w :: \frac{1}{2}\int_{0}^{\pi}(2\sin\theta)^{2}\,d\theta ;; =\int_{0}^{\pi}\sin^{2}\theta\,d\theta ## Under the integral, the factor
+-cw :: \bar f=\frac1{3-1}\int_1^3x^2dx ;; =\frac12\left[\frac{x^3}3\right]_1^3 ;; =\frac12\cdot\frac{26}3=\frac{26}6=\frac{14}3 ## so the numerator has to be divided by
+-cc-ccc :: x^2-2x=x ;; x(x-3)=0 ;; x=0,3 ;; A=\int_0^3(x-(x^2-2x))dx ;; =\int_0^3(3x-x^2)dx ;; =\left[\frac{3x^2}2-\frac{x^3}3\right]_0^3 ;; =13.5-9=4.5
+--c-ccc :: \int_0^2\sqrt{4-x^2}\,dx ;; x=2\sin\theta ;; dx=2\cos\theta\,d\theta ;; x=0\Rightarrow\theta=0, x=2\Rightarrow\theta=\frac\pi2 ;; =\int_0^{\frac\pi2}4\cos^2\theta\,d\theta ;; =\int_0^{\frac\pi2}(2+2\cos2\theta)d\theta ;; =[2\theta+\sin2\theta]_0^{\frac\pi2}=\pi
+-cc-cc :: x^{2}=x+2 ;; x^{2}-x-2=0 ;; x=2,x=-1 ;; A=\int_{-1}^{2}(x+2-x^{2})\,dx ;; =\left[\frac{x^{2}}{2}+2x-\frac{x^{3}}{3}\right]_{-1}^{2} ;; =\frac{9}{2}
+--c-cc :: f(x)=x^3-x ;; x^3-x=0 ;; x=0, x=\pm1 ;; A=2\cdot\left|\int_0^1(x^3-x)dx\right| ;; =2\cdot\left|\left[\frac{x^4}{4}-\frac{x^2}{2}\right]_0^1\right| ;; =2\cdot\frac14=\frac12
+-cc-cc :: \int_{2}^vdv=\int_0^t6t\,dt ;; v-2=3t^2 ;; v=3t^2+2 ;; \int_1^sds=\int_0^t(3t^2+2)dt ;; s-1=t^3+2t ;; s=t^3+2t+1
+-cc-cc :: \int_{v_0}^{v}dv=a\int_0^tdt ;; v-v_0=at ;; v=v_0+at ;; \int_{x_0}^{x}dx=\int_0^t(v_0+at)dt ;; x-x_0=v_0t+\frac12at^2 ;; x=x_0+v_0t+\frac12at^2
+-cccc :: \int_0^\pi x\sin x\,dx ;; =[-x\cos x]_0^\pi+\int_0^\pi\cos x\,dx ;; =\pi+[\sin x]_0^\pi ;; =\pi+0 ;; =\pi
+-c-cc :: f(x)=\int_0^x(t^2-4)dt ;; f'(x)=x^2-4 ;; f'(x)=0 ;; x=\pm2 ;; f(2)=\frac83-8=-\frac{16}3
+-cccc :: I=\int_0^{\frac{\pi}{2}}\frac{\sin x}{\sin x+\cos x}dx ;; I=\int_0^{\frac{\pi}{2}}\frac{\cos x}{\cos x+\sin x}dx ;; 2I=\int_0^{\frac{\pi}{2}}1dx ;; =\frac{\pi}{2} ;; I=\frac{\pi}{4}
+--ccc :: s'=3t^2 ;; s(0)=5 ;; s(2)-s(0)=\int_0^23t^2dt ;; s(2)-5=8 ;; s(2)=13
+-ccc :: x^{2}=2x ;; x=0,x=2 ;; A=\int_{0}^{2}(2x-x^{2})\,dx=4-\frac{8}{3} ;; A=\frac{4}{3}
+-ccc :: V=2\pi\int_0^1x(x-x^3)dx ;; =2\pi\int_0^1(x^2-x^4)dx ;; =2\pi\left(\frac13-\frac15\right) ;; =\frac{4\pi}{15}
+-ccc :: A=\frac12\int_0^{2\pi}(1+\cos\theta)^2d\theta ;; =\frac12\int_0^{2\pi}(1+2\cos\theta+\cos^2\theta)d\theta ;; =\frac12\left[\frac32\theta+2\sin\theta+\frac{\sin2\theta}4\right]_0^{2\pi} ;; =\frac{3\pi}2
+-ccc :: A_1=\int_0^1x(x-1)(x-3)dx ;; =\int_0^1(x^3-4x^2+3x)dx ;; =\left[\frac{x^4}4-\frac{4x^3}3+\frac{3x^2}2\right]_0^1 ;; =\frac14-\frac43+\frac32=\frac5{12}
+--cc :: v=t^2-4t+3 ;; s=\int_0^1(t^2-4t+3)dt-\int_1^3(t^2-4t+3)dt ;; =\frac43-\left(-\frac43\right) ;; =\frac83
+--cc :: y=x^2 ;; x=3 ;; y=9 ;; \pi\int_0^3y^2dx=\frac{243\pi}{5}
+-ccc :: L\frac{di}{dt}+Ri=E ;; \int_0^i\frac{di}{E-Ri}=\int_0^t\frac{dt}L ;; -\frac1R\ln\frac{E-Ri}E=\frac tL ;; i=\frac ER(1-e^{-\frac{Rt}L})
+--cc :: s'=v ;; v=3t^2 ;; s=\int_0^t3t^2dt ;; s=t^3
+--cc :: f'(x)=2x ;; f(1)=4 ;; f(3)-f(1)=\int_1^32x\,dx=8 ;; f(3)=12
+-cc :: \int_{-1}^{2}x^{2}dx ;; =[\frac{x^{3}}{3}]_{-1}^{2} ;; =\frac{8}{3}+\frac{1}{3}
+-cc :: \int_{a}^{b}x\,dx ;; =[\frac{x^2}{2}]_a^b ;; =\frac{b^2-a^2}{2}
+-cc :: \int_{x=0}^{x=1}x^2\,dx ;; =\left[\frac{x^3}{3}\right]_{x=0}^{x=1} ;; =\frac13
+-cc :: A=\left|\int_0^1(x^2-x)dx\right| ;; A=\left|\frac13-\frac12\right| ;; A=\frac16
+-cc :: V=\pi\int_0^1(x^2)^2dx ;; V=\pi\left[\frac{x^5}{5}\right]_0^1 ;; V=\frac{\pi}{5}
+--c :: \bar f=\frac{1}{b-a}\int_a^bf(x)dx ;; \bar f=\frac12\int_0^2x^2dx ;; \bar f=\frac43
+-cc :: f(0)=1,\ f(2)=5 ;; \int_0^2f'(x)dx=f(2)-f(0)=5-1=4 ;; \int_2^0f'(x)dx=-4
+-cc :: \frac{1}{2}\int_{0}^{\pi}(2\sin\theta)^{2}\,d\theta ;; =\int_{0}^{\pi}(1-\cos 2\theta)\,d\theta ;; =\pi
+-cc :: m=\frac{1}{2-0}\int_{0}^{2}(4-x^{2})\,dx ;; m=\frac{1}{2}\left[4x-\frac{x^{3}}{3}\right]_{0}^{2} ;; m=\frac{8}{3}
+-cc :: I_n=\int_0^{\pi/2}\sin^nx\,dx ;; I_n=\frac{n-1}{n}I_{n-2} ;; I_4=\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2}=\frac{3\pi}{16}
+-cc :: A=-\int_{0}^{1}(x^{2}-x)\,dx ;; =-\left[\frac{x^{3}}{3}-\frac{x^{2}}{2}\right]_{0}^{1} ;; =\frac{1}{6}
+-cc :: V=\iint_D(4-x^2-y^2)\,dA=\int_0^{2\pi}\int_0^2(4-r^2)r\,dr\,d\theta ;; =2\pi\left[2r^2-\frac{r^4}{4}\right]_0^2 ;; =8\pi
+--c :: 3=\int_0^2f(x)dx ;; 9=\int_0^2(f(x)+kx)dx ;; 9=3+2k
+-c :: [x\ln x-x]_0^1 ;; =-1
+-c :: \left[\frac{\sin x}{x}\right]_0^{\pi} ;; =-1
+-c :: \displaystyle\int_0^1x^2\,dx ;; =\frac13
+-c :: \iint_D dA=\pi ;; \int_0^1xdx=\frac12
+-c :: y=x^2+1 ;; A=\int_0^3y\,dx=\int_0^3(x^2+1)dx=12
+c :: \frac{1}{3-0}\int_0^3x^2dx=\frac13\cdot9=3
+- :: \int_{-\pi}^{\pi}\sin nx\,dx=0
+- :: \int_a^{2a}\frac1xdx=\ln2
+# New bounds after a substitution, integrals with a letter as a bound
+w :: \int_0^\pi\cos^2t\,dt=0
+w :: \int_0^\pi\sin^2t\,dt=\pi ## The division by
+w :: \frac{d}{dx}\int_0^xt^2dt=2x ## The derivative takes the integral away
+w :: \frac{d}{dx}\int_1^xt^2dt=x^2-1 ## is fixed, so it adds nothing to the derivative
+-w :: \int_0^1(1-x)^5dx ;; =-\int_0^1u^5du ## So the integral in
+w :: \frac{d}{dx}\int_1^{x^2}f(t)dt=f(x^2) ## into the function and multiply by its derivative
+-w :: \int_0^1 x(x^2+1)^3dx ;; =\int_1^2u^3du ## Check the factor in front
+w :: \frac{d}{dx}\int_x^1\cos(t^2)dt=\cos(x^2) ## is the lower bound here, so there is a minus in front
+--w :: \int_0^2x(x^2+1)^3dx ;; u=x^2+1 ;; x=2, u=4
+w :: \frac{d}{dx}\int_0^{x^2}\cos t\,dt=\cos(x^2) ## comes in as a factor
+-w :: u=x^2 ;; \int_0^x2te^{t^2}dt=\int_0^{x}e^sds ## These bounds are still values of
+-w :: \int_0^1 x(x^2+1)^3dx ;; =\frac12\int_0^2u^3du ## Check the lower bound
+w :: \frac{d}{dx}\int_x^{2x}e^{t^2}dt=e^{4x^2}-e^{x^2}
+-w :: \int_0^{\pi/2}\sin^3x\cos x\,dx ;; =\int_0^{2}u^3du ## Check the upper bound
+--cccccc :: \int_0^2x\sqrt{x^2+1}\,dx ;; u=x^2+1 ;; du=2x\,dx ;; x=0\Rightarrow u=1 ;; x=2\Rightarrow u=5 ;; =\frac12\int_1^5u^{1/2}du ;; =\frac12\cdot\frac23\left(5^{3/2}-1\right) ;; =\frac{5\sqrt5-1}{3}
+--ccccc :: \int_0^{\ln2}\frac{e^x}{1+e^x}dx ;; u=1+e^x ;; x=0\Rightarrow u=2 ;; x=\ln2\Rightarrow u=3 ;; =\int_2^3\frac{du}{u} ;; =\ln3-\ln2 ;; =\ln\frac32
+--c-ccc :: u=x^2+1 ;; x=0 ;; u=1 ;; x=2 ;; u=5 ;; \int_0^2 2x(x^2+1)^3dx=\int_1^5u^3du ;; =156
+--cc-cc :: v=3t^2-3 ;; v=0 ;; 3t^2=3 ;; t=1 ;; s=\int_1^2v\,dt ;; =[t^3-3t]_1^2 ;; =2-(-2)=4
+-c-ccc :: v(t)=3t^2-12t+9 ;; v(t)=0\Rightarrow t=1,3 ;; s=\int_0^3|v(t)|dt ;; =\int_0^1v\,dt-\int_1^3v\,dt ;; =[t^3-6t^2+9t]_0^1-[t^3-6t^2+9t]_1^3 ;; =4+4=8
+--ccc :: \int_{1}^{e}\ln x\,dx ;; u=\ln x,\ dv=dx ;; du=\frac{1}{x}dx,\ v=x ;; =[x\ln x]_{1}^{e}-\int_{1}^{e}1\,dx ;; =e-(e-1)=1
+--cc :: s'=3t^2 ;; s(0)=5 ;; s=5+\int_0^t3u^2du ;; s=5+t^3
+-cc :: y'=2xy, y(0)=3 ;; \int_3^y\frac{1}{u}du=\int_0^x2s\,ds ;; \ln\frac y3=x^2
+-cc :: u=x^2 ;; \int_0^x2te^{t^2}dt=\int_0^ue^sds ;; =e^u-1
+--c :: b=\ln2 ;; u=e^x ;; \int_0^b\frac{e^x}{1+e^x}dx=\int_1^2\frac{du}{1+u}
+-c :: u=\ln x ;; \int_1^x\frac{\ln t}tdt=\int_0^us\,ds=\frac{u^2}2
+cc :: \int_x^1\frac{dt}t=\int_1^{1/x}\frac{du}u ;; -\ln x=\ln\frac1x
+c :: \frac{d}{dx}\int_0^xt^2dt=x^2
+c :: \frac{d}{dx}\int_x^1\cos(t^2)dt=-\cos(x^2)
+c :: \oint_C F\cdot dr=\int_0^{2\pi}\sin^2t\,dt=\pi
+# Improper integrals, poles between the bounds
+w :: \int_0^\infty x\,dx=0 ## So this integral has no finite value
+w :: \int_1^\infty\frac{dx}{x}=0 ## So this integral has no finite value
+w :: \int_1^{\infty}\frac{dx}{x^2}=\infty ## This integral is a finite number
+-w :: \lim_{n\to\infty}\sqrt[n]{\frac{n}{3^n}} ;; =3 ## What does each part of
+-w :: \lim_{n\to\infty}\left(1+\frac2n\right)^n ;; =1 ## Putting the value in gives
+-cw :: \int_1^\infty\frac{dx}{\sqrt x} ;; =\lim_{b\to\infty}[2\sqrt x]_1^b ;; =-2 ## grows without bound here, so the limit is not a number
+-cw :: \int_1^\infty\frac{dx}{x^3} ;; =\lim_{b\to\infty}\left[-\frac{1}{2x^2}\right]_1^b ;; =-\frac12 ## Check the sign of this limit
+---ccccc :: S_\infty=\frac a{1-r} ;; \frac a{1-r}=12 ;; ar=\frac83 ;; a=12(1-r) ;; 12r(1-r)=\frac83 ;; 36r^2-36r+8=0 ;; 9r^2-9r+2=0 ;; r=\frac13,\frac23
+-cccc :: \int_0^{\infty}xe^{-2x}dx ;; =\lim_{b\to\infty}\int_0^bxe^{-2x}dx ;; =\lim_{b\to\infty}\left[-\frac{x}{2}e^{-2x}-\frac14e^{-2x}\right]_0^b ;; =0+\frac14 ;; =\frac14
+-ccc :: \int_{-1}^{1}\frac{1}{1+x^{2}}\,dx ;; =2\int_{0}^{1}\frac{1}{1+x^{2}}\,dx ;; =2\left[\arctan x\right]_{0}^{1}=2\cdot\frac{\pi}{4} ;; =\frac{\pi}{2}
+-cc :: \lim_{n\to\infty}\frac{(n+1)^2}{3^{n+1}}\cdot\frac{3^n}{n^2} ;; =\lim_{n\to\infty}\frac13\left(1+\frac1n\right)^2 ;; =\frac13
+-cc :: \int_{-\infty}^\infty\frac{dx}{1+x^2} ;; =\left[\arctan x\right]_{-\infty}^\infty ;; =\frac\pi2-\left(-\frac\pi2\right)=\pi
+-c- :: \Gamma(n+1)=\int_0^{\infty}x^ne^{-x}\,dx ;; =\left[-x^ne^{-x}\right]_0^{\infty}+n\int_0^{\infty}x^{n-1}e^{-x}\,dx ;; =n\Gamma(n)
+-c :: E(X)=\int_0^{\infty}x\lambda e^{-\lambda x}\,dx ;; =\frac{1}{\lambda}
+-c :: \int_{r}^{\infty}\frac{GMm}{x^2}\,dx ;; =\frac{GMm}{r}
+c :: \int_0^{1}\frac{dx}{x}=\infty
+# Bars in integrals
+w :: \int_0^2|x-1|dx=0 ## may be negative, and then the bars turn its sign around
+w :: \int_{-1}^1|x|dx=0 ## The bars cannot be left out where
+-cw :: \int_0^3|x-1|\,dx ;; =\int_0^1(1-x)dx+\int_1^3(x-1)dx ;; =\frac12+2=\frac32 ## with the denominator
+-cccccccc :: \int_0^1\frac{x}{(x+1)(x+2)}dx ;; \frac{x}{(x+1)(x+2)}=\frac{A}{x+1}+\frac{B}{x+2} ;; x=A(x+2)+B(x+1) ;; x=-1: A=-1 ;; x=-2: B=2 ;; =\int_0^1\left(\frac{2}{x+2}-\frac{1}{x+1}\right)dx ;; =[2\ln|x+2|-\ln|x+1|]_0^1 ;; =2\ln3-\ln2-2\ln2 ;; =\ln\frac98
+-cc :: \int_{-1}^2|x|\,dx ;; =\int_{-1}^0(-x)dx+\int_0^2x\,dx ;; =\frac12+2=\frac52
+-cc :: A=\int_{0}^{2}|x-1|\,dx ;; =\int_{0}^{1}(1-x)\,dx+\int_{1}^{2}(x-1)\,dx ;; =\frac{1}{2}+\frac{1}{2}=1
+# Unknown bounds, unknown functions between bounds
+-w :: \int_0^kx\,dx=1 ;; k=2 ## first, then take the root
+-cw :: \int_1^k\frac2xdx=4 ;; 2\ln k=4 ;; k=2e ## It is a power, not a product
+-ccw :: \int_0^kx\,dx=1 ;; \frac{k^2}2=1 ;; k^2=2 ;; k=1 ## Take the square root of both sides to undo the square
+--w :: \int_0^2f(x)dx=3 ;; \int_0^2(f(x)+k)dx=9 ;; 3+k=9 ## Integrate the part without the unknown function again
+--w :: \int_0^2f(x)dx=3 ;; \int_0^2(f(x)+kx)dx=9 ;; 5+2k=9 ## Put the values from above in again
+--ccw :: f(x)=kx(2-x) ;; \int_0^2kx(2-x)dx=1 ;; k\left[x^2-\frac{x^3}3\right]_0^2=1 ;; \frac{4k}3=1 ;; k=\frac43 ## To undo that, multiply both sides by
+-cccc :: \int_{0}^{k}(2x+1)\,dx=12 ;; [x^{2}+x]_{0}^{k}=12 ;; k^{2}+k-12=0 ;; (k+4)(k-3)=0 ;; k=3
+--ccc :: 3=\int_0^2f(x)dx ;; \int_0^2(f(x)+kx)dx=9 ;; 3+2k=9 ;; 2k=6 ;; k=3
+--c-c :: a=6t ;; \int_0^vdv=\int_0^t6t\,dt ;; v=3t^2 ;; \int_0^xdx=\int_0^t3t^2dt ;; x=t^3
+-ccc :: \int_0^1\frac{dx}{\sqrt x} ;; =\lim_{a\to0^+}\int_a^1x^{-\frac12}dx ;; =\lim_{a\to0^+}[2\sqrt x]_a^1 ;; =\lim_{a\to0^+}(2-2\sqrt a)=2
+--cc :: a=3 ;; u=x^2 ;; \int_0^a2xe^{x^2}dx=\int_0^{9}e^udu ;; =e^9-1
+-cc :: \int_a^1\frac1xdx=2 ;; -\ln a=2 ;; a=e^{-2}
+-cc :: \int_{-e}^{a}\frac1xdx=1 ;; \ln|a|-1=1 ;; a=-e^2
+-cc :: u=x^2, a=3 ;; \int_0^a2xe^{x^2}dx=\int_0^{a^2}e^udu ;; =e^9-1
+# Differential equations of first order
+-w :: y'+2y=6 ;; y'=6+2y ## changes when it moves to the other side
+-w :: y'+y=1 ;; 2y'+2y=1 ## So the right side has to be multiplied by it as well
+-w :: y'=2y ;; y=Ce^{-2t} ## Differentiate to check
+-w :: y'+2y=0 ;; y=Ce^{2x} ## Check the sign in the exponent
+-w :: xy'+y=x^2 ;; (xy)'=x ## The left side is the same as before, only written as one
+-w :: y'+2xy=x ;; \mu=e^{2x} ## so the factor is
+-w :: xy'+y=x^2 ;; (x^2y)'=x^2 ## The left side of the equation is already a derivative,
+-w :: \frac{du}{dx}=3 ;; dx=3du
+-w :: y'+2xy=x ;; (e^{x^2}y)'=x ## Multiply the right side by it as well
+-i :: y'=2x ;; y=\int2xdx=x^2+3 ## Add the constant
+-w :: y'=2y ;; \ln|y|=\int2x\,dx ## So this has to stand under the integral
+--w :: y'=2y ;; y(0)=3 ;; y=5e^{2x}
+-w :: y'=xy ;; \frac{dy}{y}=xy\,dx ## belongs on one side only
+--w :: y'=(x+y)^2 ;; z=x+y ;; z'=z^2 ## Then put both into the equation again
+-w :: x^{2}+y^{2}=25 ;; y^{\prime}=x ## Differentiate both sides again
+-w :: \frac{dy}{dx}=\frac yx ;; y=x+C ## The constant comes in when you integrate, before you
+-w :: y'+2y=e^{x} ;; (e^{2x}y)'=e^{2x} ## The left side was multiplied by
+-w :: F(x)=\int_x^2f(t)dt ;; F'(x)=f(x) ## is the lower bound here, so the derivative gets a minus
+cw :: F(x)=\int_0^xf(t)dt ;; F'(x)=f(t) ## Differentiating undoes the integral
+-cw :: y'-2y=4x ;; y_p=ax+b ;; a-2ax+b=4x ## and its derivatives into the equation again
+cw :: F(x)=\int_0^xf(t)dt ;; F'(x)=f(x)-f(0) ## is a constant, so nothing comes from it
+-c-w :: y'=2y ;; y=Ce^{2x} ;; y(0)=3 ;; y=e^{2x}+3 ## So put its value there, and do not add it
+-w :: y'=e^{x^2}, y(0)=2 ;; y=2+\int_1^xe^{t^2}dt ## there has to be
+-w :: F(x)=\int_1^{x^2}\cos t^2dt ;; F'(x)=\cos x^4 ## also brings its derivative as a factor
+-w :: F(x)=\int_{x}^{x^2}f(t)dt ;; F'(x)=f(x^2)-f(x) ## Both bounds go into the function, each one times its own
+-w :: y'-\frac{1}{x}y=x ;; \left(\frac{y}{x}\right)'=x ## Divide the right side by it as well
+-w :: N'=-kN ;; \int_{100}^{50}\frac{dN}{N}=k\int_0^5dt ## Differentiate both sides to check
+-w :: G(x)=\int_0^{x^3}\sin(t^2)dt ;; G'(x)=3x^2\sin(x^5) ## Differentiate
+-w :: \frac{dP}{dt}=rP(1-\frac PK) ;; P=\frac K{1+Ae^{rt}} ## Put this back into the equation to check
+-cw :: v'=\frac{1}{v},\ v(0)=-2 ;; v^2=2t+4 ;; v=\sqrt{2t+4} ## The root needs the other sign
+-w :: y'=2xy, y(0)=3 ;; \int_0^y\frac{dy}{y}=\int_0^x2x\,dx ## The lower bounds belong together
+-w :: F(x)=\int_1^{x^2}\cos t^2dt ;; F'(x)=2x\cos x^4-\cos 1 ## is a constant, so nothing comes from it
+-w :: y'+\frac{2}{x}y=x ;; \mu=e^{\int\frac2xdx}=e^{2\ln x}=2x ## becomes an exponent
+-ccw :: y'+y=x ;; y=C(x)e^{-x} ;; C'(x)e^{-x}=x ;; C'(x)=xe^{-x} ## only the term with the derivative is left
+-cw :: y'=-\frac{x}{y},\ y(0)=5 ;; x^2+y^2=25 ;; y=-\sqrt{25-x^2} ## The root needs the other sign
+--w :: \frac{dy}{dx}=\frac{x+y}x ;; y=vx ;; \frac{dy}{dx}=x\frac{dv}{dx} ## The part with the derivative of
+-ccc-w :: y'+3y=6 ;; y_h=Ce^{-3x} ;; y_p=2 ;; y=Ce^{-3x}+2 ;; y(0)=5 ;; C=5 ## Do the same on both sides
+-ccw :: xy'=2y ;; \frac{dy}{y}=\frac{2}{x}dx ;; \ln|y|=2\ln|x|+C ;; y=2x+C
+-ccccw :: y'-2y=4x ;; y_h=Ce^{2x} ;; y_p=ax+b ;; a-2(ax+b)=4x ;; -2a=4 ;; a=2 ## Check the sign when you divide by
+-c-c-w :: \frac{dy}{dx}=ky ;; y=Ae^{kx} ;; y(0)=2 ;; A=2 ;; y(1)=6 ;; 6=2e^{-k} ## Check the exponent of
+-ccw :: \frac{dy}{dx}=e^{x+y} ;; e^{-y}dy=e^xdx ;; -e^{-y}=e^x+C ;; y=\ln(e^x+C) ## comes first, then the next step
+-ccw :: \frac{dy}{dx}=xy+x ;; \frac{dy}{y+1}=x\,dx ;; \ln|y+1|=\frac{x^2}{2}+C ;; y=Ce^{x^2}-1 ## it is the whole right side of
+-ccw :: m\frac{dv}{dt}=mg-kv ;; \frac{dv}{mg-kv}=\frac{dt}{m} ;; -\frac1k\ln(mg-kv)=\frac tm+C ;; v=\frac{mg}{k}+Ce^{kt/m} ## Check the exponent of
+-ccc-cc-cc :: \frac{dT}{dt}=-k(T-20) ;; \int\frac{dT}{T-20}=-\int kdt ;; \ln|T-20|=-kt+C ;; T=20+Ae^{-kt} ;; T(0)=90 ;; A=70 ;; T=20+70e^{-kt} ;; T(5)=60 ;; 40=70e^{-5k} ;; k=\frac15\ln\frac74
+-cccccccc :: y'+3y=\sin x ;; y_h=Ce^{-3x} ;; y_p=A\sin x+B\cos x ;; y_p'=A\cos x-B\sin x ;; 3A-B=1 ;; A+3B=0 ;; A=\frac{3}{10} ;; B=-\frac{1}{10} ;; y=Ce^{-3x}+\frac{3}{10}\sin x-\frac{1}{10}\cos x
+--ccccccc :: y'=\frac{y}{x}+\frac{x}{y} ;; u=\frac yx ;; y'=u+xu' ;; u+xu'=u+\frac1u ;; xu'=\frac1u ;; u\,du=\frac{dx}{x} ;; \frac{u^2}{2}=\ln|x|+C ;; \frac{y^2}{2x^2}=\ln|x|+C ;; y^2=2x^2(\ln|x|+C)
+--ccccccc :: \frac{dy}{dx}=\frac{x+y}{x} ;; y=vx ;; \frac{dy}{dx}=v+x\frac{dv}{dx} ;; v+x\frac{dv}{dx}=1+v ;; x\frac{dv}{dx}=1 ;; dv=\frac{dx}{x} ;; v=\ln|x|+C ;; \frac yx=\ln|x|+C ;; y=x\ln|x|+Cx
+-cccccccc :: y'-2y=4x ;; y_h=Ce^{2x} ;; y_p=ax+b ;; a-2(ax+b)=4x ;; -2a=4 ;; a=-2 ;; a-2b=0 ;; b=-1 ;; y=Ce^{2x}-2x-1
+-c-cc-ccc :: N'=-kN ;; N=Ce^{-kt} ;; N(0)=N_0 ;; C=N_0 ;; N=N_0e^{-kt} ;; N(5)=\frac{N_0}2 ;; \frac{N_0}2=N_0e^{-5k} ;; \frac12=e^{-5k} ;; k=\frac{\ln2}5
+-cccc-cc :: \frac{dy}{dx}=\frac{x}{y} ;; ydy=xdx ;; \int ydy=\int xdx ;; \frac{1}{2}y^{2}=\frac{1}{2}x^{2}+C ;; y^{2}=x^{2}+C ;; y(0)=2 ;; 4=0+C ;; y=\sqrt{x^{2}+4}
+-cccc-cc :: \frac{dN}{dt}=0.3N\left(1-\frac N{50}\right) ;; \int\frac{50}{N(50-N)}dN=\int0.3\,dt ;; \int\left(\frac1N+\frac1{50-N}\right)dN=0.3t+c ;; \ln N-\ln(50-N)=0.3t+c ;; \frac N{50-N}=Ae^{0.3t} ;; N(0)=5 ;; A=\frac19 ;; N=\frac{50}{1+9e^{-0.3t}}
+-c-c--cc :: \frac{dV}{dt}=12t-kt^2 ;; V=6t^2-\frac{kt^3}3+c ;; t=0,V=0 ;; c=0 ;; t=3,V=45 ;; 45=54-9k ;; k=1 ;; V=6t^2-\frac{t^3}3
+-c-c-ccc :: P'=kP ;; P=Ce^{kt} ;; P(0)=100 ;; P=100e^{kt} ;; P(2)=400 ;; 400=100e^{2k} ;; e^{2k}=4 ;; k=\ln 2
+-c-cc-cc :: \frac{dP}{dt}=kP ;; P=Ae^{kt} ;; t=0, P=100 ;; A=100 ;; P=100e^{kt} ;; t=2, P=400 ;; 400=100e^{2k} ;; k=\ln2
+-cc---cc :: N''=12x ;; N'=6x^2+C_1 ;; N=2x^3+C_1x+C_2 ;; N'(0)=2 ;; C_1=2 ;; N(0)=1 ;; C_2=1 ;; N=2x^3+2x+1
+-cccccc :: y'=2x(y+1),\ y(0)=3 ;; \frac{dy}{y+1}=2x\,dx ;; \ln|y+1|=x^2+C ;; y+1=Ae^{x^2} ;; 4=A ;; y=4e^{x^2}-1 ;; y(0)=3
+-cccccc :: y'=y(1-y) ;; \frac{dy}{y(1-y)}=dx ;; \left(\frac1y+\frac1{1-y}\right)dy=dx ;; \ln|y|-\ln|1-y|=x+C ;; \ln\left|\frac{y}{1-y}\right|=x+C ;; \frac{y}{1-y}=Ae^x ;; y=\frac{Ae^x}{1+Ae^x}
+-cccccc :: y'-\frac{y}{x}=x^2 ;; y'-\frac yx=0 ;; y=Cx ;; y=C(x)x ;; C'(x)x=x^2 ;; C(x)=\frac{x^2}{2}+K ;; y=\frac{x^3}{2}+Kx
+--ccccc :: y'=(x+y)^2 ;; z=x+y ;; z'=1+y' ;; z'=1+z^2 ;; \arctan z=x+C ;; z=\tan(x+C) ;; y=\tan(x+C)-x
+-ccc-cc :: m\frac{dv}{dt}=mg-kv ;; \frac{dv}{mg-kv}=\frac{dt}{m} ;; -\frac1k\ln|mg-kv|=\frac tm+C ;; mg-kv=Ae^{-\frac{kt}m} ;; v(0)=0 ;; A=mg ;; v=\frac{mg}k(1-e^{-\frac{kt}m})
+-cc-ccc :: \frac{dV}{dt}=-k\sqrt V ;; \int V^{-\frac12}dV=-\int k\,dt ;; 2\sqrt V=-kt+C ;; V(0)=100 ;; C=20 ;; 2\sqrt V=20-kt ;; V=\left(10-\frac{kt}2\right)^2
+-cccccc :: \frac{dh}{dt}=-0.2\sqrt h, h(0)=4 ;; \int\frac{dh}{\sqrt h}=\int-0.2\,dt ;; 2\sqrt h=-0.2t+c ;; c=4 ;; \sqrt h=2-0.1t ;; h=(2-0.1t)^2 ;; h=0\Rightarrow t=20
+--c-ccc :: x\frac{dy}{dx}+y=x^2 ;; \frac d{dx}(xy)=x^2 ;; xy=\frac{x^3}3+C ;; y(1)=1 ;; 1=\frac13+C ;; C=\frac23 ;; y=\frac{x^2}3+\frac2{3x}
+-ccc-cc :: y'=\frac{x}{y} ;; y\,dy=x\,dx ;; \frac12y^2=\frac12x^2+c ;; y^2=x^2+c ;; y(0)=2 ;; c=4 ;; y=\sqrt{x^2+4}
+-ccc-cc :: \frac{dP}{dt}=kP, P(0)=100 ;; \int_{100}^P\frac{dP}P=\int_0^tk\,dt ;; \ln P-\ln100=kt ;; P=100e^{kt} ;; P(2)=400 ;; 400=100e^{2k} ;; k=\ln2
+-c-ccc :: \frac{dy}{dx}=3x^{2} ;; y=x^{3}+C ;; y(1)=2 ;; 2=1+C ;; C=1 ;; y=x^{3}+1
+-cc-cc :: \frac{dy}{dx}=2y ;; \ln|y|=2x+C ;; y=Ae^{2x} ;; y(0)=5 ;; A=5 ;; y=5e^{2x}
+--cccc :: \frac{dN}{dt}=-\lambda N ;; N(0)=N_0 ;; \int\frac{dN}{N}=-\int\lambda dt ;; \ln N=-\lambda t+C ;; N=e^{-\lambda t+C} ;; N=N_0e^{-\lambda t}
+-ccccc :: y'+y=e^x ;; \mu=e^x ;; (e^xy)'=e^{2x} ;; e^xy=\frac12e^{2x}+C ;; y=\frac12e^x+Ce^{-x} ;; y'=\frac12e^x-Ce^{-x}
+-ccccc :: y'+\frac{1}{x}y=x ;; \mu=e^{\int\frac1x dx}=x ;; (xy)'=x^2 ;; xy=\frac{x^3}{3}+C ;; y=\frac{x^2}{3}+\frac{C}{x} ;; y'=\frac{2x}{3}-\frac{C}{x^2}
+-ccccc :: \frac{dP}{dt}=kP,\ P(0)=100,\ P(2)=400 ;; P=100e^{kt} ;; 400=100e^{2k} ;; e^{2k}=4 ;; k=\ln2 ;; P=100\cdot2^t
+-ccccc :: y'=-\frac{y}{x} ;; \frac{dy}{y}=-\frac{dx}{x} ;; \ln|y|=-\ln|x|+C ;; \ln|xy|=C ;; xy=K ;; y=\frac{K}{x}
+-cc-cc :: \frac{dy}{dx}=1+y^2 ;; \arctan y=x+C ;; y=\tan(x+C) ;; y(0)=1 ;; C=\frac{\pi}{4} ;; y=\tan\left(x+\frac{\pi}{4}\right)
+--c-cc :: L=\int_0^1\sqrt{1+(y')^2}dx ;; y=\frac23x^{3/2} ;; y'=\sqrt{x} ;; L=\int_0^1\sqrt{1+x}dx ;; =\left[\frac23(1+x)^{3/2}\right]_0^1 ;; =\frac23(2\sqrt2-1)
+-cc-cc :: y'=y^2 ;; -\frac1y=x+c ;; y=-\frac1{x+c} ;; y(0)=1 ;; c=-1 ;; y=\frac1{1-x}
+-cccc :: y^{\prime}+2y=6 ;; \mu=e^{\int 2dx}=e^{2x} ;; (e^{2x}y)^{\prime}=6e^{2x} ;; e^{2x}y=3e^{2x}+C ;; y=3+Ce^{-2x}
+--cc- :: y'=3x^2 ;; y=\int 3x^2\,dx ;; y=x^3+C ;; y'=3x^2 ;; 0=0
+-cccc :: \frac{dy}{dx}=y^2 ;; \frac{dy}{y^2}=dx ;; -\frac{1}{y}=x+C ;; \frac1y=-x-C ;; y=-\frac{1}{x+C}
+-cccc :: \frac{dy}{dx}=e^{x-y} ;; e^y\,dy=e^x\,dx ;; e^y=e^x+C ;; y=\ln(e^x+C) ;; y'=\frac{e^x}{e^x+C}
+-cccc :: \dot x=-kx ;; \frac{dx}{x}=-k\,dt ;; \ln|x|=-kt+C ;; x=Ae^{-kt} ;; \dot x=-kAe^{-kt}
+-cccc :: xy'=2y ;; \frac{dy}{y}=\frac{2}{x}dx ;; \ln|y|=2\ln|x|+C ;; |y|=e^Cx^2 ;; y=Kx^2
+-cccc :: y'-\frac{2}{x}y=x^2 ;; \mu=x^{-2} ;; \left(\frac{y}{x^2}\right)'=1 ;; \frac{y}{x^2}=x+C ;; y=x^3+Cx^2
+-cccc :: \frac{dv}{dt}=g-kv ;; \frac{dv}{g-kv}=dt ;; -\frac1k\ln|g-kv|=t+C ;; g-kv=Ae^{-kt} ;; v=\frac{g}{k}-\frac{A}{k}e^{-kt}
+-cccc :: y'=2y+3 ;; \int\frac{dy}{2y+3}=\int dx ;; \frac12\ln|2y+3|=x+C ;; 2y+3=Ae^{2x} ;; y=\frac{Ae^{2x}-3}{2}
+-cccc :: \frac{dy}{dx}=\sqrt{x},\ y(4)=1 ;; y=\frac23x^{3/2}+C ;; 1=\frac23\cdot 8+C ;; C=-\frac{13}{3} ;; y=\frac23x^{3/2}-\frac{13}{3}
+-cccc :: \frac{dy}{dx}=\frac{1}{x},\ y(e)=2 ;; y=\ln|x|+C ;; 2=1+C ;; C=1 ;; y=\ln|x|+1
+-cccc :: xy'=y+x^2 ;; y'-\frac{1}{x}y=x ;; \left(\frac{y}{x}\right)'=1 ;; \frac{y}{x}=x+C ;; y=x^2+Cx
+-c-cc :: \frac{dy}{dx}+2xy=x ;; \mu=e^{x^2} ;; \frac d{dx}(ye^{x^2})=xe^{x^2} ;; ye^{x^2}=\frac12e^{x^2}+C ;; y=\frac12+Ce^{-x^2}
+-cccc :: y'+\frac{y}{x}=x^2 ;; \mu=e^{\int\frac{dx}{x}}=x ;; (xy)'=x^3 ;; xy=\frac{x^4}{4}+C ;; y=\frac{x^3}{4}+\frac{C}{x}
+-cccc :: y'=2y,\ y(0)=3 ;; \ln|y|=2x+C ;; C=\ln3 ;; y=e^{2x+\ln3} ;; y=3e^{2x}
+--ccc :: \frac{dy}{dx}+\frac yx=x ;; \frac d{dx}(xy)=x^2 ;; xy=\int x^2dx ;; xy=\frac{x^3}3+C ;; y=\frac{x^2}3+\frac Cx
+-ccc :: y^{\prime}=-2y ;; \frac{y^{\prime}}{y}=-2 ;; \ln|y|=-2x+C ;; y=Ce^{-2x}
+-ccc :: y'=\sin x,\ y(0)=1 ;; y=-\cos x+C ;; C=2 ;; y=2-\cos x
+-ccc :: m\frac{dv}{dt}=-kv ;; \frac{dv}{v}=-\frac km dt ;; \ln v=-\frac kmt+C ;; v=Ce^{-kt/m}
+-ccc :: \frac{dQ}{dt}=5-\frac{Q}{20} ;; \frac{dQ}{100-Q}=\frac{dt}{20} ;; -\ln|100-Q|=\frac{t}{20}+C ;; Q=100+Ce^{-t/20}
+-ccc :: \frac{dx}{dt}=k(a-x)^2 ;; \frac{dx}{(a-x)^2}=k\,dt ;; \frac{1}{a-x}=kt+C ;; x=a-\frac{1}{kt+C}
+-c-c :: N'=0.03N ;; N=Ae^{0.03t} ;; N(0)=200 ;; N=200e^{0.03t}
+--cc :: (2x+y)dx+x\,dy=0 ;; F=x^2+xy ;; x^2+xy=C ;; y=\frac{C-x^2}{x}
+-ccc :: y'=e^{x-y} ;; e^y\,dy=e^x\,dx ;; e^y=e^x+C ;; y=\ln(e^x+C)
+-ccc :: F(x)=\int_{0}^{x}(3t^{2}-1)\,dt ;; F(x)=\left[t^{3}-t\right]_{0}^{x} ;; F(x)=x^{3}-x ;; F'(x)=3x^{2}-1
+-ccc :: y'=1+y^2 ;; \int\frac{dy}{1+y^2}=\int dx ;; \arctan y=x+c ;; y=\tan(x+c)
+-ccc :: y'=2x\sqrt{y},\ y(0)=4 ;; 2\sqrt y=x^2+C ;; C=4 ;; y=(\frac{x^2}{2}+2)^2
+-ccc :: \int_{N_0}^{N}\frac{dN}{N}=-\lambda\int_0^tdt ;; [\ln N]_{N_0}^{N}=-\lambda t ;; \ln\frac N{N_0}=-\lambda t ;; N=N_0e^{-\lambda t}
+-ccc :: v'=g-kv ;; \int_0^v\frac{dv}{g-kv}=\int_0^tdt ;; -\frac1k\ln\frac{g-kv}{g}=t ;; v=\frac gk(1-e^{-kt})
+-ccc :: v\frac{dv}{dx}=-\omega^2x ;; \int_{v_0}^vv\,dv=-\omega^2\int_0^xx\,dx ;; \frac{v^2}2-\frac{v_0^2}2=-\frac{\omega^2x^2}2 ;; v^2=v_0^2-\omega^2x^2
+--cc :: v\frac{dv}{dx}=a ;; \int_{u}^{v}v\,dv=\int_0^sa\,dx ;; \frac{v^2}2-\frac{u^2}2=as ;; v^2=u^2+2as
+-ccc :: u=x^2 ;; F(x)=\int_0^{x^2}\sin t\,dt=\int_0^u\sin t\,dt ;; F'(x)=\sin u\cdot2x ;; F'(x)=2x\sin(x^2)
+-ccc :: N'''=24x ;; N''=12x^2+C_1 ;; N'=4x^3+C_1x+C_2 ;; N=x^4+\frac{C_1}{2}x^2+C_2x+C_3
+--c :: y(0)=3 ;; \frac{dy}{dx}=2x ;; y=x^{2}+3
+-cc :: y'=y, y(0)=1 ;; y'=e^x ;; y=e^x
+-cc :: y'=y+1, y(0)=0 ;; y=e^x-1 ;; y'=e^x
+-cc :: \frac{dy}{dx}=xy+x ;; \frac{dy}{dx}=x(y+1) ;; \frac{dy}{y+1}=x\,dx
+-cc :: \int_{0}^{1}\int_{0}^{x}xy\,dy\,dx ;; =\int_{0}^{1}\frac{x^{3}}{2}\,dx ;; =\frac{1}{8}
+-cc :: \iint_Dxy\,dA=\int_0^1\int_0^{x}xy\,dy\,dx ;; =\int_0^1x\left[\frac{y^2}{2}\right]_0^xdx ;; =\int_0^1\frac{x^3}{2}dx=\frac18
+-cc :: y'=-2y ;; y=Ce^{-2t} ;; y'=-2Ce^{-2t}
+-cc :: \frac{dy}{dx}=x+1 ;; \int dy=\int(x+1)dx ;; y=\frac{x^2}{2}+x+1
+-cc :: \iint_R(x+y)dA=\int_0^1\int_0^2(x+y)dy\,dx ;; =\int_0^1(2x+2)dx ;; =3
+-cc :: \int_0^y\frac{dy}{1+y^2}=\int_0^xdx ;; \arctan y=x ;; y=\tan x
+--c :: \int_y^3\frac{dy}y=\int_x^02x\,dx ;; \ln3-\ln y=-x^2 ;; y=3e^{x^2}
+--c :: V'=20-2t ;; V(0)=50 ;; V(5)=50+\int_0^5(20-2t)dt=50+75=125
+-c :: y^{\prime}=2x,y(0)=3 ;; y=x^{2}+3
+-c :: y^{\prime}=y ;; y=e^{x}
+-c :: \frac{dy}{dx}=2y,y(0)=5 ;; y=5e^{2x}
+-c :: x^{2}+y^{2}=25 ;; 2x+2yy^{\prime}=0
+-c :: N'(t)=-\lambda N(t), N(0)=N_0 ;; N(t)=N_0e^{-\lambda t}
+-c :: \int x\cos y\,dy ;; =x\int\cos y\,dy
+-c :: V=\pi\int_0^4y\,dy ;; =\pi\left[\frac{y^2}2\right]_0^4=8\pi
+-c :: y'=4 ;; y=4t+C
+-c :: y'=\frac1x ;; y=\ln x+3
+-c :: t=\frac yx ;; y'=t+xt'
+-c :: y=vx ;; y'=v+xv'
+-c :: t=xy ;; \frac{dt}{dx}=y+xy'
+-c :: y'=f(x), y(1)=4 ;; y=4+\int_1^xf(t)dt
+-c :: ay+b\frac{dy}{dt}=k ;; y=\frac ka+Ae^{-\frac{at}b}
+-c :: R\frac{dQ}{dt}+\frac QC=0 ;; Q=Q_0e^{-\frac{t}{RC}}
+-c :: \frac{dP}{dt}=rP(1-\frac PK) ;; P=\frac K{1+Ae^{-rt}}
+- :: \oint_C\vec{F}\cdot d\vec{r}=\iint_D\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dA=\int_0^1\int_0^1(2x-1)dx\,dy=0
+# Differential equations of second order, integrating twice
+-w :: y''-y=x ;; y_p=x ## Put this into the equation to check
+-w :: y''+4y=0 ;; r=\pm2 ## The root of a negative number is imaginary, because
+-w :: y''-3y'+2y=0 ;; r=3 ## and the right side
+-ci :: y''=12x ;; y'=6x^2+C ;; y=2x^3+Cx ## Integrating again brings another constant
+-w :: y''-5y'+6y=0 ;; \lambda^2+5\lambda+6=0 ## every derivative brings a factor
+-cw :: y''+2y'+5y=0 ;; r^2+2r+5=0 ;; r=1\pm2i ## The part in front of
+-cw :: y''+2y'+5y=0 ;; r^2+2r+5=0 ;; r=-1\pm2 ## It is negative, so the solutions are complex
+-cw :: y''-3y'+2y=e^{3x} ;; y_p=ke^{3x} ;; k=2 ## and its derivatives into the equation, and compare the
+-cw :: y''-3y'+2y=0 ;; r^2-3r+2=0 ;; (r+1)(r+2)=0 ## The two numbers multiply to
+-ci :: y''+4y'+4y=0 ;; r=-2 ;; y=Ae^{-2x}+Be^{-2x} ## stand in front of the same function, so together they are
+-w- :: y''+y'-2y=x^2 ;; y_p=Ax^2 ;; 2A+2Ax-2Ax^2=x^2 ## Take in every kind of term that comes up when you
+-cw :: y''+y=\cos2x ;; y_p=a\cos2x+b\sin2x ;; 4a+a=1 ## Compare again what stands in front of the same functions
+-wc :: y''-3y'+2y=0 ;; r=\frac{-3\pm\sqrt{9-8}}{2} ;; r=-1,-2
+-ccw :: y''-3y'+2y=0 ;; r^2-3r+2=0 ;; r=1,2 ;; y=c_1e^{-x}+c_2e^{-2x} ## of the characteristic equation gives
+-cccw :: y''-3y'+2y=e^{3x} ;; y_p=ke^{3x} ;; 9k-9k+2k=1 ;; 2k=1 ;; k=2 ## so divide both sides by
+-c-cwc :: y''=12x ;; y'=6x^2+C ;; y'(1)=2 ;; 2=6+C ;; C=4 ;; y=2x^3+4x+D ## is subtracted from
+-cccw :: y''-y=e^x ;; r^2-1=0 ;; r=\pm1 ;; y_h=C_1e^x+C_2e^{-x} ;; y_p=Ae^x ## on the right, so it gives
+-ccw :: y''+2y'+5y=0 ;; r^2+2r+5=0 ;; r=-1\pm2i ;; y=e^{x}(C_1\cos2x+C_2\sin2x) ## the real part of the roots stands there
+-ccw :: y''-y=e^x ;; y_h=C_1e^x+C_2e^{-x} ;; y_p=\frac12xe^x ;; y=C_1e^x+C_2e^{-x} ## This only solves the equation with
+-cw :: y''-3y'+2y=0,\ y(0)=1,\ y'(0)=0 ;; y=C_1e^x+C_2e^{2x} ;; y'=C_1e^x+C_2e^{2x} ## multiply by the derivative of the exponent
+-ccw :: y''-3y'+2y=0,\ y(0)=1,\ y'(0)=0 ;; y=C_1e^x+C_2e^{2x} ;; C_1+C_2=1 ;; C_1+C_2=0 ## With the constants, this is
+-ccw :: y''-3y'+2y=0,\ y(0)=1,\ y'(0)=0 ;; y=C_1e^x+C_2e^{2x} ;; C_1+C_2=1 ;; 2C_1+C_2=0 ## and that has to be
+-ccwc :: x''+4x=0,\ x(0)=1,\ x'(0)=2 ;; x=A\cos 2t+B\sin 2t ;; A=1 ;; B=2 ;; x=\cos 2t+2\sin 2t ## and that has to be
+-ccwwc :: y''-y=e^x ;; y_h=C_1e^x+C_2e^{-x} ;; y_p=Axe^x ;; y_p'=Ae^x ;; A=1 ;; y=C_1e^x+C_2e^{-x}+xe^x ## The derivative of a product is not the product of the
+-ccccw :: y''+y=0,\ y(0)=1,\ y'(0)=2 ;; y=A\cos x+B\sin x ;; A=1 ;; y'=-A\sin x+B\cos x ;; B=2 ;; y=2\cos x+\sin x
+-c-ccc-cwc :: y''=12x ;; y'=6x^2+C ;; y'(1)=2 ;; 2=6+C ;; C=-4 ;; y=2x^3-4x+D ;; y(1)=1 ;; 1=2-4+D ;; D=1 ;; y=2x^3-4x+1 ## stays on its side, so it keeps its sign
+-ccccccccccc :: y''-3y'+2y=4x ;; y_h=C_1e^x+C_2e^{2x} ;; y_p=Ax+B ;; y_p'=A ;; y_p''=0 ;; -3A+2(Ax+B)=4x ;; 2A=4 ;; A=2 ;; -3A+2B=0 ;; B=3 ;; y_p=2x+3 ;; y=C_1e^x+C_2e^{2x}+2x+3
+-ccc-c-cccc :: y''+4y=0 ;; \lambda^2+4=0 ;; \lambda=\pm2i ;; y=A\cos2x+B\sin2x ;; y(0)=1 ;; A=1 ;; y'(0)=4 ;; y'=-2A\sin2x+2B\cos2x ;; 2B=4 ;; B=2 ;; y=\cos2x+2\sin2x
+-c-cccc-ccc :: \frac{d^2y}{dx^2}=6x-4 ;; \frac{dy}{dx}=3x^2-4x+C ;; x=1,\frac{dy}{dx}=2 ;; 2=3-4+C ;; C=3 ;; \frac{dy}{dx}=3x^2-4x+3 ;; y=x^3-2x^2+3x+D ;; x=1, y=5 ;; 5=1-2+3+D ;; D=3 ;; y=x^3-2x^2+3x+3
+-c-cc-cc-cc :: y'''=24x ;; y''=12x^2+A ;; y''(0)=2 ;; A=2 ;; y'=4x^3+2x+B ;; y'(0)=1 ;; B=1 ;; y=x^4+x^2+x+C ;; y(0)=0 ;; C=0 ;; y=x^4+x^2+x
+-ccccccccc :: y''-y=e^x ;; r^2-1=0 ;; r=\pm1 ;; y_h=C_1e^x+C_2e^{-x} ;; y_p=Axe^x ;; y_p'=Ae^x+Axe^x ;; y_p''=2Ae^x+Axe^x ;; 2Ae^x=e^x ;; A=\frac12 ;; y=C_1e^x+C_2e^{-x}+\frac12xe^x
+-ccccccccc :: y''+y'-2y=x^2 ;; y_p=Ax^2+Bx+C ;; 2A+2Ax+B-2Ax^2-2Bx-2C=x^2 ;; -2A=1 ;; 2A-2B=0 ;; 2A+B-2C=0 ;; A=-\frac12 ;; B=-\frac12 ;; C=-\frac34 ;; y_p=-\frac12x^2-\frac12x-\frac34
+-c-cccc-cc :: y''=\sin x ;; y'=-\cos x+C ;; y'(0)=0 ;; -1+C=0 ;; C=1 ;; y'=1-\cos x ;; y=x-\sin x+D ;; y(0)=2 ;; D=2 ;; y=x-\sin x+2
+-c-ccc-ccc :: y''=12x ;; y'=6x^2+k ;; y'(1)=2 ;; 2=6+k ;; k=-4 ;; y=2x^3-4x+D ;; y(1)=1 ;; 1=2-4+D ;; D=3 ;; y=2x^3-4x+3
+-cccccccc :: 8x=y''+4y ;; 0=y''+4y ;; 0=r^2+4 ;; \pm2i=r ;; C_1\cos2x+C_2\sin2x=y_h ;; ax+b=y_p ;; 8x=4ax+4b ;; a=2,\ b=0 ;; C_1\cos2x+C_2\sin2x+2x=y
+-c-ccc-c :: y''=e^{2x} ;; y'=\frac12e^{2x}+C ;; y'(0)=1 ;; \frac12+C=1 ;; C=\frac12 ;; y=\frac14e^{2x}+\frac12x+D ;; y(0)=0 ;; D=-\frac14
+-c-cc-cc :: \ddot{y}=-g ;; \dot{y}=-gt+C_1 ;; \dot{y}(0)=0 ;; C_1=0 ;; y=-\frac12gt^2+C_2 ;; y(0)=h ;; C_2=h ;; y=h-\frac12gt^2
+-c-cc-cc :: \ddot{x}=2 ;; \dot{x}=2t+C ;; \dot{x}(3)=0 ;; C=-6 ;; x=t^2-6t+D ;; x(3)=1 ;; 9-18+D=1 ;; D=10
+-c-ccc-c :: y''=-10 ;; y'=-10t+C ;; y'(0)=5 ;; C=5 ;; y'=-10t+5 ;; y=-5t^2+5t+D ;; y(0)=2 ;; y=-5t^2+5t+2
+-c-cccc :: \ddot{x}=6t-4 ;; \dot{x}=3t^2-4t+C ;; \dot{x}(1)=2 ;; 3-4+C=2 ;; C=3 ;; \dot{x}=3t^2-4t+3 ;; x=t^3-2t^2+3t+D
+-c-cc-c :: 6x-4=y'' ;; 3x^2-4x+D=y' ;; 3=y'(0) ;; 3=D ;; x^3-2x^2+3x+D=y ;; 0=y(0) ;; x^3-2x^2+3x=y
+-ccccc :: y''+y=0,\ y(0)=1,\ y'(0)=2 ;; y=A\cos x+B\sin x ;; A=1 ;; y'=-A\sin x+B\cos x ;; B=2 ;; y=\cos x+2\sin x
+-ccc :: y^{\prime\prime}-3y^{\prime}+2y=0 ;; r^{2}-3r+2=0 ;; r=1,r=2 ;; y=C_{1}e^{x}+C_{2}e^{2x}
+-ccc :: \ddot{x}+2\dot{x}+5x=0 ;; r^2+2r+5=0 ;; r=-1\pm2i ;; x=e^{-t}(A\cos2t+B\sin2t)
+-ccc :: 2y''+3y'-2y=0 ;; 2r^2+3r-2=0 ;; r=\frac12,-2 ;; y=Ae^{x/2}+Be^{-2x}
+-cc :: \ddot x=-10 ;; \dot x=-10t+C_1 ;; x=-5t^2+C_1t+C_2
+-cc :: \ddot x=-10,\ x(0)=2,\ \dot x(0)=30 ;; \dot x=-10t+30 ;; x=-5t^2+30t+2
+--c :: m\ddot{x}=-kx ;; \ddot{x}+\omega^2x=0 ;; x=A\cos\omega t+B\sin\omega t
+--c :: y''+\omega^2y=0 ;; r=\pm i\omega ;; y=A\cos\omega x+B\sin\omega x
+-cc :: y''=4 ;; y'=4x+C ;; y=2x^2+Cx+D
+-cc :: \ddot{y}=-9.81 ;; \dot{y}=-9.81t+15 ;; y=-4.905t^2+15t+1.8
+-cc :: y''=\frac{1}{x^2} ;; y'=-\frac1x+2 ;; y=-\ln x+2x+1
+# Constants from known values, motion, solving for the function
+w :: e^x=1+x+O(x^3) ## The term with
+w :: e^x=1+x+x^2+O(x^3) ## Here the division is missing
+-w :: e^y=x+C ;; y=\ln x+C ## was there before you solved for
+-w :: f(x)=3x^2+1 ;; F(x)=6x ## This is the derivative of
+-w :: \ln|y|=x^2+C ;; y=Ce^{x}
+-w :: s(t)=t^3+2t ;; v(t)=3t^2 ## Only constants disappear
+-w :: 2\sqrt y=x+C ;; y=(x+C)^2 ## So far only one side is divided
+-w :: \ln|3-y|=-x+C ;; y=Ce^{-x}-3 ## has to go to the other side as well
+-w :: f'(x)=2x-4 ;; f(x)=2x^2-4x+d ## Divide every term by its new exponent
+w :: \cos x\approx 1+\frac{x^2}{2} ## The signs alternate in this series
+--w :: y=ax^3+bx ;; (2,5) ;; 5=2a+2b ## The exponent is missing
+-w :: \frac{v^2}{2}=gh+C ;; v^2=gh+C ## Only one side was multiplied by
+-w :: (xy)'=x^2 ;; xy=\frac{x^3}{2}+C ## Divide by the new exponent
+--w :: y=ax^2+3 ;; x=2, y=5 ;; 5=-4a+3 ## Check the sign
+--w :: y=x^{3}+C ;; y(1)=2 ;; 1=2^{3}+C ## Here they are the wrong way round
+-cw :: s(t)=t^3 ;; v(t)=3t^2 ;; a(t)=3t ## comes to the front
+-w :: \frac{y^2}{2}=x+C ;; y=\sqrt{x+C} ## Multiply both sides by it
+--w :: P=100e^{kt} ;; P(2)=400 ;; e^{2k}=300 ## so divide both sides by
+-cw :: s(t)=t^3+2t ;; v(t)=3t^2+2 ;; a(t)=6t+2 ## The derivative of the constant
+--w :: V=100e^{-kt} ;; V(3)=50 ;; 100=50e^{-3k} ## Here they are the wrong way round
+--w :: P(t)=100e^{kt} ;; P(2)=400 ;; 400=100e^{4k} ## The line above has
+--cw :: P=100e^{kt} ;; P(2)=400 ;; e^{2k}=4 ;; 2k=4 ## Take the logarithm of both sides, also of
+-cw :: \ln|y|=-x+C ;; |y|=e^{-x+C} ;; |y|=e^{-x}+e^C ## A sum in the exponent is a product
+-w :: \frac{A_0}2=A_0e^{-\lambda T} ;; \lambda T=-\ln2 ## it does not fit the lines above
+--cw :: f'(x)=6x^2-2x+c ;; f'(1)=0 ;; c=-4 ;; f'(x)=6x^2-2x+4
+-c-cccc-cc :: a(t)=6t ;; v(t)=3t^2+C ;; v(1)=2 ;; 3+C=2 ;; C=-1 ;; v(t)=3t^2-1 ;; s(t)=t^3-t+D ;; s(1)=4 ;; D=4 ;; s(t)=t^3-t+4
+--c-cc-ccc :: f(x)=ax^2+bx+c ;; f(0)=1 ;; c=1 ;; f(1)=6 ;; a+b+1=6 ;; f'(x)=2ax+b ;; f'(1)=7 ;; 2a+b=7 ;; a=2 ;; b=3
+-c-ccc-ccc :: f''=12x ;; f'=6x^2+C ;; f'(1)=2 ;; 2=6+C ;; C=-4 ;; f=2x^3-4x+D ;; f(1)=1 ;; 1=2-4+D ;; D=3 ;; f=2x^3-4x+3
+-cccccccc :: f''(x)=6x-4,\ f'(1)=2,\ f(1)=3 ;; f'(x)=3x^2-4x+C ;; 3-4+C=2 ;; C=3 ;; f'(x)=3x^2-4x+3 ;; f(x)=x^3-2x^2+3x+D ;; 1-2+3+D=3 ;; D=1 ;; f(x)=x^3-2x^2+3x+1
+--ccc-ccc :: T=20+Ce^{-kt} ;; T(0)=90 ;; 90=20+C ;; C=70 ;; T=20+70e^{-kt} ;; T(5)=55 ;; 55=20+70e^{-5k} ;; e^{-5k}=\frac12 ;; k=\frac{\ln2}5
+--c-cccc :: f'(x)=ax^2+bx ;; f'(1)=0 ;; a+b=0 ;; f'(2)=6 ;; 4a+2b=6 ;; a=3, b=-3 ;; f'(x)=3x^2-3x ;; f(x)=x^3-\frac32x^2+c
+--c-c-cc :: y=mx+c ;; (2,5) ;; 5=2m+c ;; (4,11) ;; 11=4m+c ;; 6=2m ;; m=3 ;; c=-1
+--c-cccc :: y=\frac{a}{x}+b ;; x=1, y=5 ;; a+b=5 ;; x=2, y=3 ;; \frac a2+b=3 ;; \frac a2=2 ;; a=4 ;; b=1
+--c-ccc :: N=N_0e^{-kt} ;; N(2)=50 ;; 50=N_0e^{-2k} ;; N(5)=20 ;; 20=N_0e^{-5k} ;; \frac{50}{20}=e^{3k} ;; k=\frac13\ln2.5
+----ccc :: y=ab^x ;; (0,3) ;; a=3 ;; (2,48) ;; 48=3b^2 ;; b^2=16 ;; b=4
+-c-ccc :: f^{\prime}(x)=6x^{2} ;; f(x)=2x^{3}+C ;; f(1)=5 ;; 5=2+C ;; C=3 ;; f(x)=2x^{3}+3
+--c-cc :: y=ax^2+bx+1 ;; x=1, y=6 ;; 6=a+b+1 ;; x=2, y=15 ;; 15=4a+2b+1 ;; a=2, b=3
+-cc-c :: a(t)=-10 ;; v(t)=-10t+C ;; v(0)=30\Rightarrow C=30 ;; h(t)=-5t^2+30t+2 ;; h(0)=2
+--ccc :: P=100e^{kt} ;; P(2)=400 ;; 400=100e^{2k} ;; e^{2k}=4 ;; 2k=\ln 4
+---cc :: y=a\sin(bx) ;; x=\frac\pi6, y=2 ;; b=3 ;; 2=a\sin\frac\pi2 ;; a=2
+--c-c :: y=\frac{k}{x^2} ;; x=2, y=5 ;; k=20 ;; x=4 ;; y=\frac{20}{16}=1.25
+-ccc :: \ln y=\ln x+C ;; \ln\frac yx=C ;; \frac yx=e^C ;; y=Cx
+-ccc :: \ln|y|=-x+C ;; |y|=e^{-x+C} ;; |y|=e^{-x}\cdot e^C ;; y=Ce^{-x}
+--cc :: V=100e^{-kt} ;; V(3)=50 ;; 50=100e^{-3k} ;; k=\frac{\ln2}3
+--cc :: y^2=4ax ;; x=1, y=2 ;; 4=4a ;; a=1
+-cc- :: z'''=24x ;; z''=12x^2+C_1 ;; z'=4x^3+C_1x+C_2 ;; z=x^4+C_1x^2+C_2x+C_3
+-cc :: -\frac1y=x+C ;; \frac1y=-x+C ;; y=\frac{1}{C-x}
+-cc :: \frac13\ln|y|=x+C ;; \ln|y|=3x+C ;; y=Ce^{3x}
+-cc :: \frac{dr}{d\theta}=r ;; \ln r=\theta+C ;; r=Ce^\theta
+-cc :: \ln N=-\lambda t+C ;; N=e^{-\lambda t+C} ;; N=Ce^{-\lambda t}
+--c :: L\frac{di}{dt}+Ri=V ;; i(0)=0 ;; i=\frac{V}{R}\left(1-e^{-Rt/L}\right)
+--c :: s'=3t^2 ;; s(0)=5 ;; s(2)=13
+-cc :: x'+2x=e^{t} ;; (e^{2t}x)'=e^{3t} ;; \frac{d}{dt}(e^{2t}x)=e^{3t}
+-c :: 2\ln y=x+C ;; \ln y=\frac{x}{2}+C
+-c :: 6-2y=Ce^{-2x} ;; y=3+Ce^{-2x}
+cc :: \frac{\partial}{\partial x}(x^{2}y)=2xy ;; \frac{\partial}{\partial y}(x^{2}y)=x^{2}
+-c :: \ln|y-3|=2x+C ;; y=3+Ce^{2x}
+-c :: \ln|3-y|=-x+C ;; y=3-Ce^{-x}
+-c :: \arctan y=x+C ;; y=\tan(x+C)
+-c :: e^y=x+C ;; y=\ln(x+C)
+-c :: e^{-y}=x+C ;; y=-\ln(x+C)
+-c :: \frac{y^3}{3}=x+C ;; y=\sqrt[3]{3x+C}
+-c :: \ln\left|\frac{y}{1-y}\right|=x+C ;; \frac{y}{1-y}=Ae^x
+-c :: \ln|y+1|=\ln|x|+C ;; y=Cx-1
+-c :: \ln|T-T_a|=-kt+C ;; T=T_a+Ce^{-kt}
+-c :: \ln y=2t+c ;; y=ce^{2t}
+-c :: \ln P=0.03t+C ;; P=Ce^{0.03t}
+-c :: \frac{v^2}{2}=9.8h+C ;; v^2=19.6h+C
+-c :: \frac12v^2=\frac{k}{r}+C ;; v^2=\frac{2k}{r}+C
+-c :: \frac{y^2}{2}=\frac{x^2}{2}+C ;; y^2=x^2+C
+-c :: 2\sqrt h=-kt+C ;; \sqrt h=-\frac{kt}{2}+C
+-c :: Ri+L\frac{di}{dt}=V ;; i=\frac VR+Ae^{-\frac{Rt}L}
+c :: 1+2+4+8+...+64=127
+c :: e^x=1+x+\frac{x^2}{2}+O(x^3)
+c :: \sin x\approx x-\frac{x^3}{6}
+c :: \sin x\approx x
+c :: \cos x\approx 1-\frac{x^2}{2}
+c :: \sin x=x-\frac{x^3}{6}+o(x^3)
+c :: \sin x=x+O(x^3)
+c :: \cos x=1-\frac{x^2}{2}+O(x^4)
+- :: f(x+h)=f(x)+hf'(x)+\frac{h^2}{2}f''(x)+O(h^3)
+c :: \frac{1}{x(x+1)}=\frac1x-\frac{1}{x+1}
+c :: S_{10}=\frac{3(2^{10}-1)}{2-1}=3\cdot1023=3069
+- :: \iint_D dA=\pi
+- :: \iint_R(x+y)dA=\iint_Rx\,dA+\iint_Ry\,dA
+# Sequences and their limits
+-w :: a_n=3n+2 ;; a_{n+1}=3n+3 ## Multiply every term in the brackets by
+-w :: \frac{(n+2)!}{n!} ;; =n+2 ## is left above when
+-w :: a_1=3,\ a_{n+1}=2a_n+1 ;; a_2=8 ## Multiply before you add
+-w :: E_n=-\frac{13.6}{n^2} ;; E_2=-6.8 ## The exponent
+-w :: \lim_{n\to\infty}\frac{2^n}{n!} ;; =2 ## Compare how fast the two parts grow, or use l'Hôpital's
+-w :: b_n=\frac{2}{n\pi}(1-(-1)^n) ;; b_1=0 ## an odd power keeps the minus
+-w :: a_n=2\cdot3^{n-1} ;; \frac{a_{n+1}}{a_n}=2 ## Work this out again
+-w :: s_n=2-\frac1{2^n} ;; \lim_{n\to\infty}s_n=1 ## Look at what is left
+-w :: b_n=\frac{2}{n\pi}(1-(-1)^n) ;; b_1=\frac{2}{\pi} ## The numerator is
+-w :: a_n=\frac{2n+1}{n+3} ;; \lim_{n\to\infty}a_n=\frac13 ## only the terms with the highest power
+-w :: a_n=\frac{2n+1}{n+3} ;; a_{n+1}-a_n=\frac{1}{(n+3)(n+4)} ## With the denominator
+-w :: \lim_{n\to\infty}\frac{2^{n+1}}{(n+1)!}\cdot\frac{n!}{2^n} ;; =\lim_{n\to\infty}\frac{2n}{n+1} ## This is another limit than the one above
+--ccc :: a_1=1,\ a_2=1 ;; a_{n+2}=a_{n+1}+a_n ;; a_3=2 ;; a_4=3 ;; a_5=5
+-cc- :: a_n=\frac{n^2}{3^n} ;; \left|\frac{a_{n+1}}{a_n}\right|=\frac{(n+1)^2}{3^{n+1}}\cdot\frac{3^n}{n^2} ;; =\frac13\left(\frac{n+1}{n}\right)^2 ;; \to\frac13
+--cc :: a_n=3n+2 ;; a_n=50 ;; 3n=48 ;; n=16
+-ccc :: a_n=2\cdot3^{n-1} ;; a_1=2 ;; a_2=6 ;; a_3=18
+--cc :: a_1=3 ;; a_{n+1}=2a_n+1 ;; a_2=2a_1+1=7 ;; a_3=2a_2+1=15
+-ccc :: E_n=-\frac{13.6}{n^2} ;; E_1=-13.6 ;; E_2=-3.4 ;; E_2-E_1=10.2
+-cc :: \lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right|=\lim_{n\to\infty}\frac{2^{n+1}}{(n+1)!}\cdot\frac{n!}{2^n} ;; =\lim_{n\to\infty}\frac{2}{n+1} ;; =0
+-c :: \frac{2^{n+1}}{(n+1)!}\cdot\frac{n!}{2^n} ;; =\frac{2}{n+1}
+-c :: \frac{(n+2)!}{n!} ;; =(n+2)(n+1)
+cc :: a_0=\frac{1}{\pi}\int_{-\pi}^{\pi}x^2\,dx=\frac{2\pi^2}{3} ;; a_n=\frac{1}{\pi}\int_{-\pi}^{\pi}x^2\cos nx\,dx=\frac{4(-1)^n}{n^2}
+c :: \int_0^1x^m(1-x)^n\,dx=\frac{m!\,n!}{(m+n+1)!}
+# Sums and series
+w :: 1+2+4+8+\cdots=-1 ## So the terms do not get small, and the sum has no value
+w :: \sum_{k=0}^{5}3=15
+w :: 1+2+\cdots+100=5000
+-w :: \sum_{k=1}^{5}3 ;; =3 ## is added 5 times, once for every
+w :: 1+2+4+\cdots+2^n=2^{n}-1 ## but this gives
+-w :: \sum_{k=1}^{4}k^2 ;; =100 ## the sum of squares is not the square of the sum
+w :: \sum_{n=0}^{\infty}2^n=-1 ## It only has a value if the ratio lies between
+-w :: \sum_{k=1}^{4}k^2 ;; =1+4+9 ## so the last term is
+-w :: \sum_{k=0}^{3}2^k ;; =2+4+8 ## so the first term is
+-w :: \sum_{k=1}^{4}(2k+3) ;; =23 ## stands in every term, so it counts
+w :: \sum_{k=1}^{n}(2k-1)=n(n+1) ## in every term is missing
+-w :: \sum_{k=0}^{3}2^k ;; =1+2+4+6
+-w :: \sum_{k=1}^{4}k^2 ;; =0+1+4+9 ## The sum starts at
+w :: \tan x=x-\frac{x^3}{3}+\cdots ## Check the sign of the term with
+w :: \sum_{n=1}^{\infty}\frac{1}{n}=1 ## this sum grows without bound
+-w :: \sum_{k=1}^{4}k^2 ;; =1+4+9+16+25 ## The last term is the one for
+-w :: \sum_{k=1}^{3}k(k+1) ;; =6\cdot 9 ## a sum of products is not the product of the sums
+w :: \sum_{n=1}^{\infty}\frac{n}{n+1}=1 ## so this sum has no value
+w :: \sum_{n=1}^{\infty}\frac{1}{2^n}=2 ## The first term, for
+w :: 1+\frac12+\frac14+\frac18+\cdots=1 ## This is a geometric series
+w :: \sum_{n=1}^{\infty}x^n=\frac{1}{1-x} ## The sum has to start at
+w :: e^{-x^2}=1-x^2+\frac{x^2}{2!}-\cdots ## The coefficient of
+w :: \sum_{k=1}^{\infty}\frac{1}{k(k+1)}=2
+w :: \sum_{k=0}^{\infty}x^{k}=\frac{x}{1-x} ## This sum starts at
+w :: \sum_{n=1}^{\infty}\frac{1}{n^2}=\infty ## get small fast enough, so this sum is a number
+w :: \frac{1}{1-2x}=\sum_{n=0}^{\infty}2x^{n} ## the function is
+w :: \sum_{k=1}^{100}k=\frac{100\cdot99}{2}=4950 ## The last term, for
+w :: \sum_{n=1}^{\infty}\frac{1}{n(n+1)}=\frac12 ## the first term is missing
+w :: \sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}=-\ln2 ## Check the sign of
+w :: \sum_{n=0}^{\infty}\left(\frac13\right)^n=\frac12 ## The first term, for
+-w :: \sum_{n=0}^{\infty}\frac{1}{2^n3^n} ;; =2\cdot\frac32=3 ## This is a geometric series with the first term
+w :: \sum_{k=0}^\infty\frac{2^k}{3^k}=\frac1{1+\frac23}=\frac35 ## with a minus sign
+-w :: \sum_{n=1}^{\infty}\frac{1}{n^2} ;; =\sum_{n=1}^{\infty}\frac1n ## so the numerator has to be divided by
+-cw :: \sum_{k=0}^{\infty}\left(\frac23\right)^k ;; =\frac{1}{1-\frac23} ;; =\frac13 ## above still has to be divided by it
+-cw :: \sum_{r=1}^nr(r+1) ;; =\frac{n(n+1)(2n+1)}6+\frac{n(n+1)}2 ;; =\frac{n(n+1)}6(2n+1+1) ## Fractions need a common denominator before you add them
+-cw :: \sum_{k=1}^{\infty}\frac{1}{k(k+1)} ;; =\sum_{k=1}^{\infty}\left(\frac1k-\frac1{k+1}\right) ;; =0 ## Look at what is left at the start and at the end
+w :: 0.\overline{3}=\frac{3}{10}+\frac{3}{100}+\frac{3}{1000}+\cdots=\frac{\frac{3}{10}}{1+\frac{1}{10}}=\frac{3}{11} ## One digit repeats
+--ccc :: \sum_{r=1}^nr(r+1) ;; =\sum r^2+\sum r ;; =\frac{n(n+1)(2n+1)}6+\frac{n(n+1)}2 ;; =\frac{n(n+1)}6(2n+1+3) ;; =\frac{n(n+1)(n+2)}3
+-ccc :: 1+2+\cdots+n+(n+1) ;; =\frac{n(n+1)}{2}+(n+1) ;; =\frac{n(n+1)+2(n+1)}{2} ;; =\frac{(n+1)(n+2)}{2}
+-ccc :: S=1+r+r^2+\cdots+r^n ;; rS=r+r^2+\cdots+r^{n+1} ;; S-rS=1-r^{n+1} ;; S=\frac{1-r^{n+1}}{1-r}
+-cc :: 3\sum_{k=1}^{3}k^2 ;; =3(1+4+9) ;; =42
+-cc :: \frac{\sin x}{x} ;; =\frac{1}{x}\left(x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots\right) ;; =1-\frac{x^2}{3!}+\frac{x^4}{5!}-\cdots
+cc- :: s_n=\sum_{k=0}^n\frac{1}{2^k}=\frac{1-\frac{1}{2^{n+1}}}{1-\frac12} ;; =2-\frac{1}{2^n} ;; \lim_{n\to\infty}s_n=2
+--c :: 0.\overline{27}=\frac{27}{100}+\frac{27}{10000}+\cdots ;; =\frac{\frac{27}{100}}{1-\frac{1}{100}} ;; =\frac{27}{99}=\frac{3}{11}
+-c :: S_n=1+2+\cdots+n ;; S_n=\frac{n(n+1)}{2}
+cc :: 1+2+3+\cdots+n=\frac{n(n+1)}{2} ;; 1+2+3+\cdots+n+(n+1)=\frac{n(n+1)}{2}+n+1
+-c :: \frac{1}{n^2+1}<\frac{1}{n^2} ;; \sum_{n=1}^{\infty}\frac{1}{n^2+1}<\sum_{n=1}^{\infty}\frac{1}{n^2}
+cc :: \frac{1}{1+x^{2}}=\sum_{n=0}^{\infty}(-1)^{n}x^{2n} ;; \arctan x=\sum_{n=0}^{\infty}\frac{(-1)^{n}x^{2n+1}}{2n+1}
+c :: 1^2+2^2+\cdots+n^2=\frac{n(n+1)(2n+1)}{6}
+c :: \frac{1}{1\cdot 2}+\frac{1}{2\cdot 3}+\cdots+\frac{1}{n(n+1)}=\frac{n}{n+1}
+c :: a+ar+ar^2+\cdots+ar^{n}=\frac{a(1-r^{n+1})}{1-r}
+c :: 1+x+x^2+\cdots+x^n=\frac{1-x^{n+1}}{1-x}
+- :: x_1+x_2+\cdots+x_n=10
+c :: \frac{1}{1-2x}=\sum_{n=0}^{\infty}(2x)^{n}
+c :: \frac{1}{(1-x)^2}=\sum_{n=1}^{\infty}nx^{n-1}
+c :: \frac1x=\sum_{n=0}^{\infty}(-1)^n(x-1)^n
+c :: \frac{1}{1-x}=1+x+x^2+x^3+\cdots
+c :: \arctan x=x-\frac{x^3}{3}+\frac{x^5}{5}-\cdots
+c :: \sqrt{1+x}=1+\frac{x}{2}-\frac{x^2}{8}+\cdots
+c :: \ln x=(x-1)-\frac{(x-1)^2}{2}+\frac{(x-1)^3}{3}-\cdots
+c :: 0.9+0.09+0.009+\cdots=1
+c :: (1+x)^n=1+nx+\frac{n(n-1)}{2}x^2+\cdots
+c :: \frac{1-\cos x}{x^2}=\frac12-\frac{x^2}{24}+\cdots
+c :: e^{-x^2}=1-x^2+\frac{x^4}{2!}-\frac{x^6}{3!}+\cdots
+c :: \sin(2x)=2x-\frac{(2x)^3}{3!}+\frac{(2x)^5}{5!}-\cdots
+c :: \cosh x=1+\frac{x^2}{2!}+\frac{x^4}{4!}+\cdots
+c :: \sinh x=x+\frac{x^3}{3!}+\cdots
+- :: e=1+1+\frac{1}{2!}+\frac{1}{3!}+\cdots
+- :: \frac{\pi}{4}=1-\frac13+\frac15-\frac17+\cdots
+- :: \ln2=1-\frac12+\frac13-\frac14+\cdots
+c :: \sqrt{x}=2+\frac14(x-4)-\frac{1}{64}(x-4)^2+\cdots
+c :: e^{-x}=1-x+\frac{x^{2}}{2}-\frac{x^{3}}{6}+\cdots
+# Power series of functions
+-w :: f(x)=e^{2x} ;; T_2(x)=1+2x+x^2 ## The power belongs to all of
+w :: e^x=\sum_{n=0}^{\infty}\frac{x^n}{n}
+w :: \ln(1+x)=\sum_{n=1}^{\infty}\frac{x^n}{n} ## The signs alternate in the series of
+w :: \sin x=x-\frac{x^3}{3}+\frac{x^5}{5}-\cdots ## The term with
+w :: \ln(1+x)=x-\frac{x^2}{2!}+\frac{x^3}{3!}-\ldots ## In this series
+-c--ccc :: T'=-k(T-T_u) ;; T=T_u+(T_0-T_u)e^{-kt} ;; T_u=20, T_0=90 ;; T(10)=60 ;; 60=20+70e^{-10k} ;; e^{-10k}=\frac47 ;; k=-\frac1{10}\ln\frac47\approx0.056
+-cccc :: f(x)=\ln(1+x) ;; f'(x)=\frac{1}{1+x} ;; f''(x)=-\frac{1}{(1+x)^2} ;; f'''(x)=\frac{2}{(1+x)^3} ;; T_3(x)=x-\frac{x^2}{2}+\frac{x^3}{3}
+--cc :: \frac{dT}{dt}=-k(T-T_a) ;; T(0)=T_0 ;; T=T_a+Ce^{-kt} ;; T=T_a+(T_0-T_a)e^{-kt}
+--cc :: \int_0^1\frac{\ln(1+x)}{x}dx ;; =\int_0^1\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^{n-1}}{n}dx ;; =\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n^2} ;; =\frac{\pi^2}{12}
+cccc :: e^{x}=\sum_{n=0}^\infty\frac{x^n}{n!} ;; e^{-x^2}=\sum_{n=0}^\infty\frac{(-1)^nx^{2n}}{n!} ;; \int_0^1e^{-x^2}dx=\sum_{n=0}^\infty\frac{(-1)^n}{n!(2n+1)} ;; \approx1-\frac13+\frac1{10}-\frac1{42}\approx0.743
+-c :: f(x)=e^x ;; f(x)=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots
+cc :: e^x=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots ;; e^{2x}=1+2x+2x^2+\frac{4x^3}{3}+\cdots
+cc :: \cos x=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots ;; \cos 0.1\approx1-0.005=0.995
+c :: \sin x=x-\frac{x^{3}}{3!}+\frac{x^{5}}{5!}-\cdots
+c :: \sin x=\sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n+1)!}
+c :: \ln(1+x)=\sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n}
+c :: xe^x=x+x^2+\frac{x^3}{2!}+\frac{x^4}{3!}+\cdots
+# Further notations and exam styles
+c :: \int_0^3 (x^2-2x)\,dx = \left[\frac{1}{3}x^3-x^2\right]_0^3 = 9-9-0 = 0
+-cccc :: \int_1^2 \frac{x^2+1}{x^2}\,dx ;; = \int_1^2 (1+x^{-2})\,dx ;; = \left[x-x^{-1}\right]_1^2 ;; = 2-\frac12-(1-1) ;; = 1.5
+-ccc :: F(x)=\frac{1}{4}x^4-2x^2 ;; F'(x)=x^3-4x ;; \int_0^2(x^3-4x)dx=F(2)-F(0) ;; =4-8-0=-4
+--c-cc :: f(x)=x^2-4x+3 ;; f(x)=0 ;; x_1=1, x_2=3 ;; A=\left|\int_1^3 f(x)\,dx\right| ;; =\left|\left[\frac{x^3}{3}-2x^2+3x\right]_1^3\right| ;; =\left|0-\frac43\right|=\frac43
+----- :: h(x)=f(x)-g(x)=x^2-x-2 ;; h(x)=0 ;; x=-1 \vee x=2 ;; \int_{-1}^2 h(x)dx=-4.5 ;; A=4.5
+-ccc :: \int \frac{2x+1}{x^2+x+1}\,dx ;; z=x^2+x+1,\ dz=(2x+1)\,dx ;; =\int\frac{dz}{z}=\ln|z|+C ;; =\ln(x^2+x+1)+C
+--ccc :: \int \frac{dx}{x\ln x} ;; u=\ln x ;; du=\frac{dx}{x} ;; =\int\frac{du}{u} ;; =\ln|\ln x|+C
+-c-cc :: \int \cos^3 x\,dx ;; =\int \cos x(1-\sin^2x)\,dx ;; u=\sin x ;; =\int(1-u^2)\,du ;; =\sin x-\frac{\sin^3x}{3}+C
+-c-cc :: \int_0^{\pi}\sin^3x\,dx ;; =\int_0^{\pi}(1-\cos^2x)\sin x\,dx ;; u=\cos x ;; =\int_{-1}^{1}(1-u^2)\,du ;; =\frac43
+--ccc :: \int x^3e^{x^2}dx ;; t=x^2 ;; =\frac12\int te^t\,dt ;; =\frac12(te^t-e^t)+C ;; =\frac12e^{x^2}(x^2-1)+C
+--cccc :: \int \frac{x}{\sqrt{x-1}}\,dx ;; u=\sqrt{x-1} ;; x=u^2+1 ;; dx=2u\,du ;; =\int 2(u^2+1)\,du ;; =\frac23u^3+2u+C
+--ccc :: \int e^{-x}\sin x\,dx=I ;; I=-e^{-x}\sin x+\int e^{-x}\cos x\,dx ;; I=-e^{-x}\sin x-e^{-x}\cos x-I ;; 2I=-e^{-x}(\sin x+\cos x) ;; I=-\frac12e^{-x}(\sin x+\cos x)+C
+-cc :: \int x\,\sec^2x\,dx ;; =x\tan x-\int\tan x\,dx ;; =x\tan x+\ln|\cos x|+C
+-ccc :: \int_0^1 x\arctan x\,dx ;; =\left[\frac{x^2}{2}\arctan x\right]_0^1-\frac12\int_0^1\frac{x^2}{1+x^2}\,dx ;; =\frac{\pi}{8}-\frac12\left(1-\frac{\pi}{4}\right) ;; =\frac{\pi}{4}-\frac12
+-cccc :: \int\frac{dx}{x^2-4} ;; \frac{1}{(x-2)(x+2)}=\frac{A}{x-2}+\frac{B}{x+2} ;; 1=A(x+2)+B(x-2) ;; A=\frac14,\ B=-\frac14 ;; =\frac14\ln\left|\frac{x-2}{x+2}\right|+C
+-cc :: \int\frac{x^3}{x^2-1}\,dx ;; =\int\left(x+\frac{x}{x^2-1}\right)dx ;; =\frac{x^2}{2}+\frac12\ln|x^2-1|+C
+cccccc :: \frac{2x^2+3}{x(x^2+1)}=\frac{A}{x}+\frac{Bx+C}{x^2+1} ;; 2x^2+3=A(x^2+1)+x(Bx+C) ;; A=3 ;; A+B=2 ;; B=-1 ;; C=0
+-ccccc :: y'=\frac{2x}{y},\ y(0)=3 ;; \int y\,dy=\int 2x\,dx ;; \frac{y^2}{2}=x^2+C ;; C=\frac92 ;; y^2=2x^2+9 ;; y=\sqrt{2x^2+9}
+-ccc :: \frac{dy}{dx}=y\cos x ;; \int\frac{dy}{y}=\int\cos x\,dx ;; \ln|y|=\sin x+C ;; y=Ae^{\sin x}
+-cccc :: \frac{dy}{dx}=\frac{y\ln y}{x} ;; \frac{dy}{y\ln y}=\frac{dx}{x} ;; \ln|\ln y|=\ln|x|+c ;; \ln y=Cx ;; y=e^{Cx}
+-ccc :: (1+x^2)\frac{dy}{dx}=2xy ;; \frac{dy}{y}=\frac{2x}{1+x^2}\,dx ;; \ln|y|=\ln(1+x^2)+C ;; y=K(1+x^2)
+-cccc :: y'+y\tan x=\cos x ;; \mu=\sec x ;; (y\sec x)'=1 ;; y\sec x=x+C ;; y=(x+C)\cos x
+-ccc :: x^2y'+2xy=\sin x ;; (x^2y)'=\sin x ;; x^2y=-\cos x+C ;; y=\frac{C-\cos x}{x^2}
+-cccc :: \frac{dy}{dx}-y=e^{2x} ;; IF=e^{-x} ;; \frac{d}{dx}(ye^{-x})=e^x ;; ye^{-x}=e^x+C ;; y=e^{2x}+Ce^x
+-c-cc :: \frac{dV}{dt}=-0.2V ;; V=V_0e^{-0.2t} ;; \frac{V_0}{2}=V_0e^{-0.2t} ;; t=5\ln2 ;; t\approx3.47
+-ccccc :: y''+9y=0 ;; r^2=-9 ;; r=\pm3i ;; y=A\cos3x+B\sin3x ;; y(0)=2\Rightarrow A=2 ;; y'(0)=3\Rightarrow B=1
+-ccc :: y''-6y'+9y=0 ;; (r-3)^2=0 ;; r=3 ;; y=(A+Bx)e^{3x}
+-ccc-c-cc :: y''-6y'+9y=0 ;; m^2-6m+9=0 ;; m=3 ;; y=Ae^{3x}+Bxe^{3x} ;; y(0)=1 ;; A=1 ;; y'(0)=5 ;; 3A+B=5 ;; B=2
+-ccc :: y''+2y'-3y=6 ;; y_h=C_1e^x+C_2e^{-3x} ;; y_p=-2 ;; y=C_1e^x+C_2e^{-3x}-2
+c-c :: a_n=\frac{1}{n(n+1)}=\frac1n-\frac1{n+1} ;; s_n=1-\frac{1}{n+1} ;; \lim_{n\to\infty}s_n=1
+c :: \sum_{n=0}^{\infty}\frac{3}{4^n}=\frac{3}{1-\frac14}=4
+c :: \sum_{n=1}^{\infty}\frac{2}{3^n}=\frac{\frac23}{1-\frac13}=1
+c :: \sum_{k=1}^{20}(3k-1)=3\cdot\frac{20\cdot21}{2}-20=610
+-c :: s_{10}=\frac{10}{2}(2\cdot3+9\cdot4) ;; =5\cdot42=210
+c :: \int_0^\infty e^{-3x}\,dx=\lim_{b\to\infty}\left[-\frac13e^{-3x}\right]_0^b=\frac13
+c :: \int_e^\infty\frac{dx}{x\ln^2x}=\lim_{b\to\infty}\left[-\frac1{\ln x}\right]_e^b=1
+c :: \int_0^1x\ln x\,dx=\left[\frac{x^2}{2}\ln x-\frac{x^2}{4}\right]_0^1=-\frac14
+-cc :: \int_{-\infty}^{0}xe^x\,dx ;; =\left[xe^x-e^x\right]_{-\infty}^0 ;; =-1
+-cccc :: V=\pi\int_1^4\left(\frac2x\right)^2dx ;; =4\pi\int_1^4x^{-2}dx ;; =4\pi\left[-\frac1x\right]_1^4 ;; =4\pi\left(-\frac14+1\right) ;; =3\pi
+ccc :: s(t)=\int v(t)\,dt=\int(4t+3)\,dt=2t^2+3t+C ;; s(0)=1\Rightarrow C=1 ;; s(2)=8+6+1=15
+-cc :: \overline{f}=\frac{1}{4-1}\int_1^4\sqrt{x}\,dx ;; =\frac13\left[\frac23x^{\frac32}\right]_1^4 ;; =\frac29(8-1)=\frac{14}{9}
+-ccc :: \int_0^2\frac{x}{x^2+4}\,dx ;; =\frac12\left[\ln(x^2+4)\right]_0^2 ;; =\frac12(\ln8-\ln4) ;; =\frac12\ln2
+-cc :: \int(\sin x+\cos x)^2dx ;; =\int(1+\sin2x)\,dx ;; =x-\frac12\cos2x+C
+-cc :: \int(\sin x+\cos x)^2dx ;; =\int(1+2\sin x\cos x)\,dx ;; =x+\sin^2x+C
+-cc :: \int\frac{1}{1+\cos x}dx ;; =\int\frac{1-\cos x}{\sin^2x}dx ;; =-\cot x+\frac{1}{\sin x}+C
+c :: \int 4^x\,dx=\int e^{x\ln4}\,dx=\frac{e^{x\ln4}}{\ln4}+C=\frac{4^x}{\ln4}+C
+--cccc :: \int\frac{e^{2x}}{1+e^x}dx ;; u=1+e^x ;; du=e^xdx ;; =\int\frac{u-1}{u}du ;; =u-\ln u+C ;; =e^x-\ln(1+e^x)+C
+-c-ccc :: y'=3x^2y ;; y=Ce^{x^3} ;; y(1)=2 ;; 2=Ce ;; C=\frac2e ;; y=2e^{x^3-1}
+-ccc :: \dot{y}=0.5y(1-y) ;; \frac{dy}{y(1-y)}=0.5dt ;; \ln\frac{y}{1-y}=0.5t+c ;; y=\frac{1}{1+Ke^{-0.5t}}
+--- :: \int_0^t v\,dt=s ;; v=5+2t ;; s=5t+t^2
+-ccc :: \int_2^5 f(x)dx=7 ;; \int_2^5 3f(x)dx=21 ;; \int_5^2f(x)dx=-7 ;; \int_2^5(f(x)-1)dx=4
+cc :: \sum_{k=0}^{n}\binom nk=2^n ;; \sum_{k=0}^{3}\binom3k=1+3+3+1=8
+# The same with one slip each
+w :: \int_0^3 (x^2-2x)\,dx = \left[\frac{1}{3}x^3-x^2\right]_0^3 = 9-6 = 3
+-cwc :: \int_1^2 (1+x^{-2})\,dx ;; = \left[x-x^{-1}\right]_1^2 ;; = 2-\frac12-1-1 ;; = -0.5
+-w :: \int_1^2 (1+x^{-2})\,dx ;; = \left[x+x^{-1}\right]_1^2 ## Divide every term by its new exponent
+--c-cw :: f(x)=x^2-4x+3 ;; f(x)=0 ;; x_1=1, x_2=3 ;; A=\int_1^3 f(x)\,dx ;; =\left[\frac{x^3}{3}-2x^2+3x\right]_1^3 ;; =\frac43 ## Subtract the value at the lower bound
+-w :: \int \frac{2x+1}{x^2+x+1}\,dx ;; z=x^2+x+1,\ dz=2x\,dx ## Only constants disappear
+--ccw :: \int \frac{dx}{x\ln x} ;; u=\ln x ;; du=\frac{dx}{x} ;; =\int\frac{du}{u} ;; =\ln|x|+C ## Differentiating this gives
+-c-cw :: \int \cos^3 x\,dx ;; =\int \cos x(1-\sin^2x)\,dx ;; u=\sin x ;; =\int(1-u^2)\,du ;; =\sin x-\sin^3x+C ## Differentiating this gives
+--w :: \int_0^{\pi}(1-\cos^2x)\sin x\,dx ;; u=\cos x ;; =\int_{0}^{\pi}(1-u^2)\,du ## These bounds are still values of
+--w :: \int_0^{\pi}(1-\cos^2x)\sin x\,dx ;; u=\cos x ;; =\int_{1}^{-1}(1-u^2)\,du ## Check the factor in front
+--w :: \int x^3e^{x^2}dx ;; t=x^2 ;; =\int te^t\,dt ## Check the factor in front
+--w :: \int \frac{x}{\sqrt{x-1}}\,dx ;; u=\sqrt{x-1} ;; x=u^2-1 ## changes when it moves to the other side
+--ccw :: \int \frac{x}{\sqrt{x-1}}\,dx ;; u=\sqrt{x-1} ;; x=u^2+1 ;; dx=2u\,du ;; =\int \frac{2(u^2+1)}{u}\,du ## Replace every
+--cw :: \int e^{-x}\sin x\,dx=I ;; I=-e^{-x}\sin x+\int e^{-x}\cos x\,dx ;; I=-e^{-x}\sin x-e^{-x}\cos x-I ;; I=-e^{-x}(\sin x+\cos x)+C ## So divide the right side by
+-cw :: \int x\,\sec^2x\,dx ;; =x\tan x-\int\tan x\,dx ;; =x\tan x-\ln|\cos x|+C ## the integral of
+-w :: \int_0^1 x\arctan x\,dx ;; =\left[\frac{x^2}{2}\arctan x\right]_0^1-\int_0^1\frac{x^2}{1+x^2}\,dx ## Integration by parts
+-ccw :: \int\frac{dx}{x^2-4} ;; \frac{1}{(x-2)(x+2)}=\frac{A}{x-2}+\frac{B}{x+2} ;; 1=A(x+2)+B(x-2) ;; A=\frac14,\ B=\frac14 ## Multiply both sides by
+-w :: \int\frac{dx}{x^2-4} ;; =\frac14\ln|x^2-4|+C ## Differentiating this gives
+-w :: \int\frac{x^3}{x^2-1}\,dx ;; =\int\left(x+\frac{1}{x^2-1}\right)dx ## Put the fractions back together to check
+cw :: \frac{2x^2+3}{x(x^2+1)}=\frac{A}{x}+\frac{Bx+C}{x^2+1} ;; 2x^2+3=A(x^2+1)+(Bx+C) ## Multiply every fraction by
+-ccw :: y'=\frac{2x}{y},\ y(0)=3 ;; \int y\,dy=\int 2x\,dx ;; \frac{y^2}{2}=x^2+C ;; C=3
+-ccw :: y'=\frac{2x}{y},\ y(0)=3 ;; \frac{y^2}{2}=x^2+C ;; C=\frac92 ;; y^2=2x^2+\frac92 ## the two sides are not equal
+-ccw :: \frac{dy}{dx}=y\cos x ;; \int\frac{dy}{y}=\int\cos x\,dx ;; \ln|y|=\sin x+C ;; y=e^{\sin x}+C ## The constant comes in when you integrate, before you
+-cw :: (1+x^2)\frac{dy}{dx}=2xy ;; \frac{dy}{y}=\frac{2x}{1+x^2}\,dx ;; \ln|y|=2\ln(1+x^2)+C ## Differentiating this gives
+-w :: y'+y\tan x=\cos x ;; \mu=\cos x ## so the factor is
+-cw :: y'+y\tan x=\cos x ;; \mu=\sec x ;; (y\sec x)'=\cos x ## Multiply the right side by it as well
+-cw :: x^2y'+2xy=\sin x ;; (x^2y)'=\sin x ;; x^2y=\cos x+C ## the integral of
+-w :: \frac{dy}{dx}-y=e^{2x} ;; IF=e^{x} ## so the factor is
+-cccw :: \frac{dy}{dx}-y=e^{2x} ;; IF=e^{-x} ;; \frac{d}{dx}(ye^{-x})=e^x ;; ye^{-x}=e^x+C ;; y=e^{2x}+C ## Divide every term by
+-c-w :: \frac{dV}{dt}=-0.2V ;; V=V_0e^{-0.2t} ;; \frac{V_0}{2}=V_0e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+-ccw :: y''+9y=0 ;; r^2=-9 ;; r=\pm3i ;; y=A\cos9x+B\sin9x ## Put this into the equation to check
+-cw :: y''-6y'+9y=0 ;; (r-3)^2=0 ;; r=-3 ## changes when it moves to the other side
+-cc-w :: y''-6y'+9y=0 ;; m=3 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; A+B=5 ## and that has to be
+-cw :: y''+2y'-3y=6 ;; y_h=C_1e^x+C_2e^{-3x} ;; y_p=2 ## Put this into the equation to check
+--w :: a_n=\frac{1}{n(n+1)} ;; s_n=1-\frac{1}{n+1} ;; \lim_{n\to\infty}s_n=0 ## Look at what is left
+w :: \sum_{n=0}^{\infty}\frac{3}{4^n}=\frac{1}{1-\frac14}=\frac43 ## The first term, for
+w :: \sum_{n=1}^{\infty}\frac{2}{3^n}=\frac{2}{1-\frac13}=3 ## This is a geometric series with the first term
+w :: \sum_{k=1}^{20}(3k-1)=3\cdot\frac{20\cdot21}{2}-1=629 ## stands in every term, so it counts
+w :: \int_0^\infty e^{-3x}\,dx=\lim_{b\to\infty}\left[-3e^{-3x}\right]_0^b=3 ## Multiplying is for the derivative
+w :: \int_0^\infty e^{-3x}\,dx=\lim_{b\to\infty}\left[-\frac13e^{-3x}\right]_0^b=-\frac13 ## Check the sign of this limit
+-w :: V=\pi\int_1^4\left(\frac2x\right)^2dx ;; =2\pi\int_1^4x^{-2}dx ## Under the integral, the factor
+-ccw :: V=\pi\int_1^4\left(\frac2x\right)^2dx ;; =4\pi\int_1^4x^{-2}dx ;; =4\pi\left[-\frac1x\right]_1^4 ;; =4\pi\left(-\frac14-1\right) ## The value at the lower bound is negative
+ccw :: s(t)=\int(4t+3)\,dt=2t^2+3t+C ;; s(0)=1\Rightarrow C=1 ;; s(2)=8+6=14
+-w :: \overline{f}=\frac{1}{4-1}\int_1^4\sqrt{x}\,dx ;; =\frac13\left[\frac32x^{\frac32}\right]_1^4 ## Divide by the new exponent, do not multiply
+-ccw :: \int_0^2\frac{x}{x^2+4}\,dx ;; =\frac12\left[\ln(x^2+4)\right]_0^2 ;; =\frac12(\ln8-\ln4) ;; =\frac12\ln4 ## Subtracting logarithms divides what is inside
+-wc :: \int(\sin x+\cos x)^2dx ;; =\int(\sin^2x+\cos^2x)\,dx ;; =x+C ## so the middle term
+w :: \int 4^x\,dx=\frac{4^{x+1}}{x+1}+C ## The power rule needs the variable in the base
+--cw :: \int\frac{e^{2x}}{1+e^x}dx ;; u=1+e^x ;; du=e^xdx ;; =\int\frac{u^2}{u}du ## Replace every
+--ccw :: \int\frac{e^{2x}}{1+e^x}dx ;; u=1+e^x ;; du=e^xdx ;; =\int\frac{u-1}{u}du ;; =1-\ln u+C ## Differentiating this gives
+-c-cw :: y'=3x^2y ;; y=Ce^{x^3} ;; y(1)=2 ;; 2=Ce ;; C=2e ## so divide both sides by
+-c-ccw :: y'=3x^2y ;; y=Ce^{x^3} ;; y(1)=2 ;; 2=Ce ;; C=\frac2e ;; y=2e^{x^3}
+-w :: \int_2^5 f(x)dx=7 ;; \int_2^5 3f(x)dx=10 ## Put it together from what is known
+-w :: \int_2^5 f(x)dx=7 ;; \int_2^5(f(x)-1)dx=6 ## Put it together from what is known
+-w :: \int_2^5 f(x)dx=7 ;; \int_5^2f(x)dx=7 ## Put it together from what is known
+# Integrating factors by name, letters that cancel, constants from the values at the start
+-c :: \frac{dy}{dx}-y=e^{2x} ;; IF=e^{-x}
+-c :: y'-y=e^{2x} ;; I=e^{-x}
+-c :: y'-y=e^{2x} ;; IF=e^{-x}
+-c :: y'-y=x ;; IF=e^{-x}
+-c :: y'-y=x ;; I.F.=e^{-x}
+-c :: y'-y=x ;; \text{I.F.}=e^{-x}
+-c :: y'-y=x ;; \text{IF}=e^{-x}
+-c :: y'-y=x ;; I(x)=e^{-x}
+-c :: y'-y=x ;; IF=e^{\int -1dx}=e^{-x}
+-w :: y'-y=x ;; IF=e^{x} ## so the factor is
+-c :: y'+\frac{2}{x}y=x ;; IF=e^{\int\frac2xdx}=e^{2\ln x}=x^2
+--cc :: h(x)=x^2-x-2 ;; h(x)=0 ;; x=-1 \vee x=2 ;; \int_{-1}^2 h(x)dx=-4.5
+---- :: h(x)=f(x)-g(x)=x^2-x-2 ;; h(x)=0 ;; x=-1, x=2 ;; \int_{-1}^2 h(x)dx=-4.5
+-- :: d(x)=f(x)-g(x)=x^2-x-2 ;; d(x)=0
+---cc :: h(x)=f(x)-g(x) ;; h(x)=x^2-x-2 ;; h(x)=0 ;; x=-1, x=2 ;; \int_{-1}^2 h(x)dx=-4.5
+-w :: \frac{V_0}{2}=V_0e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+-c :: \frac{V_0}{2}=V_0e^{-0.2t} ;; t=5\ln2
+-cw :: \frac{V_0}{2}=V_0e^{-0.2t} ;; \frac12=e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+--cw :: V=V_0e^{-0.2t} ;; \frac{V_0}{2}=V_0e^{-0.2t} ;; \frac12=e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+--w :: V=V_0e^{-0.2t} ;; \frac{V_0}{2}=V_0e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+---cw :: V'=-0.2V ;; V=V_0e^{-0.2t} ;; \frac{V_0}{2}=V_0e^{-0.2t} ;; \frac12=e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+---w :: V'=-0.2V ;; V=V_0e^{-0.2t} ;; \frac12V_0=V_0e^{-0.2t} ;; t=0.2\ln2 ## so divide both sides by
+-c-c :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; 3A+B=5
+-c-w :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; A+B=5 ## and that has to be
+-c-c-cc :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; 3A+B=5 ;; y(0)=1 ;; A=1 ;; B=2
+-c-c-cw :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; 3A+B=5 ;; y(0)=1 ;; A=1 ;; B=4 ## Put the constants into the values at the start to check
+--cc :: F(x)=x^2+C ;; F(0)=1 ;; C=1 ;; F(2)=5
+c-cw :: s(t)=\int(4t+3)\,dt=2t^2+3t+C ;; s(0)=1 ;; C=1 ;; s(2)=14 ## it does not fit the lines above
+-cw :: s(t)=2t^2+3t+C ;; s(0)=1\Rightarrow C=1 ;; s(2)=14 ## it does not fit the lines above
+-cw :: s(t)=2t^2+3t+C ;; s(0)=1\Rightarrow C=1 ;; s(2)=8+6=14
+-cc :: s(t)=2t^2+3t+C ;; s(0)=1\Rightarrow C=1 ;; s(2)=8+6+1=15
+-c-cw :: s'(t)=4t+3 ;; s(t)=2t^2+3t+C ;; s(0)=1 ;; C=1 ;; s(2)=14 ## it does not fit the lines above
+-c-cc :: s'(t)=4t+3 ;; s(t)=2t^2+3t+C ;; s(0)=1 ;; C=1 ;; s(2)=15
+-c-cw :: s'(t)=4t+3 ;; s(t)=2t^2+3t+C ;; s(0)=1 ;; C=1 ;; s(2)=8+6=14
+ccw :: y=\int(4t+3)\,dt=2t^2+3t+C ;; y(0)=1\Rightarrow C=1 ;; y(2)=8+6=14
+-w :: \frac{V_0}{2}=V_0e^{-0.2t} ;; t=-5\ln2 ## Check the sign when you divide by
+-- :: ax=2a ;; x=3
+-c :: ax=2a ;; x=2
+-w :: 3ax=2a ;; x=\frac32 ## so divide both sides by
+-c :: \frac{N_0}{2}=N_0e^{-kt} ;; t=\frac{\ln2}{k}
+-w :: \frac{N_0}{2}=N_0e^{-kt} ;; t=k\ln2 ## so divide both sides by
+-w :: \frac{N_0}{2}=N_0e^{-kt} ;; kt=-\ln2 ## it does not fit the lines above
+-w :: 0.5A=Ae^{-3k} ;; k=3\ln2 ## so divide both sides by
+-w :: mgh=\frac12mv^2 ;; v=\sqrt{gh} ## Multiply both sides by
+--c- :: F(x)=x^2+C ;; F(0)=1 ;; C=1 ;; F(1)=4
+-c-c-c :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y(1)=4 ;; C=3
+-c-ccc :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y=x^2+1 ;; y(1)=2
+-c-ccw :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y=x^2+1 ;; y(1)=4
+--c-ccc :: f(x)=ax^2+b ;; f(0)=1 ;; b=1 ;; f(2)=9 ;; 4a+1=9 ;; a=2 ;; f(3)=19
+--c-ccc :: f(x)=ax^2+b ;; f(0)=1 ;; b=1 ;; f(2)=9 ;; 4a+1=9 ;; a=2 ;; f(3)=18+1=19
+--c-ccw :: f(x)=ax^2+b ;; f(0)=1 ;; b=1 ;; f(2)=9 ;; 4a+1=9 ;; a=2 ;; f(3)=6+1=7 ## The exponent
+--c-cc :: P(t)=P_0e^{kt} ;; P(0)=100 ;; P_0=100 ;; P(2)=400 ;; k=\ln2 ;; P(3)=800
+--c-cc :: P(t)=P_0e^{kt} ;; P(0)=100 ;; P_0=100 ;; P(2)=400 ;; k=\ln2 ;; P(3)=100e^{3\ln2}=800
+--c-cw :: P(t)=P_0e^{kt} ;; P(0)=100 ;; P_0=100 ;; P(2)=400 ;; k=\ln2 ;; P(3)=100e^{3\ln2}=600 ## becomes an exponent
+--c-c- :: P(t)=P_0e^{kt} ;; P(0)=100 ;; P_0=100 ;; P(2)=400 ;; k=\ln2 ;; P(3)=600
+-cc :: y'+2y=x ;; IF=e^{\int2dx}=e^{2x} ;; (e^{2x}y)'=xe^{2x}
+-w :: y'+2y=x ;; IF=e^{x} ## so the factor is
+-w :: y'+2y=x ;; IF=2x ## so the factor is
+-w :: y'+2xy=x ;; I.F.=e^{2x} ## so the factor is
+-w :: y'-y=x ;; I.F.=e^{x} ## so the factor is
+-w :: y'-y=x ;; \text{I.F.}=e^{x} ## so the factor is
+-w :: y'-y=x ;; \text{Integrating factor}=e^{x} ## so the factor is
+-c :: \text{I. }x^2=4 ;; x=\pm2
+-c :: I. F=ma ;; a=\frac Fm
+-cw :: \int_1^3(x^2-4x+3)dx ;; =[\frac{x^3}3-2x^2+3x]_1^3 ;; =\frac43 ## Subtract the value at the lower bound
+-cw :: \int_1^3(x^2-4x+3)dx ;; =[\frac{x^3}3-2x^2+3x]_1^3 ;; =0+\frac43 ## Subtract the value at the lower bound
+-cc :: \int_1^3(x^2-4x+3)dx ;; =[\frac{x^3}3-2x^2+3x]_1^3 ;; =0-\frac43
+-cw :: \int_1^3(x^2-4x+3)dx ;; =[\frac{x^3}3-2x^2+3x]_1^3 ;; =\frac43-0 ## The upper bound comes first
+-cw- :: \int_1^3(x^2-4x+3)dx ;; =[\frac{x^3}3-2x^2+3x]_1^3 ;; =\frac43 ;; A=\frac43 ## Subtract the value at the lower bound
+-cc- :: \int_1^3(x^2-4x+3)dx ;; =[\frac{x^3}3-2x^2+3x]_1^3 ;; =-\frac43 ;; A=\frac43
+c :: \int_0^{\pi/2}\sin x\,dx=[-\cos x]_0^{\pi/2}=1
+w :: \int_0^{\pi/2}\sin x\,dx=[-\cos x]_0^{\pi/2}=-1 ## The value at the lower bound is negative
+w :: \int_0^{\pi/2}\sin x\,dx=[-\cos x]_0^{\pi/2}=0-1=-1 ## The value at the lower bound is negative
+w :: \int_0^{\pi/2}\sin x\,dx=[-\cos x]_0^{\pi/2}=-1-0=-1 ## The upper bound comes first
+w :: \int_1^2(4-2x)dx=[4x-x^2]_1^2=3
+c :: \int_{-1}^0(2x+1)dx=[x^2+x]_{-1}^0=0
+w :: \int_{-2}^0(2x+1)dx=[x^2+x]_{-2}^0=2 ## Subtract the value at the lower bound
+c :: \int_{-2}^0(2x+1)dx=[x^2+x]_{-2}^0=-2
+-c-cc-cc :: y'=2x ;; y=x^2+C ;; a) y(0)=1 ;; C=1 ;; y=x^2+1 ;; b) y(1)=4 ;; C=3 ;; y=x^2+3
+-c-cc :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y(1)=2
+-c-cc :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y(1)=1+1=2
+-c-cw :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y(1)=1+0=1
+-c-cw :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y(3)=6+1=7
+-c :: y'+2xy=x ;; I.F.=e^{x^2}
+-c-cc-wc :: y'=2x ;; y=x^2+C ;; a) y(0)=1 ;; C=1 ;; y=x^2+1 ;; b) y(1)=4 ;; C=5 ;; y=x^2+5
+-c-c-c :: y'=2x ;; y=x^2+C ;; a) y(0)=1 ;; y=x^2+1 ;; b) y(1)=4 ;; y=x^2+3
+-c-c-w :: y'=2x ;; y=x^2+C ;; a) y(0)=1 ;; y=x^2+1 ;; b) y(1)=4 ;; y=x^2+4
+-ccc :: y'=2x ;; y=x^2+C ;; a) y(0)=1\Rightarrow C=1 ;; b) y(1)=4\Rightarrow C=3
+-ccw :: y'=2x ;; y=x^2+C ;; a) y(0)=1\Rightarrow C=1 ;; b) y(1)=4\Rightarrow C=5 ## changes when it moves to the other side
+-c-cc-cc :: y'=2y ;; y=Ce^{2x} ;; (1) y(0)=3 ;; C=3 ;; y=3e^{2x} ;; (2) y(0)=5 ;; C=5 ;; y=5e^{2x}
+-c-cc-cc :: y'=2y ;; y=Ce^{2x} ;; (i) y(0)=3 ;; C=3 ;; y=3e^{2x} ;; (ii) y(\ln2)=4 ;; C=1 ;; y=e^{2x}
+-c-ccc :: y'=2y ;; y=Ce^{2x} ;; y(0)=3 ;; C=3 ;; y=3e^{2x} ;; b) y(1)=3e^2
+-c-ccc-c :: y'=2y ;; y=Ce^{2x} ;; y(0)=3 ;; C=3 ;; y=3e^{2x} ;; b) y(1)=3e^2 ;; c) y=30 ;; x=\frac{\ln10}2
+-c-ccw :: y'=2y ;; y=Ce^{2x} ;; y(0)=3 ;; C=3 ;; y=3e^{2x} ;; b) y(1)=5e^2
+-c-c :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; 5=3A+B
+-c-c :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; B=5-3A
+-c-c-cc :: y''-6y'+9y=0 ;; y=Ae^{3x}+Bxe^{3x} ;; y'(0)=5 ;; B=5-3A ;; y(0)=1 ;; A=1 ;; B=2
+-c-c-ccc :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; A+2B=5 ;; B=2 ;; A=1
+-c-c-w :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; A+B=5 ## With the constants, this is
+-c-w :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+2B=3 ## and that has to be
+-c-- :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=0
+-c-c :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; 3=A+B
+-c-cc :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y'(0)=6 ;; 2B=6 ;; B=3
+-c-w :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y'(0)=6 ;; B=6 ## and that has to be
+-c-c-ccc :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=0 ;; A=-B ;; y'(0)=2 ;; A-B=2 ;; A=1 ;; B=-1
+-c-w :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=0 ;; A=B ## changes when it moves to the other side
+-c-cw :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=0 ;; A+B=0 ;; A=B ## changes when it moves to the other side
+-c-w :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=0,\ y'(0)=2 ;; A=B ## and that has to be
+-cw :: y''-3y'+2y=0,\ y(0)=3,\ y'(0)=5 ;; y=Ae^{x}+Be^{2x} ;; A+B=5 ## With the constants, this is
+-ccw :: y''-3y'+2y=0,\ y(0)=3,\ y'(0)=5 ;; y=Ae^{x}+Be^{2x} ;; A+B=3 ;; A+B=5 ## With the constants, this is
+-c-c-w :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; 2A+B=5 ## and that has to be
+-c-c-cw :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; A+2B=5 ;; B=1 ## Put the constants into the values at the start to check
+-c-c-ccw :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; A+2B=5 ;; B=2 ;; A=2 ## Put the constants into the values at the start to check
+-c-c-cccc :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; A+2B=5 ;; B=2 ;; A=1 ;; y=e^x+2e^{2x}
+-c-c-cccw :: y''-3y'+2y=0 ;; y=Ae^{x}+Be^{2x} ;; y(0)=3 ;; A+B=3 ;; y'(0)=5 ;; A+2B=5 ;; B=2 ;; A=1 ;; y=2e^x+e^{2x}
+-c-cc :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=0 ;; A=-B ;; y=A(e^x-e^{-x})
+-c-cc-cc :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0 ;; y=B\sin2x ;; y'(0)=6 ;; 2B=6 ;; B=3
+-c-cc-cw :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0 ;; y=B\sin2x ;; y'(0)=6 ;; 2B=6 ;; B=12 ## so divide both sides by
+-c-cc-w :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0 ;; y=B\sin2x ;; y'(0)=6 ;; B=6 ## and that has to be
+-c-cc-c :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0 ;; y'=2B\cos2x ;; 2B=6 ;; B=3
+-c :: \text{I. }F=ma ;; a=\frac Fm
+--c-c :: y'=2y ;; y(0)=3 ;; y=3e^{2x} ;; y(0)=5 ;; y=5e^{2x}
+--c-c :: y'=2y ;; y(0)=3 ;; y=3e^{2x} ;; y(1)=5 ;; y=5e^{2x-2}
+--w- :: y'=2y ;; y(0)=3 ;; y=4e^{2x} ;; y(0)=4
+--c- :: f'(x)=2x ;; f(0)=3 ;; f(x)=x^2+3 ;; f(0)=4
+--cw :: f'(x)=2x ;; f(0)=3 ;; f(x)=x^2+3 ;; f(3)=9
+-c-c-w :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0 ;; y'(0)=6 ;; B=12 ## and that has to be
+-c-c-w :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0 ;; y'(0)=6 ;; B=6 ## and that has to be
+-c-- :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=2 ;; B=2
+--cc :: y'=2x ;; y(0)=1 ;; y=x^2+1 ;; y(2)=5
+--cc :: y'=2y ;; y(0)=3 ;; y=3e^{2x} ;; y(1)=22
+--cc :: y'=2y ;; y(0)=3 ;; y=3e^{2x} ;; y(1)\approx22.2
+--cc :: y'=2y ;; y(0)=3 ;; y=3e^{2x} ;; y(1)=22.2
+--cw :: y'=2y ;; y(0)=3 ;; y=3e^{2x} ;; y(1)\approx20.1
+--cc :: N'=0.5N ;; N(0)=200 ;; N=200e^{0.5t} ;; N(4)=1478
+--c- :: N'=0.5N ;; N(0)=200 ;; N=200e^{0.5t} ;; N(4)=1987
+--ccc :: N'=0.5N ;; N(0)=200 ;; N(t)=200e^{0.5t} ;; N(4)=200e^2 ;; N(4)=1478
+-c-cw :: y'=2x ;; y=x^2+C ;; y(0)=1 ;; C=1 ;; y(3)=9 ## it does not fit the lines above
+--cw :: F(x)=x^2+C ;; F(0)=1 ;; C=1 ;; F(3)=9 ## it does not fit the lines above
+--c :: F(x)=x^2+C ;; F(3)=9 ;; C=0
+-c-c :: y'=2x ;; y=x^2+C ;; y(3)=9 ;; C=0
+-cww :: y''-3y'+2y=0,\ y(0)=1,\ y'(0)=0 ;; y=C_1e^x+C_2e^{2x} ;; C_1+C_2=0 ;; C_1+2C_2=1 ## With the constants, this is
+-cww--c :: y''-3y'+2y=0,\ y(0)=1,\ y'(0)=0 ;; y=C_1e^x+C_2e^{2x} ;; C_1+C_2=0 ;; C_1+2C_2=1 ;; C_2=1 ;; C_1=-1 ;; y=-e^x+e^{2x} ## With the constants, this is
+# Volumes, lengths, reduction formulas, models, double integrals and ratios of terms
+-cc :: V=2\pi\int_0^2x\cdot x^2\,dx ;; =2\pi\left[\frac{x^4}{4}\right]_0^2 ;; =8\pi
+c :: V=2\pi\int_0^1x(1-x^2)\,dx=2\pi\left[\frac{x^2}{2}-\frac{x^4}{4}\right]_0^1=\frac{\pi}{2}
+-cc :: L=\int_0^3\sqrt{1+4x}\,dx ;; =\left[\frac16(1+4x)^{\frac32}\right]_0^3 ;; =\frac16\left(13\sqrt{13}-1\right)
+-c :: T_4=\frac{1}{2}\cdot\frac{1}{4}\left(0+2\cdot\frac1{16}+2\cdot\frac14+2\cdot\frac9{16}+1\right) ;; =\frac{11}{32}
+cc :: h=\frac{2-0}{4}=0.5 ;; T=\frac{0.5}{2}(1+2(1.25+2+3.25)+5)=4.75
+c :: \int_0^{2}f(x)dx\approx\frac{0.5}{3}(0+4\cdot0.25+2\cdot1+4\cdot2.25+4)=\frac83
+--cccc :: \int\sqrt{4-x^2}\,dx ;; x=2\sin\theta ;; dx=2\cos\theta\,d\theta ;; =\int4\cos^2\theta\,d\theta ;; =2\theta+\sin2\theta+C ;; =2\arcsin\frac x2+\frac{x\sqrt{4-x^2}}{2}+C
+--cccc :: \int_0^2\sqrt{4-x^2}\,dx ;; x=2\sin\theta ;; =\int_0^{\pi/2}4\cos^2\theta\,d\theta ;; =\int_0^{\pi/2}2(1+\cos2\theta)\,d\theta ;; =\left[2\theta+\sin2\theta\right]_0^{\pi/2} ;; =\pi
+--cccc :: \int\frac{dx}{x^2\sqrt{x^2+1}} ;; x=\tan t ;; dx=\sec^2t\,dt ;; =\int\frac{\cos t}{\sin^2t}dt ;; =-\frac{1}{\sin t}+C ;; =-\frac{\sqrt{x^2+1}}{x}+C
+--cccc :: \int\frac{dx}{\sqrt{9-x^2}} ;; x=3\sin t ;; dx=3\cos t\,dt ;; =\int dt ;; =t+C ;; =\arcsin\frac x3+C
+-ccccc :: I_n=\int_0^1x^ne^x\,dx ;; I_n=\left[x^ne^x\right]_0^1-n\int_0^1x^{n-1}e^x\,dx ;; I_n=e-nI_{n-1} ;; I_0=e-1 ;; I_1=e-(e-1)=1 ;; I_2=e-2
+-cccc :: I_n=\int_0^{\pi/2}\sin^nx\,dx ;; I_n=\frac{n-1}{n}I_{n-2} ;; I_0=\frac\pi2 ;; I_2=\frac12\cdot\frac\pi2=\frac\pi4 ;; I_4=\frac34\cdot\frac\pi4=\frac{3\pi}{16}
+-ccc :: \int x^2e^{3x}dx ;; =\frac13x^2e^{3x}-\frac23\int xe^{3x}dx ;; =\frac13x^2e^{3x}-\frac23\left(\frac13xe^{3x}-\frac19e^{3x}\right)+C ;; =\frac{e^{3x}}{27}(9x^2-6x+2)+C
+-ccc :: y'=x+y,\ y(0)=1,\ h=0.1 ;; y_1=1+0.1\cdot(0+1)=1.1 ;; y_2=1.1+0.1\cdot(0.1+1.1)=1.22 ;; y_3=1.22+0.1(0.2+1.22)=1.362
+-ccc-cc :: \frac{dT}{dt}=-k(T-20) ;; \int\frac{dT}{T-20}=-\int k\,dt ;; \ln|T-20|=-kt+c ;; T-20=Ae^{-kt} ;; T(0)=80 ;; A=60 ;; T=20+60e^{-kt}
+-c-ccc :: \frac{dT}{dt}=-k(T-20) ;; T=20+60e^{-kt} ;; T(5)=50 ;; 30=60e^{-5k} ;; e^{-5k}=\frac12 ;; k=\frac{\ln2}{5}
+-cc-cc :: \frac{dm}{dt}=6-\frac{3m}{50} ;; \frac{dm}{dt}=-\frac{3}{50}(m-100) ;; m=100+Ce^{-3t/50} ;; m(0)=0 ;; C=-100 ;; m=100(1-e^{-0.06t})
+-ccccc :: \frac{dP}{dt}=0.1P\left(1-\frac{P}{1000}\right) ;; \int\frac{1000}{P(1000-P)}dP=\int0.1\,dt ;; \int\left(\frac1P+\frac1{1000-P}\right)dP=0.1t+c ;; \ln\frac{P}{1000-P}=0.1t+c ;; \frac{P}{1000-P}=Ae^{0.1t} ;; P=\frac{1000Ae^{0.1t}}{1+Ae^{0.1t}}
+-cc-cc :: m\frac{dv}{dt}=mg-kv ;; \frac{dv}{dt}=g-\frac kmv ;; v=\frac{mg}{k}+Ce^{-kt/m} ;; v(0)=0 ;; C=-\frac{mg}{k} ;; v=\frac{mg}{k}\left(1-e^{-kt/m}\right)
+-ccc :: 2xy\,dx+(x^2+1)\,dy=0 ;; \frac{dy}{y}=-\frac{2x}{x^2+1}dx ;; \ln|y|=-\ln(x^2+1)+C ;; y=\frac{K}{x^2+1}
+--ccccc :: \frac{dy}{dx}=\frac{x+y}{x} ;; y=vx ;; \frac{dy}{dx}=v+x\frac{dv}{dx} ;; v+x\frac{dv}{dx}=1+v ;; x\frac{dv}{dx}=1 ;; v=\ln|x|+C ;; y=x\ln|x|+Cx
+--cccc :: \frac{dy}{dx}+y=y^2 ;; u=\frac1y ;; \frac{du}{dx}=-\frac{1}{y^2}\frac{dy}{dx} ;; \frac{du}{dx}-u=-1 ;; u=1+Ce^x ;; y=\frac{1}{1+Ce^x}
+ccc :: \sum_{n=1}^{\infty}\frac{1}{n(n+2)}=\frac12\sum_{n=1}^{\infty}\left(\frac1n-\frac1{n+2}\right) ;; =\frac12\left(1+\frac12\right) ;; =\frac34
+-c :: \left|\frac{a_{n+1}}{a_n}\right|=\frac{(n+1)}{2n} ;; \lim_{n\to\infty}\frac{n+1}{2n}=\frac12<1
+-ccc :: a_n=\frac{n}{2^n} ;; \frac{a_{n+1}}{a_n}=\frac{n+1}{2^{n+1}}\cdot\frac{2^n}{n} ;; =\frac{n+1}{2n} ;; \lim_{n\to\infty}\frac{a_{n+1}}{a_n}=\frac12
+-cc :: a_n=\frac{x^n}{n!} ;; \left|\frac{a_{n+1}}{a_n}\right|=\frac{|x|}{n+1} ;; \lim_{n\to\infty}\frac{|x|}{n+1}=0
+c :: \int_1^\infty\frac{1}{x^p}dx=\lim_{b\to\infty}\left[\frac{x^{1-p}}{1-p}\right]_1^b=\frac{1}{p-1}
+-cc :: \int_0^\infty te^{-st}dt ;; =\left[-\frac{t}{s}e^{-st}\right]_0^\infty+\frac1s\int_0^\infty e^{-st}dt ;; =\frac{1}{s^2}
+c :: \int_0^{\infty}e^{-st}\sin t\,dt=\frac{1}{s^2+1}
+c :: \mathcal{L}\{t\}=\int_0^\infty te^{-st}dt=\frac{1}{s^2}
+-ccc :: \int_0^1\int_0^xxy\,dy\,dx ;; =\int_0^1\left[\frac{xy^2}{2}\right]_0^xdx ;; =\int_0^1\frac{x^3}{2}dx ;; =\frac18
+-cc :: \int_0^{2\pi}\int_0^1r^2\,r\,dr\,d\theta ;; =\int_0^{2\pi}\frac14d\theta ;; =\frac{\pi}{2}
+c :: W=\int_0^{0.2}50x\,dx=\left[25x^2\right]_0^{0.2}=1
+c :: Q=\int_0^23t^2dt=\left[t^3\right]_0^2=8
+ccc :: E(X)=\int_0^1x\cdot3x^2\,dx=\left[\frac{3x^4}{4}\right]_0^1=\frac34 ;; E(X^2)=\int_0^13x^4dx=\frac35 ;; Var(X)=\frac35-\frac9{16}=\frac{3}{80}
+-cc :: \int_0^kcx\,dx=1 ;; \frac{ck^2}{2}=1 ;; c=\frac{2}{k^2}
+-ccc :: \int_0^2c(4-x^2)dx=1 ;; c\left[4x-\frac{x^3}{3}\right]_0^2=1 ;; \frac{16}{3}c=1 ;; c=\frac3{16}
+-ccc :: A=\frac12\int_0^{\pi}(2\sin\theta)^2d\theta ;; =2\int_0^\pi\sin^2\theta\,d\theta ;; =\int_0^\pi(1-\cos2\theta)d\theta ;; =\pi
+c :: \frac{d}{dx}\int_0^{x^2}\cos t\,dt=2x\cos(x^2)
+-cc :: F(x)=\int_1^x\frac{dt}{t} ;; F'(x)=\frac1x ;; F(e)=1
+-cc :: \int\ln^2x\,dx ;; =x\ln^2x-2\int\ln x\,dx ;; =x\ln^2x-2x\ln x+2x+C
+--cc :: \int\cos(\ln x)dx=I ;; I=x\cos(\ln x)+\int\sin(\ln x)dx ;; I=x\cos(\ln x)+x\sin(\ln x)-I ;; I=\frac x2(\cos(\ln x)+\sin(\ln x))+C
+--ccc :: \int\frac{\sqrt{x}}{1+x}dx ;; u=\sqrt x ;; =\int\frac{2u^2}{1+u^2}du ;; =2u-2\arctan u+C ;; =2\sqrt x-2\arctan\sqrt x+C
+-ccc :: \int\frac{dx}{1+e^x} ;; =\int\frac{e^{-x}}{e^{-x}+1}dx ;; =-\ln(1+e^{-x})+C ;; =x-\ln(1+e^x)+C
+c :: \int\tan^2x\,dx=\int(\sec^2x-1)dx=\tan x-x+C
+c :: \int\sec x\,dx=\int\frac{\sec x(\sec x+\tan x)}{\sec x+\tan x}dx=\ln|\sec x+\tan x|+C
+-cc :: \int\frac{2x+3}{x^2+4x+5}dx ;; =\int\frac{2x+4}{x^2+4x+5}dx-\int\frac{dx}{(x+2)^2+1} ;; =\ln(x^2+4x+5)-\arctan(x+2)+C
+--c :: EIy''=-Fx ;; EIy'=-\frac{Fx^2}{2}+C_1 ;; EIy=-\frac{Fx^3}{6}+C_1x+C_2
+-c-cc :: \frac{d^2y}{dx^2}=6x-2 ;; \frac{dy}{dx}=3x^2-2x+C ;; 0=3-2+C ;; C=-1 ;; y=x^3-x^2-x+D
+-ccc :: \int_0^{\frac\pi2}\frac{\sin x}{\sin x+\cos x}dx=I ;; I=\int_0^{\frac\pi2}\frac{\cos x}{\cos x+\sin x}dx ;; 2I=\int_0^{\frac\pi2}1\,dx=\frac\pi2 ;; I=\frac\pi4
+-cw :: V=2\pi\int_0^2x\cdot x^2\,dx ;; =2\pi\left[\frac{x^4}{4}\right]_0^2 ;; =4\pi
+-w :: L=\int_0^3\sqrt{1+4x}\,dx ;; =\left[\frac23(1+4x)^{\frac32}\right]_0^3 ## The inside has the derivative
+--cw :: \int\sqrt{4-x^2}\,dx ;; x=2\sin\theta ;; dx=2\cos\theta\,d\theta ;; =\int2\cos^2\theta\,d\theta ## Replace every
+--w :: \int\sqrt{4-x^2}\,dx ;; x=2\sin\theta ;; dx=-2\cos\theta\,d\theta ## The derivative of
+--w :: \int_0^2\sqrt{4-x^2}\,dx ;; x=2\sin\theta ;; =\int_0^{2}4\cos^2\theta\,d\theta ## These bounds are still values of
+--cw :: \int\frac{dx}{\sqrt{9-x^2}} ;; x=3\sin t ;; dx=3\cos t\,dt ;; =\int 3dt ## Replace every
+-w :: I_n=\int_0^1x^ne^x\,dx ;; I_n=\left[x^ne^x\right]_0^1+n\int_0^1x^{n-1}e^x\,dx ## The second part is subtracted
+-cccw :: I_n=\int_0^1x^ne^x\,dx ;; I_n=e-nI_{n-1} ;; I_0=e-1 ;; I_1=e-(e-1)=1 ;; I_2=e-1
+-cw :: I_n=\int_0^1x^ne^x\,dx ;; I_n=e-nI_{n-1} ;; I_0=e ## The value at the lower bound
+-w :: \int x^2e^{3x}dx ;; =\frac13x^2e^{3x}-2\int xe^{3x}dx ## Integration by parts
+-cw :: \int x^2e^{3x}dx ;; =\frac13x^2e^{3x}-\frac23\int xe^{3x}dx ;; =\frac13x^2e^{3x}-\frac23\left(\frac13xe^{3x}+\frac19e^{3x}\right)+C ## The second part is subtracted
+-ccc-w :: \frac{dT}{dt}=-k(T-20) ;; \int\frac{dT}{T-20}=-\int k\,dt ;; \ln|T-20|=-kt+c ;; T-20=Ae^{-kt} ;; T(0)=80 ;; A=80
+-w :: \frac{dT}{dt}=-k(T-20) ;; \ln|T-20|=kt+c ## Differentiate to check
+-c-cw :: \frac{dT}{dt}=-k(T-20) ;; T=20+60e^{-kt} ;; T(5)=50 ;; 30=60e^{-5k} ;; e^{-5k}=2 ## so divide both sides by
+-c-ccw :: \frac{dT}{dt}=-k(T-20) ;; T=20+60e^{-kt} ;; T(5)=50 ;; 30=60e^{-5k} ;; e^{-5k}=\frac12 ;; k=5\ln2 ## so divide both sides by
+-c-w :: \frac{dm}{dt}=6-\frac{3m}{50} ;; m=100+Ce^{-3t/50} ;; m(0)=0 ;; C=100 ## changes when it moves to the other side
+-w :: \frac{dm}{dt}=6-\frac{3m}{50} ;; m=6+Ce^{-3t/50} ## Differentiate to check
+-cw :: \frac{dP}{dt}=0.1P\left(1-\frac{P}{1000}\right) ;; \int\frac{1000}{P(1000-P)}dP=\int0.1\,dt ;; \int\left(\frac1P-\frac1{1000-P}\right)dP=0.1t+c ## it does not fit the lines above
+-cw :: \frac{dP}{dt}=0.1P\left(1-\frac{P}{1000}\right) ;; \int\left(\frac1P+\frac1{1000-P}\right)dP=0.1t+c ;; \ln P+\ln(1000-P)=0.1t+c ## The inside has the derivative
+-w :: m\frac{dv}{dt}=mg-kv ;; v=\frac{mg}{k}+Ce^{kt/m} ## Differentiate to check
+-c-w :: m\frac{dv}{dt}=mg-kv ;; v=\frac{mg}{k}+Ce^{-kt/m} ;; v(0)=0 ;; C=\frac{mg}{k}
+-w :: 2xy\,dx+(x^2+1)\,dy=0 ;; \frac{dy}{y}=\frac{2x}{x^2+1}dx
+-ccw :: 2xy\,dx+(x^2+1)\,dy=0 ;; \frac{dy}{y}=-\frac{2x}{x^2+1}dx ;; \ln|y|=-\ln(x^2+1)+C ;; y=-K(x^2+1) ## Differentiate to check
+--w :: \frac{dy}{dx}=\frac{x+y}{x} ;; y=vx ;; \frac{dy}{dx}=x\frac{dv}{dx} ## The part with the derivative of
+--cccw :: \frac{dy}{dx}=\frac{x+y}{x} ;; y=vx ;; v+x\frac{dv}{dx}=1+v ;; x\frac{dv}{dx}=1 ;; v=\ln|x|+C ;; y=x\ln|x|+C ## Differentiate to check
+cw :: \sum_{n=1}^{\infty}\frac{1}{n(n+2)}=\frac12\sum_{n=1}^{\infty}\left(\frac1n-\frac1{n+2}\right) ;; =\frac12 ## Look at what is left at the start and at the end
+-cw :: a_n=\frac{n}{2^n} ;; \frac{a_{n+1}}{a_n}=\frac{n+1}{2^{n+1}}\cdot\frac{2^n}{n} ;; =\frac{2(n+1)}{n} ## Dividing powers of the same base subtracts the exponents
+-w :: a_n=\frac{x^n}{n!} ;; \left|\frac{a_{n+1}}{a_n}\right|=\frac{|x|}{n} ## the value before is
+w :: W=\int_0^{0.2}50x\,dx=\left[25x^2\right]_0^{0.2}=5 ## Check the upper bound
+w :: E(X)=\int_0^1x\cdot3x^2\,dx=\left[\frac{3x^3}{3}\right]_0^1=1 ## Differentiating this gives
+-ccw :: \int_0^2c(4-x^2)dx=1 ;; c\left[4x-\frac{x^3}{3}\right]_0^2=1 ;; \frac{16}{3}c=1 ;; c=\frac{16}{3} ## To undo that, multiply both sides by the reciprocal
+-cw :: \int_0^2c(4-x^2)dx=1 ;; c\left[4x-\frac{x^3}{3}\right]_0^2=1 ;; \frac{8}{3}c=1
+-w :: A=\frac12\int_0^{\pi}(2\sin\theta)^2d\theta ;; =\int_0^\pi\sin^2\theta\,d\theta ## Under the integral, the factor
+-w :: F(x)=\int_1^x\frac{dt}{t} ;; F'(x)=\ln x ## Differentiate
+-w :: \int\ln^2x\,dx ;; =x\ln^2x-\int\ln x\,dx ## Integration by parts
+--cw :: \int\cos(\ln x)dx=I ;; I=x\cos(\ln x)+\int\sin(\ln x)dx ;; I=x\cos(\ln x)+x\sin(\ln x)-I ;; I=x(\cos(\ln x)+\sin(\ln x))+C ## So divide the right side by
+--w :: \int\frac{\sqrt{x}}{1+x}dx ;; u=\sqrt x ;; =\int\frac{u}{1+u^2}du ## Replace every
+w :: \int\tan^2x\,dx=\int(\sec^2x-1)dx=\tan x+x+C ## Differentiating this gives
+w :: \int\tan^2x\,dx=\int(\sec^2x+1)dx ## Check the identity
+w :: \int\tan^2x\,dx=\frac{\tan^3x}{3}+C ## The power rule works for powers of
+-cw :: \int\frac{2x+3}{x^2+4x+5}dx ;; =\int\frac{2x+4}{x^2+4x+5}dx-\int\frac{dx}{(x+2)^2+1} ;; =\ln(x^2+4x+5)-\arctan(x)+C
+-c-ww :: y''=-4y ;; y=A\cos2x+B\sin2x ;; y(0)=1, y(\frac\pi4)=3 ;; A=3 ;; B=1 ## With the constants, this is
+--w :: EIy''=-Fx ;; EIy'=-\frac{Fx^2}{2}+C_1 ;; EIy=-\frac{Fx^3}{3}+C_1x+C_2 ## it does not fit the lines above
+-cw :: \frac{d^2y}{dx^2}=6x-2 ;; \frac{dy}{dx}=3x^2-2x+C ;; y=x^3-x^2+D ## The integral of a constant is the constant times
+-cw :: \int_0^{\frac\pi2}\frac{\sin x}{\sin x+\cos x}dx=I ;; 2I=\int_0^{\frac\pi2}1\,dx=\frac\pi2 ;; I=\pi
+-cw :: y'=x+y,\ y(0)=1,\ h=0.1 ;; y_1=1+0.1\cdot(0+1)=1.1 ;; y_2=1.1+0.1\cdot(0.1+1.1)=1.32
+w :: \int_1^\infty\frac{1}{x^3}dx=\lim_{b\to\infty}\left[\frac{x^{-2}}{-2}\right]_1^b=-\frac12 ## Check the sign of this limit
+-w :: \int_0^\infty te^{-st}dt ;; =\left[-\frac{t}{s}e^{-st}\right]_0^\infty-\frac1s\int_0^\infty e^{-st}dt ## has a minus of its own, so the two make a plus
+# Values at the ends that are letters, integrals on one side, the index 0
+-c-c :: \frac{d^2\Phi}{dz^2}=0 ;; \Phi(z)=Az+B ;; \Phi(0)=0,\quad\Phi(d)=V_0 ;; A=\frac{V_0}{d},\quad B=0
+-c-w :: \frac{d^2\Phi}{dz^2}=0 ;; \Phi(z)=Az+B ;; \Phi(0)=0,\quad\Phi(d)=V_0 ;; A=V_0d,\quad B=0 ## Put the constants into the values at the start to check
+-c-w :: \frac{d^2\Phi}{dz^2}=0 ;; \Phi(z)=Az+B ;; \Phi(0)=0,\quad\Phi(d)=V_0 ;; A=\frac{V_0}{d},\quad B=1 ## With the constants, this is
+-c-c-c :: \frac{d^2\Phi}{dz^2}=0 ;; \Phi(z)=Az+B ;; \Phi(0)=0 ;; B=0 ;; \Phi(d)=V_0 ;; A=\frac{V_0}{d}
+-c-c-w :: \frac{d^2\Phi}{dz^2}=0 ;; \Phi(z)=Az+B ;; \Phi(0)=0 ;; B=0 ;; \Phi(d)=V_0 ;; A=V_0d ## Put the constants into the values at the start to check
+-c-c :: y''=-\frac{F}{EI}(L-x) ;; y'=-\frac{F}{EI}\left(Lx-\frac{x^2}{2}\right)+C_1 ;; y'(0)=0 ;; C_1=0
+-c--ccc :: y''=0 ;; y=Ax+B ;; y(0)=T_1 ;; y(L)=T_2 ;; B=T_1 ;; A=\frac{T_2-T_1}{L} ;; y=\frac{T_2-T_1}{L}x+T_1
+-c--cwc :: y''=0 ;; y=Ax+B ;; y(0)=T_1 ;; y(L)=T_2 ;; B=T_1 ;; A=\frac{T_1-T_2}{L} ;; y=\frac{T_1-T_2}{L}x+T_1 ## Put the constants into the values at the start to check
+-c--cw :: y''=0 ;; y=Ax+B ;; y(0)=T_1 ;; y(L)=T_2 ;; B=T_1 ;; A=\frac{T_2}{L} ## Put the constants into the values at the start to check
+-c--w :: y''=0 ;; y=Ax+B ;; y(0)=T_1 ;; y(L)=T_2 ;; B=T_2 ## and that has to be
+-c-c-ccc :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=0 ;; A=0 ;; y(L)=0 ;; B\sin kL=0 ;; kL=n\pi ;; k=\frac{n\pi}{L}
+-c-c-c :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=0,\ y(L)=0 ;; A=0 ;; \sin kL=0 ;; k=\frac{n\pi}{L}
+-c-c-cc :: x''+\omega^2x=0 ;; x=A\cos\omega t+B\sin\omega t ;; x(0)=x_0 ;; A=x_0 ;; x'(0)=v_0 ;; B\omega=v_0 ;; B=\frac{v_0}{\omega}
+-c-c-w :: x''+\omega^2x=0 ;; x=A\cos\omega t+B\sin\omega t ;; x(0)=x_0 ;; A=x_0 ;; x'(0)=v_0 ;; B=v_0 ## Put the constants into the values at the start to check
+-c-c-cc :: x''+\omega^2x=0 ;; x=A\cos\omega t+B\sin\omega t ;; x(0)=x_0 ;; A=x_0 ;; x'(0)=v_0 ;; B=\frac{v_0}{\omega} ;; x=x_0\cos\omega t+\frac{v_0}{\omega}\sin\omega t
+-c-c-cw :: x''+\omega^2x=0 ;; x=A\cos\omega t+B\sin\omega t ;; x(0)=x_0 ;; A=x_0 ;; x'(0)=v_0 ;; B=\frac{v_0}{\omega} ;; x=x_0\cos\omega t+v_0\sin\omega t
+-c-cc-c :: x''=-g ;; x'=-gt+C ;; x'(0)=v_0 ;; C=v_0 ;; x=-\frac12gt^2+v_0t+D ;; x(0)=h ;; D=h
+-c-cc-w :: x''=-g ;; x'=-gt+C ;; x'(0)=v_0 ;; C=v_0 ;; x=-\frac12gt^2+v_0t+D ;; x(0)=h ;; D=-h
+-c--cccc :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=a ;; y'(0)=b ;; A+B=a ;; A-B=b ;; A=\frac{a+b}{2} ;; B=\frac{a-b}{2}
+-c--cccw :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=a ;; y'(0)=b ;; A+B=a ;; A-B=b ;; A=\frac{a+b}{2} ;; B=\frac{b-a}{2} ## Put the constants into the values at the start to check
+-c--w :: y''-y=0 ;; y=Ae^x+Be^{-x} ;; y(0)=a ;; y'(0)=b ;; A+B=b ## and that has to be
+-c--ccc :: y''-k^2y=0 ;; y=Ae^{kx}+Be^{-kx} ;; y(0)=y_0 ;; y'(0)=0 ;; A+B=y_0 ;; kA-kB=0 ;; A=B=\frac{y_0}{2}
+-c-c :: \theta''+\frac gL\theta=0 ;; \theta=A\cos\sqrt{\frac gL}t ;; \theta(0)=\theta_0 ;; A=\theta_0
+--cc :: v'=-g ;; v(0)=v_0 ;; v=-gt+C ;; C=v_0
+-c-cc :: v'=-g ;; v=-gt+C ;; v(0)=v_0 ;; C=v_0 ;; v=v_0-gt
+-c-w :: v'=-g ;; v=-gt+C ;; v(0)=v_0 ;; C=-v_0
+-c-cw :: v'=-g ;; v=-gt+C ;; v(0)=v_0 ;; C=v_0 ;; v=-v_0-gt
+-c-cc :: N'=-kN ;; N=Ce^{-kt} ;; N(0)=a ;; C=a ;; N=ae^{-kt}
+-c-cc :: N'=-kN ;; N=Ce^{-kt} ;; N(0)=N_0 ;; C=N_0 ;; N=N_0e^{-kt}
+-c-cc :: T'=-k(T-T_a) ;; T=T_a+Ce^{-kt} ;; T(0)=T_0 ;; C=T_0-T_a ;; T=T_a+(T_0-T_a)e^{-kt}
+-c-c :: T'=-k(T-T_a) ;; T=T_a+Ce^{-kt} ;; T(0)=T_1 ;; C=T_1-T_a
+-c-w :: T'=-k(T-T_a) ;; T=T_a+Ce^{-kt} ;; T(0)=T_1 ;; C=T_1
+-c-wc :: T'=-k(T-T_a) ;; T=T_a+Ce^{-kt} ;; T(0)=T_1 ;; C=T_1 ;; T=T_a+T_1e^{-kt}
+-c-c :: Q'=I ;; Q=It+C ;; Q(0)=q ;; C=q
+-c :: P'=P(1-P) ;; \int\left(\frac1P+\frac1{1-P}\right)dP=t+c
+-cc :: P'=P(1-P) ;; \int\frac{dP}{P(1-P)}=\int dt ;; \int\left(\frac1P+\frac1{1-P}\right)dP=t+c
+-cw :: P'=P(1-P) ;; \int\frac{dP}{P(1-P)}=\int dt ;; \int\left(\frac1P-\frac1{1-P}\right)dP=t+c
+-cc :: P'=P(1-P) ;; \int\frac{dP}{P(1-P)}=\int dt ;; \int\left(\frac1P+\frac1{1-P}\right)dP=\int dt
+-cc :: P'=P(1-P) ;; \int\frac{dP}{P(1-P)}=t+c ;; \int\left(\frac1P+\frac1{1-P}\right)dP=t+c
+-cc :: P'=P(1-P) ;; \int\frac{1}{P(1-P)}dP=\int1\,dt ;; \ln\frac{P}{1-P}=t+c
+-cc :: \frac{dP}{dt}=0.1P\left(1-\frac{P}{1000}\right) ;; \int\frac{1000}{P(1000-P)}dP=\int0.1\,dt ;; \int\left(\frac1P+\frac1{1000-P}\right)dP=\int0.1\,dt
+-cw :: \frac{dP}{dt}=0.1P\left(1-\frac{P}{1000}\right) ;; \int\frac{1000}{P(1000-P)}dP=\int0.1\,dt ;; \int\left(\frac1P-\frac1{1000-P}\right)dP=\int0.1\,dt ## it does not fit the lines above
+-ccc :: \frac{dy}{dx}=xy^2 ;; \int\frac{dy}{y^2}=\int x\,dx ;; \int y^{-2}dy=\frac{x^2}{2}+c ;; -\frac1y=\frac{x^2}2+c
+-cw :: \frac{dy}{dx}=xy^2 ;; \int\frac{dy}{y^2}=\int x\,dx ;; \int y^{-2}dy=x^2+c
+-w :: e^{-5k}=\frac12 ;; k=5\ln2 ## so divide both sides by
+--ccw :: T=20+60e^{-kt} ;; T(5)=50 ;; 30=60e^{-5k} ;; e^{-5k}=\frac12 ;; k=5\ln2 ## so divide both sides by
+-w :: 30=60e^{-5k} ;; k=5\ln2 ## so divide both sides by
+-w :: e^{3x}=2 ;; x=3\ln2 ## so divide both sides by
+-w :: 2^{3x}=5 ;; x=3\log_25 ## so divide both sides by
+-w :: I_n=\int_0^1x^ne^x\,dx ;; I_0=e ## The value at the lower bound
+-c :: I_n=\int_0^1x^ne^x\,dx ;; I_0=\int_0^1e^xdx=e-1
+-c :: I_n=\int_0^1x^ne^x\,dx ;; I_0=e-1
+-c :: I_n=\int_0^1x^ne^x\,dx ;; I_1=1
+-w :: I_n=\int_0^1x^ne^x\,dx ;; I_1=2
+-c :: \int_0^1\int_0^xxy\,dy\,dx ;; =\int_0^1\frac{x^3}{2}dx
+-w :: \int_0^1\int_0^xxy\,dy\,dx ;; =\int_0^1\frac{x^2}{2}dx ## The exponent goes up by one
+c :: \int_0^1\int_0^xxy\,dy\,dx=\int_0^1\frac{x^3}{2}dx=\frac18
+-cc :: \int_0^1\int_0^1xy\,dy\,dx ;; =\int_0^1\frac{x}{2}dx ;; =\frac14
+-ccc :: \int_0^1\int_0^1xy\,dy\,dx ;; =\int_0^1\left[\frac{xy^2}{2}\right]_0^1dx ;; =\int_0^1\frac{x}{2}dx ;; =\frac14
+-ccc :: \int_0^1\left(\int_0^xxy\,dy\right)dx ;; =\int_0^1\left[\frac{xy^2}{2}\right]_{y=0}^{y=x}dx ;; =\int_0^1\frac{x^3}{2}dx ;; =\frac18
+--c-cc :: x=t^2 ;; y=t^3 ;; \frac{dx}{dt}=2t ;; A=\int_0^1y\,\frac{dx}{dt}dt ;; =\int_0^12t^4dt ;; =\frac25
+-c :: x=t^2, y=t^3 ;; \int_0^12t^4dt=\frac25
+-c-c :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=0 ;; A=0
+-c-c :: y''+4y=0 ;; y=A\cos2x+B\sin2x ;; y(0)=0 ;; A=0
+-c-c :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=3 ;; A=3
+-c-c :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=a ;; A=a
+-c-c-w :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=a ;; A=a ;; y'(0)=b ;; B=b ## Put the constants into the values at the start to check
+-c-c-c :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=a ;; A=a ;; y'(0)=b ;; B=\frac bk
+-c-c-w :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=a ;; A=a ;; y'(0)=b ;; y=a\cos kx+b\sin kx
+-c-c-c :: y''+k^2y=0 ;; y=A\cos kx+B\sin kx ;; y(0)=a ;; A=a ;; y'(0)=b ;; y=a\cos kx+\frac bk\sin kx
+-c-c :: x''+\omega^2x=0 ;; x=A\cos\omega t+B\sin\omega t ;; x(0)=x_0 ;; A=x_0
+-c-c-w :: x''+4x=0 ;; x=A\cos2t+B\sin2t ;; x(0)=x_0 ;; A=x_0 ;; x'(0)=v_0 ;; B=v_0 ## Put the constants into the values at the start to check
+-c-c-c :: x''+4x=0 ;; x=A\cos2t+B\sin2t ;; x(0)=x_0 ;; A=x_0 ;; x'(0)=v_0 ;; B=\frac{v_0}2
+-cw :: A=\int_0^3(3x-x^2)dx ;; =\left[\frac{3x^2}2-\frac{x^3}3\right]_0^3 ;; =\frac{27}2-27=-13.5 ## The division by
+-w :: =\left[\frac{3x^2}2-\frac{x^3}3\right]_0^3 ;; =\frac{27}2-27 ## The division by
+w :: \left[\frac{3x^2}2-\frac{x^3}3\right]_0^3=\frac{27}2-27 ## The division by
+w :: \left[\frac{x^2}2-\frac{x^3}3\right]_0^3=\frac92-27 ## The division by
+w :: \left[\frac{x^2}2+\frac{x^3}3\right]_0^3=\frac92+27 ## The division by
+w :: \left[\frac{x^3}3-x^2\right]_0^3=27-9 ## The division by
+w :: \left[\frac{x^3}3-x^2\right]_1^3=9-9-1-1 ## Check the lower bound
+c :: \left[x^2-x^3\right]_1^2=4-8-(1-1)=-4
+w :: \left[x^2-x^3\right]_1^2=4-6-(1-1)=-2
+w :: \left[2x^2-x\right]_1^3=6-3-(2-1)
+# Short standard exercises in other notations
+-c :: \int(3x-1)^5dx ;; =\frac{1}{18}(3x-1)^6+C
+c :: \int\frac{4}{(2x+1)^3}dx=4\cdot\frac{(2x+1)^{-2}}{-2\cdot2}+C=-\frac{1}{(2x+1)^2}+C
+c :: \int_0^4\sqrt{2x+1}\,dx=\left[\frac{(2x+1)^{3/2}}{3}\right]_0^4=9-\frac13=\frac{26}{3}
+--ccc :: \int x\sqrt{x+1}\,dx ;; u=x+1 ;; =\int(u-1)\sqrt u\,du ;; =\frac25u^{5/2}-\frac23u^{3/2}+C ;; =\frac25(x+1)^{5/2}-\frac23(x+1)^{3/2}+C
+--ccccc :: \int_0^3x\sqrt{x+1}\,dx ;; u=x+1 ;; x=0\Rightarrow u=1 ;; x=3\Rightarrow u=4 ;; =\int_1^4(u^{3/2}-u^{1/2})du ;; =\left[\frac25u^{5/2}-\frac23u^{3/2}\right]_1^4 ;; =\frac{64}5-\frac{16}3-\frac25+\frac23=\frac{116}{15}
+c :: \int\frac{\cos x}{1+\sin x}dx=\ln(1+\sin x)+C
+c :: \int\frac{1}{x^2+6x+13}dx=\int\frac{dx}{(x+3)^2+4}=\frac12\arctan\frac{x+3}{2}+C
+-ccccccc :: \int\frac{x+5}{(x-1)(x+2)}dx ;; \frac{x+5}{(x-1)(x+2)}=\frac{A}{x-1}+\frac{B}{x+2} ;; x+5=A(x+2)+B(x-1) ;; x=1:\ 6=3A ;; A=2 ;; x=-2:\ 3=-3B ;; B=-1 ;; =2\ln|x-1|-\ln|x+2|+C
+--cccc :: f'(x)=6x^2-4 ;; f(1)=3 ;; f(x)=2x^3-4x+c ;; 3=2-4+c ;; c=5 ;; f(x)=2x^3-4x+5
+-c-cc-c :: f''(x)=12x ;; f'(x)=6x^2+C ;; f'(1)=2 ;; C=-4 ;; f(x)=2x^3-4x+D ;; f(0)=1 ;; D=1
+--cc :: v(t)=12-3t ;; v(t)=0 ;; t=4 ;; s=\int_0^4(12-3t)dt=\left[12t-\frac32t^2\right]_0^4=48-24=24
+c :: A=\int_1^3\left(4-\left(x-1\right)^2\right)dx=\left[4x-\frac{(x-1)^3}{3}\right]_1^3=12-\frac83-4=\frac{16}3
+-c-ccc :: x^2=2x+3 ;; x=-1, x=3 ;; A=\int_{-1}^3(2x+3-x^2)dx ;; =\left[x^2+3x-\frac{x^3}3\right]_{-1}^3 ;; =9+9-9-\left(1-3+\frac13\right) ;; =9+\frac53=\frac{32}3
+c :: \int_0^1(e^x-1)^2dx=\int_0^1(e^{2x}-2e^x+1)dx=\left[\frac12e^{2x}-2e^x+x\right]_0^1=\frac12e^2-2e+1-\frac12+2=\frac12e^2-2e+\frac52
+c :: \int_1^e\frac{\ln x}{x}dx=\left[\frac12\ln^2x\right]_1^e=\frac12
+-ccc :: \int_1^e\frac{\ln x}{x^2}dx ;; =\left[-\frac{\ln x}{x}\right]_1^e+\int_1^e\frac{1}{x^2}dx ;; =-\frac1e+\left[-\frac1x\right]_1^e ;; =1-\frac2e
+-ccc :: \int_0^a x^2dx=9 ;; \frac{a^3}3=9 ;; a^3=27 ;; a=3
+-cccc :: \int_0^a(2x+1)dx=6 ;; a^2+a=6 ;; a^2+a-6=0 ;; (a+3)(a-2)=0 ;; a=2
+-ccc :: \frac{dy}{dx}=\frac{y}{x+1} ;; \int\frac{dy}y=\int\frac{dx}{x+1} ;; \ln y=\ln(x+1)+\ln k ;; y=k(x+1)
+-ccc :: \frac{dy}{dx}=e^{x-y} ;; e^ydy=e^xdx ;; e^y=e^x+C ;; y=\ln(e^x+C)
+-cc-cc :: \frac{dy}{dx}=\frac{\cos x}{y} ;; y\,dy=\cos x\,dx ;; \frac{y^2}2=\sin x+C ;; y(0)=2 ;; C=2 ;; y=\sqrt{2\sin x+4}
+-cccc :: y'+\frac{y}{x}=3x ;; \mu=x ;; (xy)'=3x^2 ;; xy=x^3+C ;; y=x^2+\frac Cx
+-cc-c-cc :: y''+4y'+4y=0 ;; r=-2 ;; y=(C_1+C_2x)e^{-2x} ;; y(0)=1 ;; C_1=1 ;; y'(0)=0 ;; -2C_1+C_2=0 ;; C_2=2
+-cc :: y''+2y'+5y=0 ;; r=-1\pm2i ;; y=e^{-x}(A\cos2x+B\sin2x)
+-ccccc :: y''-y=2x ;; y_h=Ae^x+Be^{-x} ;; y_p=ax+b ;; -ax-b=2x ;; a=-2, b=0 ;; y=Ae^x+Be^{-x}-2x
+-ccc :: y''+y=\sin 2x ;; y_p=a\sin2x ;; -4a\sin2x+a\sin2x=\sin2x ;; a=-\frac13
+c :: S=\sum_{k=0}^\infty\left(\frac23\right)^k=\frac1{1-\frac23}=3
+c :: 0.\overline{36}=\frac{36}{100}\cdot\frac{1}{1-\frac1{100}}=\frac{36}{99}=\frac4{11}
+c :: \sum_{n=1}^{N}\ln\frac{n+1}{n}=\ln(N+1)
+---c :: a_1=3, d=5 ;; a_n=5n-2 ;; S_n=\frac n2(5n+1) ;; S_{10}=5\cdot51=255
+--c :: a_1=2, q=3 ;; S_5=2\cdot\frac{3^5-1}{3-1} ;; =242
+--cc :: \int_0^1x(1-x)^4dx ;; u=1-x ;; =\int_0^1(1-u)u^4du ;; =\frac15-\frac16=\frac1{30}
+c :: \int\sin3x\cos3x\,dx=\frac16\sin^23x+C
+c :: \int\sin3x\cos3x\,dx=\frac12\int\sin6x\,dx=-\frac1{12}\cos6x+C
+--ccc :: \int e^{2x}\sin x\,dx=I ;; I=\frac12e^{2x}\sin x-\frac12\int e^{2x}\cos x\,dx ;; I=\frac12e^{2x}\sin x-\frac14e^{2x}\cos x-\frac14I ;; \frac54I=\frac14e^{2x}(2\sin x-\cos x) ;; I=\frac15e^{2x}(2\sin x-\cos x)+C
+c :: \int\arcsin x\,dx=x\arcsin x-\int\frac{x}{\sqrt{1-x^2}}dx=x\arcsin x+\sqrt{1-x^2}+C
+-cc :: \int\ln(x^2+1)dx ;; =x\ln(x^2+1)-\int\frac{2x^2}{x^2+1}dx ;; =x\ln(x^2+1)-2x+2\arctan x+C
+-c :: G(x)=\int_x^2\sqrt{1+t^3}\,dt ;; G'(x)=-\sqrt{1+x^3}
+-c :: H(x)=\int_x^{x^2}e^{-t^2}dt ;; H'(x)=2xe^{-x^4}-e^{-x^2}
+c :: \int_{-3}^3x^3\cos x\,dx=0
+c :: \int_{-1}^1(x^3+x^2)dx=2\int_0^1x^2dx=\frac23
+c :: \int_0^{2}|x-1|dx=\int_0^1(1-x)dx+\int_1^2(x-1)dx=\frac12+\frac12=1

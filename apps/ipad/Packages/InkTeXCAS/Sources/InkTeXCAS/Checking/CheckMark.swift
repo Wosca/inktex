@@ -24,6 +24,9 @@ public struct CheckMark: Equatable, Sendable {
     /// LaTeX of another reading of the ink that fits.
     public var suggestion: String?
 
+    /// Whether a later line can still make this one right, with a solution that was missing or by throwing one out. A slip on the way stays one.
+    var canBeCompleted: Bool { level != .misread && (level != .wrong || [.extraneousSolution, .excludedValue, .noSolution].contains(kind)) }
+
     public init(level: Level, hint: String? = nil, kind: MistakeKind? = nil, correction: String? = nil, note: String? = nil, follows: Int? = nil, suggestion: String? = nil) {
         (self.level, self.hint, self.kind, self.correction, self.note, self.follows, self.suggestion) = (level, hint, kind, correction, note, follows, suggestion)
     }

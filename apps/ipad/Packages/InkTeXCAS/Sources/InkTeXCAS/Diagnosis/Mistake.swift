@@ -3,7 +3,7 @@ import Foundation
 /// The kinds of slips that the checker knows by name.
 public enum MistakeKind: String, CaseIterable, Sendable {
     // Numbers and signs
-    case arithmetic, wrongSign, coefficient, missingTerm, extraTerm, rounding, degreesOrRadians
+    case arithmetic, wrongSign, coefficient, missingTerm, extraTerm, rounding, degreesOrRadians, percentage, units, vectors
     // Rewriting
     case minusNotDistributed, partialDistribution, unlikeTerms, powerOfSum, crossTerm, factoring, completingSquare, orderOfOperations
     // Fractions
@@ -17,17 +17,17 @@ public enum MistakeKind: String, CaseIterable, Sendable {
     case signOnMoving, oneSided, wrongInverse, partOfSideDivided, crossMultiplication, clearedOneTerm, zeroProduct, quadraticFormula, differentSolution, substitution
     case lostSolution, missingPlusMinus, extraneousSolution, squaringAddsSolutions, noSolution, contradiction
     // Inequalities
-    case inequalityFlip, inequalityStrictness, inequalityRegion
+    case inequalityFlip, inequalityStrictness, inequalityRegion, domain, excludedValue
     // Differentiation
     case powerRule, chainRule, productRule, quotientRule, constantRule, trigDerivative, exponentialDerivative, logDerivative, implicitDerivative, derivative
     // Integration
-    case missingConstant, integralPowerRule, integralFactor, differentiatedInstead, integralSign, boundsSwapped, boundsNotChanged, integral, byParts
+    case missingConstant, integralPowerRule, integralFactor, differentiatedInstead, integralSign, boundsSwapped, boundsNotChanged, integral, byParts, differentialEquation
     // Limits and sums
     case limitIndeterminate, limitAtInfinity, limit, series
     // Matrices, vectors, complex numbers
-    case determinant, matrixProduct, matrixEntry, matrixShape, crossProduct, imaginarySquare, complexNumber, modular
+    case determinant, matrixProduct, matrixEntry, coordinates, matrixShape, dotProduct, crossProduct, vectorLength, imaginarySquare, complexNumber, modular, sets
     // Everything else
-    case notEqual, counting, handwriting, graphLabel, axisLabel
+    case notEqual, counting, probability, handwriting, graphLabel, axisLabel
 
     /// The heading that the page shows for it.
     public var title: String {
@@ -85,8 +85,13 @@ public enum MistakeKind: String, CaseIterable, Sendable {
         case .inequalityFlip: return "Inequality sign"
         case .inequalityStrictness: return "Endpoints"
         case .inequalityRegion: return "Solution interval"
+        case .domain: return "Domain"
+        case .excludedValue: return "Excluded value"
         case .powerRule: return "Power rule"
         case .chainRule: return "Chain rule"
+        case .percentage: return "Percentage"
+        case .units: return "Units"
+        case .vectors: return "Vectors"
         case .productRule: return "Product rule"
         case .quotientRule: return "Quotient rule"
         case .constantRule: return "Derivative of a constant"
@@ -104,6 +109,7 @@ public enum MistakeKind: String, CaseIterable, Sendable {
         case .boundsNotChanged: return "Bounds after substitution"
         case .integral: return "Integral"
         case .byParts: return "Integration by parts"
+        case .differentialEquation: return "Differential equation"
         case .limitIndeterminate: return "Indeterminate form"
         case .limitAtInfinity: return "Limit at infinity"
         case .limit: return "Limit"
@@ -111,13 +117,18 @@ public enum MistakeKind: String, CaseIterable, Sendable {
         case .determinant: return "Determinant"
         case .matrixProduct: return "Matrix product"
         case .matrixEntry: return "Matrix entry"
+        case .coordinates: return "Coordinates"
+        case .dotProduct: return "Dot product"
+        case .vectorLength: return "Length of a vector"
         case .matrixShape: return "Matrix size"
         case .crossProduct: return "Cross product"
         case .imaginarySquare: return "i² = −1"
         case .complexNumber: return "Complex numbers"
         case .modular: return "Modular arithmetic"
+        case .sets: return "Sets"
         case .notEqual: return "Not equal"
         case .counting: return "Counting"
+        case .probability: return "Probability"
         case .handwriting: return "Possible misreading"
         case .graphLabel: return "Graph label"
         case .axisLabel: return "Axis label"
@@ -133,8 +144,16 @@ struct Mistake: Equatable, Sendable {
     var weight = 0
     /// Right if a sign is added that was left out.
     var isNotation = false
+    /// The line has to look like the slip. The same value is not enough.
+    var isLiteral = false
+    /// Something may have been left out. A calculation that is plainly wrong is the better explanation.
+    var isGuess = false
+    /// The term that was moved with the wrong sign, as it stood before.
+    var moved: Expr?
 
-    init(_ kind: MistakeKind, _ hint: String, weight: Int = 0, isNotation: Bool = false) { (self.kind, self.hint, self.weight, self.isNotation) = (kind, hint, weight, isNotation) }
+    init(_ kind: MistakeKind, _ hint: String, weight: Int = 0, isNotation: Bool = false, isLiteral: Bool = false, isGuess: Bool = false) {
+        (self.kind, self.hint, self.weight, self.isNotation, self.isLiteral, self.isGuess) = (kind, hint, weight, isNotation, isLiteral, isGuess)
+    }
 }
 
 /// What a line would be with one slip in it, and what it should be.

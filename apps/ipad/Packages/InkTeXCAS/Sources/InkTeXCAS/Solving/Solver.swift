@@ -4,6 +4,11 @@ struct Root: Equatable {
     var value: Double
     /// Written exactly where possible.
     var expr: Expr
+    /// `false` if `expr` only shows some digits of the value.
+    var isExact = true
+
+    /// The value if it is a fraction.
+    var plain: Rational? { isExact ? expr.fractionValue : nil }
 }
 
 /// All real solutions of an equation in one unknown.
@@ -33,10 +38,13 @@ struct Solver {
     /// Whether both sides are defined and agree at a value.
     static func holds(_ left: Expr, _ right: Expr, _ x: String, _ value: Double, error: Double = 0, env: Env = Env()) -> Bool? {
         var env = env
-        env.push(x, Lanes(v: Eight(repeating: value), e: Eight(repeating: max(error, abs(value) * 1e-13))))
+        let isRough = error > abs(value) * 1e-10
+        env.push(x, Lanes(v: Eight(repeating: value), e: Eight(repeating: max(error, abs(value) * 1e-15))))
         let a = left.lanes(&env), b = right.lanes(&env)
+        // 10^{500} is too large for a sample, but its logarithm is not.
+        if a.v[0].isInfinite, b.v[0].isInfinite, a.v[0] == b.v[0], let p = left.logarithm(&env), let q = right.logarithm(&env) { return abs(p - q) <= 1e-12 * p }
         guard a.v[0].isFinite, b.v[0].isFinite else { return nil }
-        return abs(a.v[0] - b.v[0]) <= 1e-8 * max(1e-3, abs(a.v[0]), abs(b.v[0])) + 3 * (a.e[0] + b.e[0])
+        return Region.compare(.equal, a, b, isRough: isRough)[0]
     }
 
     func solve(_ left: Expr, _ right: Expr, for x: String) -> Solutions {
@@ -46,11 +54,13 @@ struct Solver {
             if residual.variables.isEmpty { result.isEverything = Self.holds(left, right, x, 0) == true }
             return result
         }
+        // 10^{x} = 10^{500}
+        if case .power(let base, let u) = left, case .power(base, let v) = right, let value = base.rational, value > .zero, !value.isOne { return solve(u, v, for: x) }
         if let exact = exact(residual, x, depth: 0) {
             if exact.isEverything { return exact }
             result = exact
             var seen: [Root] = []
-            for root in exact.roots where !seen.contains(where: { abs($0.value - root.value) <= 1e-9 * max(1, abs(root.value)) }) {
+            for root in exact.roots where !seen.contains(where: { abs($0.value - root.value) <= 1e-9 * max(abs($0.value), abs(root.value)) }) {
                 seen.append(root)
                 let holds = Self.holds(left, right, x, root.value)
                 // A value a hair outside the domain: try the exact one.
@@ -65,12 +75,14 @@ struct Solver {
         result.isEverything = scan.isZeroEverywhere
         result.hasMany = scan.hasMany
         result.isComplete = false
-        result.roots = scan.roots.map { root in Root(value: root, expr: Self.written(root)) }
+        result.roots = scan.roots.map { root in Root(value: root, expr: Self.written(root), isExact: false) }
         return result
     }
 
     private func isDefinedExactly(_ left: Expr, _ right: Expr, _ x: String, _ root: Root) -> Bool {
-        guard let a = algebra.form(left.replacing(x, with: root.expr)), let b = algebra.form(right.replacing(x, with: root.expr)) else { return false }
+        let l = left.replacing(x, with: root.expr), r = right.replacing(x, with: root.expr)
+        if l == r { return true }
+        guard let a = algebra.form(l), let b = algebra.form(r) else { return false }
         return a == b
     }
 
@@ -94,8 +106,10 @@ struct Solver {
         if kernels.isEmpty { return Solutions() }
         guard kernels.count == 1, let kernel = kernels.first else { return nil }
         let c = f.top.coefficients(in: kernel)
-        guard c.count <= 13 else { return nil }
-        let roots = polynomialRoots(c)
+        // x^{100} = x^{98} has zero as a root and leaves x^{2} = 1.
+        let low = c.count > 13 ? c.firstIndex { !$0.isZero } ?? 0 : 0
+        guard c.count - low <= 13 else { return nil }
+        let roots = low > 0 ? polynomialRoots(Array(c[low...])).map { $0 + [Root(value: 0, expr: .zero)] } : polynomialRoots(c)
         guard var roots else { return nil }
         let inner = algebra.atoms[kernel]
         if inner == .variable(x) {
@@ -153,8 +167,9 @@ struct Solver {
         }
         if c.count == 3 { return quadratic(c) }
         var rest = c.compactMap(\.constant), result: [Root] = []
-        guard rest.count == c.count else { return Roots.real(numbers).map { Root(value: $0, expr: Self.written($0)) } }
-        for root in Roots.real(numbers) {
+        guard rest.count == c.count else { return Roots.real(numbers).map { Root(value: $0, expr: Self.written($0), isExact: false) } }
+        rest = Self.squareFree(rest)
+        for root in Roots.real(rest.map(\.double)) {
             guard let exact = Rational(near: root, largestDivisor: 5000, tolerance: 1e-9) else { continue }
             var isRoot = false
             // Divide it out as often as it goes.
@@ -186,7 +201,7 @@ struct Solver {
                 return Root(value: root, expr: root < 0 ? e.negated : e)
             }
         }
-        return rest.count <= 1 ? result : result + Roots.real(rest.map(\.double)).map { Root(value: $0, expr: Self.written($0)) }
+        return rest.count <= 1 ? result : result + Roots.real(rest.map(\.double)).map { Root(value: $0, expr: Self.written($0), isExact: false) }
     }
 
     // MARK: Several unknowns
@@ -228,6 +243,8 @@ struct Solver {
                 var rest = open
                 rest.remove(at: i)
                 guard let points = solve(rest.map { ($0.0.replacing(name, with: e), $0.1.replacing(name, with: e)) }, depth: depth + 1) else { continue }
+                // The rest left a letter of it free: infinitely many
+                guard points.allSatisfy({ e.variables.isSubset(of: $0.keys) }) else { return nil }
                 return points.compactMap { point in
                     let exact = e.replacing(point.mapValues(\.expr)), written = algebra.form(exact).map(algebra.expr) ?? exact
                     let value = Self.value(written).v[0]
@@ -238,7 +255,7 @@ struct Solver {
                 }
             }
         }
-        return nil
+        return oneByOne(open, names, depth: depth) ?? eliminated(open).flatMap { solve($0, depth: depth + 1) }
     }
 
     private func hasEasier(_ equations: [(Expr, Expr)], _ names: Set<String>) -> Bool {
@@ -272,6 +289,10 @@ struct Solver {
 
     /// Values of one unknown that solve an equation while all others are fixed by `env`.
     static func numericRoots(_ left: Expr, _ right: Expr, for x: String, _ env: Env) -> [Double]? {
+        Memo.roots(left, right, x, env) { scannedRoots(left, right, for: x, env) }
+    }
+
+    private static func scannedRoots(_ left: Expr, _ right: Expr, for x: String, _ env: Env) -> [Double]? {
         let residual = left - right
         var probe = env
         probe.push(x, Lanes(v: Eight(-3, -1.5, 0.25, 0.5, 1, 2, 3.5, 5), e: .zero))
@@ -280,14 +301,40 @@ struct Solver {
             // A line or a parabola through three points that also meets the others.
             let xs = [-1.5, 1, 3.5], ys = [y.v[1], y.v[4], y.v[6]]
             let d1 = (ys[1] - ys[0]) / (xs[1] - xs[0]), d2 = (ys[2] - ys[1]) / (xs[2] - xs[1]), a = (d2 - d1) / (xs[2] - xs[0])
-            let b = d1 - a * (xs[0] + xs[1]), c = ys[0] - xs[0] * (b + a * xs[0])
+            let b = d1 - a * (xs[0] + xs[1])
+            // The value at zero itself, so that 0 comes out as 0 and small roots keep their digits.
+            var origin = env
+            origin.push(x, Lanes(0))
+            let start = residual.lanes(&origin), fitted = ys[0] - xs[0] * (b + a * xs[0])
+            let c = !start.v[0].isFinite ? fitted : abs(start.v[0]) <= 40 * start.e[0] ? 0 : start.v[0]
             let size = abs(a) * 25 + abs(b) * 5 + abs(c)
             if (0..<8).allSatisfy({ i in abs(a * probe[x]!.v[i] * probe[x]!.v[i] + b * probe[x]!.v[i] + c - y.v[i]) < 1e-10 * size + 40 * y.e[i] }) {
                 if size == 0 { return nil }
                 return abs(a) * 25 < 1e-10 * size ? (abs(b) * 5 < 1e-10 * size ? [] : [-c / b]) : Roots.real([c, b, a])
             }
         }
-        let scan = Scan.run(residual, x, env)
+        let scan = Scan.run(residual, x, env, isListed: false)
         return scan.isZeroEverywhere || scan.hasMany ? nil : scan.roots
+    }
+}
+
+private extension Expr {
+    /// The natural logarithm of a large positive value, worked out from its parts.
+    func logarithm(_ env: inout Env) -> Double? {
+        let value = lanes(&env).v[0]
+        if value.isFinite { return value > 0 ? Foundation.log(value) : nil }
+        switch self {
+        case .power(let base, let n):
+            guard let size = base.logarithm(&env), case let exponent = n.lanes(&env).v[0], exponent.isFinite else { return nil }
+            return size * exponent
+        case .product(let all):
+            var sum = 0.0
+            for part in all {
+                guard let size = part.logarithm(&env) else { return nil }
+                sum += size
+            }
+            return sum
+        default: return nil
+        }
     }
 }

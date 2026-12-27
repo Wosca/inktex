@@ -64,7 +64,9 @@ extension Expr {
             case .log: return Complex.ln(z) / Complex(Foundation.log(10.0))
             case .sin: return sine()
             case .cos: return cosine()
-            case .tan: return sine() / cosine()
+            case .tan:
+                let below = cosine()
+                return below.size < 1e-12 ? .nan : sine() / below
             case .sec: return Complex(1) / cosine()
             case .csc: return Complex(1) / sine()
             case .cot: return cosine() / sine()
@@ -86,7 +88,9 @@ extension Expr {
                 env.push(name, Lanes(value.re))
             }
             env.sign = sign
-            return Complex(lanes(&env).v[0])
+            // \int_{-\infty}^{\infty}\frac{\sin x}{x}dx has waves that fade too slowly for a value.
+            let result = lanes(&env)
+            return result.e[0] <= 1e-6 * max(1, abs(result.v[0])) ? Complex(result.v[0]) : .nan
         }
     }
 }

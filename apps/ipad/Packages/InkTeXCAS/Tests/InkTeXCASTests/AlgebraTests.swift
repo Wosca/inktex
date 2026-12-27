@@ -35,6 +35,28 @@ final class AlgebraTests: XCTestCase {
         XCTAssertLessThan(Rational(-1, 2)!, Rational(1, 3)!)
     }
 
+    /// Numbers that no computer number holds are compared by their prime factors.
+    func testNumbersBeyondNumbers() throws {
+        func factors(_ latex: String) throws -> PrimePowers { try XCTUnwrap(PrimePowers(try XCTUnwrap(parse(latex), latex)), latex) }
+        for (a, b) in [
+            ("2^{5000}\\cdot 2^{3}", "2^{5003}"), ("\\frac{10^{400}}{10^{399}}", "10"), ("\\frac{200!}{199!}", "200"), ("\\binom{1000}{2}", "499500"), ("4^{1000}", "2^{2000}"), ("2^{1000}+2^{1000}", "2^{1001}"),
+            ("(10^{-200})^{3}", "10^{-600}"), ("\\sqrt{3^{4000}}", "3^{2000}"),
+        ] { XCTAssertEqual(try factors(a), try factors(b), "\(a) = \(b)") }
+        XCTAssertNotEqual(try factors("2^{5000}"), try factors("2^{5001}"))
+        XCTAssertNotEqual(try factors("(-2)^{501}"), try factors("2^{501}"))
+        XCTAssertEqual(try factors("2^{10}\\cdot 5^{10}").exponent(of: try factors("10")), 10)
+        XCTAssertNil(try factors("2^{10}\\cdot 5^{9}").exponent(of: try factors("10")))
+        XCTAssertNil(PrimePowers(.zero))
+        XCTAssertNil(parse("x^{2}").flatMap { PrimePowers($0) })
+        check(#"""
+        -c :: 2^{5000}\cdot 2^{3} ;; =2^{5003}
+        -w :: 2^{5000}\cdot 2^{3} ;; =2^{15000} ## $5000+3$ is $5003$, not $15000$
+        -c :: \frac{1000!}{999!} ;; =1000
+        -w :: \frac{1000!}{999!} ;; =999
+        -w :: (10^{200})^{3} ;; =10^{203} ## $200\cdot 3$ is $600$, not $203$
+        """#)
+    }
+
     func testNormalForms() {
         for (latex, expected) in [
             ("2(x+3)", "2x+6"), ("(x+2)^{2}", "x^{2}+4x+4"), ("\\frac{x^{2}-9}{x-3}", "x+3"), ("(a+b)(a-b)", "a^{2}-b^{2}"), ("\\frac{x}{2}+\\frac{x}{3}", "\\frac{5}{6}x"), ("x-x", "0"), ("3-x", "3-x"),

@@ -19,7 +19,13 @@ public enum MathFunction: String, Hashable, Sendable, CaseIterable {
 }
 
 /// Functions of several arguments that are only ever evaluated.
-public enum ListFunction: String, Hashable, Sendable { case max, min, gcd, lcm, mod }
+public enum ListFunction: String, Hashable, Sendable {
+    case max, min, gcd, lcm, mod
+    /// `2\frac{1}{3}`: the whole number and the fraction.
+    case mixed
+    /// `a:b:c`. Its value is that of one division after the other; next to another ratio only the proportions count.
+    case ratio
+}
 
 /// Maths as a tree, in the form in which it was written: nothing is simplified, so a slip can be found where it was made.
 public indirect enum Expr: Hashable, Sendable {
@@ -197,6 +203,14 @@ extension Expr {
         return transform(children.isEmpty ? self : with(children.map { $0.map(transform) }))
     }
 
+    /// Every version of the expression with a change at one place, and what `changes` says about it.
+    func changed<Note>(_ changes: (Expr) -> [(Expr, Note)]) -> [(Expr, Note)] {
+        let all = children
+        return changes(self) + all.indices.flatMap { i in
+            all[i].changed(changes).map { new, note in (with(Array(all[..<i]) + [new] + all[(i + 1)...]), note) }
+        }
+    }
+
     func contains(where matches: (Expr) -> Bool) -> Bool {
         matches(self) || children.contains { $0.contains(where: matches) }
     }
@@ -230,6 +244,8 @@ extension Expr {
 
     private func collectVariables(into result: inout Set<String>) {
         if case .variable(let name) = self { result.insert(name) }
+        // \int 3\,dx is a function of x.
+        if case .integral(_, let name, nil, nil) = self { result.insert(name) }
         guard let bound = boundName else {
             for child in children { child.collectVariables(into: &result) }
             return
@@ -245,6 +261,9 @@ extension Expr {
         switch self {
         case .variable(let own): return own == name
         case .number, .decimal, .constant, .plusMinus: return false
+        case .integral(let a, let own, nil, nil): return own == name || a.depends(on: name)
+        // \frac{dV}{dr} changes with r, like V.
+        case .derivative(.variable(let a), let own, _): return own == name || a == name
         default:
             guard let bound = boundName, bound == name else { return children.contains { $0.depends(on: name) } }
             return children.dropFirst().contains { $0.depends(on: name) }
@@ -259,6 +278,7 @@ extension Expr {
     func replacing(_ values: [String: Expr]) -> Expr {
         if values.isEmpty { return self }
         if case .variable(let name) = self { return values[name] ?? self }
+        if case .derivative(let a, let x, let order) = self, let place = values[x], a.depends(on: x) { return a.slope(by: x, order, at: place, values) }
         var children = children
         guard !children.isEmpty else { return self }
         if let bound = boundName, values[bound] != nil {
@@ -270,6 +290,14 @@ extension Expr {
         }
         for i in children.indices { children[i] = children[i].replacing(values) }
         return with(children)
+    }
+
+    /// `f'(3)` for `\frac{d}{dx}f` with 3 put in for x, and `\frac{d}{dt}f(t)` with t put in.
+    private func slope(by x: String, _ order: Int, at place: Expr, _ values: [String: Expr]) -> Expr {
+        if let y = place.name, y == x || !depends(on: y) { return .derivative(replacing(values), by: y, order: order) }
+        var others = values
+        others[x] = nil
+        return .evaluated(.derivative(replacing(others), by: x, order: order), by: x, from: nil, to: place)
     }
 
     /// The value at a point: derivatives come first, then the point is put in.
@@ -300,20 +328,60 @@ extension Expr {
             case .power(let a, let n) where a == .e && n.unsigned.isNegative && isGrowing(n.unsigned.1): return .zero
             case .function(.exp, let n) where n.unsigned.isNegative && isGrowing(n.unsigned.1): return .zero
             case .product(let all) where all.contains(where: \.isZero) && !all.contains(where: isGrowing): return .zero
+            case .function(.arctan, let a) where isGrowing(a.unsigned.1): return a.unsigned.isNegative ? .negative(.quotient(.constant(.pi), .two)) : .quotient(.constant(.pi), .two)
             default: return node
             }
         }
     }
 
+    /// `(1+\frac{1}{\infty})^{\infty}`: infinity used like a number, not as a bound.
+    var countsWithInfinity: Bool {
+        switch self {
+        case .constant(.infinity): return true
+        case .integral(let a, _, _, _), .limit(let a, _, _, _), .series(let a, _, _, _, _), .evaluated(let a, _, _, _): return a.countsWithInfinity
+        default: return children.contains(where: \.countsWithInfinity)
+        }
+    }
+
     /// Unknown functions such as `y'` as if they were letters.
-    var lettered: Expr { hasOpenPart ? map { $0.isOpen ? .variable(Printer.text($0)) : $0 } : self }
+    var lettered: Expr {
+        guard hasOpenPart else { return self }
+        let open = openedDerivatives
+        guard open == self else { return open.lettered }
+        return isOpen || hidesOpenPart ? .variable(Printer.text(self)) : with(children.map(\.lettered))
+    }
+
+    /// `\frac{d}{dx}(x^{2}y')`
+    var isRateOfRate: Bool {
+        guard case .derivative(let a, _, _) = self else { return false }
+        return a.contains { if case .apply(_, let n, _) = $0 { return n > 0 } else { return false } }
+    }
+
+    /// `2xy'+x^{2}y''` for `\frac{d}{dx}(x^{2}y')`
+    var openedDerivatives: Expr {
+        map { node in
+            // \frac{d}{dr}(r^{2}\frac{dV}{dr}) hides one as well.
+            guard case .derivative(let a, let x, let n) = node, n > 0, n < 4, node.hidesOpenPart || a.hasOpenPart else { return node }
+            let slope = (0..<n).reduce(a) { result, _ in result.differentiated(by: x) }
+            return slope.isUndefined || slope.contains { if case .derivative(let inner, _, _) = $0 { return inner.name == nil } else { return false } } ? node : slope
+        }
+    }
+
+    /// `\frac{d}{dx}(x^{2}y')`: with a letter for `y'`, the derivative would be another one.
+    var hidesOpenPart: Bool {
+        switch self {
+        case .derivative(let a, let x, _), .integral(let a, let x, _, _), .limit(let a, let x, _, _), .evaluated(let a, let x, _, _), .series(let a, let x, _, _, _):
+            return a.contains { if case .apply(_, _, let arguments) = $0 { return arguments.contains { $0.depends(on: x) } } else { return false } }
+        default: return false
+        }
+    }
 
     /// Letters that stand for matrices, or vectors that are multiplied with each other. Their order matters and they cannot be cancelled.
     var hasMatrixLetters: Bool {
         contains {
             switch $0 {
             case .transpose(let a): return !a.hasMatrix
-            case .cross: return true
+            case .cross(let a, let b): return !a.hasMatrix || !b.hasMatrix
             case .product(let all): return all.filter { $0.name.map { $0.hasPrefix("\\vec{") || $0.hasPrefix("\\mathbf{") || $0.hasPrefix("\\hat{") || $0.hasSuffix("_{+}") || $0.hasSuffix("_{-}") } == true }.count > 1
             default: return false
             }
@@ -344,6 +412,13 @@ extension Expr {
     /// `\sin k_{n}x`: the values of k_{n} are chosen so that something fits.
     var hasIndexInWave: Bool { contains { if case .function(let name, let u) = $0 { return name.isTrigonometric && u.variables.contains { v in ["_{n}", "_{m}", "_{k}", "_{l}", "_{j}"].contains(where: v.hasSuffix) } } else { return false } } }
 
+    /// The n of `\sin nx`
+    var waveNumber: String? {
+        var found: String?
+        visit { if case .function(let name, let u) = $0, name.isTrigonometric { found = found ?? ["n", "m", "k"].first { u.depends(on: $0) } } }
+        return found
+    }
+
     /// How many operations it takes.
     var steps: Int { children.reduce(children.isEmpty ? 0 : 1) { $0 + $1.steps } }
 
@@ -358,7 +433,7 @@ extension Expr {
         // \int_{0}^{L}|\psi_{n}|^{2}dx and \int_{0}^{L}u_{xx}dx: the letters depend on x without saying so.
         case .integral(let a, let x, let from, let to):
             // The bounds of a convolution are often in the wrong order outside of some range.
-            if [from, to].contains(where: { $0?.contains { if case .list = $0 { return true } else { return false } } == true }) { return true }
+            if [from, to].contains(where: { $0?.contains { if case .list(let name, _) = $0 { return name != .mixed } else { return false } } == true }) { return true }
             return a.variables.contains { v in v != x && (["\\psi", "\\Psi", "\\phi_"].contains(where: v.hasPrefix) || v.contains("_{\(x)")) }
         default: return false
         }
@@ -375,6 +450,14 @@ extension Expr {
         }
     }
 
+    /// A definite integral, or the brackets `[F]_{a}^{b}` on the way to its value.
+    var hasBounds: Bool {
+        switch self {
+        case .integral(_, _, _?, _), .evaluated(_, _, _?, _): return true
+        default: return false
+        }
+    }
+
     var isIndefiniteIntegral: Bool { if case .integral(_, _, nil, nil) = self { return true } else { return false } }
     var hasIndefiniteIntegral: Bool { contains(where: \.isIndefiniteIntegral) }
 
@@ -383,12 +466,22 @@ extension Expr {
         switch self {
         case .number(let value), .decimal(let value, _): return value
         case .negative(let a): return a.rational.map { -$0 }
+        case .quotient(let a, .power(10, 2)): return a.rational?.divided(by: 100)
         case .quotient(let a, let b):
             guard let a = a.rational, let b = b.rational else { return nil }
             return a.divided(by: b)
+        case .list(.mixed, let all): return all[0].rational.flatMap { a in all[1].rational.map { a + $0 } }
         default: return nil
         }
     }
+
+    var isMixedNumber: Bool { if case .list(.mixed, _) = self { return true } else { return false } }
+
+    /// `2:3`
+    var isRatio: Bool { if case .list(.ratio, _) = self { return true } else { return false } }
+
+    /// `a:b:c` as fractions in fractions.
+    var divided: Expr { if case .list(.ratio, let all) = self { return all.dropFirst().reduce(all[0]) { .quotient($0, $1) } } else { return self } }
 
     var int: Int? { rational?.int }
     var isZero: Bool { rational?.isZero == true }

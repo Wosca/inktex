@@ -248,13 +248,15 @@ public struct BigInt: Hashable, Comparable, Sendable, ExpressibleByIntegerLitera
 
     /// The largest whole number whose `n`-th power is not above this one.
     public func root(_ n: Int) -> BigInt {
-        guard !isNegative, n > 0, self > .one else { return self }
-        var low = BigInt.one, high = BigInt.one << (bitWidth / n + 1)
-        while high - low > .one {
-            let middle = (low + high) / 2
-            if let power = middle.raised(to: n, limit: .max), power <= self { low = middle } else { high = middle }
+        guard !isNegative, n > 1, self > .one else { return self }
+        // Newton's method from above
+        var root = BigInt.one << (bitWidth / n + 1)
+        while let power = root.raised(to: n - 1, limit: .max) {
+            let next = (root * BigInt(n - 1) + self / power) / BigInt(n)
+            if next >= root { break }
+            root = next
         }
-        return low
+        return root
     }
 
     // MARK: Limbs

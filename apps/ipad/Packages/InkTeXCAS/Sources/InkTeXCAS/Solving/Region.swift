@@ -19,6 +19,8 @@ struct Disagreement: Equatable {
     var shared: [Stretch] = []
     /// It comes down to digits that were rounded away.
     var isCoarse = false
+    /// The two only agree after rounding.
+    var isRounded = false
 
     var isEqual: Bool { missing.isEmpty && extra.isEmpty }
 }
@@ -31,8 +33,11 @@ struct Region {
 
     private struct Critical {
         var root: Root
-        /// Half a unit of the last digit for a rounded value.
+        /// What rounding further up may have changed.
         var error = 0.0
+        /// The value as it stands behind `x =`.
+        var written: Expr?
+        var isApproximate = false
     }
 
     // MARK: Critical values
@@ -70,38 +75,43 @@ struct Region {
         return result
     }
 
-    private func critical(_ claim: Claim) -> [Critical]? {
+    private func critical(_ claim: Claim, _ rough: Set<Rational>) -> [Critical]? {
         if claim.contains(where: \.isMatrixNode) { return nil }
         switch claim {
         case .chain(let chain):
+            // \sin x = 1 has solutions without end, even where only few are found.
+            if Cycles.isWave(chain.exprs, x) { return nil }
             var result: [Critical] = []
             for sign in chain.exprs.contains(where: \.hasPlusMinus) ? [1, -1] : [1] {
                 let sides = chain.exprs.map { $0.withSign(sign) }
                 guard sides.count == chain.sides.count, sides.count > 1 else { return nil }
-                if chain.solvedName == x, sides[1].variables.isEmpty {
-                    var env = Env()
-                    env.roundsDecimals = true
-                    let value = sides[1].lanes(&env)
-                    guard value.v[0].isFinite else { return value.v[0].isInfinite ? [] : nil }
-                    result.append(Critical(root: Root(value: value.v[0], expr: sides[1]), error: sides[1].hasDecimals ? value.e[0] : 0))
-                    continue
-                }
                 for (a, b) in zip(sides, sides.dropFirst()) {
+                    // x > 3.33: the bound as it was written
+                    if a == .variable(x) && b.variables.isEmpty || b == .variable(x) && a.variables.isEmpty {
+                        guard let end = number(a == .variable(x) ? b : a, rough, isApproximate: chain.relations[0] == .approximately) else { return nil }
+                        if end.root.value.isFinite { result.append(end) }
+                        continue
+                    }
                     let found = solver.solve(a, b, for: x)
-                    if found.hasMany { return nil }
-                    guard found.isEverything || !found.isEverything, let edges = breaks(a), let more = breaks(b) else { return nil }
-                    result += (found.roots + found.excluded + edges + more).map { Critical(root: $0) }
+                    if found.hasMany {
+                        guard let pieces = withoutBars(a, b) else { return nil }
+                        result += pieces.map { Critical(root: $0) }
+                        continue
+                    }
+                    guard let edges = breaks(a), let more = breaks(b) else { return nil }
+                    let isRough = !rough.isEmpty && !rough.isDisjoint(with: a.writtenNumbers.union(b.writtenNumbers))
+                    result += (found.roots + found.excluded + edges + more).map { Critical(root: $0, error: isRough ? blur(a - b, at: $0.value, rough) : 0) }
                 }
             }
             return result
         case .member(let side, let set, _):
             guard side.expr == .variable(x) else { return nil }
-            return ends(set)
-        case .solutionSet(let set): return ends(set)
+            return ends(set, rough)
+        case .solutionSet(let set): return ends(set, rough)
         case .any(let all), .all(let all):
             var result: [Critical] = []
             for part in all {
-                guard let inner = critical(part) else { return nil }
+                guard let inner = critical(part, rough) else { return nil }
                 result += inner
             }
             return result
@@ -110,18 +120,72 @@ struct Region {
         }
     }
 
-    private func ends(_ set: SetExpr) -> [Critical]? {
-        if set == .integers || set == .naturals || set == .rationals { return nil }
-        var result: [Critical] = []
-        for e in set.exprs {
-            for sign in e.hasPlusMinus ? [1, -1] : [1] {
-                var env = Env()
-                env.roundsDecimals = true
-                let part = e.withSign(sign), value = part.lanes(&env)
-                if value.v[0].isInfinite { continue }
-                guard value.v[0].isFinite else { return nil }
-                result.append(Critical(root: Root(value: value.v[0], expr: part), error: part.hasDecimals ? value.e[0] : 0))
+    /// A value written behind `x =`, or `nil` if it has none.
+    private func number(_ e: Expr, _ rough: Set<Rational>, isApproximate: Bool = false) -> Critical? {
+        var env = Env()
+        env.rough = rough
+        let value = e.lanes(&env)
+        guard value.v[0].isFinite || value.v[0].isInfinite else { return nil }
+        return Critical(root: Root(value: value.v[0], expr: e), error: value.e[0] > abs(value.v[0]) * 1e-9 ? value.e[0] : 0, written: e, isApproximate: isApproximate)
+    }
+
+    /// How far a zero may move because numbers in the equation were rounded.
+    private func blur(_ residual: Expr, at root: Double, _ rough: Set<Rational>) -> Double {
+        var env = Env()
+        env.rough = rough
+        let step = max(abs(root), 1e-6) * 1e-4
+        env.push(x, Lanes(v: Eight(root, root - step, root + step, root, root, root, root, root), e: .zero))
+        let y = residual.lanes(&env), slope = abs(y.v[2] - y.v[1]) / (2 * step)
+        return y.e[0].isFinite && slope > 0 && slope.isFinite ? y.e[0] / slope : 0
+    }
+
+    /// The critical values of `|x-1| = x-1`, which holds on a whole half line: those of every case without the bars.
+    private func withoutBars(_ a: Expr, _ b: Expr) -> [Root]? {
+        let insides = a.turns(on: x) + b.turns(on: x)
+        guard (1...2).contains(insides.count) else { return nil }
+        var result: [Root] = []
+        for inside in insides {
+            let zeros = solver.solve(inside, .zero, for: x)
+            if zeros.hasMany { return nil }
+            result += zeros.roots
+        }
+        for signs in 0..<(1 << insides.count) {
+            func open(_ e: Expr) -> Expr {
+                e.map { node in
+                    guard case .function(.abs, let u) = node, let i = insides.firstIndex(of: u) else { return node }
+                    return signs >> i & 1 == 0 ? u : u.negated
+                }
             }
+            let (l, r) = (open(a), open(b)), found = solver.solve(l, r, for: x)
+            guard !found.hasMany, let edges = breaks(l), let more = breaks(r) else { return nil }
+            result += found.roots + edges + more
+        }
+        return result
+    }
+
+    private func ends(_ set: SetExpr, _ rough: Set<Rational>) -> [Critical]? {
+        switch set {
+        case .integers, .naturals, .rationals: return nil
+        case .builder(let name, let claim): return Region(solver: solver, x: name).critical(claim, rough)
+        case .union(let all), .intersection(let all): return ends(of: all, rough)
+        case .without(let a, let b): return ends(of: [a, b], rough)
+        default:
+            var result: [Critical] = []
+            for e in set.exprs {
+                for sign in e.hasPlusMinus ? [1, -1] : [1] {
+                    guard let end = number(e.withSign(sign), rough) else { return nil }
+                    if end.root.value.isFinite { result.append(end) }
+                }
+            }
+            return result
+        }
+    }
+
+    private func ends(of all: [SetExpr], _ rough: Set<Rational>) -> [Critical]? {
+        var result: [Critical] = []
+        for set in all {
+            guard let inner = ends(set, rough) else { return nil }
+            result += inner
         }
         return result
     }
@@ -134,7 +198,12 @@ struct Region {
     private func truth(_ claim: Claim, at values: Lanes) -> Mask {
         switch claim {
         case .chain(let chain):
-            var result = Self.none
+            if let smaller = chain.withoutHugePowers { return truth(.chain(smaller), at: values) }
+            // `= 3` says nothing by itself.
+            guard chain.exprs.count > chain.relations.count else { return Self.none }
+            // x = \pm 2 is one or the other, x \neq \pm 2 is neither.
+            let isExclusion = chain.relations.allSatisfy { $0 == .unequal }
+            var result = Mask(repeating: isExclusion)
             for sign in chain.exprs.contains(where: \.hasPlusMinus) ? [1.0, -1] : [1] {
                 var env = Env()
                 env.push(x, values)
@@ -142,7 +211,7 @@ struct Region {
                 let sides = chain.exprs.map { $0.lanes(&env) }
                 var holds = Mask(repeating: true)
                 for (i, relation) in chain.relations.enumerated() { holds = holds .& Self.compare(relation, sides[i], sides[i + 1]) }
-                result = result .| holds
+                result = isExclusion ? result .& holds : result .| holds
             }
             return result
         case .member(_, let set, let isNot):
@@ -156,11 +225,11 @@ struct Region {
         }
     }
 
-    static func compare(_ relation: Relation, _ a: Lanes, _ b: Lanes) -> Mask {
+    /// The bounds of the error of the two sides only cover noise in the last digits of a `Double`, unless something is `rough`.
+    static func compare(_ relation: Relation, _ a: Lanes, _ b: Lanes, isRough: Bool = false) -> Mask {
         let known = a.isFinite .& b.isFinite, (x, y) = (Lanes.magnitude(a.v), Lanes.magnitude(b.v))
-        var size = x.replacing(with: y, where: x .< y)
-        size.replace(with: 1e-3, where: size .< 1e-3)
-        let allowed: Eight = size * 1e-8 + (a.e + b.e) * 3
+        let size = x.replacing(with: y, where: x .< y)
+        let allowed: Eight = size * 1e-9 + (a.e + b.e) * (isRough ? 1.5 : 2e3)
         let same = (known .& (Lanes.magnitude(a.v - b.v) .<= allowed)) .| (a.v .== b.v)
         switch relation {
         case .equal, .approximately, .equivalent, .similar: return known .& same
@@ -192,56 +261,85 @@ struct Region {
         case .union(let all): return all.reduce(Self.none) { $0 .| truth($1, at: values) }
         case .intersection(let all): return all.reduce(Mask(repeating: true)) { $0 .& truth($1, at: values) }
         case .without(let a, let b): return truth(a, at: values) .& .!truth(b, at: values)
-        case .reals, .complexes: return Mask(repeating: true)
-        case .empty, .integers, .naturals, .rationals: return Self.none
+        case .builder(let name, let claim): return Region(solver: solver, x: name).truth(claim, at: values)
+        case .reals, .complexes, .rationals: return Mask(repeating: true)
+        case .integers, .naturals:
+            let isWhole = Self.compare(.equal, values, Lanes(v: values.v.rounded(.toNearestOrEven), e: values.e))
+            return set == .integers ? isWhole : isWhole .& Self.compare(.greaterOrEqual, values, Lanes(0))
+        case .empty: return Self.none
         }
     }
 
     // MARK: Comparison
 
-    /// `nil` if one of them is out of reach.
-    func compare(_ a: Claim, _ b: Claim) -> Disagreement? {
-        guard let first = critical(a), let second = critical(b), first.count + second.count <= 40 else { return nil }
-        // Values that belong together, each as the two claims know it.
-        struct Spot {
-            var root: Root
-            var a: Double, b: Double, errorA: Double, errorB: Double
+    /// Values that belong together, each as the two claims know it.
+    private struct Spot {
+        var root: Root
+        var a: Double, b: Double
+        /// What the first claim knows about it, or `nil` if only the second one has it.
+        var first: Critical?
+    }
+
+    /// `nil` if one of them is out of reach. Numbers that are new in `b` may be rounded values of something in `a`.
+    func compare(_ a: Claim, _ new: Claim) -> Disagreement? {
+        var b = new, rough = solver.algebra.rough
+        if a != b, !b.exprs.allSatisfy({ $0.writtenNumbers.isEmpty }), b.chain?.solvedName == nil, let chain = b.chain {
+            let parts = chain.exprs.map { Rounding.restored($0, from: a.exprs) }
+            b = b.map { e in chain.exprs.firstIndex(of: e).map { parts[$0].expr } ?? e }
+            for part in parts { rough.formUnion(part.open) }
         }
+        guard let first = critical(a, rough), let second = critical(b, rough), first.count + second.count <= 40 else { return nil }
+        let hasDecimals = a.exprs.contains(where: \.hasDecimals)
         var spots: [Spot] = [], result = Disagreement()
-        for c in first where !spots.contains(where: { abs($0.a - c.root.value) <= 1e-8 * max(1, abs(c.root.value)) }) {
-            spots.append(Spot(root: c.root, a: c.root.value, b: c.root.value, errorA: c.error, errorB: 0))
+        result.isRounded = b != new
+        let largest = (first + second).reduce(0) { max($0, abs($1.root.value)) }
+        func gap(_ spot: Spot, _ c: Critical) -> Double { abs(spot.a - c.root.value) }
+        func isSame(_ spot: Spot, _ c: Critical) -> Bool {
+            if let p = spot.root.plain, let q = c.root.plain { return p == q }
+            return gap(spot, c) <= 1e-8 * max(abs(spot.a), abs(c.root.value)) + 1e-13 * largest
         }
+        for c in first where !spots.contains(where: { isSame($0, c) }) { spots.append(Spot(root: c.root, a: c.root.value, b: c.root.value, first: c)) }
         for c in second {
-            let gap = { (spot: Spot) in abs(spot.a - c.root.value) }
-            if let i = spots.indices.min(by: { gap(spots[$0]) < gap(spots[$1]) }) {
-                // Also accepts digits that were cut off instead of rounded.
-                if gap(spots[i]) <= max(1e-8 * max(1, abs(c.root.value)), c.error * 2.01, spots[i].errorA * 2.01) {
-                    if spots[i].b == spots[i].a || gap(spots[i]) == 0 { (spots[i].b, spots[i].errorB) = (c.root.value, c.error) }
+            if let i = spots.indices.min(by: { gap(spots[$0], c) < gap(spots[$1], c) }) {
+                if isSame(spots[i], c) { continue }
+                // 12345678901234567 and 12345678901234568 are one and the same sample.
+                if spots.count == 1, second.count == 1, let p = spots[i].root.plain, let q = c.root.plain, spots[i].first?.error == 0, c.error == 0, b.chain?.isEquation == true, abs((p - q).double) <= 1e-12 * abs(p.double), (p - q).magnitude >= .one {
+                    (result.missing, result.extra) = ([.point(spots[i].root)], [.point(c.root)])
+                    return result
+                }
+                let match = spots[i].first.map { agreement($0, c, hasDecimals: hasDecimals) } ?? .different
+                if match == .tooCoarse { result.isCoarse = true }
+                if match != .different {
+                    result.isRounded = true
+                    if spots[i].b == spots[i].a { spots[i].b = c.root.value }
                     continue
                 }
-                if c.error > 0, gap(spots[i]) <= c.error * 12 { result.isCoarse = true }
             }
-            spots.append(Spot(root: c.root, a: c.root.value, b: c.root.value, errorA: 0, errorB: c.error))
+            spots.append(Spot(root: c.root, a: c.root.value, b: c.root.value, first: nil))
         }
+        // Next to 10^{-19} everything looks like zero.
+        if let largest = spots.map({ abs($0.root.value) }).max(), largest > 0, largest < 1e-7 { return nil }
         spots.sort { $0.root.value < $1.root.value }
         // One value between each two, and one on either side.
-        var points: [(a: Double, b: Double, ea: Double, eb: Double, part: Stretch)] = []
-        let first2 = spots.first?.root.value ?? 0, last = spots.last?.root.value ?? 0
-        points.append((first2 - 1.37, first2 - 1.37, 0, 0, .open(nil, spots.first?.root)))
+        var points: [(a: Double, b: Double, part: Stretch)] = []
+        // Far enough out to make a difference next to 10^{12}
+        func outside(_ value: Double, _ direction: Double) -> Double { value + direction * max(1.37, abs(value) * 1e-3) }
+        let below = outside(spots.first?.root.value ?? 0, -1), above = outside(spots.last?.root.value ?? 0, 1)
+        points.append((below, below, .open(nil, spots.first?.root)))
         for (i, spot) in spots.enumerated() {
-            points.append((spot.a, spot.b, spot.errorA, spot.errorB, .point(spot.root)))
+            points.append((spot.a, spot.b, .point(spot.root)))
             if i + 1 < spots.count {
                 let next = spots[i + 1], middle = (spot.root.value + next.root.value) / 2
-                points.append((middle, middle, 0, 0, .open(spot.root, next.root)))
+                points.append((middle, middle, .open(spot.root, next.root)))
             }
         }
-        points.append((last + 1.37, last + 1.37, 0, 0, .open(spots.last?.root, nil)))
+        if !spots.isEmpty { points.append((above, above, .open(spots.last?.root, nil))) }
         for start in stride(from: 0, to: points.count, by: 8) {
             var p = Lanes(points[0].a), q = p
             for i in 0..<8 where start + i < points.count {
                 let point = points[start + i]
                 (p.v[i], q.v[i]) = (point.a, point.b)
-                (p.e[i], q.e[i]) = (max(abs(point.a) * 1e-13, point.ea), max(abs(point.b) * 1e-13, point.eb))
+                (p.e[i], q.e[i]) = (abs(point.a) * 1e-15, abs(point.b) * 1e-15)
             }
             let inA = truth(a, at: p), inB = truth(b, at: q)
             for i in 0..<8 where start + i < points.count {
@@ -252,8 +350,83 @@ struct Region {
         return result
     }
 
+    /// How two values fit, of which either may be a rounded one.
+    private func agreement(_ a: Critical, _ b: Critical, hasDecimals: Bool) -> Comparison {
+        func goal(_ c: Critical) -> Rounding.Goal {
+            Rounding.Goal(value: c.root.value, error: c.error, exact: c.root.plain, isWritten: c.written.map { WrittenNumber($0) != nil } ?? false, hasDecimals: hasDecimals || c.root.expr.hasDecimals)
+        }
+        if let old = a.written, let new = b.written { return Compare.values(old, new, rough: solver.algebra.rough, isApproximate: b.isApproximate) }
+        if let new = b.written {
+            if let number = WrittenNumber(new) {
+                let result = Rounding.fit(goal(a), number, isApproximate: b.isApproximate).comparison
+                if result != .different || a.error > 0 || !a.root.isExact { return result }
+            }
+            guard a.root.isExact, a.error == 0 else { return abs(a.root.value - b.root.value) <= a.error + b.error ? .equalAfterRounding : .different }
+            // The root was not written as 0.6, so 0.65 does not give more digits.
+            return Compare.values(a.root.plain.map { Expr($0) } ?? a.root.expr, new, rough: solver.algebra.rough, isApproximate: b.isApproximate)
+        }
+        if let old = a.written, let number = WrittenNumber(old), number.hasPoint {
+            let fit = Rounding.fit(goal(b), number).comparison
+            return fit == .equalAfterRounding && a.error == 0 ? .tooCoarse : fit
+        }
+        let gap = abs(a.root.value - b.root.value), blur = a.error + b.error
+        return gap <= blur * 1.01 ? (blur <= 0.02 * abs(a.root.value) ? .equalAfterRounding : .tooCoarse) : gap <= blur * 1.5 ? .tooCoarse : .different
+    }
+
     /// The stretches where a claim holds.
     func stretches(_ claim: Claim) -> [Stretch]? { compare(claim, claim)?.shared }
+
+    /// Whether a claim is true for one value.
+    func holds(_ claim: Claim, at value: Double) -> Bool { truth(claim, at: Lanes(v: Eight(repeating: value), e: Eight(repeating: abs(value) * 1e-13)))[0] }
+
+    func value(_ e: Expr, at value: Double) -> Double {
+        var env = Env()
+        env.push(x, Lanes(value))
+        return e.lanes(&env).v[0]
+    }
+
+    /// The connected parts of a solution set, in order.
+    func spans(_ claim: Claim) -> [Span]? {
+        guard let stretches = stretches(claim) else { return nil }
+        var result: [Span] = []
+        for stretch in stretches {
+            let next: Span
+            switch stretch {
+            case .point(let p): next = Span(from: p, to: p, isLeftClosed: true, isRightClosed: true)
+            case .open(let a, let b): next = Span(from: a, to: b, isLeftClosed: false, isRightClosed: false)
+            }
+            // [1, 1] and (1, 2) are one part, (0, 1) and (1, 2) are two.
+            if let last = result.last, let end = last.to, end == next.from, last.isRightClosed || next.isLeftClosed {
+                (result[result.count - 1].to, result[result.count - 1].isRightClosed) = (next.to, next.isRightClosed)
+            } else { result.append(next) }
+        }
+        return result
+    }
+
+    /// Values where a claim may change between true and false: solutions of the equation, zeros of denominators and the like.
+    func edges(_ claim: Claim) -> [Double]? {
+        guard let all = critical(claim, solver.algebra.rough) else { return nil }
+        return all.map(\.root.value).sorted().reduce(into: []) { result, value in if result.last.map({ abs($0 - value) > 1e-8 * max(1, abs(value)) }) ?? true { result.append(value) } }
+    }
+}
+
+private extension Chain {
+    /// `10^{x} = 10^{500}` as `x = 500` if a side is too large for a `Double`.
+    var withoutHugePowers: Chain? {
+        guard relations.count == 1, case .power(let base, let u) = exprs[0], case .power(base, let v) = exprs[1], let value = base.rational, value > .zero, !value.isOne else { return nil }
+        var env = Env()
+        guard [exprs[0], exprs[1]].contains(where: { { let v = $0.lanes(&env).v[0]; return $0.variables.isEmpty && (v == 0 || !v.isFinite) }($0) }) else { return nil }
+        return Chain(u, value > .one ? relations[0] : relations[0].flipped, v)
+    }
+}
+
+/// A connected part of the number line. `nil` stands for infinity.
+struct Span: Equatable {
+    var from: Root?, to: Root?
+    var isLeftClosed: Bool, isRightClosed: Bool
+
+    var isPoint: Bool { from != nil && from == to }
+    var isEverything: Bool { from == nil && to == nil }
 }
 
 // MARK: - Equations in several unknowns
@@ -272,29 +445,58 @@ enum Implication: Equatable {
 extension Solver {
     /// `L' - R' = c(L - R)` for a constant `c`: the commonest steps, decided by eight samples.
     static func isMultiple(_ old: Chain, _ new: Chain) -> Bool {
-        let a = old.exprs, b = new.exprs
+        let a = old.exprs, b = new.exprs, hasSigns = a.contains(where: \.hasPlusMinus)
+        guard a.count > 1, b.count > 1, hasSigns == b.contains(where: \.hasPlusMinus) else { return false }
+        guard hasSigns else { return isMultiple(a, b) }
+        // x-1 = \pm 3 \to 1-x = \pm 3: both branches, straight or crossed
+        let (up, down) = (a.map { $0.withSign(1) }, a.map { $0.withSign(-1) }), (plus, minus) = (b.map { $0.withSign(1) }, b.map { $0.withSign(-1) })
+        return isMultiple(up, plus) && isMultiple(down, minus) || isMultiple(up, minus) && isMultiple(down, plus)
+    }
+
+    private static func isMultiple(_ a: [Expr], _ b: [Expr]) -> Bool {
         let names = (a + b).variables
         guard !names.isEmpty else { return false }
         let whole = Compare.integerNames(a + b)
-        var ratio: Double?, seen = 0
+        /// Samples far from the size of the numbers say little about them: `2m = 3.2\cdot 10^{-10}`.
+        func holds(_ ratio: Double, at scale: Double) -> Bool {
+            var env = Env()
+            for (name, value) in zip(names, Env.sample(names, integers: whole, in: .near).values) { env.push(name, Lanes(v: value.v * scale, e: .zero)) }
+            let p = a[0].lanes(&env) + -a[1].lanes(&env), q = b[0].lanes(&env) + -b[1].lanes(&env)
+            return (0..<8).allSatisfy { i in
+                let noise = 1e3 * (q.e[i] + abs(ratio) * p.e[i])
+                return !p.v[i].isFinite || !q.v[i].isFinite || abs(q.v[i] - ratio * p.v[i]) <= 1e-11 * abs(q.v[i]) + noise
+            }
+        }
+        func isMultiple(_ ratio: Double) -> Bool {
+            guard whole.isEmpty, holds(ratio, at: 0) else { return !whole.isEmpty }
+            var env = Env()
+            for name in names { env.push(name, Lanes(0)) }
+            let size = abs(a[0].lanes(&env).v[0] - a[1].lanes(&env).v[0])
+            // |x+10| and x+10 only differ further out.
+            if (a + b).contains(where: { $0.contains { (e: Expr) in switch e { case .function(.abs, _), .root: return true; default: return false } } }), !holds(ratio, at: 1e3) || !holds(ratio, at: -1e3) { return false }
+            return !size.isFinite || size == 0 || size > 1e-2 && size < 1e3 || holds(ratio, at: size)
+        }
+        var ratio: Double?, seen = 0, first: Double?, isVaried = false
         for region in [Env.Region.both, .near, .small] {
             var env = Env.sample(names, integers: whole, in: region)
             let (l, r, m, s) = (a[0].lanes(&env), a[1].lanes(&env), b[0].lanes(&env), b[1].lanes(&env))
             let p = l + -r, q = m + -s
             for i in 0..<8 where p.v[i].isFinite && q.v[i].isFinite {
                 guard abs(p.v[i]) > p.e[i] * 1e3, abs(p.v[i]) > 1e-6 * (abs(l.v[i]) + abs(r.v[i])) else { continue }
+                // 4 = 7 and 1 = 7 are off by a factor as well.
+                if let first { if abs(p.v[i] - first) > 1e-9 * abs(first) { isVaried = true } } else { first = p.v[i] }
                 let value = q.v[i] / p.v[i], error = (q.e[i] + abs(value) * p.e[i]) / abs(p.v[i])
                 if let ratio {
-                    guard abs(value - ratio) <= 1e-8 * abs(ratio) + 100 * error else { return false }
+                    guard abs(value - ratio) <= 1e-11 * abs(ratio) + 100 * error else { return false }
                 } else {
                     guard abs(value) > 1e-9 else { return false }
                     ratio = value
                 }
                 seen += 1
             }
-            if seen >= 10 { return true }
+            if seen >= 10 { break }
         }
-        return seen >= 4
+        return seen >= 4 && isVaried && ratio.map(isMultiple) ?? false
     }
 
     /// Compares two equations by solving both for one unknown while the others have sample values.
@@ -316,12 +518,37 @@ extension Solver {
             if extra.isEmpty { return result.shared.isEmpty ? .different(extra: [], lost: lost) : .narrower(lost: lost, isNegativeOnly: false) }
             return lost.isEmpty ? .wider(extra: extra) : .different(extra: extra, lost: lost)
         }
-        guard let v = new.solvedName.flatMap({ shared.contains($0) ? $0 : nil }) ?? shared.sorted().first(where: { name in a.contains { $0 == .variable(name) } }) ?? shared.sorted().first else { return .unknown }
-        let whole = Compare.integerNames(a + b)
-        var isNarrower = false, isWider = false, isPartly = false, hadShared = false, negativeOnly = true, seen = 0
-        for (region, lanes) in [(Env.Region.near, [0, 3, 5]), (.small, [1, 4]), (.both, [2, 5])] {
-            let sample = Env.sample(all.subtracting([v]), integers: whole, in: region)
-            for lane in lanes where seen < 4 {
+        // \ln(ab) = \ln a+\ln b holds for all numbers and says nothing about any of them.
+        guard !Compare.values(a[0], a[1]).isEqual, !Compare.values(b[0], b[1]).isEqual else { return .unknown }
+        // An angle has no end of values, so it is the last choice.
+        func rank(_ name: String) -> Int {
+            if name == new.solvedName { return 0 }
+            if a.contains(.variable(name)) { return 1 }
+            return (a + b).contains { $0.contains { if case .function(let f, let u) = $0 { return f.isTrigonometric && u.depends(on: name) } else { return false } } } ? 3 : 2
+        }
+        let counting = (a + b).reduce(into: Set<String>()) { $0.formUnion($1.countingLetters) }
+        let order = shared.subtracting(counting).sorted().map { (rank($0), $0) }.sorted { $0 < $1 }.map(\.1)
+        let isProduct = [a, b].contains { sides in sides.contains(where: \.isZero) && sides.contains { $0.unsigned.1.factors.filter { !$0.variables.isEmpty }.count > 1 } }
+        for v in order.prefix(2) {
+            let (result, isFixed) = relate(a, b, v, all)
+            // a = 0 solves a(1+x) = 0 and a(1+2x) = 0 for every x. The other letters tell them apart.
+            if result != .unknown, isFixed || isProduct, order.contains(where: { $0 != v && isDifferent(relate(a, b, $0, all).result) }) { return .different(extra: [], lost: []) }
+            if result != .unknown { return result }
+        }
+        return .unknown
+    }
+
+    private func isDifferent(_ result: Implication) -> Bool {
+        if case .different = result { return true } else { return false }
+    }
+
+    /// `isFixed`: the values of `v` in the first equation do not depend on the other letters.
+    private func relate(_ a: [Expr], _ b: [Expr], _ v: String, _ all: Set<String>) -> (result: Implication, isFixed: Bool) {
+        let whole = Compare.integerNames(a + b), letters = all.subtracting([v]).sorted()
+        var isNarrower = false, isWider = false, isPartly = false, hadShared = false, negativeOnly = true, isExcluded = false, seen = 0, endless = 0, roots: Set<Double>?, isFixed = true
+        func look(_ sample: Env, _ lanes: [Int], until limit: Int = 4) {
+            // \sin(kL) = 0 has no end of solutions for k, whatever L is: no need to look at that many times.
+            for lane in lanes where seen < limit && (seen > 0 || endless < 3) {
                 let env = sample.lane(lane)
                 func branches(_ sides: [Expr]) -> [Double]? {
                     if !sides.contains(where: \.hasPlusMinus) { return Self.numericRoots(sides[0], sides[1], for: v, env) }
@@ -332,6 +559,7 @@ extension Solver {
                     (sides.contains(where: \.hasPlusMinus) ? [1, -1] : [1]).contains { Self.holds(sides[0].withSign($0), sides[1].withSign($0), v, value, error: abs(value) * 1e-11, env: env) == true }
                 }
                 let (first, second) = (branches(a), branches(b))
+                if first == nil, second == nil { endless += 1 }
                 // \sin\theta = a/b has no end of solutions, \theta = \arcsin(a/b) is one of them.
                 if first == nil || second == nil, let values = first ?? second, !values.isEmpty {
                     seen += 1
@@ -340,17 +568,41 @@ extension Solver {
                 }
                 guard let p = first, let q = second, !p.isEmpty || !q.isEmpty else { continue }
                 seen += 1
+                if roots == nil { roots = Set(p) }
+                if roots != Set(p) { isFixed = false }
+                // K = \sqrt{x^{2}+1} says nothing about x for a negative K.
+                if p.isEmpty {
+                    isExcluded = true
+                    continue
+                }
                 for value in q { if holds(a, value) { hadShared = true } else { isWider = true } }
                 for value in p where !holds(b, value) {
                     isNarrower = true
-                    if value > 0 { negativeOnly = false }
+                    if value > -1e-9 || !q.contains(where: { $0 > 0 }) { negativeOnly = false }
                 }
                 if isNarrower, isWider { isPartly = true }
             }
         }
-        guard seen >= 2 else { return .unknown }
-        if isPartly || isWider && isNarrower || !hadShared { return .different(extra: [], lost: []) }
-        if isWider { return .wider(extra: []) }
-        return isNarrower ? .narrower(lost: [], isNegativeOnly: negativeOnly) : .equivalent
+        let positive = Env.sample(letters, integers: whole)
+        look(positive, [0, 3, 5])
+        look(Env.sample(letters, integers: whole, in: .small), [1, 4])
+        // c^{2}v^{2} = -g needs a negative g, but no negative c.
+        let first = seen
+        for name in letters.prefix(5) where seen < 2 && letters.count > 1 && !whole.contains(name) {
+            var sample = positive
+            if let value = positive[name] { sample.set(name, value * Lanes(-1)) }
+            look(sample, [0, 3, 5])
+        }
+        if seen == first { look(Env.sample(letters, integers: whole, in: .both), [2, 5]) }
+        // Narrow domains, as in x = \sqrt{K^{2}-1}
+        if seen < 2 {
+            look(positive, [1, 2, 4, 6, 7])
+            look(Env.sample(letters, integers: whole, in: .both), [0, 4, 6])
+        }
+        isFixed = isFixed && roots != nil
+        guard seen >= 2 else { return (.unknown, isFixed) }
+        if isPartly || isWider && isNarrower || !hadShared { return (.different(extra: [], lost: []), isFixed) }
+        if isWider || isExcluded && !isNarrower { return (.wider(extra: []), isFixed) }
+        return (isNarrower ? .narrower(lost: [], isNegativeOnly: negativeOnly) : .equivalent, isFixed)
     }
 }

@@ -28,18 +28,56 @@ extension Judge {
 
     // MARK: Comparing claims
 
+    private func names(_ old: Claim, _ new: Claim) -> Set<String> { old.variables.union(new.variables) }
+
     func fit(_ old: Claim, _ new: Claim) -> Fit {
+        let result = plainFit(old, new)
+        if result == .same, isOff(old, new) { return .different }
+        guard result == .different || result == .unrelated, isFactor(new, of: old) else { return result }
+        return .narrower(single(old).flatMap { region($0).compare(old, .noSolution) }?.missing.compactMap(\.root) ?? [])
+    }
+
+    /// `t = -9\ln 0.8` for `0.8 = e^{-0.1t}`: a result with a logarithm is exact, so the numbers in it are not taken as rounded.
+    private func isOff(_ old: Claim, _ new: Claim) -> Bool {
+        guard algebra.rough.isEmpty, let a = old.chain, let b = new.chain, a.isEquation, b.isEquation, b.exprs.count == 2, let x = b.solvedName, single(old) == x, a.solvedName == nil, b.exprs[1].variables.isEmpty, b.exprs[1].hasLogarithm, !b.exprs[1].hasPlusMinus, a.exprs.contains(where: \.hasDecimals) || b.exprs[1].hasDecimals else { return false }
+        func decimals(_ all: [Expr]) -> Set<Rational> {
+            var result = Set<Rational>()
+            for e in all { _ = e.contains { if case .decimal(let value, _) = $0 { result.insert(value) }; return false } }
+            return result
+        }
+        // 0.8 from \frac{60}{75} is exact as well.
+        var given = decimals(a.exprs)
+        for e in a.exprs { _ = e.contains { if let n = $0.rational { given.insert(n) }; return false } }
+        guard given.count < 12, decimals([b.exprs[1]]).allSatisfy({ n in given.contains(n) || given.contains { p in given.contains { q in p.divided(by: q) == n || p * q == n } } }) else { return false }
+        let at = [x: b.exprs[1].number()], (p, q) = (a.exprs[0].number(at), a.exprs[1].number(at))
+        return p.isFinite && q.isFinite && abs(p - q) > 1e-3 * max(abs(p), abs(q))
+    }
+
+    /// The negative solutions of `\ln x^{2} = 4` are gone in `2\ln x = 4`, although the terms agree wherever both have a value.
+    private func lostWithLogarithm(_ old: Claim, _ new: Claim) -> [Root]? {
+        guard let x = single(old), single(new) == x, (old.exprs + new.exprs).contains(where: \.hasLogarithm), let result = region(x).compare(old, new), !result.isCoarse else { return nil }
+        let lost = result.missing.compactMap(\.root)
+        return !lost.isEmpty && lost.count == result.missing.count && result.extra.isEmpty ? lost : nil
+    }
+
+    private func plainFit(_ old: Claim, _ new: Claim) -> Fit {
         if old == new { return .same }
         if let a = old.chain, let b = new.chain, a.isEquation, b.isEquation {
-            if Solver.isMultiple(a, b) { return .same }
+            if Solver.isMultiple(a, b) { return lostWithLogarithm(old, new).map { .narrower($0) } ?? .same }
             let (l, r, m, s) = (a.left!.expr, a.right!.expr, b.left!.expr, b.right!.expr)
-            if a.solvedName != nil, a.solvedName == b.solvedName, !(r.hasPlusMinus || s.hasPlusMinus) {
+            if a.solvedName != nil && a.solvedName == b.solvedName || isWorkedOut(a, b), !(r.hasPlusMinus || s.hasPlusMinus) {
                 let verdict = identity.compare(r, s, explains: false)
                 return verdict == .equal ? .same : verdict == .unknown ? .unrelated : .different
             }
+            // a^{2} = 74-70\cos 50^{\circ} and a^{2} = 74-44.995
+            if l == m, r.hasDecimals || s.hasDecimals, identity.compare(r, s, explains: false).isEqual { return .same }
+            // x = \frac{\pi}{6}+2\pi n
+            if !names(old, new).isDisjoint(with: Cycles.counters), let result = cycleFit(old, new) { return result }
             if (l + r).variables.count > 1 || (m + s).variables.count > 1 {
                 guard (l + r).variables.isSuperset(of: (m + s).variables), !(l + r).variables.isDisjoint(with: (m + s).variables) else { return .unrelated }
-                switch solver.relate(a, b) {
+                let relation = solver.relate(a, b)
+                if relation != .unknown, isAnotherPolynomial(a, b) { return .different }
+                switch relation {
                 case .equivalent: return .same
                 case .narrower(_, let isNegativeOnly): return isNegativeOnly ? .positiveBranch : .narrower([])
                 case .wider: return .wider([])
@@ -50,12 +88,33 @@ extension Judge {
         }
         let names = old.variables.union(new.variables)
         guard names.count == 1, let x = names.first ?? nil, !old.variables.isEmpty else {
+            if !names.isDisjoint(with: Cycles.counters), let result = cycleFit(old, new) { return result }
             // y = \pm\sqrt{x}, or several equations at once
             return several(old, new)
         }
+        // Values such as 2i are no real ones.
+        if old.exprs.contains(where: \.isComplex), let overlap = solver.overlap(old, new, x) {
+            return overlap == .same ? .same : overlap == .different || isSolved(new) ? .different : overlap == .wider ? .wider([]) : .narrower([])
+        }
+        // (2\sin x-1)(\sin x+1) = 0 after 2\sin^{2}x+3\sin x-2 = 0
+        if let a = old.chain, let b = new.chain, a.isEquation, b.isEquation, isAnotherWave(a, b) { return .different }
         if let result = region(x).compare(old, new) {
-            if result.isCoarse, !result.isEqual { return .unrelated }
+            // v \approx 9 for 10.44 is too far off to say yes.
+            if result.isCoarse, !result.isEqual || new.chain?.relations == [.approximately] { return .unrelated }
             let lost = result.missing.compactMap(\.root), extra = result.extra.compactMap(\.root)
+            if let a = old.chain, let b = new.chain, a.isEquation, b.isEquation, b.solvedName == nil && !result.isRounded || result.isEqual && result.shared.isEmpty {
+                // Without real solutions, any two equations have the same ones. The steps between them can still be wrong.
+                let isNowhere = result.isEqual && result.shared.isEmpty
+                if isNowhere, let isSame = solver.isSameContradiction(a, b, x) { return isSame ? .same : .different }
+                // (x-2)^{3} = 0 and x^{3}-8 = 0 have one real solution in common, but they are not the same.
+                if let p = solver.polynomial(a, x), let q = solver.polynomial(b, x), p.count == q.count, p.count > 3, let l = p.last, let r = q.last, l != 0, r != 0, zip(p, q).contains(where: { abs($0 * r - $1 * l) > 1e-6 * max(abs($0 * r), abs($1 * l)) }) { return .different }
+                switch solver.overlap(old, new, x) {
+                case .different?: return .different
+                case .narrower? where isNowhere: return .narrower([])
+                case nil where isNowhere && !(solver.polynomial(a, x)?.count == 1 && solver.polynomial(b, x)?.count == 1): return .unrelated
+                default: break
+                }
+            }
             if result.isEqual { return .same }
             let isMissingStretch = result.missing.count > lost.count, isExtraStretch = result.extra.count > extra.count
             if isMissingStretch || isExtraStretch {
@@ -65,142 +124,207 @@ extension Judge {
             if extra.isEmpty { return result.shared.isEmpty ? .different : .narrower(lost) }
             return lost.isEmpty ? .wider(extra) : .different
         }
-        // Too many solutions to list, as with \sin x = 0: single values can still be tried.
-        return .unrelated
+        // Too many solutions to list, as with \sin x = 0: those of one period stand for all.
+        return cycleFit(old, new) ?? .unrelated
     }
 
-    private func several(_ old: Claim, _ new: Claim) -> Fit {
-        let a = old.chains, b = new.chains
-        guard !a.isEmpty, !b.isEmpty, a.allSatisfy(\.isEquation), b.allSatisfy(\.isEquation) else { return .unrelated }
-        if case .any = old, case .any = new, a.count == b.count { return a.allSatisfy { p in b.contains { fit(.chain(p), .chain($0)) == .same } } ? .same : .different }
-        // An equation and its two branches
-        if case .any = new, a.count == 1, let name = b[0].solvedName, b.allSatisfy({ $0.solvedName == name }) {
-            let (l, r) = (a[0].left!.expr, a[0].right!.expr)
-            let holds = b.map { branch in Compare.values(l.replacing(name, with: branch.right!.expr), r.replacing(name, with: branch.right!.expr)) }
-            return holds.allSatisfy(\.isEqual) ? .same : holds.contains(.different) ? .different : .unrelated
-        }
-        guard case .all = new, let points = points(a) else {
-            guard case .all = new else { return .unrelated }
-            return b.allSatisfy { p in a.contains { fit(.chain($0), .chain(p)) == .same } } ? .same : .unrelated
-        }
-        let verdicts = b.map { holds(.chain($0), at: points) }
-        if verdicts.contains(where: { $0 == false }) { return .different }
-        guard verdicts.allSatisfy({ $0 == true }) else { return .unrelated }
-        // Everything holds; it is a full answer if it pins down the same points.
-        guard let found = self.points(b) else { return .same }
-        return found.count >= points.count ? .same : .narrower([])
+    /// `(x-a)^{2} = 0` after `x^{2}-a^{2} = 0`, or `(x-3)(y+1) = 0` after `xy+2x-3y-6 = 0`. They share solutions, but a step that loses one leaves a lower degree.
+    private func isAnotherPolynomial(_ a: Chain, _ b: Chain) -> Bool {
+        guard !(a.exprs + b.exprs).contains(where: { $0.hasPlusMinus || $0.hasDecimals }), let f = algebra.form(a.exprs[0] - a.exprs[1]), let g = algebra.form(b.exprs[0] - b.exprs[1]), f.isPolynomial, g.isPolynomial, f.atoms == g.atoms, f.atoms.allSatisfy({ f.top.degree(in: $0) == g.top.degree(in: $0) }) else { return false }
+        return (try? algebra.divide(f, g))?.constant == nil
     }
 
-    /// The points where all equations hold.
-    func points(_ chains: [Chain]) -> [Solver.Point]? {
-        let pairs = chains.flatMap { chain in zip(chain.exprs, chain.exprs.dropFirst()).map { ($0, $1) } }
-        guard !pairs.contains(where: { $0.0.hasPlusMinus || $0.1.hasPlusMinus }) else { return nil }
-        return solver.solve(pairs)
-    }
-
-    /// Whether a claim holds at every point, at none (`false`), or it cannot be told.
-    func holds(_ claim: Claim, at points: [Solver.Point]) -> Bool? {
-        guard !points.isEmpty else { return nil }
-        var verdicts: Set<Bool> = []
-        for point in points {
-            guard claim.variables.isSubset(of: point.keys) else { return nil }
-            let values = point.mapValues(\.expr)
-            for chain in claim.chains {
-                for (i, relation) in chain.relations.enumerated() {
-                    guard let a = chain.sides[i]?.expr.replacing(values), let b = chain.sides[i + 1]?.expr.replacing(values) else { return nil }
-                    var env = Env(), rough = Env()
-                    rough.roundsDecimals = true
-                    let (p, q) = (a.lanes(&env), b.lanes(&env)), (u, v) = (a.lanes(&rough), b.lanes(&rough))
-                    guard p.v[0].isFinite, q.v[0].isFinite else { return nil }
-                    if Region.compare(relation, p, q)[0] { verdicts.insert(true) } else if relation == .equal, abs(u.v[0] - v.v[0]) <= 2 * (u.e[0] + v.e[0]) { return nil } else { verdicts.insert(false) }
-                }
-            }
-        }
-        // True somewhere is enough: the line may be about one of the points.
-        return verdicts == [false] ? false : verdicts.contains(true) ? !verdicts.contains(false) || points.count > 1 : nil
+    /// The same for a single sine, exponential or root instead of a letter.
+    private func isAnotherWave(_ a: Chain, _ b: Chain) -> Bool {
+        guard a.sides.count == 2, b.sides.count == 2, let f = algebra.form(a.exprs[0] - a.exprs[1]), f.atoms.count == 1, let atom = f.atoms.first, !algebra.isConstant(atom), algebra.atoms[atom].name == nil, f.top.degree(in: atom) > 1 else { return false }
+        return isAnotherPolynomial(a, b)
     }
 
     // MARK: Taking the next step
 
-    mutating func follow(_ new: Claim, _ step: Step) -> Finding {
+    mutating func follow(_ claim: Claim, _ step: Step) -> Finding {
+        partOfSolution(claim, step) ?? partsTogether(claim, step) ?? followWhole(claim, step)
+    }
+
+    /// The same without a look at `L_{1}` and `L_{2}`
+    mutating func followWhole(_ claim: Claim, _ step: Step) -> Finding {
+        let raw = listed(claim.withoutName(state.claim?.written), step), new = raw.isEmptySet ? .noSolution : raw
+        let old = state.claim, result = bounded(new, step) ?? sifted(new, followed(new, step))
+        if result.rank == 1, let old, new == .noSolution || isSolved(new) { takeBack(old, before: new) }
+        return result
+    }
+
+    /// `\frac{5}{\omega\sqrt{\omega^{2}+1}}` for `\left|\frac{5}{i\omega(i\omega+1)}\right|`, where frequencies are positive
+    private func withLengths(_ claim: Claim) -> Claim {
+        guard claim.exprs.contains(where: { $0.isComplex && $0.contains { if case .function(.abs, let u) = $0 { return u.isComplex } else { return false } } }) else { return claim }
+        let diagnosis = ComplexDiagnosis(algebra: algebra, budget: budget)
+        func length(_ e: Expr) -> Expr? {
+            switch e {
+            case .negative(let a): return length(a)
+            case .product(let all):
+                let parts = all.compactMap(length)
+                return parts.count == all.count ? .times(parts) : nil
+            case .quotient(let a, let b): return length(a).flatMap { a in length(b).map { .quotient(a, $0) } }
+            case .power(let a, let n) where n.int != nil: return length(a).map { .power($0, n) }
+            default:
+                guard let (re, im) = diagnosis.split(e) else { return nil }
+                func size(_ e: Expr) -> Expr { e.rational != nil || e.name?.hasPrefix("\\omega") == true ? e.unsigned.1 : .function(.abs, e) }
+                return im.isZero ? size(re) : re.isZero ? size(im) : .sqrt(.total([re ^ 2, im ^ 2]))
+            }
+        }
+        return claim.map { e in
+            e.map { node -> Expr in if case .function(.abs, let u) = node, u.isComplex, u.variables.allSatisfy({ $0.hasPrefix("\\omega") || ["t", "R", "L", "C", "K", "k", "T"].contains($0) }), let result = length(u) { return result } else { return node } }
+        }
+    }
+
+    private mutating func followed(_ new: Claim, _ step: Step) -> Finding {
+        if let current = state.claim, case let old = withLengths(current.written), old != current.written {
+            state.claim = Strand(written: old, truth: current.truth.map(withLengths), fault: current.fault, line: current.line)
+            if state.origin == current.written { state.origin = old }
+        }
+        let new = withLengths(new)
         guard let current = state.claim else {
+            if let result = notOnly(new, step) ?? beyondIdentity(new) { return result }
             begin(new)
             return .silent
         }
+        defer { keep(new) }
+        if let result = nextWhole(new, current) ?? misrounded(new, current) ?? movedPercent(new, current) { return result }
+        if restarts(new, step) { return .silent }
+        join(current)
+        if let finding = followPlainAngles(new, step) { return finding }
         if state.hasMatrixLetters, (current.written.variables.union(new.variables)).contains(where: { Expr.variable($0).isMatrixLike }) { return fresh(new, current) }
         if current.written.exprs.contains(where: \.hasOpenPart) || new.exprs.contains(where: \.hasOpenPart) { return open(new, current, step) }
-        if isIdentity(new) { return .correct() }
+        if let result = beside(new, current, step) { return result }
+        if isIdentity(new) {
+            see(new)
+            return .correct()
+        }
         // \frac{1}{2} \leq \frac{2}{3}: just true, unless everything has come down to it.
         if new.variables.isEmpty, let chain = new.chain, chain.sides.count == chain.exprs.count, chain.relations.contains(where: \.isInequality), !current.written.variables.isEmpty, region("x").compare(new, .allReals)?.isEqual == true,
            single(current.written).map({ region($0).compare(current.written, .allReals)?.isEqual != true }) ?? true { return .correct() }
+        if hasRoundedFactor(new, current.written) { return fresh(new, current) }
+        if current.written.variables.count > 1, let result = lettered(new, current) { return result }
         if isTrivial(new) { return .silent }
         if isTrivial(current.written) || isIdentity(current.written) { return fresh(new, current) }
         // w = \infty
         if new.chain?.solvedName != nil, new.chain?.right?.expr.isInfinite == true { return .silent }
         let names = current.written.variables.union(new.variables), isBound = new.contains { (r: Relation) in r.isInequality }
-        if names.count > 1, (current.written.exprs + new.exprs).contains(where: \.isComplex) { return complexStep(new, current) }
-        if isBound, current.written.chain?.isEquation == true {
-            // x^{2} = 1, x > 0: one of the solutions is meant. With several letters, a term may have been dropped.
-            if names.count > 1 { return .silent }
-            if isSolved(new), !step.isDerived {
-                state.limits.append(new)
-                return .silent
-            }
+        if names.count > 1, (current.written.exprs + new.exprs).contains(where: \.isComplex) {
+            // x = \pm i for u = -1 with u = x^{2}
+            if case let seen = linked(current, new), seen.written.variables == new.variables, let result = complex(new, seen) { return result }
+            return complexStep(new, current)
         }
+        // "No real solution", and then the complex ones
+        if current.written == .noSolution, isSolved(new), new.exprs.contains(where: \.isComplex), let x = single(new), let problem = problem(x), let result = complex(new, Strand(written: problem, line: line)) { return result }
+        if isExample(new, of: current.written) { return .silent }
+        // With several letters, a term may have been dropped.
+        if isBound, names.count > 1, current.written.chain?.isEquation == true { return new.isAnswer ? .silent : fresh(new, current) }
         // |a| = 5 \Rightarrow a^{5} = e is about a group.
         if case .power(let a, _)? = new.chain?.left?.expr, a.name != nil, new.chain?.right?.expr == .e, case .function(.abs, _)? = current.written.chain?.left?.expr { return .silent }
+        // 10x = 3.\overline{3} below x = 0.\overline{3}
+        if let start = current.written.chain, let x = start.solvedName, let value = start.right?.expr, isRepeating(value), let chain = new.chain, chain.isEquation, chain.solvedName == nil, single(new) == x, let l = chain.left?.expr, let r = chain.right?.expr {
+            let (p, q) = (l.replacing(x, with: value), r.replacing(x, with: value)), verdict = identity.compare(p, q)
+            if verdict.isEqual { return accept(new, current) }
+            if case .different(let diagnosis?) = verdict {
+                fail(new, current)
+                return .wrong(diagnosis.mistake, correction: r.variables.isEmpty ? Chain([chain.left, Side(tidy(p))], [.equal]).latex : nil)
+            }
+        }
         // l = 1 \Rightarrow l(l+1) = 2: true for the value, so it follows.
-        if names.count == 1, !isSolved(new), step.isDerived || isBound, let x = names.first, isSolved(current.written) {
-            if let result = region(x).compare(current.written, new), !result.isCoarse, result.missing.isEmpty { return .correct(follows: current.fault) }
+        if names.count == 1, !isSolved(new), step.isDerived || isBound && !state.bounds.hasParts, let x = names.first, isSolved(current.written), current.written != .noSolution {
+            // x = 1 \Rightarrow (x-1)(x^{2}+5x+6) = 0 takes the equation above apart.
+            if !isBound, state.trail.claims.count > 1, let result = takenOut(new) ?? turn(new, isNext: true) { return result }
+            if let result = region(x).compare(current.written, new), !result.isCoarse, result.missing.isEmpty, step.isDerived || result.shared.allSatisfy({ $0.root != nil }) { return .correct(follows: current.fault) }
             if isBound, !step.isDerived { return fresh(new, current) }
         }
         // A bound says little about an equation that comes later.
-        if !isBound, current.written.contains(where: { (r: Relation) in r.isInequality }), new.chain?.isEquation == true {
-            if isSolved(new), let x = single(new), let value = new.chain?.right?.expr, !value.hasPlusMinus, names.count == 1, includes(current.written, x, number(value)) || step.isDerived == false {
-                if includes(current.written, x, number(value)) { return .silent }
-            } else if !isSolved(new) { return fresh(new, current) }
-        }
+        if !isBound, current.written.contains(where: { (r: Relation) in r.isInequality }), new.chain?.isEquation == true { return fresh(new, current) }
         // |z-i| < |z+i| is about the plane.
-        if isBound, names.isSubset(of: ["z", "w"]), new.contains(where: { (e: Expr) in if case .function(.abs, _) = e { return true } else { return false } }) { return fresh(new, current) }
-        // After an answer comes the next problem.
-        if isSolved(current.written), !isSolved(new), !step.isDerived, new.variables == current.written.variables, new.chains.contains(where: \.isEquation) {
-            return fresh(new, current)
+        if names.isSubset(of: ["z", "w"]), new.hasDistance, isBound || step.isDerived || !current.written.hasDistance || current.written.isBound { return fresh(new, current) }
+        // After an answer comes another case or the next problem.
+        if isSolved(current.written) || state.trail.isAnswered, !isSolved(new), !step.isDerived, new.variables == current.written.variables || current.written == .noSolution, new.chains.contains(where: \.isEquation) {
+            if let result = ruledOut(by: new) ?? takenOut(new) ?? turn(new, isNext: true) ?? mislinked(new, current) ?? takenApart(new, current) ?? otherComplexRoot(new) { return result }
+            return anotherAngle(new, current) ?? formal(new, current) ?? factorSlip(new) ?? caseSlip(new, current) ?? new.chain.flatMap(settled) ?? fresh(new, current)
         }
+        if isBound, !step.isDerived, let old = current.written.chain, old.isEquation { return unequal(new, old, current) }
+        if let result = summary(new, current, step) ?? related(new, current, step) { return result }
+        let above = waveAbove(new, current) ?? linked(rounded(current, for: new), new), finding = lowering(new, current, next(new, above, step))
+        guard above.written != current.written, case .wrong(var mistake, let correction, let fault) = finding, let u = single(new), let g = link(u) else { return finding }
+        // The line above is not written with u.
+        mistake.hint = mistake.hint.replacingOccurrences(of: "The line above has", with: "With $\(u)=\(g.latex)$ the line above has")
+        return .wrong(mistake, correction: correction, follows: fault)
+    }
+
+    /// An inequality below an equation: `x^{2}-4 < 0` is the next question, `2x < 4` for `2x+1 = 5` has the wrong sign.
+    private mutating func unequal(_ new: Claim, _ old: Chain, _ current: Strand<Claim>) -> Finding {
+        guard let chain = new.chain, chain.exprs.count == 2, chain.sides.count == 2, chain.exprs != old.exprs, case let right = Chain(chain.sides, [.equal]), fit(current.written, .chain(right)) == .same else { return fresh(new, current) }
+        fail(new, current)
+        return .wrong(Mistake(.inequalityFlip, "The line above is an equation, so the sign stays $=$."), correction: right.latex, follows: current.fault)
+    }
+
+    /// Compares a line with the one that it should come from.
+    mutating func next(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding {
         var finding = Finding.silent, isDecided = true
-        let fit = fit(current.written, new)
+        let fit = caseFit(current.written, new)
         switch fit {
         case .same: finding = accept(new, current)
         case .positiveBranch:
+            if let mistake = otherProduct(new, current) {
+                fail(new, current)
+                return .wrong(mistake, correction: nil, follows: current.fault)
+            }
             finding = accept(new, current)
-            if case .correct(nil, let follows) = finding { finding = .correct(note: "There is also a negative solution. Leaving it out is fine if this is a length or another positive quantity.", follows: follows) }
-        case .narrower(let lost): finding = narrower(new, current, lost, step)
-        case .wider(let extra): finding = wider(new, current, extra, step)
+            // x = 2+\sqrt{y+4}: the other solution has a minus, but may be positive.
+            let isRoot = new.chain?.exprs.last.map { $0.terms.count == 1 } ?? true, note = isRoot ? "There is also a negative solution. Leaving it out is fine if this is a length or another positive quantity." : "With a minus in front of the root it is a solution as well. Leave it out only if the question says so."
+            if case .correct(nil, let follows) = finding { finding = .correct(note: note, follows: follows) }
+        case .narrower(let lost): finding = (isSolved(new) ? nil : expansion(new, current) ?? kernelSlip(new, current)) ?? narrower(new, current, lost, step)
+        // x = n\pi for \cos x = 1
+        case .wider(let extra): finding = beyondEmpty(new, current) ?? (extra.isEmpty && !new.variables.isDisjoint(with: Cycles.counters) ? wrongTurns(new, current) : nil) ?? kernelSlip(new, current) ?? wider(new, current, extra, step)
         case .different, .unrelated: isDecided = false
         }
         if isDecided { return finding }
         return elsewhere(new, current, step, isDifferent: fit == .different)
     }
 
+    /// `x = \pm 4` below `u = 16` and `u = -9` with `u = x^{2}`: the last value brings nothing, so this belongs to the one before.
+    private mutating func beyondEmpty(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard let x = single(new), single(current.written) == x, region(x).compare(current.written, .noSolution)?.isEqual == true else { return nil }
+        return turn(new)
+    }
+
+    /// `(x-a)(x-a) = 0` below `x^{2}-a^{2} = 0`: no factor was left out, so the products have to be the same.
+    private func otherProduct(_ new: Claim, _ current: Strand<Claim>) -> Mistake? {
+        guard let a = current.written.chain, let b = new.chain, a.isEquation, b.isEquation, a.exprs.count == 2, b.exprs.count == 2, b.exprs[1].isZero, a.exprs[1].isZero, b.exprs[0].contains(where: { $0.terms.count > 1 }), let p = algebra.form(a.exprs[0]), let q = algebra.form(b.exprs[0]), p.isPolynomial, q.isPolynomial else { return nil }
+        func degree(_ f: Fraction) -> Int { f.top.terms.keys.map { $0.powers.reduce(0) { $0 + $1.power } }.max() ?? 0 }
+        guard degree(p) == degree(q), let ratio = algebra.form(.quotient(algebra.expr(p), algebra.expr(q))), ratio.constant == nil else { return nil }
+        return Mistake(.factoring, "Multiply out to check: \(b.exprs[0].inline) is \(algebra.expr(q).inline).", weight: 6)
+    }
+
     /// Statements with functions that have no formula, such as `y' = 2y`: they can be rewritten, not solved.
     private mutating func open(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding {
-        if let result = values(new, current, step) { return result }
-        if let result = derivative(new, current, step) { return result }
-        if let result = solution(new, current) { return result }
-        let (a, b) = (current.written.map(\.lettered), new.map(\.lettered))
-        switch fit(a, b) {
+        if let result = integratedOnce(new, current) ?? values(new, current, step) { return result }
+        var (a, b) = (current.written.map(\.lettered), new.map(\.lettered)), fit = fit(a, b)
+        // \frac{dP}{dT} = \frac{S}{V} with S = 109 and V = 0.0306, \omega' = \gamma\omega(1-\beta\cos\theta) with \theta = \pi
+        if fit == .different || fit == .unrelated {
+            let known = state.found.merging(state.scope.values.filter(\.value.variables.isEmpty)) { $1 }.filter { a.variables.contains($0.key) && !b.variables.contains($0.key) }
+            if !known.isEmpty { (a, fit) = (a.map { $0.replacing(known) }, self.fit(a.map { $0.replacing(known) }, b)) }
+        }
+        switch fit {
         case .same, .positiveBranch, .narrower, .wider:
             advance(new, current)
             return .correct(follows: current.fault)
         case .unrelated: return fresh(new, current)
         case .different:
-            guard a.chain?.solvedName == nil, b.variables.isSubset(of: a.variables), let found = explain(a, b), found.mistake.weight >= 5 else { return fresh(new, current) }
+            // T' = 0 below \frac{d}{dr}(r^{2}T') = 0 has another reason than the terms that are gone.
+            guard a.chain?.solvedName == nil, b.variables.isSubset(of: a.variables), !current.written.exprs.contains(where: { $0.contains(where: \.hidesOpenPart) }), let found = explain(a, b), found.mistake.weight >= 5 else { return fresh(new, current) }
             fail(new, current)
-            return .wrong(found.mistake, correction: found.right?.latex, follows: current.fault)
+            return .wrong(found.mistake, correction: found.latex, follows: current.fault)
         }
     }
 
     /// An inequality that holds wherever it makes sense, such as `\ln x \leq x-1`, leads nowhere.
-    private func isTrivial(_ claim: Claim) -> Bool {
+    func isTrivial(_ claim: Claim) -> Bool {
         guard let chain = claim.chain, chain.sides.count == chain.exprs.count, chain.relations.contains(where: \.isInequality), !claim.variables.isEmpty, chain.sides.count > 2 || chain.exprs[0].name == nil, chain.exprs[1].name == nil || chain.exprs[0].rational == nil else { return false }
         for region in [Env.Region.near, .both, .far] {
             var env = Env.sample(claim.variables, in: region)
@@ -213,82 +337,71 @@ extension Judge {
         return true
     }
 
-    private func isIdentity(_ claim: Claim) -> Bool {
+    func isIdentity(_ claim: Claim) -> Bool {
         guard let chain = claim.chain, chain.isEquation else { return false }
-        return algebra.form(chain.exprs[0] - chain.exprs[1])?.isZero == true
+        return chain.exprs[0] == chain.exprs[1] || algebra.form(chain.exprs[0] - chain.exprs[1])?.isZero == true
     }
 
-    /// Several letters and an imaginary unit: only what can be shown to follow is marked.
-    private mutating func complexStep(_ new: Claim, _ current: Strand<Claim>) -> Finding {
-        guard let a = current.written.chain, let b = new.chain, a.isEquation, b.isEquation else { return fresh(new, current) }
-        func fits(_ solved: Chain, _ other: Chain) -> Bool {
-            guard let name = solved.solvedName, other.variables.contains(name) else { return false }
-            return Compare.values(other.exprs[0].replacing(name, with: solved.exprs[1]), other.exprs[1].replacing(name, with: solved.exprs[1])).isEqual
-        }
-        var follows = Solver.isMultiple(a, b) || fits(b, a) || fits(a, b)
-        // |Z| = \omega L from Z = i\omega L
-        if !follows, case .function(.abs, let u) = b.exprs[0], u == a.exprs[0] { follows = [.equal, .equalInPart].contains(Compare.values(.function(.abs, a.exprs[1]), b.exprs[1])) }
-        guard follows else { return fresh(new, current) }
-        advance(new, current)
-        return .correct(follows: current.fault)
+    /// `2x+2 = 2x+3` below `2(x+1) = 2x+2`, which is true for every value.
+    private mutating func beyondIdentity(_ new: Claim) -> Finding? {
+        guard let b = new.chain, let x = single(new), b.isEquation, solver.solve(b.exprs[0], b.exprs[1], for: x).roots.isEmpty, let found = changedSide(b) else { return nil }
+        begin(new)
+        return .wrong(found.mistake, correction: found.latex)
     }
 
-    /// Whether a solution such as `y = Ce^{2x}` fits a differential equation, or an answer that is missing its constant.
-    private mutating func solution(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
-        guard let chain = new.chain, chain.isEquation, let left = chain.left?.expr, let value = chain.right?.expr, !value.hasOpenPart, !value.hasIndefiniteIntegral else { return nil }
-        var name = left.name
-        if case .apply(let f, 0, let arguments) = left, arguments.count == 1, arguments[0].name != nil { name = f }
-        guard let name, !value.contains(where: { if case .integral(let a, let v, _?, _) = $0 { return !a.depends(on: v) && !a.variables.isEmpty } else { return false } }) else { return nil }
-        for old in ([current.written.chain].compactMap { $0 } + state.known.reversed()) where old.isEquation {
-            var x: String?, order = 0
-            for e in old.exprs { e.visit { if case .apply(name, let n, let arguments) = $0, n > 0, let v = arguments.first?.name { (x, order) = (v, max(order, n)) } } }
-            guard let x, value.depends(on: x) || value.variables.isEmpty else { continue }
-            func put(_ e: Expr) -> Expr {
-                e.map { node in
-                    switch node {
-                    case .apply(name, let n, let arguments) where arguments.first?.name == x: return (0..<n).reduce(value) { e, _ in e.differentiated(by: x) }
-                    case .variable(name): return value
-                    default: return node
-                    }
-                }
-            }
-            let sides = old.exprs.map(put)
-            guard !sides.contains(where: \.hasOpenPart), !sides.contains(where: \.isUndefined) else { continue }
-            let constants = value.variables.subtracting(old.variables).subtracting([x]), isDirect = !old.variables.contains(name) && !(old.exprs[0] + old.exprs[1]).contains { if case .apply(name, 0, _) = $0 { return true } else { return false } }
-            if Compare.values(sides[0], sides[1]).isEqual {
-                state.claim = Strand(written: new, line: line)
-                let hasStart = state.known.contains { $0.exprs.contains { if case .apply(name, _, let arguments) = $0 { return arguments.first?.name == nil } else { return false } } }
-                if constants.count < order, isDirect, old == current.written.chain, state.scope.values[name] == nil, state.scope.functions[name] == nil, !hasStart, !state.hasBounds, !state.hasGap { return .incomplete(Mistake(.missingConstant, "Add the constant: $+\\,C$."), correction: Printer.join(chain.latex, "+C")) }
-                return .correct(note: constants.count < order && !hasStart && !isDirect ? "This is one solution. The general solution has \(order == 1 ? "a constant" : "\(order) constants") in it." : nil)
-            }
-            // y' = f(x) only takes one integration.
-            guard isDirect, !state.hasGap, order == 1, old.exprs[0].contains(where: { if case .apply(name, 1, _) = $0 { return true } else { return false } }), case .apply = old.exprs[0], !old.exprs[1].hasOpenPart else { continue }
-            guard case .different(let diagnosis?) = identity.compare(.integral(old.exprs[1], by: x, from: nil, to: nil), value + (constants.isEmpty ? .variable("C") : .zero)), value.variables.subtracting(constants).isSubset(of: old.exprs[1].variables.union([x])), old.exprs[1].variables.isSubset(of: value.variables.union([x])), old == current.written.chain else { continue }
-            state.claim = Strand(written: new, line: line)
-            return .wrong(diagnosis.mistake, correction: diagnosis.right.map { left.latex + "=" + $0.latex })
+    /// `2x+2 = 2x+3` below `2(x+1) = 2x+2`: one side is still the same, the other one changed.
+    func changedSide(_ new: Chain) -> EquationDiagnosis.Found? {
+        guard let old = state.bounds.identity?.written, let a = old.chain, let x = single(old), new.variables == [x], a.isEquation, new.isEquation else { return nil }
+        for k in [1, 0] where identity.compare(a.exprs[1 - k], new.exprs[1 - k], explains: false).isEqual {
+            guard case .different(let found?) = identity.compare(a.exprs[k], new.exprs[k]) else { continue }
+            let right = shape.repaired(a.exprs[k], new.exprs[k])?.expr ?? found.right ?? a.exprs[k]
+            return .init(mistake: found.mistake, right: Chain(k == 0 ? right : new.exprs[0], .equal, k == 1 ? right : new.exprs[1]))
         }
         return nil
     }
 
-    private mutating func begin(_ new: Claim) {
+    /// `m = 3x^{2}-12` for `m = \frac{dy}{dx}` with a known y
+    private func differentiated(_ fact: Chain) -> Chain {
+        guard fact.isEquation, fact.solvedName != nil, let right = fact.right?.expr, right.usesCalculus, !right.hasIntegral, case let value = worked(right), !value.usesCalculus else { return fact }
+        return Chain(fact.exprs[0], .equal, value)
+    }
+
+    mutating func begin(_ new: Claim) {
+        state.bounds = state.claim == nil ? state.bounds : state.bounds.renewed(given: state.claim.flatMap { $0.written == state.origin && $0.written.isBound && $0.written.isAnswer ? $0.written : nil }, after: state.origin)
+        if let chain = new.chain, chain.solvedName != nil, let body = chain.right?.expr, body.variables.count == 1 { state.bounds.formula = body }
+        // x_{1} = 2 may be given in front of the equation, or next to it.
+        let isGiven = state.origin != nil && state.claim?.written == state.origin && state.origin?.chain?.solvedName?.contains("_{") == true, given = isGiven ? state.trail.values : [:]
         state.claim = Strand(written: new, line: line)
         state.origin = new
         if single(new) != nil, new.chain?.relations.allSatisfy(\.isInequality) == true { state.limits.append(new) }
-        state.known = new.chains.filter(\.isEquation)
+        state.known = new.facts.filter(\.isEquation).map(differentiated)
+        state.worked = []
         state.found = [:]
+        state.given = plainValues(new)
+        (state.hasLeftClaim, state.solved) = (false, 0)
+        state.trail = Trail(new, line: line, values: given.merging(numberedValues(new)) { $1 })
+        if let x = single(new) { state.bounds.restrictions += conditions.filter { single($0) == x } }
         note(solution: new)
     }
 
-    private mutating func advance(_ new: Claim, _ current: Strand<Claim>) {
+    mutating func advance(_ new: Claim, _ current: Strand<Claim>) {
+        remember(new, after: current.written)
         if current.written.exprs.contains(where: \.hasPlusMinus), !new.exprs.contains(where: \.hasPlusMinus) { state.branches = current.written }
-        state.claim = Strand(written: new, truth: current.truth, fault: current.fault, line: line)
+        stand(Strand(written: new, truth: current.truth, fault: current.fault, line: line))
         note(solution: new)
+    }
+
+    /// Goes on from here.
+    mutating func stand(_ strand: Strand<Claim>) {
+        state.claim = strand
+        state.trail.note(strand)
     }
 
     /// Remembers values such as `x = 3`.
-    private mutating func note(solution: Claim) {
+    mutating func note(solution: Claim) {
         guard !{ if case .any = solution { return true } else { return false } }() else { return }
         for chain in solution.chains { if let name = chain.solvedName, let value = chain.right?.expr, value.variables.isEmpty, !value.hasPlusMinus { state.found[name] = value } }
+        if isSolved(solution) { state.solved = state.known.count }
     }
 
     func isSolved(_ claim: Claim) -> Bool {
@@ -300,108 +413,183 @@ extension Judge {
         }
     }
 
-    private mutating func accept(_ new: Claim, _ current: Strand<Claim>) -> Finding {
+    mutating func accept(_ new: Claim, _ current: Strand<Claim>) -> Finding {
         // A solution that fits the line above but not the start: it came in on the way.
-        if isSolved(new), current.fault == nil, let origin = state.origin, origin != current.written, origin.variables == new.variables, let x = single(new), let result = region(x).compare(origin, new) {
-            let extra = result.extra.compactMap(\.root)
-            if !extra.isEmpty, result.missing.isEmpty, !result.isCoarse {
-                advance(new, current)
-                state.pending.append(.init(line: line, x: x, values: extra.map(\.value), isExtra: true, parent: origin))
-                return .wrong(Mistake(.extraneousSolution, extra.map { reason($0, x, origin) }.joined(separator: " ")), correction: result.shared.isEmpty ? "\\text{no solution}" : solutions(origin, x))
-            }
-        }
+        if current.fault == nil, let result = extraneous(new, current) { return result }
+        if current.fault == nil, let x = single(new), let result = outOfBounds(new, current, x) ?? anglesLeft(new, current, x) { return result }
         advance(new, current)
         settle(new)
-        return .correct(follows: current.fault)
+        return .correct(note: single(new).flatMap { boundNote(new, $0) } ?? remark(new, after: current.written), follows: current.fault)
     }
 
-    /// Marks earlier lines as complete once a later one brings what they lacked.
-    private mutating func settle(_ new: Claim) {
-        guard let x = single(new) else { return }
-        for i in state.pending.indices.reversed() where state.pending[i].x == x {
-            let pending = state.pending[i]
-            state.pending[i].values = pending.values.filter { value in
-                let isIn = includes(new, x, value)
-                return pending.isExtra ? isIn : !isIn
-            }
-            if state.pending[i].values.isEmpty {
-                cleared.insert(pending.line)
-                state.pending.remove(at: i)
-            }
+    /// An answer with values that do not solve the problem: they came in by squaring, or by multiplying with something that is zero there.
+    private mutating func extraneous(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard isSolved(new), let x = single(new) ?? (new.variables.isEmpty ? single(current.written) : nil), let problem = problem(x), problem != current.written,
+              // (1-e^{\pi i})x = 4 has a value only among the complex numbers.
+              !problem.exprs.contains(where: \.isComplex), let result = region(x).compare(problem, new), !result.isCoarse else { return nil }
+        let extra = result.extra.compactMap(\.root)
+        guard !extra.isEmpty, extra.count == result.extra.count else { return nil }
+        // h = 31.25 from 0.625 = \frac{h}{50}, where 0.625 stood for \tan 32^{\circ}
+        let roots = result.missing.compactMap(\.root)
+        if !algebra.rough.isEmpty, extra.allSatisfy({ value in roots.contains { abs($0.value - value.value) <= 0.02 * abs($0.value) } }) { return nil }
+        advance(new, current)
+        // The same values as in the line above, which has the remark already
+        if isSolved(current.written), let before = state.pending.last(where: { $0.isExtra && $0.x == x && $0.line == current.line }) {
+            // x = -2 below x = 3, x = -2: the wrong one was kept.
+            guard result.shared.isEmpty, let good = roots.first(where: { isWanted($0.value, x, seen: []) && includes(current.written, x, $0.value) }) else { return .correct(follows: before.line) }
+            cleared.insert(before.line)
+            state.pending.removeAll { $0 == before }
+            return .wrong(Mistake(.extraneousSolution, "\(reason(extra[0], x, problem)) \(text(x, [good], like: new)) does."), correction: solutions(problem, x))
         }
+        let hint = extra.map { reason($0, x, problem) }.joined(separator: " ")
+        // In a case of its own a value is found first and tried afterwards.
+        if state.trail.isFormal || state.trail.only != nil { return .correct(note: hint) }
+        blame(extra, x, problem)
+        // x = \pm 3 for x^{2} = 1 has nothing right to keep, so x = \pm 1 further down does not mend it.
+        if result.shared.isEmpty, !roots.isEmpty { state.pending.removeLast() }
+        return .wrong(Mistake(.extraneousSolution, hint), correction: solutions(problem, x))
     }
 
-    private func includes(_ claim: Claim, _ x: String, _ value: Double) -> Bool {
-        let point = Claim.chain(Chain(.variable(x), .equal, Solver.written(value)))
-        guard let result = region(x).compare(point, claim) else { return false }
-        return result.missing.isEmpty
+    /// This line gets the remark about values that do not solve the problem, and no longer the step where they came in.
+    private mutating func blame(_ extra: [Root], _ x: String, _ parent: Claim) {
+        for i in state.pending.indices.reversed() where state.pending[i].isExtra && state.pending[i].x == x && state.pending[i].values.allSatisfy({ value in extra.contains { abs($0.value - value) <= 1e-7 * max(1, abs(value)) } }) {
+            cleared.insert(state.pending.remove(at: i).line)
+        }
+        state.pending.append(.init(line: line, x: x, values: extra.map(\.value), isExtra: true, parent: parent))
     }
 
-    private func text(_ x: String, _ roots: [Root]) -> String { roots.map { "$\(x)=\($0.expr.latex)$" }.joined(separator: " and ") }
+    /// `x = 2` and `x = 3`, with decimals where the student has them.
+    func text(_ x: String, _ roots: [Root], like new: Claim? = nil) -> String {
+        roots.map { root in
+            let value = shown(root, like: new)
+            return "$\(Printer.join(x + (value.isExact ? "=" : Relation.approximately.rawValue + " "), value.text))$"
+        }.joined(separator: " and ")
+    }
 
     private mutating func narrower(_ new: Claim, _ current: Strand<Claim>, _ lost: [Root], _ step: Step) -> Finding {
-        // Equal to the first line: an extra solution was thrown out.
-        if let origin = state.origin, origin != current.written, fit(origin, new) == .same {
-            advance(new, current)
-            settle(new)
-            return .correct(follows: current.fault)
+        let unknown = single(new) ?? (new.variables.isEmpty ? single(current.written) : angle(current.written, new))
+        if let x = unknown {
+            // Equal to the first line: an extra solution was thrown out. Or only the extra one was kept.
+            let isWhole = problem(x).map { $0 != current.written && caseFit($0, new) == .same } ?? false
+            if !isWhole, current.fault == nil, let result = extraneous(new, current) ?? outOfBounds(new, current, x) { return result }
+            if isWhole {
+                advance(new, current)
+                settle(new)
+                return .correct(follows: current.fault)
+            }
         }
         // Whole numbers with some property: which of them are meant is not said.
-        let isCounted = current.written.contains { (e: Expr) in if case .list = e { return true } else if case .function(let name, _) = e { return name == .floor || name == .ceil || name == .factorial } else { return false } }
+        let isCounted = current.written.contains { (e: Expr) in if case .list(let name, _) = e { return name != .mixed && name != .ratio } else if case .function(let name, _) = e { return name == .floor || name == .ceil || name == .factorial } else { return false } }
         if isCounted || rejects(lost, new, step) {
             advance(new, current)
             settle(new)
             return isCounted ? .silent : .correct(follows: current.fault)
         }
-        guard let x = single(new) else {
+        // x = 4, 3x = -6 \to x = -2: the other value stands there already.
+        if case .any(let all) = current.written, !lost.isEmpty, !all.allSatisfy(isSolved), let x = unknown, lost.allSatisfy({ root in all.contains { isSolved($0) && includes($0, x, root.value) } }) {
+            advance(new, current)
+            settle(new)
+            return .correct(follows: current.fault)
+        }
+        guard let x = unknown, !lost.isEmpty || current.written.variables.subtracting(Cycles.counters).count < 2 else {
             advance(new, current)
             settle(new)
             if lost.isEmpty, let missing = twoBranches(new) { return .incomplete(missing) }
             return .correct(follows: current.fault)
         }
+        if lost.isEmpty, let result = oneComplexRoot(new, current, x) { return result }
+        let isBranch = current.written.chain?.exprs.contains(where: \.hasPlusMinus) == true && isFactor(new, of: current.written)
+        if !isBranch, new.variables == [x], let old = current.written.chain, let chain = new.chain, old.isEquation, chain.isEquation, !isDivided(old, chain) || !isSolved(new) && !isDividedCleanly(old, chain) && explain(current.written, new)?.mistake.weight ?? 0 >= 5 { return elsewhere(new, current, step, isDifferent: true) }
         // N = 8 was given.
         if let chain = new.chain, chain.left?.expr.name == x, chain.relations[0] == .equal, let known = state.scope.values[x], known == chain.sides[1]?.expr { return .correct(follows: current.fault) }
-        let solves = state.origin.map { origin in lost.filter { includes(origin, x, $0.value) } } ?? lost
+        // A solution set has to hold everything, also what was written down before.
+        var isSet = false
+        if case .member = new { isSet = true }
+        let before = state, solves = lost.filter { isSet ? isWanted($0.value, x, seen: []) : isWanted($0.value, x) && !(isNumbered(new, x) && isNumbered($0.value, x)) }
         advance(new, current)
-        // What got lost was wrong anyway.
-        if solves.isEmpty, !lost.isEmpty {
-            settle(new)
-            return .correct(follows: current.fault)
-        }
         settle(new)
-        state.pending.append(.init(line: line, x: x, values: solves.map(\.value), parent: current.written))
-        if current.written.contains(where: { (r: Relation) in r.isInequality }) || new.contains(where: { (r: Relation) in r.isInequality }) {
-            // Endpoints, or a whole branch
-            if !lost.isEmpty, let found = explain(current.written, new) { return .wrong(found.mistake, correction: solutions(current.written, x)) }
-            return .incomplete(Mistake(.inequalityRegion, "This leaves out part of the solution."), correction: solutions(current.written, x))
+        // What got lost was wrong anyway, or stands somewhere else on the page.
+        if solves.isEmpty, !lost.isEmpty { return .correct(follows: current.fault) }
+        state.pending.append(.init(line: line, x: x, values: solves.map(\.value), parent: current.written, parts: [new]))
+        if lost.isEmpty {
+            if let result = lostTurns(new, current, x) { return result }
+            if isFactor(new, of: current.written) {
+                state.pending.removeLast()
+                return .correct(follows: current.fault)
+            }
+            if let result = lostComplex(new, current, x) { return result }
+            guard current.written.contains(where: { (r: Relation) in r.isInequality }) else {
+                state = before
+                return .silent
+            }
         }
         // |C|^{2} = 1/4\pi: the sign is free.
         if current.written.contains(where: { (e: Expr) in if case .function(.abs, let u) = e { return u.depends(on: x) } else { return false } }), current.written.contains(where: { (e: Expr) in if case .power(.function(.abs, _), _) = e { return true } else { return false } }) {
             state.pending.removeLast()
-            return .correct(note: "The sign can be chosen freely: \(text(x, solves)) also works.", follows: current.fault)
+            return .correct(note: "The sign can be chosen freely: \(text(x, solves, like: new)) also works.", follows: current.fault)
         }
         let isOpposite = isSolved(new) && solves.count == 1 && includes(new, x, -solves[0].value) && solves[0].value != 0
         // Both were written down before; one of them is what the question asks for.
-        if isSolved(current.written), isSolved(new), current.written.chains.count > 1 || current.written.chain?.exprs.contains(where: \.hasPlusMinus) != false {
-            return .correct(note: "\(text(x, solves)) \(solves.count == 1 ? "solves" : "solve") it as well. Leave it out only if the question says so.", follows: current.fault)
+        if !isSet, isSolved(current.written), isSolved(new), current.written.chains.count > 1 || current.written.chain?.exprs.contains(where: \.hasPlusMinus) != false {
+            return .correct(note: isNumbered(new, x) ? nil : "\(text(x, solves, like: new)) \(solves.count == 1 ? "solves" : "solve") it as well. Leave it out only if the question says so.", follows: current.fault)
         }
-        // Frequencies, lengths and the like are positive anyway.
-        if isOpposite, solves[0].value < 0, isPositive(x) || x == "I" && state.hasBounds {
+        if let note = positiveNote(x, solves, new) {
             state.pending.removeLast()
-            return .correct(note: "\(text(x, solves)) solves it as well. Leaving it out is fine for a positive quantity.", follows: current.fault)
+            return .correct(note: note, follows: current.fault)
         }
-        let hint = text(x, solves) + (solves.count == 1 ? " also works." : " also work.")
+        let hint = text(x, solves, like: new) + (solves.count == 1 ? " also works." : " also work.")
         let isDivided = !isSolved(new) && solves.contains { abs($0.value) < 1e-9 }
-        return .incomplete(Mistake(isOpposite ? .missingPlusMinus : .lostSolution, hint + (isDivided ? " It got lost when you divided by \(Expr.variable(x).inline)." : "")), correction: solutions(current.written, x))
+        let reason = withoutLogarithm(solves, x, new) ?? (isDivided ? " It got lost when you divided by \(Expr.variable(x).inline)." : "")
+        return .incomplete(Mistake(isOpposite ? .missingPlusMinus : .lostSolution, hint + reason), correction: solutions(current.written, x, like: new))
     }
 
-    /// Frequencies, radii and deviations
-    private func isPositive(_ x: String) -> Bool { ["\\omega", "\\sigma", "\\tau", "\\rho", "r", "R"].contains { x == $0 || x.hasPrefix($0 + "_{") } }
+    /// `2\ln x` has no value for the negative solution of `\ln x^{2} = 4`.
+    private func withoutLogarithm(_ lost: [Root], _ x: String, _ new: Claim) -> String? {
+        var result: String?
+        _ = new.contains { (e: Expr) in
+            guard result == nil, let (u, base) = LogarithmDiagnosis.parts(e), lost.contains(where: { region(x).value(u, at: $0.value) < 0 }) else { return false }
+            result = " It got lost because \(e.inline) has no value there. With bars, as in \(LogarithmDiagnosis.log(.function(.abs, u), base).inline), it stays."
+            return true
+        }
+        return result
+    }
+
+    /// `x-1 = \pm 4` from `\sqrt{x-1} = 2`
+    private mutating func needlessSign(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard let chain = new.chain, chain.isEquation, chain.exprs[1].hasPlusMinus, !chain.exprs[0].hasPlusMinus, !current.written.exprs.contains(where: \.hasPlusMinus), case let plain = Chain(chain.exprs[0], .equal, tidy(chain.exprs[1].withSign(1))), fit(current.written, .chain(plain)) == .same else { return nil }
+        fail(new, current)
+        return .wrong(Mistake(.extraneousSolution, "There is no $\\pm$ here. It only comes from taking the root of a square.", weight: 6), correction: plain.latex, follows: current.fault)
+    }
+
+    /// `L = \{1, 4\}` below `x_{1} = 1` and `x_{2} = 4` is about the problem, not only about the last line.
+    private mutating func summary(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding? {
+        // x = 3, x = -4 below x = 3, x = -2
+        var isList = false
+        if case .any(let all) = new, all.count > 1, case .any = current.written, current.fault == nil, !step.isDerived, state.trail.links.isEmpty { isList = true }
+        if case .member(_, .finite, false) = new {} else if !isList { return nil }
+        guard let x = single(new), !isList || isSolved(new), isSolved(current.written), state.trail.claims.allSatisfy({ $0.fault == nil }), let problem = problem(x), problem.chain?.isEquation == true, let result = region(x).compare(problem, new), !result.isCoarse else { return nil }
+        switch fit(current.written, new) {
+        case .same, .narrower: return nil
+        default: break
+        }
+        let lost = result.missing.compactMap(\.root).filter { !breaksBound($0.value, x) }, old = Strand(written: problem, line: state.trail.claims[0].line)
+        guard let extra = result.extra.lazy.compactMap(\.root).first else {
+            if isList { return nil }
+            // A length of 5, not of -8
+            let isKnown = lost.allSatisfy { root in state.trail.claims.contains { isSolved($0.written) && single($0.written) == x && includes($0.written, x, root.value) } }
+            guard isKnown, (lost.map(\.value).max() ?? 0) < 0, result.shared.compactMap(\.root).allSatisfy({ $0.value > 0 }) else { return lost.isEmpty ? nil : narrower(new, old, lost, step) }
+            advance(new, old)
+            return .correct(note: "\(text(x, lost, like: new)) \(lost.count == 1 ? "solves" : "solve") it as well. Leave it out only if the question says so.")
+        }
+        if isList, result.shared.isEmpty { return nil }
+        fail(new, old)
+        return .wrong(Mistake(.extraneousSolution, reason(extra, x, problem)), correction: solutions(problem, x))
+    }
 
     /// Whether the lost solutions break a bound that was given, as in `x = 2 > 0`.
     private func rejects(_ lost: [Root], _ new: Claim, _ step: Step) -> Bool {
         guard !lost.isEmpty, let x = single(new) else { return false }
-        var bounds = (state.limits + step.conditions).filter { single($0) == x }
+        var bounds = (state.limits + state.bounds.restrictions + step.conditions).filter { single($0) == x }
         if let chain = new.chain, chain.sides.count == 3, chain.left?.expr.name == x, chain.relations[0] == .equal, chain.relations[1].isInequality, let bound = chain.sides[2] { bounds.append(.chain(Chain(.variable(x), chain.relations[1], bound.expr))) }
         // The entries of a Cholesky factor are positive.
         if state.scope.values.values.contains(where: \.hasMatrix), x.contains("_{"), lost.allSatisfy({ $0.value < 0 }) { return true }
@@ -410,103 +598,90 @@ extension Judge {
 
     /// `y = \sqrt{a}` for `y^{2} = a`
     private func twoBranches(_ new: Claim) -> Mistake? {
-        guard let chain = new.chain, let name = chain.solvedName, let value = chain.right?.expr, case .root = value.unsigned.1 else { return nil }
-        return Mistake(.missingPlusMinus, "The negative root solves it as well: $\(name)=\\pm \(value.unsigned.1.latex)$.")
+        guard let chain = new.chain, let name = chain.solvedName, let (isNegative, size) = chain.right?.expr.unsigned, case .root = size else { return nil }
+        return Mistake(.missingPlusMinus, "The \(isNegative ? "positive" : "negative") root solves it as well: $\(name)=\\pm \(size.latex)$.")
     }
 
     private mutating func wider(_ new: Claim, _ current: Strand<Claim>, _ extra: [Root], _ step: Step) -> Finding {
+        if !isSolved(new), let result = needlessSign(new, current) { return result }
+        let extra = single(new).map { x in extra.filter { !breaksBound($0.value, x) || isSolved(new) } } ?? extra
         guard let x = single(new), !extra.isEmpty, !(isPositive(x) && !isSolved(new) && extra.allSatisfy { $0.value < 0 }) else {
             // With several letters nothing more can be told than that it follows.
             advance(new, current)
             return .correct(follows: current.fault)
         }
+        if let result = imaginarySlip(new, current) { return result }
+        if let mistake = impossible(current.written, new, x) {
+            fail(new, current)
+            return .wrong(mistake, correction: "\\text{no solution}", follows: current.fault)
+        }
+        // x^{2} = 4 for x|x| = 4 is no case, but a rule that does not hold for all numbers.
+        let hidesBars = current.written.exprs.flatMap(\.terms).contains { term in term.factors.filter { $0.depends(on: x) }.count > 1 && !term.turns(on: x).isEmpty }
+        if !hidesBars, let result = formal(new, current) ?? caseSlip(new, current) { return result }
         if isSolved(new) {
             if let truth = current.truth, fit(truth, new) == .same { return recover(new) }
-            if let result = branch(new) { return result }
-            let mistake: Mistake
-            if let old = current.written.chain, let found = equations.explain(old, target(new)), found.mistake.weight >= 3 { mistake = found.mistake } else {
-                mistake = Mistake(.extraneousSolution, extra.map { reason($0, x, state.origin ?? current.written) }.joined(separator: " "))
+            if let result = turn(new) ?? anglesLeft(new, current, x) ?? estimated(new) { return result }
+            // x = 2, x = 3 after x-2 = 0 and x-3 = 0, one of which was wrong
+            if current.fault != nil, extra.allSatisfy({ root in state.trail.claims.contains { view($0.written, x).map { includes($0, x, root.value) } == true } }) {
+                stand(Strand(written: new, truth: current.truth, fault: current.fault, line: line))
+                return .correct(follows: current.fault)
             }
-            let correction = solutions(current.truth ?? current.written, x)
+            // x = 1, x = -\frac{1}{3} sums up several cases, one of which has no solution.
+            if current.fault == nil, let problem = problem(x), extra.allSatisfy({ includes(problem, x, $0.value) }) {
+                state.trail.only = nil
+                if let result = extraneous(new, current) { return result }
+            }
+            if let result = unlinked(new, current) { return result }
+            let mistake: Mistake
+            let excluded = extra.compactMap { EquationDiagnosis.undefined($0, x, (state.origin ?? current.written).exprs) }
+            if excluded.isEmpty, let found = explain(current.written, new), found.mistake.weight >= 3 { mistake = found.mistake } else {
+                mistake = Mistake(.extraneousSolution, excluded.first ?? extra.map { reason($0, x, state.origin ?? current.written) }.joined(separator: " "))
+            }
+            let correction = solutions(current.truth ?? current.written, x, like: new.hasDecimals ? new : nil)
             fail(new, current)
             state.pending.append(.init(line: line, x: x, values: extra.map(\.value), isExtra: true, parent: current.written))
             return .wrong(mistake, correction: correction, follows: current.fault)
         }
+        // (x-2)(x^{2}-x-6) = 0 below x^{2}-x-6 = 0: the whole equation again, with the factor that was split off.
+        if state.trail.only == nil, extra.allSatisfy({ root in state.trail.seen.contains { abs($0 - root.value) < 1e-7 * max(1, abs($0)) } }), let problem = problem(x), fit(problem, new) == .same {
+            advance(new, Strand(written: problem, line: line))
+            return .correct(follows: current.fault)
+        }
+        if let old = current.written.chain, let chain = new.chain, old.isEquation, chain.isEquation, !gains(old, chain, x, extra) { return elsewhere(new, current, step, isDifferent: true) }
         // Squaring, or multiplying by the unknown, can add solutions. That is allowed, but they have to be sorted out.
-        state.claim = Strand(written: new, truth: current.truth, fault: current.fault, line: line)
+        stand(Strand(written: new, truth: current.truth, fault: current.fault, line: line))
         state.pending.append(.init(line: line, x: x, values: extra.map(\.value), isExtra: true, parent: current.written))
-        return .incomplete(Mistake(.squaringAddsSolutions, text(x, extra) + (extra.count == 1 ? " does" : " do") + " not solve the line above."))
+        return .incomplete(broughtIn(extra, x, current.written, new))
     }
 
-    private mutating func recover(_ new: Claim) -> Finding {
-        state.claim = Strand(written: new, line: line)
+    mutating func recover(_ new: Claim) -> Finding {
+        stand(Strand(written: new, line: line))
         note(solution: new)
         settle(new)
         return .correct()
     }
 
-    private mutating func fail(_ new: Claim, _ current: Strand<Claim>) {
-        state.claim = Strand(written: new, truth: current.truth ?? current.written, fault: current.fault ?? line, line: line)
+    mutating func fail(_ new: Claim, _ current: Strand<Claim>) {
+        stand(Strand(written: new, truth: current.truth ?? current.written, fault: current.fault ?? line, line: line))
         note(solution: new)
     }
 
     /// Why a value is no solution of an equation.
     func reason(_ root: Root, _ x: String, _ claim: Claim) -> String {
-        let at = "$\(x)=\(root.expr.latex)$"
-        var found: String?
-        func walk(_ e: Expr) {
-            e.children.forEach(walk)
-            guard found == nil else { return }
-            func value(_ e: Expr) -> Double {
-                var env = Env()
-                env.push(x, Lanes(root.value))
-                return e.lanes(&env).v[0]
-            }
-            switch e {
-            case .quotient(_, let b) where b.depends(on: x) && abs(value(b)) < 1e-9: found = "\(at) makes the denominator \(b.inline) zero, so it is not a solution."
-            case .root(let a, let n) where a.depends(on: x) && n.int.map({ $0 % 2 == 0 }) == true && value(a) < -1e-9: found = "\(at) puts a negative number under the root \(e.inline), so it is not a solution."
-            case .function(let name, let a) where (name == .ln || name == .log) && a.depends(on: x) && value(a) < 1e-9: found = "\(at) is outside the domain of \(e.inline), so it is not a solution."
-            case .log(_, let a) where a.depends(on: x) && value(a) < 1e-9: found = "\(at) is outside the domain of \(e.inline), so it is not a solution."
-            default: break
-            }
+        if let found = EquationDiagnosis.undefined(root, x, claim.exprs) { return found }
+        // y = 2x and x = 6: an equation in y alone is not on the page.
+        if !state.trail.claims.contains(where: { $0.written == claim }), let g = link(x), let u = g.variables.first, let value = state.trail.claims.last(where: { $0.written.chain?.solvedName == u })?.written.chain, value.exprs[1].variables.isEmpty, !value.exprs[1].hasPlusMinus {
+            return "Put $\(value.latex)$ into $\(x)=\(g.latex)$ again."
         }
-        claim.exprs.forEach(walk)
-        if let found { return found }
+        let at = "$\(x)=\(root.expr.latex)$"
         if let chain = claim.chain, chain.isEquation, let l = chain.left?.expr, let r = chain.right?.expr {
             var env = Env()
             env.push(x, Lanes(root.value))
             let (p, q) = (l.lanes(&env).v[0], r.lanes(&env).v[0])
-            if p.isFinite, q.isFinite { return "\(at) does not solve \(EquationDiagnosis.equation(l, r)): the left side is $\(Difference.text(p))$ and the right side $\(Difference.text(q))$." }
+            if p.isFinite, q.isFinite, abs(p - q) <= 1e-9 * max(1, abs(p)) { return "\(at) does not come from the line above." }
+            if p.isFinite, q.isFinite, Difference.text(p) != Difference.text(q) { return "\(at) does not solve \(EquationDiagnosis.equation(l, r)): the left side is $\(Difference.text(p))$ and the right side $\(Difference.text(q))$." }
         }
-        return "\(at) does not solve the first line."
-    }
-
-    /// All solutions, written out.
-    func solutions(_ claim: Claim, _ x: String) -> String? {
-        guard let stretches = region(x).stretches(claim) else { return nil }
-        if stretches.isEmpty { return "\\text{no solution}" }
-        let roots = stretches.compactMap(\.root)
-        if roots.count == stretches.count {
-            guard roots.count <= 4 else { return nil }
-            return roots.map { "\(x)=\(($0.expr.hasDecimals ? $0.expr : tidy($0.expr)).latex)" }.joined(separator: "\\text{ or }")
-        }
-        // Joins neighbouring stretches into intervals.
-        var parts: [(from: Root?, to: Root?, left: Bool, right: Bool)] = []
-        for (i, stretch) in stretches.enumerated() {
-            guard case .open(let a, let b) = stretch else {
-                if case .point(let p) = stretch, !(i > 0 && parts.last?.to == p), !(i + 1 < stretches.count && { if case .open(let a, _) = stretches[i + 1] { return a == p } else { return false } }()) { parts.append((p, p, true, true)) }
-                continue
-            }
-            let hasLeft = i > 0 && stretches[i - 1].root == a && a != nil, hasRight = i + 1 < stretches.count && stretches[i + 1].root == b && b != nil
-            if hasLeft, let last = parts.indices.last, parts[last].to == a, parts[last].right { (parts[last].to, parts[last].right) = (b, hasRight) } else { parts.append((a, b, hasLeft, hasRight)) }
-        }
-        guard parts.count <= 3 else { return nil }
-        return parts.map { part in
-            let (low, high) = (part.from.map { tidy($0.expr).latex }, part.to.map { tidy($0.expr).latex })
-            if let low, let high { return low == high ? "\(x)=\(low)" : low + (part.left ? "\\leq " : "<") + x + (part.right ? "\\leq " : "<") + high }
-            if let low { return x + (part.left ? "\\geq " : ">") + low }
-            return high.map { x + (part.right ? "\\leq " : "<") + $0 } ?? "\(x)\\in\\mathbb{R}"
-        }.joined(separator: "\\text{ or }")
+        return "\(at) does not solve \(claim.chain.flatMap { $0.latex.utf8.count < 50 ? "$\($0.latex)$" : nil } ?? "the first line")."
     }
 
     func target(_ claim: Claim) -> EquationDiagnosis.Target {
@@ -515,6 +690,11 @@ extension Judge {
         case .any(let all):
             let chains = all.compactMap(\.chain)
             if let name = chains.first?.solvedName, chains.allSatisfy({ $0.solvedName == name }) { return .values(name, chains.map { $0.right!.expr }) }
+            if chains.count == all.count { return .cases(chains) }
+        case .all(let all):
+            // The vector of \lambda_{1} = 2, v_{1} = \begin{pmatrix}1\\0\end{pmatrix} is known by its value.
+            let chains = all.compactMap(\.chain).filter { !$0.variables.isEmpty }
+            if all.allSatisfy({ $0.chain != nil }), chains.flatMap(\.exprs).variables.count == 1 { return chains.count == 1 ? .relation(chains[0]) : .cases(chains) }
         case .member(let side, .finite(let all), false): if let name = side.expr.name { return .values(name, all) }
         case .solutionSet(.finite(let all)): if let x = state.claim.flatMap({ single($0.written) }) { return .values(x, all) }
         default: break
@@ -524,150 +704,247 @@ extension Judge {
 
     // MARK: When the line above does not lead here
 
-    /// A line that belongs to an earlier branch: `x = 3` after `(x-2)(x-3) = 0` and `x = 2`.
+    /// The other half of a line with several letters and `\pm`.
     private mutating func branch(_ new: Claim) -> Finding? {
-        if single(new) == nil, let branches = state.branches, [.same, .narrower([]), .positiveBranch].contains(fit(branches, new)) {
-            state.claim = Strand(written: new, line: line)
-            return .correct()
+        guard single(new) == nil, let branches = state.branches, [.same, .narrower([]), .positiveBranch].contains(fit(branches, new)) else { return nil }
+        state.claim = Strand(written: new, line: line)
+        return .correct()
+    }
+
+    /// `\tan x = x` and `x = 0`: one of more solutions than can be listed.
+    private mutating func oneOfMany(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard current.fault == nil, let x = single(current.written), let old = current.written.chain, old.isEquation, old.exprs.count == 2, old.exprs.contains(where: \.hasTrigonometry), isSolved(new), case .values(_, let values) = target(new).asValues, !values.isEmpty, !Cycles.isWave(old.exprs, x), case let found = solver.solve(old.exprs[0], old.exprs[1], for: x), !found.isComplete || found.hasMany else { return nil }
+        var env = Env()
+        guard values.allSatisfy({ Solver.holds(old.exprs[0], old.exprs[1], x, $0.lanes(&env).v[0]) == true }) else { return nil }
+        _ = recover(new)
+        guard found.hasMany || found.roots.count > values.count else { return .correct() }
+        return .incomplete(Mistake(.lostSolution, "There are more solutions: the two sides are equal again and again.", weight: 5))
+    }
+
+    /// `y = 0` below `y(x-3) = 0` and `x(y-2) = 0`: a case of the first one.
+    private mutating func earlierCase(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard let chain = new.chain, chain.isEquation, let name = chain.solvedName, let value = chain.right?.expr, !value.hasPlusMinus, current.written.variables.count > 1 else { return nil }
+        // T = \frac{3\pi}{\omega} below \omega T = 2\pi: that line has chosen one of the solutions already.
+        let own = current.line >= line - 1 && current.written.variables == new.variables ? current.written.chain.flatMap { $0.isEquation && $0.exprs.count == 2 ? Isolation($0.exprs[0], $0.exprs[1], for: name, algebra)?.rights.last : nil } : nil
+        func isSolution(_ name: String, _ value: Expr, of fact: Chain) -> Bool {
+            let gap = (fact.exprs[0] - fact.exprs[1]).replacing(name, with: value)
+            return algebra.form(gap)?.isZero == true || value == own && Compare.values(gap, .zero).isEqual
         }
-        guard let x = single(new) else { return nil }
-        for pending in state.pending.reversed() where pending.x == x {
-            switch fit(pending.parent, new) {
-            case .same, .narrower:
-                guard pending.isExtra || pending.values.contains(where: { includes(new, x, $0) }) else { continue }
-                state.claim = Strand(written: new, truth: nil, fault: nil, line: line)
-                note(solution: new)
-                settle(new)
-                return .correct()
-            default: continue
-            }
+        let isCase = state.known.contains { fact in
+            fact.isEquation && fact.exprs.count == 2 && .chain(fact) != current.written && fact.variables.count > 1 && fact.variables.contains(name) && isSolution(name, value, of: fact) && !(own.map { isSolution(name, $0, of: fact) } ?? false)
         }
-        return nil
+        guard isCase else { return nil }
+        _ = fresh(new, current)
+        return .correct()
+    }
+
+    /// Whether the line above has chosen one of several solutions already, and this one has another: `T = \frac{3\pi}{\omega}` below `\omega T = 2\pi` for `\sin(\omega T) = 0`.
+    func leavesChoice(_ new: Claim, _ current: Strand<Claim>) -> Bool {
+        guard current.line >= line - 1, current.fault == nil, new.variables.count > 1, current.written.variables == new.variables, let chain = new.chain, chain.isEquation, let name = chain.solvedName, let value = chain.right?.expr, !value.hasPlusMinus,
+              let old = current.written.chain, old.isEquation, old.exprs.count == 2, old.solvedName == nil, let own = Isolation(old.exprs[0], old.exprs[1], for: name, algebra)?.rights.last, !own.hasPlusMinus, Compare.values(own, value) == .different else { return false }
+        return state.known.contains { fact in
+            fact.isEquation && fact.exprs.count == 2 && .chain(fact) != current.written && fact.variables.contains(name) && Compare.values((fact.exprs[0] - fact.exprs[1]).replacing(name, with: own), .zero).isEqual
+        }
     }
 
     private mutating func elsewhere(_ new: Claim, _ current: Strand<Claim>, _ step: Step, isDifferent: Bool) -> Finding {
         // Back on the right track after a slip
         if let truth = current.truth, fit(truth, new) == .same { return recover(new) }
-        if let result = branch(new) { return result }
-        if let origin = state.origin, origin != current.written, current.fault == nil {
-            let fit = fit(origin, new)
-            if fit == .same { return accept(new, Strand(written: origin, line: line)) }
-        }
-        if let result = complex(new, current) { return result }
-        if let result = values(new, current, step) { return result }
+        if let result = complexRoots(new) { return result }
+        // A^{2}\frac{L}{2} = 1 below \int_{0}^{L}A^{2}\sin^{2}(kx)\,dx = 1
+        if let a = current.written.chain, let b = new.chain, a.isEquation, b.isEquation, state.integral == a.exprs[0], a.exprs[1] == b.exprs[1], identity.isAtWholePeriods(a.exprs[0], b.exprs[0]) { return fresh(new, current) }
+        // x = \pm\sqrt{-1} \text{ is no solution}
+        if new == .noSolution, case .values(_, let all) = target(current.written).asValues, !all.isEmpty, all.variables.isEmpty, all.allSatisfy({ !number($0.withSign(1)).isFinite && $0.complex([:]).isFinite }) { return accept(new, current) }
+        if let result = takenApart(new, current) ?? bracket(new, current, step) ?? constant(new, current) ?? earlierCase(new, current) { return result }
+        if let result = openRootSlip(new, current) ?? otherSign(new, current) ?? unlinked(new, current) ?? mislinked(new, current) ?? unmarkedAngles(new, current) ?? oneOfMany(new, current) { return result }
+        if let result = compoundAngle(new, current) ?? branch(new) ?? turn(new) ?? formal(new, current) ?? expansion(new, current) { return result }
+        if let result = letteredRoots(new, current) ?? letteredCase(new, current) ?? factorSlip(new) ?? caseSlip(new, current) ?? openFactorSlip(new) ?? imaginarySlip(new, current) ?? complex(new, current) { return result }
+        if let result = estimated(new) { return result }
+        if let result = sameFunction(new, current) ?? angles(new, current) ?? wrongTurns(new, current) ?? roundedKernel(new, current) ?? kernelSlip(new, current) ?? secondValue(new, current) ?? numberedValue(new, current) { return result }
+        // x^{2}-5x+6 = 0 says all about x that there is to say.
+        if !isDifferent || single(current.written) == nil || single(current.written) != single(new), let result = system(new, current, step) { return result }
+        if let result = values(new, current, step) ?? formulas(new, current) { return result }
         if let result = derivative(new, current, step) { return result }
-        if let result = system(new, current, step) { return result }
-        if let result = periodic(new, current, step) { return result }
+        if let result = evaluated(new, current) { return result }
 
+        if let result = sameQuantity(new, current) { return result }
         // Not implied. Either a slip or a new statement. Several letters and a value for one of them: that is given.
         let names = current.written.variables
+        // y = (x-2)^{2} below y = x^{2} is another curve.
+        if let a = current.written.chain, let b = new.chain, let name = a.solvedName, name == b.solvedName, let p = a.right?.expr, let q = b.right?.expr, !p.variables.isEmpty, !step.isDerived, hasSameShape(p, q) || areTwoCurves(p, q) || isAnswer(p) && q.size(limit: 40) > p.size(limit: 40) && !isWrongRule(from: p, to: q) || state.origin.map({ $0 != current.written && $0.chain?.solvedName == name && hasSameShape($0.chain!.exprs[1], q) }) == true { return fresh(new, current) }
+        if names.count > 1, let result = withoutCommonLetters(new, current) { return result }
         if names.count > 1, isSolved(new) || !new.variables.subtracting(["C", "c", "k", "K"]).isSubset(of: names) || current.written.exprs.contains(where: \.hasMatrixLetters) || new.exprs.contains(where: \.hasMatrixLetters) || givesValue(new, current.written) { return fresh(new, current) }
+        // \lambda_{1} = 3, v_{1} = (1,1): nothing here says whether the vector is right, but \lambda can be checked.
+        if names.count == 1, case .all(let all) = new, let own = all.first(where: { $0.variables == names }), all.count > 1, all.allSatisfy({ $0 == own || $0.variables.isDisjoint(with: names) && !($0.variables.isEmpty && !$0.contains(where: \.isMatrixNode)) }) {
+            let result = next(own, current, step)
+            return result.rank == 1 ? .silent : result
+        }
         // \gamma^{2}-\gamma^{2}v^{2}/c^{2} is gone, but the page says what \gamma is.
-        if names.count > 1, !names.subtracting(new.variables).isDisjoint(with: state.scope.values.keys) { return fresh(new, current) }
+        if names.count > 1, !names.subtracting(new.variables).isDisjoint(with: state.scope.values.keys) {
+            // s_{n} itself stands there, and only the checker has put its formula in.
+            return step.claim != new && step.claim.variables == names ? elsewhere(step.claim, current, step, isDifferent: fit(current.written, step.claim) == .different) : fresh(new, current)
+        }
+        if !step.isDerived, !state.page.hasOperation, isNextEquation(new, current.written) || isNextDerivative(new, current.written) || isSlackness(new, current.written) || isMirrored(new, current.written) || state.trail.claims.count < 2 && state.trail.links.isEmpty && isNextExercise(new, current.written) { return fresh(new, current) }
+        if names.count > 1, isOther(current.written, new) || isInserted(new, current.written) || knowsStart(new, current.written) { return fresh(new, current) }
         let diagnosis = explain(current.written, new)
+        // A letter may be gone because its value is known.
+        if case let gone = names.subtracting(new.variables).subtracting(cancelled(current.written)).count, names.count > 1, gone > 0, gone > 1 || (diagnosis?.mistake.weight ?? 0) < (new.chain?.solvedName == nil ? 6 : 5) { return fresh(new, current) }
+        if !step.isDerived, !state.page.hasOperation, let diagnosis, isNextCurve(new, current.written, diagnosis.mistake) { return fresh(new, current) }
+        if !step.isDerived, (diagnosis?.mistake.weight ?? 0) < 5, isOtherCalculation(current.written, new) { return fresh(new, current) }
+        // s = \sqrt{-g}/c is what comes out, up to the signs of the letters.
+        if let a = diagnosis?.right, let b = new.chain, let name = a.solvedName, b.solvedName == name, a.isEquation, b.isEquation, [.equal, .equalInPart].contains(Compare.values(a.exprs[1], b.exprs[1])) {
+            advance(new, current)
+            return .correct(follows: current.fault)
+        }
         let isExplained = (diagnosis?.mistake.weight ?? 0) >= 3
+        if !isExplained, isDifferent, let result = innerSlip(new, current) { return result }
         guard isExplained || isDifferent && isMeant(current.written, new, step) else {
             return state.claim.map { _ in fresh(new, current) } ?? .silent
         }
         let mistake = diagnosis?.mistake ?? fallback(current.written, new)
         guard let mistake else { return fresh(new, current) }
-        let right = single(new).flatMap { x in isSolved(new) && x == single(current.written) ? solutions(current.truth ?? current.written, x) : nil } ?? diagnosis?.right?.latex
+        // x = 3\pm\sqrt{4} and x = \frac{-2+4}{6} are the lines that should stand here, not yet the solutions.
+        let isOnTheWay = isSolved(current.written) && diagnosis?.right != nil && current.truth == nil || current.truth == nil && new.exprs.contains(where: \.hasPlusMinus) && diagnosis?.right?.exprs.contains(where: \.hasPlusMinus) == true
+        var worked: String?
+        if !isOnTheWay, let x = single(new) ?? single(current.written), new == .noSolution || isSolved(new) && x == single(current.written) { worked = solutions(current.truth ?? current.written, x, like: new.hasDecimals ? new : nil) }
+        let right = worked ?? asDecimal(diagnosis?.right, like: new) ?? diagnosis?.latex
+        // Right, but for a sign that was left out.
+        if mistake.isNotation {
+            advance(new, current)
+            return .incomplete(mistake, correction: diagnosis?.right?.latex)
+        }
         fail(new, current)
         return .wrong(mistake, correction: right, follows: current.fault)
+    }
+
+    /// `m` and `g` for `\mu mg\cos\alpha = mg\sin\alpha`: every term has them.
+    private func cancelled(_ claim: Claim) -> Set<String> {
+        guard let chain = claim.chain, chain.isEquation, chain.exprs.count == 2, let f = algebra.form(chain.exprs[0] - chain.exprs[1]) else { return [] }
+        return chain.variables.filter { name in
+            let atom = algebra.atom(.variable(name)), powers = Set(f.top.terms.keys.map { $0.power(of: atom) })
+            return powers.count == 1 && f.top.terms.count > 1 && f.bottom.degree(in: atom) == 0 && !f.atoms.contains { $0 != atom && algebra.expr(Poly(Monomial(atom: $0), .one)).depends(on: name) }
+        }
+    }
+
+    /// `t = 0.2\ln 2` below `\frac{V_{0}}{2} = V_{0}e^{-0.2t}`: V_{0} cancels, so that t has one value only.
+    private mutating func withoutCommonLetters(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard current.fault == nil, let old = current.written.chain, old.isEquation, old.exprs.count == 2, let chain = new.chain, chain.isEquation, let x = chain.solvedName, chain.exprs[1].variables.isEmpty, old.variables.contains(x), old.exprs.allSatisfy({ !$0.isZero && !$0.hasUnknownFunction && !$0.usesCalculus && !$0.hasMatrix }),
+              case let others = old.variables.subtracting([x]), others.allSatisfy({ state.found[$0] == nil && state.given[$0] == nil }),
+              let ratio = algebra.form(.quotient(old.exprs[0], old.exprs[1])).map(algebra.expr), ratio.variables == [x] else { return nil }
+        let ones = Dictionary(uniqueKeysWithValues: others.map { ($0, Expr.one) }), plain = Chain(old.exprs[0].replacing(ones).neat, .equal, old.exprs[1].replacing(ones).neat)
+        guard let found = explain(.chain(plain), new), found.mistake.weight > 4 else { return nil }
+        fail(new, current)
+        return .wrong(found.mistake, correction: found.latex)
+    }
+
+    /// `AB = \sqrt{9+16}` and `AB = 7`, `KE = \frac{1}{2}\cdot 2\cdot 9` and `KE = 18`: letters that only name something, with a calculation and what came out.
+    private mutating func sameQuantity(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
+        guard let a = current.written.chain, let b = new.chain, a.sides.count == 2, b.sides.count == 2, a.relations[0].claimsEquality, b.relations[0].claimsEquality, let name = a.left?.expr, name == b.left?.expr, isQuantity(name),
+              let p = a.right?.expr, let q = b.right?.expr, p.variables.isEmpty, q.variables.isEmpty, !isPlain(p), !p.isUndefined, !q.isUndefined, q.steps < max(1, p.steps),
+              case .different(let diagnosis) = identity.compare(p, q, isApproximate: b.relations[0] == .approximately) else { return nil }
+        let mistake = diagnosis?.mistake ?? Mistake(.arithmetic, "Check \(p.inline) again.")
+        let value = diagnosis?.correction ?? (diagnosis?.right ?? algebra.neat(p)).latex
+        fail(new, current)
+        return .wrong(mistake, correction: value.hasPrefix("\\") && value.hasPrefix("\\approx") ? name.latex + value : name.latex + "=" + value, follows: current.fault)
+    }
+
+    /// `AB`, `KE`, `|\vec{a}|`, `AB^{2}`
+    private func isQuantity(_ e: Expr) -> Bool {
+        switch e {
+        case .product(let all): return all.count < 9 && all.contains { $0.name != nil } && all.allSatisfy { $0.name != nil || $0 == .constant(.e) || $0 == .constant(.i) }
+        case .function(.abs, let a): return a.name != nil || isQuantity(a)
+        case .power(let a, let n): return n.int.map { $0 > 1 } == true && (a.name != nil || isQuantity(a))
+        default: return false
+        }
+    }
+
+    /// `\frac{1}{2}\cdot 2v^{2} = 100` after `\frac{1}{2}mv^{2} = 100`: a number stands for the letter that is gone.
+    private func isInserted(_ new: Claim, _ old: Claim) -> Bool {
+        guard let a = old.chain, let b = new.chain, a.isEquation, b.isEquation, case let gone = old.variables.subtracting(new.variables), gone.count == 1, let u = gone.first else { return false }
+        var values: [Rational] = []
+        for e in b.exprs { e.visit { if case .number(let n) = $0, !n.isOne, !n.isZero, !values.contains(n), values.count < 8 { values.append(n) } } }
+        return values.contains { value in [value, -value].contains { n in Solver.isMultiple(Chain(a.exprs[0].replacing(u, with: Expr(n)), .equal, a.exprs[1].replacing(u, with: Expr(n))), b) } }
     }
 
     /// `|H|^{2} = 1/2` after a formula for `|H|^{2}`
     private func givesValue(_ new: Claim, _ old: Claim) -> Bool {
         guard let a = old.chain, let b = new.chain, a.isEquation, b.isEquation else { return false }
-        return zip(b.exprs, b.exprs.reversed()).contains { part, value in value.variables.isEmpty && part.name == nil && (a.exprs.contains(part) || a.exprs.contains { identity.compare($0, part, explains: false).isEqual }) }
+        // (x+y)^{2} = 8 below x^{2}+2xy+y^{2} = 9: that had a value before.
+        let isOpen = !a.exprs.contains { $0.variables.isEmpty && !$0.isZero }
+        return zip(b.exprs, b.exprs.reversed()).contains { part, value in value.variables.isEmpty && part.name == nil && (a.exprs.contains(part) || isOpen && a.exprs.contains { identity.compare($0, part, explains: false).isEqual }) }
     }
 
     /// A statement of its own. It joins what is known if it shares a letter.
-    private mutating func fresh(_ new: Claim, _ current: Strand<Claim>) -> Finding {
+    mutating func fresh(_ new: Claim, _ current: Strand<Claim>) -> Finding {
         if single(new) != nil, new.chain?.relations.allSatisfy(\.isInequality) == true || { if case .member = new { return true } else { return false } }() { state.limits.append(new) }
         // Another value for the same letter: what was worked out for the last one no longer counts.
         if let name = new.chain?.solvedName, isSolved(new), state.known.contains(where: { $0.solvedName == name && $0.exprs[1].variables.isEmpty }) {
             state.known.removeAll { $0.solvedName != nil && $0.exprs[1].variables.isEmpty }
+            state.worked = []
             state.found = [:]
         }
-        let isShared = !new.variables.isDisjoint(with: state.known.flatMap(\.exprs).variables)
+        let isShared = !new.variables.isDisjoint(with: state.known.flatMap(\.exprs).variables) || isAboutSolutions(new), values = plainValues(new)
+        // m = 2, v = 3, ... line by line
+        let isList = !values.isEmpty && values.keys.allSatisfy { state.given[$0] == nil } && !state.known.isEmpty && state.known.allSatisfy { $0.solvedName.map { state.given[$0] != nil } ?? false }
         // `x = 3` was the end of a problem; what follows is the next one.
-        if !isShared || single(current.written) != nil && single(new) != nil {
+        if !isList, !isShared || single(current.written) != nil && single(new) != nil && values.isEmpty {
             state.pending = []
             begin(new)
         } else {
-            state.known += new.chains.filter { $0.relations.allSatisfy(\.claimsEquality) && $0.sides.first ?? nil != nil }
+            state.given.merge(values) { $1 }
+            state.known += new.facts.filter { $0.relations.allSatisfy(\.claimsEquality) && $0.sides.first ?? nil != nil }.map(differentiated)
             state.claim = Strand(written: new, line: line)
             state.origin = nil
+            if single(new) != nil {
+                state.trail = Trail(new, line: line, values: state.trail.values)
+                state.pending = []
+            }
             note(solution: new)
         }
         return .silent
     }
 
-    private func explain(_ old: Claim, _ new: Claim) -> EquationDiagnosis.Found? {
+    func explain(_ old: Claim, _ new: Claim) -> EquationDiagnosis.Found? {
         if let a = old.chain, a.sides.count == 2 {
-            if a.relations[0].isInequality { return inequality(old, new, a, equations) }
-            if let b = new.chain, let name = a.solvedName, name == b.solvedName, let p = a.right?.expr, let q = b.right?.expr, !p.hasPlusMinus, !q.hasPlusMinus {
-                guard case .different(let found?) = identity.compare(p, q), found.isExplained else { return nil }
-                return .init(mistake: found.mistake, right: found.right.flatMap { self.best($0, like: q) }.map { Chain(.variable(name), .equal, $0) })
+            if a.relations[0].isInequality { return nil }
+            if let b = new.chain, a.isEquation, b.isEquation, let left = a.left, left.expr == b.left?.expr, left.expr.name == nil || a.solvedName != nil && b.solvedName != nil, let p = a.right?.expr, let q = b.right?.expr {
+                func calculated() -> EquationDiagnosis.Found? {
+                    equations.calculated(p, q, isApproximate: b.relations == [.approximately]).map { .init(mistake: $0.mistake, right: Chain([left, Side($0.right)], [$0.relation ?? .equal])) }
+                }
+                if p.hasPlusMinus || q.hasPlusMinus { return calculated() ?? branchSlip(a, new) ?? equations.explain(a, target(new)) }
+                let verdict = identity.compare(p, q)
+                if case .different(let found) = verdict {
+                    if found?.mistake.weight ?? 0 < 3, let worked = calculated(), worked.mistake.weight >= 3 { return worked }
+                    // x^{2}+6x = x(x+4) can be an equation, but not y = x^{2}+6x and y = x(x+4).
+                    if let found, found.isExplained || found.mistake.kind == .factoring && found.mistake.weight >= 4 { return .init(mistake: found.mistake, right: (shape.repaired(p, q) ?? found.right.flatMap { shape.of($0, like: q, after: p) }).map { Chain([left, Side($0.expr)], [$0.relation]) }) }
+                }
+                if isWorkedOut(a, b), !verdict.isEqual, verdict != .unknown {
+                    var mistake = Mistake(.arithmetic, "Check \(p.inline): it is not \(q.inline).", weight: 3)
+                    if case .different(let found?) = verdict { mistake = Mistake(found.mistake.kind, found.mistake.hint, weight: max(3, found.mistake.weight)) }
+                    return .init(mistake: mistake, right: Chain([left, Side(algebra.neat(p))], [.equal]))
+                }
+                if left.expr.name != nil { return equations.squaredOne(left.expr, p, q) }
             }
-            guard let found = equations.explain(a, target(new)) else { return nil }
-            return found
+            return branchSlip(a, new) ?? equations.explain(a, target(new))
         }
-        if old.chains.contains(where: { $0.relations.contains(where: \.isInequality) }) { return inequality(old, new, nil, equations) }
+        if old.contains(where: { (r: Relation) in r.isInequality }) { return nil }
+        // x-3 = 5, x-3 = -5 \to x = 8, x = 2
+        if case .any(let all) = old, case .any(let written) = new, all.count == written.count {
+            for (i, pair) in zip(all, written).enumerated() where fit(pair.0, pair.1) != .same {
+                guard var found = explain(pair.0, pair.1) else { continue }
+                found.written = found.right.map { right in written.enumerated().compactMap { $0.offset == i ? right.latex : $0.element.chain?.latex }.joined(separator: "\\text{ or }") }
+                return found
+            }
+        }
         // One of several equations or cases
-        var best: EquationDiagnosis.Found?
+        var best: EquationDiagnosis.Found?, targets = [target(new)]
+        // x = 4 after x^{2} = 1 \text{ or } x^{2} = 4: only the wrong ones
+        if let x = single(old), case .values(x, let values) = targets[0].asValues { targets = values.flatMap(\.branches).filter { !includes(old, x, number($0)) }.map { .values(x, [$0]) } }
         for chain in old.chains.prefix(4) where chain.isEquation {
-            if let found = equations.explain(chain, target(new)), found.mistake.weight > best?.mistake.weight ?? 2 { best = found }
+            for target in targets.prefix(4) { if let found = equations.explain(chain, target), found.mistake.weight > best?.mistake.weight ?? 2 { best = found } }
         }
+        if targets.count > 1 || old.chains.count > 1 { best?.right = nil }
         return best
-    }
-
-    private func inequality(_ old: Claim, _ new: Claim, _ chain: Chain?, _ equations: EquationDiagnosis) -> EquationDiagnosis.Found? {
-        guard let x = single(old), single(new) == x || new.variables.isEmpty else { return chain.flatMap { chain in new.chain.flatMap { flipped(chain, $0) } } }
-        let judge = region(x)
-        if let result = judge.compare(old, new) {
-            // The same with every sign turned around
-            let turned = turn(new)
-            if judge.compare(old, turned)?.isEqual == true {
-                let divided = new.chain.flatMap { new in chain.flatMap { EquationDiagnosis.ratio($0.exprs[0], $0.exprs[1], new.exprs[0], new.exprs[1]) } } ?? -1
-                return .init(mistake: divided < 0 ? Mistake(.inequalityFlip, "Turn the sign around when you multiply or divide by a negative number.", weight: 8) : Mistake(.inequalityFlip, "The inequality sign points the wrong way. Nothing negative was multiplied or divided here.", weight: 8), right: turned.chain)
-            }
-            let points = (result.missing + result.extra).compactMap(\.root)
-            if points.count == result.missing.count + result.extra.count, let point = points.first {
-                let isIn = result.extra.isEmpty, at = "$\(x)=\(tidy(point.expr).latex)$"
-                return .init(mistake: Mistake(.inequalityStrictness, isIn ? "\(at) belongs to the solution: use $\\leq$ or $\\geq$, or a square bracket." : "\(at) does not belong to the solution: use $<$ or $>$, or a round bracket.", weight: 7))
-            }
-        }
-        if let chain, let new = new.chain, new.sides.count == 2, let found = equations.explain(chain, .relation(new)), found.mistake.weight >= 3 { return found }
-        // The step may be right for the equation and wrong in direction as well.
-        guard let result = judge.compare(old, new), let part = result.extra.first ?? result.missing.first else { return nil }
-        let isExtra = !result.extra.isEmpty
-        let example: Double
-        switch part {
-        case .point(let root): example = root.value
-        case .open(let a?, let b?): example = (a.value + b.value) / 2
-        case .open(nil, let b?): example = (b.value - 1).rounded(.down)
-        case .open(let a?, nil): example = (a.value + 1).rounded(.up)
-        case .open(nil, nil): example = 0
-        }
-        let at = "$\(x)=\(Difference.text(example))$"
-        return .init(mistake: Mistake(.inequalityRegion, isExtra ? "Try \(at): it is allowed here, but it does not fit the line above." : "Try \(at): it fits the line above, but it is not allowed here.", weight: 4))
-    }
-
-    /// Several letters: only the direction can be judged.
-    private func flipped(_ old: Chain, _ new: Chain) -> EquationDiagnosis.Found? {
-        guard new.sides.count == 2, new.relations[0].isInequality, let ratio = EquationDiagnosis.ratio(old.exprs[0], old.exprs[1], new.exprs[0], new.exprs[1]) else { return nil }
-        return (ratio > 0 ? old.relations[0] : old.relations[0].flipped) == new.relations[0] ? nil : .init(mistake: Mistake(.inequalityFlip, "Turn the sign around when you multiply or divide by a negative number.", weight: 8), right: Chain(new.sides, [new.relations[0].flipped]))
-    }
-
-    private func turn(_ claim: Claim) -> Claim {
-        switch claim {
-        case .chain(let chain): return .chain(Chain(chain.sides, chain.relations.map(\.flipped)))
-        case .any(let all): return .all(all.map(turn))
-        case .all(let all): return .any(all.map(turn))
-        default: return claim
-        }
     }
 
     /// Whether the line is meant to come from the one above, although it does not.
@@ -676,15 +953,22 @@ extension Judge {
         guard !a.isDisjoint(with: b) || b.isEmpty else { return false }
         // An arrow says that it follows, but with several letters it may rest on things that are not on the page.
         if step.isDerived { return a.count == 1 && b.isSubset(of: a) }
-        if isSolved(old) { return false }
+        // x = \frac{4\pm\sqrt{12}}{2} on the way from an equation
+        if isSolved(old) { return a == b && old.chain?.exprs.contains(where: \.hasPlusMinus) == true && state.trail.claims.first.map { !isSolved($0.written) } == true }
+        if a.count == 1, a == b, let value = state.origin?.chain?.right?.expr, state.origin?.chain?.solvedName != nil, isRepeating(value) { return true }
         if new == .noSolution || new == .allReals { return true }
         if a.count == 1, a == b {
-            if isSolved(new) { return true }
+            if isSolved(new) || state.page.hasOperation { return true }
+            if case .any(let all) = old, case .any(let written) = new, all.count == written.count { return zip(all, written).filter { fit($0, $1) == .same }.count == all.count - 1 }
             guard let p = old.chain, let q = new.chain, p.sides.count == 2, q.sides.count == 2 else { return false }
-            return isNear(p, q)
+            // No exercise begins with x-5 = \pm 3.
+            if p.isEquation, q.isEquation, q.exprs[1].hasPlusMinus, !p.exprs.contains(where: \.hasPlusMinus) { return true }
+            return isNear(p, q) || isWorkedOut(p, q) || p.isEquation && q.isEquation && isVersion(p, q)
         }
         // With several letters it may just as well be the next equation of a system.
         guard a == b, let p = old.chain, let q = new.chain, p.sides.count == 2, q.sides.count == 2 else { return false }
+        if isMultipliedOut(p, q) { return true }
+        if p.solvedName != nil, p.solvedName == q.solvedName, let old = p.right?.expr, let new = q.right?.expr, isRewriting(old, new), state.origin?.chain?.right.map({ hasSameShape($0.expr, new) }) != true { return true }
         // z = e^{sT} is no way to solve something without exponentials.
         func isTranscendental(_ chain: Chain) -> Bool {
             chain.exprs.contains { $0.contains { e in
@@ -701,19 +985,43 @@ extension Judge {
         return q.solvedName.map { p.solvedName != $0 && b.count > 2 } ?? false
     }
 
+    /// `(x-2a)(x-4a) = 0` after `x^{2}-5ax+6a^{2} = 0`, `(x+y)^{2} = 8` after `x^{2}+2xy+y^{2} = 9`: one has brackets, and multiplied out they begin alike.
+    private func isMultipliedOut(_ old: Chain, _ new: Chain) -> Bool {
+        // \lambda x = 0 \text{ and } \lambda(x-1) = 0 are two conditions for an extremum.
+        guard !new.variables.contains(where: Self.isMultiplier) else { return false }
+        func hasBrackets(_ e: Expr) -> Bool { e.terms.contains { $0.unsigned.1.factors.contains { if case .power(let u, _) = $0 { return u.terms.count > 1 } else { return $0.terms.count > 1 } } } }
+        for (k, i) in [(0, 0), (0, 1), (1, 0), (1, 1)] where new.exprs[1 - i].variables.isEmpty && old.exprs[1 - k].variables.isEmpty && hasBrackets(old.exprs[k]) != hasBrackets(new.exprs[i]) {
+            guard let f = algebra.form(old.exprs[k]), let g = algebra.form(new.exprs[i]), f.isPolynomial, g.isPolynomial, f.atoms == g.atoms, f.atoms.allSatisfy({ f.top.degree(in: $0) == g.top.degree(in: $0) }) else { continue }
+            if f == g || old.exprs[1 - k] == new.exprs[1 - i] && f.top.leading == g.top.leading { return true }
+        }
+        return false
+    }
+
     /// Whether two equations share enough terms to be two versions of one.
-    private func isNear(_ p: Chain, _ q: Chain) -> Bool {
-        func terms(_ chain: Chain) -> [Fraction] { chain.exprs.flatMap(\.terms).compactMap { algebra.form($0.unsigned.1) }.filter { !$0.isZero } }
+    func isNear(_ p: Chain, _ q: Chain) -> Bool {
+        // 6+8 counts as one number.
+        func terms(_ chain: Chain) -> [Fraction] { chain.exprs.flatMap { $0.variables.isEmpty ? [$0] : $0.terms }.compactMap { algebra.form($0.unsigned.1) }.filter { !$0.isZero } }
         let old = terms(p), new = terms(q)
         let shared = new.filter(old.contains), hasUnknown = shared.contains { $0.constant == nil }
         // The factored form of something with the same degree
-        if q.right?.expr.isZero == true, p.right?.expr.isZero == true, let l = q.left?.expr, l.factors.filter({ $0.terms.count > 1 }).count > 1, let r = p.left?.expr, r.terms.count > 1 { return true }
-        return hasUnknown && new.count - shared.count <= 1
+        if q.right?.expr.isZero == true, p.right?.expr.isZero == true, let l = q.left?.expr.unsigned.1, l.factors.filter({ $0.terms.count > 1 }).count > 1, let r = p.left?.expr, r.terms.count > 1 { return true }
+        return hasUnknown && new.count - shared.count <= 1 || isSameSquare(p, q)
+    }
+
+    /// `x^{2}+2x+5 = 0 \to (x+1)^{2} = 4`, `(z+1)^{2} = -4 \to z+1 = \pm 2`: the same terms with the unknown, and another number.
+    private func isSameSquare(_ p: Chain, _ q: Chain) -> Bool {
+        guard let x = single(.chain(p)), single(.chain(q)) == x, let a = solver.polynomial(p, x), a.count == 3 else { return false }
+        if let b = solver.polynomial(q, x) { return b.count == 3 && a[1] != 0 && abs(b[1] * a[2] - a[1] * b[2]) < 1e-9 * abs(a[1] * b[2]) }
+        // The root of both sides
+        guard q.exprs[1].hasPlusMinus, q.exprs[1].variables.isEmpty, let zero = solver.solve(q.exprs[0], .zero, for: x).roots.first else { return false }
+        return abs(2 * a[2] * zero.value + a[1]) < 1e-9 * max(1, abs(a[1]))
     }
 
     private func fallback(_ old: Claim, _ new: Claim) -> Mistake? {
+        if let a = old.chain, let b = new.chain, a.solvedName != nil, a.solvedName == b.solvedName, let p = a.right?.expr, let q = b.right?.expr, !p.variables.isEmpty, case .different(let found?) = identity.compare(p, q) { return found.mistake }
         guard let x = single(old), let chain = old.chain, chain.isEquation, let l = chain.left?.expr, let r = chain.right?.expr else {
             if new == .noSolution { return Mistake(.noSolution, "There are solutions. Look again.") }
+            if let x = single(old), let hint = fitsNone(new, old, x) { return Mistake(.differentSolution, hint) }
             return single(old) == nil ? Mistake(.differentSolution, "This does not follow from the line above.") : Mistake(.differentSolution, "This has other solutions than the line above.")
         }
         let found = solver.solve(l, r, for: x)
@@ -723,7 +1031,8 @@ extension Judge {
         if isSolved(new) {
             if found.roots.isEmpty, found.isComplete { return Mistake(.noSolution, found.excluded.isEmpty ? "The line above has no real solution." : reason(found.excluded[0], x, old), weight: 3) }
             // Show that the value does not fit.
-            if let value = new.chain?.right?.expr ?? new.chains.first(where: { $0.right.map { Solver.holds(l, r, x, number($0.expr)) != true } ?? false })?.right?.expr, !value.hasPlusMinus {
+            let values = new.chains.compactMap { $0.right?.expr } + { if case .member(_, .finite(let all), _) = new { return all } else { return [] } }()
+            if let value = values.count == 1 ? values[0] : values.first(where: { Solver.holds(l, r, x, number($0), error: rounding($0)) != true }), !value.hasPlusMinus {
                 let (p, q) = (put(value, l, x), put(value, r, x))
                 if p.isFinite, q.isFinite, Difference.text(p) != Difference.text(q) { return Mistake(.differentSolution, "Put $\(x)=\(value.latex)$ into the line above to check: the left side is $\(Difference.text(p))$ and the right side $\(Difference.text(q))$.") }
             }
@@ -734,278 +1043,24 @@ extension Judge {
         return Mistake(.differentSolution, "This has other solutions than the line above.")
     }
 
-    private func number(_ e: Expr) -> Double {
+    /// `x = 3` after `2^{x} = 2 \text{ or } 2^{x} = 4`
+    private func fitsNone(_ new: Claim, _ old: Claim, _ x: String) -> String? {
+        let chains = old.chains
+        guard chains.count > 1, chains.allSatisfy(\.isEquation), case .values(x, let values) = target(new).asValues, let value = values.flatMap(\.branches).first(where: { !includes(old, x, number($0)) }) else { return nil }
+        let left = chains[0].exprs[0], shown = put(value, left, x)
+        guard left.name == nil, chains.allSatisfy({ $0.exprs[0] == left }), shown.isFinite else { return "$\(x)=\(value.latex)$ solves none of the equations above." }
+        return "For $\(x)=\(value.latex)$, \(left.inline) is $\(Difference.text(shown))$. That is none of the values above."
+    }
+
+    func number(_ e: Expr) -> Double {
         var env = Env()
         return e.lanes(&env).v[0]
     }
 
-    private func put(_ value: Expr, _ e: Expr, _ x: String) -> Double { number(e.replacing(x, with: value)) }
+    /// How far a decimal may be from the value that it stands for.
+    func rounding(_ e: Expr) -> Double { e.hasDecimals ? 0.5 * pow(10, -Double(e.decimalPlaces)) : 0 }
 
-    // MARK: Special steps
-
-    /// Solutions that are not real: `x = \pm 2i`, or `x = \frac{-2\pm\sqrt{-16}}{2}`.
-    private mutating func complex(_ new: Claim, _ current: Strand<Claim>) -> Finding? {
-        guard let old = current.written.chain, old.isEquation, let x = single(current.written), !new.exprs.contains(where: { $0.depends(on: x) && $0.name == nil }), case .values(let name, let values) = target(new).asValues, name == x || name == "", !values.isEmpty else { return nil }
-        let all = values.flatMap { value in (value.hasPlusMinus ? [1, -1] : [1]).map { value.withSign($0) } }
-        guard all.contains(where: { !number($0).isFinite }), all.allSatisfy({ $0.variables.isEmpty && $0.complex([:]).isFinite }) else { return nil }
-        let (l, r) = (old.exprs[0], old.exprs[1])
-        let wrong = all.filter { value in !(r.hasPlusMinus ? [1, -1] : [1]).contains { Compare.complex(l.withSign($0).replacing(x, with: value), r.withSign($0).replacing(x, with: value)).isEqual } }
-        if wrong.isEmpty {
-            advance(new, current)
-            let degree = algebra.form(l - r).flatMap { $0.isPolynomial ? $0.top.coefficients(in: algebra.atom(.variable(x))).count - 1 : nil } ?? 0
-            if all.count < min(degree, 2) { return .incomplete(Mistake(.missingPlusMinus, "The conjugate solves it as well: complex solutions of a real equation come in pairs.")) }
-            return .correct(follows: current.fault)
-        }
-        let c = solver.solve(l, r, for: x).coefficients
-        fail(new, current)
-        guard c.count == 3 else { return .wrong(Mistake(.differentSolution, "Put $\(x)=\(tidy(wrong[0]).latex)$ into the line above to check. The two sides differ.")) }
-        let d = c[1] * c[1] - 4 * c[2] * c[0], places = Difference.text(d)
-        return .wrong(Mistake(.quadraticFormula, "Check the formula $x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}$: here $b^{2}-4ac=\(places)$, $-b=\(Difference.text(-c[1]))$ and $2a=\(Difference.text(2 * c[2]))$."))
-    }
-
-    /// Lines that put known numbers in: `v = 5+2\cdot 3` after `v = u+at`, `u = 5`, `a = 2`, `t = 3`.
-    private mutating func values(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding? {
-        guard case .chain(let chain) = new, chain.isEquation, let l = chain.left?.expr, let r = chain.right?.expr, !state.found.isEmpty else { return nil }
-        var known = state.found
-        if let name = l.name { known[name] = nil }
-        let (p, q) = (l.replacing(known), r.replacing(known))
-        if p.variables.isEmpty, q.variables.isEmpty, l.name == nil {
-            // An expression at a known value
-            guard case .equal = identity.compare(p, q, explains: false) else { return nil }
-            return .correct()
-        }
-        for equation in state.known.reversed() where equation.isEquation {
-            let a = equation.exprs.map { $0.replacing(known) }
-            guard a[0] != equation.exprs[0] || a[1] != equation.exprs[1], !(a[0] + a[1]).variables.isEmpty, (a[0] + a[1]).variables == (p + q).variables else { continue }
-            let put = Chain(a[0], .equal, a[1]), result = Chain(p, .equal, q)
-            if Solver.isMultiple(put, result) || fit(.chain(put), .chain(result)) == .same {
-                state.claim = Strand(written: new, truth: nil, fault: nil, line: line)
-                note(solution: new)
-                return .correct()
-            }
-            if (a[0] + a[1]).variables.count == 1, let found = equations.explain(put, .relation(result)), found.mistake.weight >= 1 {
-                fail(new, Strand(written: .chain(put), line: line))
-                var mistake = found.mistake
-                if mistake.weight < 3 { mistake = Mistake(.substitution, "Put the values into \(EquationDiagnosis.equation(equation.exprs[0], equation.exprs[1])) again and check the result.") }
-                return .wrong(mistake, correction: found.right?.latex)
-            }
-        }
-        return nil
-    }
-
-    /// Several equations that hold together.
-    private mutating func system(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding? {
-        guard state.known.count > 1 || current.written.chains.count > 1, !new.variables.isEmpty || new == .noSolution else { return nil }
-        let known = state.known.isEmpty ? current.written.chains : state.known
-        let names = known.flatMap(\.exprs).variables
-        guard names.count > 1, new.variables.isSubset(of: names) else { return nil }
-        let points = points(known)
-        if new == .noSolution {
-            guard let points else { return nil }
-            return points.isEmpty ? .correct() : .wrong(Mistake(.noSolution, "This system does have a solution.", weight: 3), correction: written(points))
-        }
-        // It may simply be one of them, rewritten.
-        if let chain = new.chain, chain.isEquation, known.contains(where: { fit(.chain($0), new) == .same }) {
-            state.claim = Strand(written: new, line: line)
-            return .correct()
-        }
-        guard let points, !points.isEmpty else { return points == nil || state.claim?.written.chains.count != known.count || known.count < 2 || !isSolved(new) ? nil : .wrong(Mistake(.noSolution, "These equations contradict each other, so there is no solution.", weight: 3)) }
-        switch holds(new, at: points) {
-        case true?:
-            state.claim = Strand(written: new, line: line)
-            note(solution: new)
-            return .correct()
-        case false?:
-            // Right for the values found so far, although one of them is wrong?
-            let known = known + state.found.filter { name, _ in new.chain?.solvedName != name }.map { Chain(.variable($0.key), .equal, $0.value) }
-            if let chain = new.chain, chain.isEquation {
-                for equation in known {
-                    let pair = equation.exprs.map { $0.replacing(state.found.filter { $0.key != chain.solvedName }) }
-                    if pair != equation.exprs, fit(.chain(Chain(pair[0], .equal, pair[1])), new) == .same {
-                        state.claim = Strand(written: new, truth: nil, fault: current.fault, line: line)
-                        note(solution: new)
-                        return .correct(follows: current.fault)
-                    }
-                }
-            }
-            var best: EquationDiagnosis.Found?
-            for equation in known.prefix(4) where equation.isEquation {
-                let pair = equation.exprs.map { $0.replacing(state.found.filter { $0.key != new.chain?.solvedName }) }
-                for old in [equation, Chain(pair[0], .equal, pair[1])] {
-                    if let found = equations.explain(old, target(new)), found.mistake.weight > best?.mistake.weight ?? 0 { best = found }
-                }
-            }
-            let isWhole = names.isSubset(of: new.variables) && isSolved(new)
-            guard best != nil || isWhole || step.isDerived || isSolved(new) || state.known.count >= names.count else { return nil }
-            let mistake = best.flatMap { $0.mistake.weight >= 3 ? $0.mistake : nil } ?? misfit(new, known) ?? Mistake(.differentSolution, "This does not fit the equations above.")
-            fail(new, current)
-            return .wrong(mistake, correction: best?.right?.latex ?? (isSolved(new) ? written(points, only: new.variables) : nil))
-        case nil: return nil
-        }
-    }
-
-    private func written(_ points: [Solver.Point], only names: Set<String>? = nil) -> String? {
-        guard points.count <= 3 else { return nil }
-        return points.map { point in point.filter { names?.contains($0.key) ?? true }.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value.expr.latex)" }.joined(separator: ",\\ ") }.joined(separator: "\\text{ or }")
-    }
-
-    /// The equation that a full answer does not solve.
-    private func misfit(_ new: Claim, _ known: [Chain]) -> Mistake? {
-        var values: [String: Expr] = [:]
-        for chain in new.chains { if let name = chain.solvedName { values[name] = chain.right!.expr } }
-        for equation in known where equation.isEquation && equation.exprs.variables.isSubset(of: values.keys) {
-            let (l, r) = (equation.exprs[0], equation.exprs[1]), (p, q) = (number(l.replacing(values)), number(r.replacing(values)))
-            if p.isFinite, q.isFinite, abs(p - q) > 1e-6 * max(1, abs(p)) {
-                return Mistake(.differentSolution, "These values do not fit \(EquationDiagnosis.equation(l, r)): the left side is $\(Difference.text(p))$ and the right side $\(Difference.text(q))$.", weight: 2)
-            }
-        }
-        return nil
-    }
-
-    /// Equations such as `\sin x = 1/2`, whose solutions cannot all be listed: a value can only be right or wrong.
-    private mutating func periodic(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding? {
-        guard let x = single(current.written), let chain = current.written.chain, chain.isEquation, let l = chain.left?.expr, let r = chain.right?.expr, solver.solve(l, r, for: x).hasMany else { return nil }
-        let values: [Expr]
-        switch target(new) {
-        case .values(let name, let all) where name == x: values = all
-        case .relation(let other) where other.solvedName == x: values = [other.right!.expr]
-        default: return nil
-        }
-        guard !values.isEmpty else { return nil }
-        // x = \frac{\pi}{6}+2\pi n
-        let counters = values.variables
-        guard counters.count <= 1, counters.isSubset(of: ["n", "k", "m", "N", "K"]) else { return nil }
-        func solves(_ value: Expr, inDegrees: Bool) -> Bool {
-            for sign in value.hasPlusMinus ? [1, -1] : [1] {
-                for n in counters.isEmpty ? [0] : [0, 1, 2, -1, 3] {
-                    let v = value.withSign(sign).replacing(counters.first ?? "", with: Expr(n))
-                    guard Solver.holds(l, r, x, number(inDegrees ? .degrees(v) : v), error: v.hasDecimals ? 0.5 * pow(10, -Double(v.decimalPlaces)) * (inDegrees ? .pi / 180 : 1) : 0) == true else { return false }
-                }
-            }
-            return true
-        }
-        let isRight = values.allSatisfy { solves($0, inDegrees: false) }, isDegrees = !isRight && values.allSatisfy { solves($0, inDegrees: true) }
-        if isRight || isDegrees {
-            advance(new, current)
-            if !counters.isEmpty { return .correct(follows: current.fault) }
-            if isDegrees, values.contains(where: { $0.rational.map { $0.magnitude > 1 } ?? false }) { return .correct(note: "Write the degree sign: \(Expr.degrees(values[0]).inline).", follows: current.fault) }
-            return .silent
-        }
-        let found = equations.explain(chain, target(new))
-        let value = values.first { !solves($0, inDegrees: false) } ?? values[0]
-        let (p, q) = (put(value, l, x), put(value, r, x))
-        fail(new, current)
-        if let found, found.mistake.weight >= 3 { return .wrong(found.mistake, correction: found.right?.latex) }
-        guard counters.isEmpty, p.isFinite, q.isFinite else { return .wrong(Mistake(.differentSolution, "Not all of these values solve the line above.")) }
-        return .wrong(Mistake(.differentSolution, "Put $\(x)=\(value.latex)$ into the line above to check: the left side is $\(Difference.text(p))$ and the right side $\(Difference.text(q))$."))
-    }
-
-    /// Differentiating an equation in x and y.
-    private mutating func derivative(_ new: Claim, _ current: Strand<Claim>, _ step: Step) -> Finding? {
-        guard case .chain(let chain) = new, chain.isEquation, let l = chain.left?.expr, let r = chain.right?.expr else { return nil }
-        // Which function of what?
-        var name: String?, x: String?
-        (l + r).visit { if case .apply(let f, 1, let arguments) = $0, arguments.count == 1, let v = arguments[0].name, v != f { (name, x) = (f, v) } }
-        if name == nil, l.variables.union(r.variables).isSubset(of: ["x", "y"]) { (name, x) = ("y", "x") }
-        guard let name, let x, state.scope.functions[name] == nil else { return nil }
-        if let result = rates(chain, x) { return result }
-        guard name == "y", x == "x" else { return nil }
-        for old in state.known.reversed() where old.isEquation {
-            let sides = old.exprs
-            guard (sides[0] + sides[1]).depends(on: name), (sides[0] + sides[1]).depends(on: x), !(sides[0] + sides[1]).contains(where: { if case .apply(name, _, _) = $0 { return true } else { return false } }) else { continue }
-            let whole = Expr.apply(name, primes: 0, [.variable(x)]), prime = Expr.apply(name, primes: 1, [.variable(x)]), slope = Expr.variable("\\upsilon")
-            func plain(_ e: Expr) -> Expr { e.replacing(part: prime, with: slope).replacing(part: whole, with: .variable(name)) }
-            let open = sides.map { $0.replacing(name, with: whole) }
-            let right = Chain(plain(open[0].differentiated(by: x)), .equal, plain(open[1].differentiated(by: x))), written = Chain(plain(l), .equal, plain(r))
-            let hint = "$\(name)$ depends on $\(x)$, so the chain rule brings a factor \(prime.inline) when you differentiate it."
-            // 2x+2y = 0
-            if !(l + r).usesCalculus {
-                guard right.exprs.variables.contains("\\upsilon"), Solver.isMultiple(Chain(right.exprs[0].replacing("\\upsilon", with: .one), .equal, right.exprs[1].replacing("\\upsilon", with: .one)), written) else { continue }
-                state.claim = Strand(written: new, line: line)
-                return .wrong(Mistake(.implicitDerivative, hint), correction: Chain(right.exprs[0].replacing(part: slope, with: prime), .equal, right.exprs[1].replacing(part: slope, with: prime)).latex)
-            }
-            if Solver.isMultiple(right, written) || [.same, .narrower([])].contains(fit(.chain(right), .chain(written))) {
-                state.claim = Strand(written: new, line: line)
-                return .correct()
-            }
-            // Slips in either side
-            var best: Mistake?
-            for i in 0..<2 {
-                let other = plain(open[1 - i].differentiated(by: x))
-                for (wrong, mistake) in open[i].misdifferentiated(by: x) where mistake.weight > best?.weight ?? Int.min && budget.check() {
-                    let chain = Chain(plain(wrong), .equal, other)
-                    guard Solver.isMultiple(chain, written) || fit(.chain(chain), .chain(written)) == .same else { continue }
-                    best = mistake
-                    if mistake.kind == .chainRule { best = Mistake(.implicitDerivative, hint, weight: mistake.weight) }
-                }
-            }
-            guard best != nil || state.known.count == 1 && current.written.chain == old && written.variables.isSubset(of: right.variables) && (written.exprs[0] == slope || step.isDerived) else { continue }
-            let correction = algebra.form(right.exprs[0] - right.exprs[1]).flatMap { f -> String? in
-                let c = f.top.coefficients(in: algebra.atom(slope))
-                guard c.count == 2, let value = try? algebra.divide(Fraction(-c[0]), Fraction(c[1])) else { return nil }
-                return prime.latex + "=" + algebra.expr(value).latex
-            }
-            state.claim = Strand(written: new, line: line)
-            return .wrong(best ?? Mistake(.implicitDerivative, "Differentiate both sides again. Every term with $\(name)$ brings a factor \(prime.inline)."), correction: correction)
-        }
-        return nil
-    }
-
-    /// Related rates: `\frac{dV}{dt} = 4\pi r^{2}\frac{dr}{dt}` from `V = \frac{4}{3}\pi r^{3}`.
-    private mutating func rates(_ new: Chain, _ x: String) -> Finding? {
-        var names = Set<String>()
-        for e in new.exprs { e.visit { if case .apply(let f, 1, let arguments) = $0, arguments == [.variable(x)] { names.insert(f) } } }
-        guard !names.isEmpty, names != ["y"] || x != "x" else { return nil }
-        for old in state.known.reversed() where old.isEquation && !old.exprs.contains(where: \.hasUnknownFunction) && names.isSubset(of: old.exprs.variables) {
-            let functions = Dictionary(uniqueKeysWithValues: names.map { ($0, Expr.apply($0, primes: 0, [.variable(x)])) })
-            func plain(_ e: Expr) -> Expr { functions.reduce(e) { $0.replacing(part: $1.value, with: .variable($1.key)) }.lettered }
-            let right = Chain(plain(old.exprs[0].replacing(functions).differentiated(by: x)), .equal, plain(old.exprs[1].replacing(functions).differentiated(by: x))), written = Chain(plain(new.exprs[0]), .equal, plain(new.exprs[1]))
-            if Solver.isMultiple(right, written) || [.same, .narrower([])].contains(fit(.chain(right), .chain(written))) {
-                state.claim = Strand(written: .chain(new), line: line)
-                return .correct()
-            }
-        }
-        return nil
-    }
-
-    // MARK: Congruences
-
-    mutating func modular(_ chain: Chain, _ step: Step) -> Finding {
-        guard let m = chain.modulus.flatMap({ algebra.form($0)?.constant?.int }), m > 1, m < 5000 else { return .silent }
-        let sides = chain.exprs
-        /// The residues that solve a congruence, for one unknown.
-        func residues(_ sides: [Expr], _ x: String) -> Set<Int>? {
-            var result = Set<Int>()
-            for start in stride(from: 0, to: m, by: 8) {
-                var env = Env(), v = Eight.zero
-                for i in 0..<8 { v[i] = Double(start + i) }
-                env.push(x, Lanes(v: v, e: .zero))
-                let all = sides.map { $0.lanes(&env) }
-                for i in 0..<8 where start + i < m {
-                    guard all.allSatisfy({ $0.v[i].isFinite && abs($0.v[i]) < 1e15 }) else { return nil }
-                    let isWhole = all.allSatisfy { $0.v[i] == $0.v[i].rounded() }
-                    if isWhole, all.dropFirst().allSatisfy({ ($0.v[i] - all[0].v[i]).truncatingRemainder(dividingBy: Double(m)) == 0 }) { result.insert(start + i) }
-                }
-            }
-            return result
-        }
-        let names = sides.variables
-        if names.isEmpty {
-            let values = sides.compactMap { algebra.form($0)?.constant }
-            guard values.count == sides.count, values.allSatisfy(\.isInteger) else { return .silent }
-            for (a, b) in zip(values, values.dropFirst()) where !((a - b).top % BigInt(m)).isZero {
-                let rest = ((a.top % BigInt(m)) + BigInt(m)) % BigInt(m)
-                return .wrong(Mistake(.modular, "$\(a)$ leaves the remainder $\(rest)$ when divided by $\(m)$, so it is not congruent to $\(b)$."), correction: "\(a)\\equiv \(rest)\\pmod{\(m)}")
-            }
-            return .correct()
-        }
-        guard names.count == 1, let x = names.first, let new = residues(sides, x) else { return .silent }
-        defer { state.claim = Strand(written: .chain(chain), line: line) }
-        guard let old = state.claim?.written.chain, old.modulus == chain.modulus, old.exprs.variables == [x], let before = residues(old.exprs, x) else { return .silent }
-        if new == before { return .correct() }
-        let hint = new.isStrictSubset(of: before) ? "There are more solutions modulo $\(m)$." : "Check this step modulo $\(m)$. Dividing is only allowed by numbers that share no factor with $\(m)$."
-        return new.isStrictSubset(of: before) ? .incomplete(Mistake(.modular, hint)) : .wrong(Mistake(.modular, hint), correction: before.isEmpty ? "\\text{no solution}" : before.count <= 4 ? "\(x)\\equiv " + before.sorted().map(String.init).joined(separator: ",") + "\\pmod{\(m)}" : nil)
-    }
+    func put(_ value: Expr, _ e: Expr, _ x: String) -> Double { number(e.replacing(x, with: value)) }
 }
 
 extension Expr {

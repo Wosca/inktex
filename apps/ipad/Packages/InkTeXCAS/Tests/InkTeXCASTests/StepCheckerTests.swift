@@ -4,7 +4,7 @@ import InkTeXCAS
 final class StepCheckerTests: XCTestCase {
     /// One letter per line: c correct, w wrong, i incomplete, - nothing to say.
     private func assert(_ lines: [String], _ marks: String, _ hint: String? = nil, line: UInt = #line) {
-        let checker = StepChecker()
+        let checker = StepChecker(milliseconds: Page.patience)
         let found = checker.check(lines.map { MathLine(latex: $0) })
         XCTAssertEqual(found.map { $0.map { String($0.level.rawValue.first!) } ?? "-" }.joined(), marks, lines.joined(separator: " / "), line: line)
         if let hint {
@@ -36,22 +36,22 @@ final class StepCheckerTests: XCTestCase {
         assert(["x^{2}=9", "x=3"], "-i", "$x=-3$ also works.")
         assert(["x^{2}=9", "x=3", "x=-3"], "-cc")
         assert(["x^{2}=4x", "x=4"], "-i", "$x=0$ also works.")
-        assert(["x=\\sqrt{x+6}", "x^{2}=x+6"], "-i", "$x=-2$ does not solve the line above.")
+        assert(["x=\\sqrt{x+6}", "x^{2}=x+6"], "-i", "$x=-2$ does not solve the line above. Squaring can bring in such values, so check the solutions at the end.")
     }
 
     func testSimplifying() {
         assert(["(x+2)^{2}=x^{2}+4"], "w", "$(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $4x$ is missing.")
         assert(["(x+2)^{2}=x^{2}+4x+4"], "c")
         assert(["\\frac{x^{2}-9}{x-3}=x+3"], "c")
-        assert(["\\frac{x^{2}-9}{x-3}=x-3"], "w", "A fraction cannot be divided term by term. Factorise $x^{2}-9$ first, then cancel the common factor.")
+        assert(["\\frac{x^{2}-9}{x-3}=x-3"], "w", "$x-3$ is only one of the factors of $x^{2}-9$. It cancels, so the other one is left.")
         assert(["\\frac{1}{2}+\\frac{1}{3}=\\frac{2}{5}"], "w", "Fractions need a common denominator before you add them: $\\frac{1}{2}+\\frac{1}{3}$. Do not add the denominators.")
         assert(["3(x-2)-2x", "=3x-6-2x", "=x-6"], "-cc")
         assert(["3(x-2)-2x", "=3x-2-2x", "=x-2"], "-wc", "Multiply every term in the brackets by $3$, also $2$.")
         assert(["y=2(x+1)", "y=2x+1"], "-w", "Multiply every term in the brackets by $2$, also $1$.")
         assert(["a^{2}-b^{2}=(a-b)(a+b)=(a-b)^{2}"], "w")
         assert(["\\sin^{2}x+\\cos^{2}x", "=1"], "-c")
-        assert(["5>3"], "-")
-        assert(["-2x>6", "x>-3"], "-w", "Turn the sign around when you multiply or divide by a negative number.")
+        assert(["5>3"], "c")
+        assert(["-2x>6", "x>-3"], "-w", "Turn the sign around when you divide by $-2$.")
         assert(["-2x>6", "x<-3"], "-c")
     }
 
@@ -82,8 +82,9 @@ final class StepCheckerTests: XCTestCase {
         assert(["f(x)=2x", "g(x)=x^{2}"], "--")
         assert(["c=\\frac{|r-r^{\\prime}|}{t-t^{\\prime}}", "x^{\\prime}=\\gamma(x-vt)", "1/\\sqrt{1-(v/c)^{2}}"], "---")
         assert(["M=\\frac{m}{\\sqrt{1-v^{2}/c^{2}}}", "p=\\gamma(u)m_{0}u"], "--")
-        assert(["2(x+3)=14", "\\sum_{n}n", "2x+3=14"], "---")
-        assert(["\\sqrt{x^{2}}=x"], "-")
+        assert(["2(x+3)=14", "\\sum_{n}n", "2x+3=14"], "--w")
+        assert(["2(x+3)=14", "\\sum_{n}n", "2x+3=15"], "---")
+        assert(["\\sqrt{x^{2}}=x"], "c")
         assert(["b=-c=\\sin\\alpha"], "-")
         assert(["|a|=|b|+|c|=0"], "-")
         assert(["q^{2}=(p-k)^{2}=p^{2}+k^{2}-2pk\\cos\\theta"], "-")

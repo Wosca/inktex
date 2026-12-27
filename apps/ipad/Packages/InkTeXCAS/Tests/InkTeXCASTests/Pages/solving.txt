@@ -1,0 +1,1406 @@
+# Plus and minus on two lines
+-ccc :: (x-4)^{2}=9 ;; x-4=\pm3 ;; x=4+3=7 ;; x=4-3=1
+-ccc :: (x-4)^{2}=9 ;; x-4=\pm3 ;; x_{1}=7 ;; x_{2}=1
+-ccw :: (x-4)^{2}=9 ;; x-4=\pm3 ;; x_{1}=7 ;; x_{2}=-1
+-cc :: x^{2}=20 ;; x=\pm\sqrt{20} ;; x=\pm2\sqrt{5}
+-cw :: x^{2}=20 ;; x=\pm\sqrt{20} ;; x=\pm4\sqrt{5}
+-i :: x^{2}=20 ;; x=\sqrt{20} ## also works
+-cw :: (x+1)^{2}=16 ;; x+1=\pm4 ;; x=\pm3 ## plus and minus separately
+-ic :: (x+1)^{2}=16 ;; x+1=4 ;; x=3 ## $x=-5$ also works
+-cccc :: 2x^{2}-7x+3=0 ;; x=\frac{7\pm\sqrt{49-24}}{4} ;; x=\frac{7\pm5}{4} ;; x_{1}=\frac{7+5}{4}=3 ;; x_{2}=\frac{7-5}{4}=\frac{1}{2}
+-cc :: 2x^{2}-7x+3=0 ;; x=\frac{7+\sqrt{25}}{4}=3 ;; x=\frac{7-\sqrt{25}}{4}=\frac{1}{2}
+-ccw :: 2x^{2}-7x+3=0 ;; x=\frac{7\pm5}{4} ;; x_{1}=3 ;; x_{2}=-\frac{1}{2}
+-cw :: x^{2}-4x+4=0 ;; (x-2)^{2}=0 ;; x=\pm2 ## only one solution
+-cc :: x^{2}-4x+4=0 ;; (x-2)^{2}=0 ;; x_{1}=x_{2}=2
+# Several solutions in one line
+-c :: x^{2}-5x+4=0 ;; x=1, x=4
+-c :: x^{2}-5x+4=0 ;; x=1 \text{ or } x=4
+-c :: x^{2}-5x+4=0 ;; x\in\{1,4\}
+-c :: x^{2}-5x+4=0 ;; L=\{1;4\}
+-cc :: (x-1)(x-4)=0 ;; x-1=0, x-4=0 ;; x=1, x=4
+-cc :: (x-1)(x-4)=0 ;; x-1=0 \lor x-4=0 ;; x=1 \lor x=4
+-cw :: (x-1)(x-4)=0 ;; x-1=0, x-4=0 ;; x=-1, x=-4 ## sign
+-cw :: (x-1)(x+4)=0 ;; x-1=0, x+4=0 ;; x=1, x=4
+-w :: (x-1)(x+4)=0 ;; x-1=0, x-4=0
+-c :: 2x^{2}-7x+3=0 ;; x=\frac{7\pm5}{4}=3, \frac{1}{2}
+-w :: x^{2}-5x+4=0 ;; x=1, x=5 ## $x=5$
+# A product that is zero, one case after the other
+-cccc :: (x-2)(x+3)=0 ;; x-2=0 ;; x=2 ;; x+3=0 ;; x=-3
+-cccw :: (x-2)(x+3)=0 ;; x-2=0 ;; x=2 ;; x+3=0 ;; x=3
+-ccw :: (x-2)(x+3)=0 ;; x-2=0 ;; x=2 ;; x-3=0 ## The factor is $x+3$
+-ic :: x^{2}=6x ;; x=6 ;; x=6 ## $x=0$ also works
+-ccc :: x^{2}=6x ;; x(x-6)=0 ;; x=0 ;; x=6
+-cc :: x^{2}=6x ;; x^{2}-6x=0 ;; x=0 \text{ or } x=6
+-i :: x^{3}=9x ;; x^{2}=9 ## divided by $x$
+-ccc :: x^{3}=9x ;; x(x^{2}-9)=0 ;; x=0 ;; x=\pm3
+-ccc :: x(x^{2}-5x+6)=0 ;; x=0 ;; x=\frac{5\pm\sqrt{25-24}}{2} ;; x=3, x=2
+-cwc :: x(x^{2}-5x+6)=0 ;; x=0 ;; x=\frac{-5\pm\sqrt{25-24}}{2} ;; x=-3, x=-2 ## starts with $-b$
+-cwc :: x(x^{2}-5x+6)=0 ;; x=0 ;; x=\frac{5\pm\sqrt{25+24}}{2} ;; x=6, x=-1 ## Check the sign of $-4ac$
+-ccwc :: x^{3}-7x+6=0 ;; (x-1)(x^{2}+x-6)=0 ;; x_{1}=1 ;; x_{2,3}=\frac{1\pm\sqrt{25}}{2} ;; x_{2}=3, x_{3}=-2 ## starts with $-b$
+-cccc :: x^{3}-7x+6=0 ;; (x-1)(x^{2}+x-6)=0 ;; x_{1}=1 ;; x_{2,3}=-\frac{1}{2}\pm\sqrt{\frac{1}{4}+6} ;; x_{2}=2, x_{3}=-3
+-w :: (x-2)(x-3)=6 ;; x-2=6, x-3=6 ## only works if the other side is $0$
+# Values that are not allowed
+-- :: \frac{x}{x-1}=2 ;; x\neq1
+--ccc :: \frac{x}{x-1}=2 ;; x\neq1 ;; x=2(x-1) ;; x=2x-2 ;; x=2
+--ccc :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x\neq3 ;; x^{2}=9 ;; x=\pm3 ;; x=-3
+--cw :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x\neq3 ;; x^{2}=9 ;; x=\pm3 ## $x=3$
+--ccc :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x\neq3 ;; x^{2}=9 ;; x=3 \text{ not allowed} ;; x=-3
+-- :: \ln(x-2)=1 ;; x>2
+--cc :: \ln(x-2)=0 ;; x>2 ;; x-2=1 ;; x=3
+-ccc :: \frac{x^{2}-4}{x-2}=0 ;; x^{2}-4=0 ;; x=\pm2 ;; x=-2
+-cw :: \frac{x^{2}-4}{x-2}=0 ;; x^{2}-4=0 ;; x=\pm2 ## denominator
+# Solutions that came in by squaring
+-cccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x^{2}-x-6=0 ;; x=3, x=-2 ;; x=3
+-ccw :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x^{2}-x-6=0 ;; x=3, x=-2 ## $x=-2$ does not solve
+-cccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3, x=-2 ;; x=-2 \text{ rejected}
+-cccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3, x=-2 ;; x=-2 \text{ does not work, since } \sqrt{4}\neq-2
+-cccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3 \text{ or } x=-2 ;; \text{only } x=3
+-ccww :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3 \text{ or } x=-2 ;; x=3 \text{ rejected} ## does solve
+-cccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3 \text{ or } x=-2 ;; \text{Check: }x=-2: \sqrt{4}\neq-2 ;; L=\{3\}
+-ccc :: \log_{2}x+\log_{2}(x-2)=3 ;; x(x-2)=8 ;; x=-2 \text{ not possible} ;; x=4
+# Substitution and back
+--cccc :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u=4, u=9 ;; x^{2}=4, x^{2}=9 ;; x=\pm2, x=\pm3
+--cccc :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u=4, u=9 ;; x=2, x=3 ;; x=-2, x=-3
+--ccw :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u=4, u=9 ;; x=4, x=9 ## value of $u$, not of $x$
+--ccw :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u=4, u=9 ;; x=16, x=81
+--w :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u-36=0
+--ccccc :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u_{1}=4 ;; x=\pm2 ;; u_{2}=9 ;; x=\pm3
+--ccc :: x^{4}-3x^{2}-4=0 ;; u=x^{2} ;; u=4 \text{ or } u=-1 ;; x^{2}=4 ;; x=\pm2
+--cccc :: x^{4}-3x^{2}-4=0 ;; u=x^{2} ;; u=4 \text{ or } u=-1 ;; x=\pm2 ;; x^{2}=-1 ;; \text{no solution}
+--ccc :: x^{4}+5x^{2}+4=0 ;; u=x^{2} ;; u^{2}+5u+4=0 ;; u=-1, u=-4 ;; \text{no real solution}
+--cccc :: 4^{x}-6\cdot2^{x}+8=0 ;; u=2^{x} ;; u^{2}-6u+8=0 ;; u=2, u=4 ;; 2^{x}=2, 2^{x}=4 ;; x=1, x=2
+--cccc :: e^{2x}-e^{x}-6=0 ;; t=e^{x} ;; t^{2}-t-6=0 ;; t=3, t=-2 ;; e^{x}=3 ;; x=\ln3
+--ccw :: e^{2x}-5e^{x}+6=0 ;; t=e^{x} ;; t^{2}-5t+6=0 ;; t=2, t=3 ;; x=\ln2, x=\ln5
+-cccc :: e^{2x}-e^{x}-6=0 ;; (e^{x}-3)(e^{x}+2)=0 ;; e^{x}=3, e^{x}=-2 ;; e^{x}=-2 \text{ impossible} ;; x=\ln3
+--ccc :: x-5\sqrt{x}+6=0 ;; u=\sqrt{x} ;; u^{2}-5u+6=0 ;; u=2, u=3 ;; x=4, x=9
+--ccccwcc :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u_{1}=4 ;; x^{2}=4 ;; x=\pm2 ;; u_{2}=8 ;; x^{2}=8 ;; x=\pm\sqrt{8} ## $u=8$ does not solve
+--cccc :: x^{4}-5x^{2}-36=0 ;; u=x^{2} ;; u^{2}-5u-36=0 ;; u_{1}=9 \Rightarrow x=\pm3 ;; u_{2}=-4 \Rightarrow \text{no solution} ;; L=\{-3;3\}
+--w :: 4^{x}-5\cdot2^{x}+4=0 ;; u=2^{x} ;; 2u-5u+4=0 ## With $u=2^{x}$ the line above has $u^{2}$
+# The discriminant
+-ccc :: x^{2}-6x+5=0 ;; D=36-20=16 ;; x=\frac{6\pm4}{2} ;; x=5, x=1
+-ccc :: x^{2}-6x+5=0 ;; \Delta=b^{2}-4ac=36-20=16 ;; \sqrt{\Delta}=4 ;; x=\frac{6\pm4}{2}
+-wcc :: x^{2}-6x+5=0 ;; D=36+20=56 ;; x=\frac{6\pm\sqrt{56}}{2} ;; x=3\pm\sqrt{14} ## $-4ac$
+-w :: 3x^{2}-5x-2=0 ;; D=25-24=1 ## $-4ac$
+-cw :: 3x^{2}-5x-2=0 ;; D=25+24=49 ;; x=\frac{5\pm49}{6} ## root
+-cc :: 3x^{2}-5x-2=0 ;; D=49 ;; x_{1,2}=\frac{5\pm7}{6}
+-cc :: x^{2}+2x+5=0 ;; D=4-20=-16<0 ;; \text{no real solution}
+-cw :: x^{2}+2x+5=0 ;; D=4-20=-16 ;; x=\frac{-2\pm4}{2} ## negative number has no real square root
+-cc :: x^{2}-6x+9=0 ;; D=0 ;; x=3
+--cc :: x^{2}-6x+5=0 ;; a=1, b=-6, c=5 ;; D=16 ;; x=\frac{6\pm4}{2}
+-wc :: 2x^{2}-7x=-3 ;; a=2, b=-7, c=-3 ;; D=49+24=73 ## everything is on one side
+# The quadratic formula with one slip
+-w :: 2x^{2}-7x+3=0 ;; x=\frac{-7\pm\sqrt{49-24}}{4} ## starts with $-b$
+-w :: 2x^{2}-7x+3=0 ;; x=\frac{7\pm\sqrt{49+24}}{4} ## Check the sign of $-4ac$
+-wc :: 2x^{2}-7x+3=0 ;; x=\frac{7\pm\sqrt{49-24}}{2} ;; x=\frac{7\pm5}{2} ## denominator
+-w :: 2x^{2}-7x+3=0 ;; x=7\pm\frac{\sqrt{49-24}}{4} ## belongs under all of
+-ccc :: x^{2}-6x+5=0 ;; x=3\pm\sqrt{9-5} ;; x=3\pm2 ;; x=5, x=1
+-w :: x^{2}-6x+5=0 ;; x=3\pm\sqrt{9+5}
+-w :: x^{2}-6x+5=0 ;; x=6\pm\sqrt{36-5} ## half of $p=-6$
+-ccc :: x^{2}+6x+5=0 ;; x^{2}+6x+9=4 ;; (x+3)^{2}=4 ;; x+3=\pm2
+-w :: x^{2}+6x+5=0 ;; (x+3)^{2}=-5
+# Equations without a solution
+-cc :: 3x^{2}+5=2 ;; x^{2}=-1 ;; \text{no real solution}
+-cw :: 3x^{2}+5=2 ;; x^{2}=-1 ;; x=-1 ## never negative
+-cc :: 2(x+1)=2x+5 ;; 2x+2=2x+5 ;; \text{no solution}
+-cc- :: 2(x+1)=2x+5 ;; 2x+2=2x+5 ;; 2=5 ;; \text{contradiction} ## can never be true
+-ccc :: 2(x+1)=2x+5 ;; 2x+2=2x+5 ;; 2=5 ;; L=\emptyset
+-w :: x^{2}-2x-3=0 ;; \text{no solution}
+-c :: \sqrt{x}=-3 ;; \text{no solution}
+-w :: \sqrt{x}=-3 ;; x=9 ## never negative
+-c :: |x-1|=-2 ;; \text{no solution}
+-w :: |x-1|=-2 ;; x-1=\pm2 ## never negative
+-c :: e^{x}=-1 ;; \text{no solution}
+-w :: e^{x}=-1 ;; x=\ln(-1) ## logarithm
+# Complex solutions
+-cccc :: x^{2}+4x+13=0 ;; x=\frac{-4\pm\sqrt{16-52}}{2} ;; x=\frac{-4\pm\sqrt{-36}}{2} ;; x=\frac{-4\pm6i}{2} ;; x=-2\pm3i
+-cw :: x^{2}+4x+13=0 ;; x=\frac{-4\pm\sqrt{-36}}{2} ;; x=\frac{-4\pm6}{2} ## factor $i$
+-cc :: x^{2}+4x+13=0 ;; x_{1}=-2+3i ;; x_{2}=-2-3i
+-cw :: x^{2}+4x+13=0 ;; x_{1}=-2+3i ;; x_{2}=2-3i ## conjugate of $-2+3i$
+-ccc :: x^{2}+4x+13=0 ;; x=\frac{-4\pm\sqrt{16-52}}{2} ;; x=\frac{-4\pm\sqrt{-36}}{2} ;; \text{no real solutions}
+-cccc :: z^{2}+4z+13=0 ;; (z+2)^{2}+9=0 ;; (z+2)^{2}=-9 ;; z+2=\pm3i ;; z=-2\pm3i
+-ic :: (z+2)^{2}=-9 ;; z+2=3i ;; z=-2+3i ## $\pm$ in front of the root
+-ccc :: (z+2)^{2}=-9 ;; z+2=3i ;; z=-2+3i ;; z=-2-3i
+-w :: (z+2)^{2}=-9 ;; z+2=\pm3 ## The square of $3$ is $9$, not $-9$
+-c :: z^{2}=-4 ;; z=\pm2i
+-i :: z^{2}=-4 ;; z=2i ## conjugate
+-w :: z^{2}=-4 ;; z=-2 ## factor $i$
+-c :: z^{3}=8 ;; z=2, z=-1\pm i\sqrt{3}
+-cc :: z^{4}+5z^{2}+4=0 ;; z^{2}=-1, z^{2}=-4 ;; z=\pm i, z=\pm2i
+-cw :: z^{4}+5z^{2}+4=0 ;; z^{2}=-1, z^{2}=-4 ;; z=\pm1, z=\pm2 ## z=\pm i\text{ or }z=\pm 2i
+-c :: (z-2i)(z+1)=0 ;; z=2i, z=-1
+-w :: (z-2i)(z+1)=0 ;; z=-2i, z=-1 ## the sign turns around
+-cc :: (z-2i)(z+1)=0 ;; z=-1 ;; z=2i
+-w :: (z-2i)(z+2i)=0 ;; z=2 ## one of its factors
+-ccc :: z^{2}-2iz+3=0 ;; z=\frac{2i\pm\sqrt{-4-12}}{2} ;; z=\frac{2i\pm4i}{2} ;; z=3i, z=-i
+-cw :: z^{2}-2iz+3=0 ;; (z-3i)(z+i)=0 ;; z=3i, z=i
+-ccw :: z^{3}-1=0 ;; (z-1)(z^{2}+z+1)=0 ;; z=1 ;; z=\frac{1\pm\sqrt{-3}}{2} ## in front of $\pm$
+-ccc :: x(x^{2}+1)=0 ;; x=0 ;; x=\pm\sqrt{-1} \text{ impossible} ;; x=0
+-ccc :: x^{4}-3x^{2}-4=0 ;; x^{2}=4, x^{2}=-1 ;; x=\pm2 ;; x=\pm\sqrt{-1} \text{ no solution}
+# Angles
+-c :: \sin x=\frac{1}{2} ;; x=\frac{\pi}{6}+2\pi n, x=\frac{5\pi}{6}+2\pi n
+-c :: \sin x=\frac{1}{2} ;; x=30^{\circ}+360^{\circ}k \text{ or } x=150^{\circ}+360^{\circ}k
+-w :: \sin x=\frac{1}{2} ;; x=\frac{\pi}{3}+2\pi n
+-- :: \sin x=\frac{1}{2} ;; x=30^{\circ}
+-c :: \sin x=\frac{1}{2}, 0\leq x<2\pi ;; x=\frac{\pi}{6}, x=\frac{5\pi}{6}
+-i :: \sin x=\frac{1}{2}, 0\leq x<2\pi ;; x=\frac{\pi}{6}
+-w :: \sin x=\frac{1}{2}, 0\leq x<2\pi ;; x=\frac{\pi}{6}, x=\frac{7\pi}{6}
+-w :: \sin x=\frac{1}{2}, 0\leq x<2\pi ;; x=\frac{\pi}{6}, x=\frac{5\pi}{6}, x=\frac{13\pi}{6} ## not in the interval
+-c :: \cos x=-\frac{1}{2}, 0^{\circ}\leq x\leq360^{\circ} ;; x=120^{\circ}, x=240^{\circ}
+-w :: \cos x=-\frac{1}{2}, 0^{\circ}\leq x\leq360^{\circ} ;; x=60^{\circ}, x=300^{\circ}
+-c :: \tan x=1 ;; x=45^{\circ}+180^{\circ}n
+-cc :: \sin2x=1 ;; 2x=\frac{\pi}{2}+2\pi n ;; x=\frac{\pi}{4}+\pi n
+-cw :: \sin2x=1 ;; 2x=\frac{\pi}{2}+2\pi n ;; x=\frac{\pi}{4}+2\pi n ## also $2\pi n$
+-ccc :: 2\sin^{2}x-\sin x-1=0 ;; (2\sin x+1)(\sin x-1)=0 ;; \sin x=-\frac{1}{2}, \sin x=1 ;; x=\frac{\pi}{2}+2\pi n, x=\frac{7\pi}{6}+2\pi n, x=\frac{11\pi}{6}+2\pi n
+-c :: \sin x=2 ;; \text{no solution}
+-w :: \cos x=\frac{3}{2} ;; x=\cos^{-1}(1.5) ## between
+# Lengths, times and speeds are positive
+-cc :: a^{2}=25 ;; a=\pm5 ;; a=5
+-ccc :: x(x+3)=40 ;; x^{2}+3x-40=0 ;; (x-5)(x+8)=0 ;; x=5 \text{ since a length is positive}
+-cccc :: x(x+3)=40 ;; x^{2}+3x-40=0 ;; (x-5)(x+8)=0 ;; x=5, x=-8 ;; x=5 \text{ cm}
+-ccc-c :: x(x+3)=40 ;; x^{2}+3x-40=0 ;; (x-5)(x+8)=0 ;; x=5, x=-8 ;; x=-8 \text{ is not a length} ;; x=5
+-cc :: \frac{120}{v}-\frac{120}{v+10}=1 ;; v^{2}+10v-1200=0 ;; v=30
+-ccc :: \frac{120}{v}-\frac{120}{v+10}=1 ;; v^{2}+10v-1200=0 ;; v=30, v=-40 ;; v=30
+-w :: \frac{120}{v}-\frac{120}{v+10}=1 ;; v^{2}+10v+1200=0
+--cc :: h=20t-5t^{2} ;; h=0 ;; 5t(4-t)=0 ;; t=0, t=4
+--cw :: h=20t-5t^{2} ;; h=0 ;; 5t(4-t)=0 ;; t=0, t=-4
+-ccc :: c^{2}=5^{2}+12^{2} ;; c^{2}=25+144 ;; c^{2}=169 ;; c=13
+-w :: c^{2}=5^{2}+12^{2} ;; c=5+12 ## root of a sum
+-c :: v^{2}=2gh ;; v=\sqrt{2gh} ## negative
+-c :: \frac{K}{\sqrt{w^{2}+1}}=1 ;; w=\sqrt{K^{2}-1}
+-w :: \frac{K}{\sqrt{w^{2}+1}}=1 ;; w=\sqrt{K^{2}+1} ## sign
+-c :: c^{2}s^{2}=-g ;; s=\frac{\sqrt{-g}}{c}
+# Bars
+-ccc :: |2x-1|=5 ;; 2x-1=\pm5 ;; 2x=6 \text{ or } 2x=-4 ;; x=3 \text{ or } x=-2
+-ccccc :: |2x-1|=5 ;; 2x-1=5 ;; x=3 ;; 2x-1=-5 ;; 2x=-4 ;; x=-2
+-ic :: |2x-1|=5 ;; 2x-1=5 ;; x=3 ## also works
+-w :: |2x-1|=5 ;; 2x+1=5
+-ccc :: |x-1|=2x ;; x-1=2x ;; x=-1 \text{ rejected} ;; x=\frac{1}{3}
+-ccc :: |x-1|=2x ;; x-1=2x, x-1=-2x ;; x=-1, x=\frac{1}{3} ;; x=\frac{1}{3}
+-c :: |x-3|=|x+1| ;; x=1
+# Exponentials and logarithms
+-cc :: 3^{x}=20 ;; x\ln3=\ln20 ;; x=\frac{\ln20}{\ln3}
+-cw :: 3^{x}=20 ;; x\ln3=\ln20 ;; x=\ln\frac{20}{3} ## divide both sides by $\ln 3$
+-w :: 3^{x}=20 ;; x=\frac{20}{3} ## logarithm
+-cc :: \log_{2}(x+3)=4 ;; x+3=16 ;; x=13
+-w :: \log_{2}(x+3)=4 ;; x+3=8 ## 2^{4}
+-w :: \log_{2}(x+3)=4 ;; x+3=4^{2}+1
+-ccc :: \ln x+\ln(x+2)=\ln8 ;; x(x+2)=8 ;; x=2, x=-4 ;; x=2
+-cw :: \ln x+\ln(x+2)=\ln8 ;; x(x+2)=8 ;; x=2, x=-4 ## $x=-4$
+-w :: \ln x+\ln(x+2)=\ln8 ;; 2x+2=8 ## Adding logarithms multiplies
+-c :: 2^{x+1}=2^{3x-5} ;; x+1=3x-5
+-ccc :: x^{\frac{2}{3}}=4 ;; x^{2}=64 ;; x=\pm8 ;; x=-8, x=8
+# Rejected in other words
+-cccc :: \sqrt{2x+3}=x ;; 2x+3=x^{2} ;; (x-3)(x+1)=0 ;; x=3, x=-1 ;; x=-1 \text{ is extraneous}
+-cccc :: \sqrt{2x+3}=x ;; 2x+3=x^{2} ;; (x-3)(x+1)=0 ;; x=3, x=-1 ;; \text{but } x=-1 \text{ is not a solution}
+-ccc- :: \sqrt{2x+3}=x ;; 2x+3=x^{2} ;; (x-3)(x+1)=0 ;; x=3, x=-1 ;; x\neq-1
+-cccc :: \sqrt{2x+3}=x ;; 2x+3=x^{2} ;; (x-3)(x+1)=0 ;; x=3, x=-1 ;; x=-1 \text{ fails the check}
+-cwc- :: \sqrt{2x+3}=x ;; 2x+3=x^{2} ;; x=3, x=-1 ;; \text{Check } x=3: \sqrt{9}=3 ;; \text{true}
+-ccccc :: \sqrt{x+2}=-x ;; x+2=x^{2} ;; (x-2)(x+1)=0 ;; x=2, x=-1 ;; x=2 \text{ rejected} ;; x=-1
+-cc :: \frac{1}{x-2}+\frac{x}{x-2}=\frac{3}{x-2} ;; 1+x=3 ;; x=2 \text{ but } x\neq2
+-ccc :: \frac{1}{x-2}+\frac{x}{x-2}=\frac{3}{x-2} ;; 1+x=3 ;; x=2 \text{ not allowed} ;; \text{no solution}
+-cw :: \frac{1}{x-2}+\frac{x}{x-2}=\frac{3}{x-2} ;; 1+x=3 ;; x=2 ## zero
+# No zero behind the factors, and everything as a solution
+-c :: x^{2}-5x+6=0 ;; (x-2)(x-3) ## Write $=0$
+-w :: x^{2}-5x+6=0 ;; (x-2)(x+3) ## Multiply out to check
+cc :: 2(x+3)=2x+6 ;; x\in\mathbb{R}
+cc :: 2(x+3)=2x+6 ;; 2x+6=2x+6
+cccw :: 2(x+3)=2x+6 ;; 2x+6=2x+6 ;; 0=0 ;; x=0 ## every number is a solution
+# Solution sets sum up the page
+-ccc :: (x-1)(x-4)=0 ;; x_{1}=1 ;; x_{2}=4 ;; L=\{1,4\}
+-ccw :: (x-1)(x-4)=0 ;; x_{1}=1 ;; x_{2}=4 ;; L=\{-1,-4\} ## does not solve
+-cccci :: (x-1)(x-4)=0 ;; x-1=0 ;; x=1 ;; x-4=0 ;; x=4 ;; L=\{1\} ## $x=4$ also works
+-ccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3, x=-2 ;; L=\{3\}
+-ccw :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3, x=-2 ;; L=\{-2\} ## $x=3$ does
+-cwc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3, x=-2 ;; L=\{3,-2\} ## $x=-2$ does not solve
+-cccc :: \frac{x^{2}-4}{x-2}=0 ;; D=\mathbb{R}\setminus\{2\} ;; x^{2}-4=0 ;; x=\pm2 ;; L=\{-2\}
+-cccc :: x(x+3)=40 ;; x^{2}+3x-40=0 ;; x_{1}=5 ;; x_{2}=-8 ;; L=\{5\} ## only if the question says so
+--ccc :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u=4, u=9 ;; L=\{-3;-2;2;3\}
+--cci :: x^{4}-13x^{2}+36=0 ;; u=x^{2} ;; u^{2}-13u+36=0 ;; u=4, u=9 ;; L=\{2;3\}
+-ccc :: x(x^{2}+1)=0 ;; x=0 ;; x^{2}=-1 \Rightarrow \text{no solution} ;; L=\{0\}
+-cccw :: x(x^{2}+1)=0 ;; x=0 ;; x^{2}=-1 ;; \text{no solution} ;; S=\{0,1\}
+-ccw :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3, x=-2 ;; x=-2 ## $x=3$ does
+# A parameter in the discriminant
+-c-cc :: kx^{2}-4x+1=0 ;; D=16-4k ;; D=0 ;; 16-4k=0 ;; k=4
+-c-c :: kx^{2}-4x+1=0 ;; D=16-4k ;; D<0 ;; k>4
+-c-cw :: kx^{2}-4x+1=0 ;; D=16-4k ;; D>0 ;; 16-4k>0 ;; k>4 ## Turn the sign around when you divide
+-w-c :: kx^{2}-4x+1=0 ;; D=16+4k ;; D=0 ;; k=-4 ## Check the sign of $-4ac$
+-w :: kx^{2}-4x+1=0 ;; D=16-k ## The factor $4$ is missing
+-c-ic :: x^{2}+(k-2)x+4=0 ;; D=(k-2)^{2}-16 ;; D=0 ;; k-2=4 ;; k=6 ## $k=-2$ also works
+-cc-cc :: x^{2}+(k-2)x+4=0 ;; D=(k-2)^{2}-16 ;; D=k^{2}-4k-12 ;; k^{2}-4k-12=0 ;; (k-6)(k+2)=0 ;; k=6, k=-2
+-w :: x^{2}+(k-2)x+4=0 ;; D=k^{2}-4-16
+-c-cw :: x^{2}+mx+m=0 ;; D=m^{2}-4m ;; D>0 ;; m(m-4)>0 ;; 0<m<4 ## Try $m=1$
+---c :: 2x^{2}+3x+k=0 ;; b^{2}-4ac=0 ;; 9-8k=0 ;; k=\frac{9}{8}
+--i :: x^{2}+kx+9=0 ;; k^{2}-36=0 ;; k=6 ## $k=-6$ also works
+-w :: 2x^{2}+3x+k=0 ;; x=\frac{-3\pm\sqrt{9+8k}}{4} ## with a minus
+# Needless plus and minus
+-w :: \sqrt{x-1}=2 ;; x-1=\pm4 ## There is no $\pm$ here
+-wc :: \sqrt{x-1}=2 ;; x-1=\pm4 ;; x=5, x=-3
+-w :: \sqrt[3]{x-1}=2 ;; x-1=\pm8 ## There is no $\pm$ here
+-w :: x^{3}=-27 ;; x=\pm3 ## keeps the sign
+-w :: \log_{2}x=3 ;; x=\pm8 ## outside the domain
+-cc :: (x-1)^{4}=81 ;; x-1=\pm3 ;; x=4, x=-2
+-cc :: (x-1)^{3}=8 ;; x-1=2 ;; x=3
+# Powers and roots
+-w :: \sqrt[3]{x-1}=2 ;; x-1=4 ## raise to the power $3$, not $2$
+-wc :: \sqrt[3]{x-1}=2 ;; x-1=6 ;; x=7 ## not by multiplying
+-c :: x^{\frac{1}{2}}=5 ;; x=25
+-w :: x^{-1}=5 ;; x=-5 ## A negative exponent means a fraction
+-cc :: x^{-2}=4 ;; x^{2}=\frac{1}{4} ;; x=\pm\frac{1}{2}
+-w :: x^{-2}=4 ;; x=\pm2 ## A negative exponent means a fraction
+-ccccc :: \sqrt{x+5}+\sqrt{x}=5 ;; \sqrt{x+5}=5-\sqrt{x} ;; x+5=25-10\sqrt{x}+x ;; 10\sqrt{x}=20 ;; \sqrt{x}=2 ;; x=4
+-cwc :: \sqrt{x+5}+\sqrt{x}=5 ;; \sqrt{x+5}=5-\sqrt{x} ;; x+5=25-x ;; x=10 ## gives a middle term
+-ccc-cc :: \sqrt{2x+1}=x-1 ;; 2x+1=x^{2}-2x+1 ;; x^{2}-4x=0 ;; x=0, x=4 ;; x=0: \sqrt{1}=-1 \text{ false} ;; x=4: \sqrt{9}=3 \text{ true} ;; x=4
+# Fractions with the unknown below
+--cccccc :: \frac{2}{x}+\frac{3}{x+1}=2 ;; x\neq0, x\neq-1 ;; 2(x+1)+3x=2x(x+1) ;; 2x+2+3x=2x^{2}+2x ;; 2x^{2}-3x-2=0 ;; D=9+16=25 ;; x=\frac{3\pm5}{4} ;; x=2, x=-\frac{1}{2}
+-wcc :: \frac{2}{x}+\frac{3}{x+1}=2 ;; \frac{5}{2x+1}=2 ;; 5=4x+2 ;; x=\frac{3}{4} ## need a common denominator
+-w :: \frac{2}{x}+\frac{3}{x+1}=2 ;; 2(x+1)+3x=2x^{2}+1 ## Check $2x$
+-cccc-c :: \frac{x}{x-2}-\frac{4}{x+2}=\frac{8}{x^{2}-4} ;; x(x+2)-4(x-2)=8 ;; x^{2}+2x-4x+8=8 ;; x^{2}-2x=0 ;; x=0, x=2 ;; x\neq2 ;; x=0
+-cwc :: \frac{x}{x-2}-\frac{4}{x+2}=\frac{8}{x^{2}-4} ;; x(x+2)-4(x-2)=8 ;; x^{2}+2x-4x-8=8 ;; x^{2}-2x-16=0 ## minus times minus
+-cw :: \frac{x+1}{x-1}=1 ;; x+1=x-1 ;; x=0 ## there is no solution
+-w :: \frac{1}{x}=\frac{1}{3}+\frac{1}{6} ;; x=3+6=9 ## Turn over the whole side at once
+# Letters named O, and other capital letters in front of brackets
+-cccc :: O=\frac{p}{1-p} ;; O(1-p)=p ;; O-Op=p ;; p(1+O)=O ;; p=\frac{O}{1+O}
+-c :: O=\frac{p}{1-p} ;; p=O(1-p)
+--cw :: O=2\pi r^{2}+2\pi rh ;; h=\frac{330}{\pi r^{2}} ;; O(r)=2\pi r^{2}+\frac{660}{r} ;; O'(r)=4\pi r+\frac{660}{r^{2}}
+-ccc :: G=\frac{P}{1+KP} ;; G(1+KP)=P ;; G=P(1-KG) ;; P=\frac{G}{1-KG}
+# Parts of a line without a left side
+---c :: \sum_{d\mid n}\varphi(d)=n ;; n=12: \quad d=1,2,3,4,6,12 ;; \varphi: 1,1,2,2,2,4 ;; 1+1+2+2+2+4=12
+# Higher powers with the help of an equation
+-cccc :: x^{2}=x+1 ;; x^{3}=x^{2}+x ;; x^{3}=2x+1 ;; x^{4}=2x^{2}+x ;; x^{4}=3x+2
+-cccw :: x^{2}=x+1 ;; x^{3}=x^{2}+x ;; x^{3}=2x+1 ;; x^{4}=2x^{2}+x ;; x^{4}=2x+3 ## Put $x+1$ in for $x^{2}$
+-c :: x^{2}=2x+3 ;; x^{3}=x\cdot x^{2}=x(2x+3)=2x^{2}+3x=2(2x+3)+3x=7x+6
+-w :: x^{2}=2x+3 ;; x^{3}=2x^{2}+3x=2(2x+3)+3x=7x+3 ## Multiply every term in the brackets
+-ccccc :: x^{2}-x-1=0 ;; x^{2}=x+1 ;; x^{3}=x\cdot x^{2} ;; =x(x+1) ;; =x^{2}+x ;; =2x+1
+-cw :: x^{2}-x-1=0 ;; x^{2}=x+1 ;; x^{3}=x^{2}+1 ## $x^{3}$ is $x\cdot x^{2}$
+-cc :: \omega^{2}+\omega+1=0 ;; \omega^{2}=-\omega-1 ;; \omega^{3}=-\omega^{2}-\omega=1
+# The value of a sum without solving
+-cc :: x+\frac{1}{x}=4 ;; x^{2}+\frac{1}{x^{2}}=16-2=14 ;; x^{4}+\frac{1}{x^{4}}=14^{2}-2=194
+-cw :: x+\frac{1}{x}=4 ;; x^{2}+\frac{1}{x^{2}}=14 ;; x^{4}+\frac{1}{x^{4}}=14^{2}-2=196 ## Check $14^{2}-2$
+-w :: x+\frac{1}{x}=3 ;; x^{2}+\frac{1}{x^{2}}=9 ## middle term
+-cc :: x-\frac{1}{x}=2 ;; x^{2}-2+\frac{1}{x^{2}}=4 ;; x^{2}+\frac{1}{x^{2}}=6
+-ccccc :: x^{2}-3x+1=0 ;; x-3+\frac{1}{x}=0 ;; x+\frac{1}{x}=3 ;; (x+\frac{1}{x})^{2}=9 ;; x^{2}+2+\frac{1}{x^{2}}=9 ;; x^{2}+\frac{1}{x^{2}}=7
+-c :: a+\frac{1}{a}=5 ;; a^{3}+\frac{1}{a^{3}}=5^{3}-3\cdot 5=110
+--c :: x+y=5 ;; xy=6 ;; x^{2}+y^{2}=(x+y)^{2}-2xy=25-12=13
+--w :: x+y=5 ;; xy=6 ;; x^{2}+y^{2}=(x+y)^{2}-2xy=25-6=19 ## Put $x+y=5$ and $xy=6$ into
+--ccc :: a+b=6 ;; ab=4 ;; a^{2}+b^{2}=(a+b)^{2}-2ab ;; =36-8 ;; =28
+--cwc :: a+b=6 ;; ab=4 ;; a^{2}+b^{2}=(a+b)^{2}-2ab ;; =36-4 ;; =32 ## Put $a+b=6$ and $ab=4$ into
+--cc :: x+y=5 ;; xy=6 ;; (x-y)^{2}=(x+y)^{2}-4xy=25-24=1 ;; x-y=\pm 1
+--w :: x+y=5 ;; xy=6 ;; x^{2}+y^{2}=25 ## 25
+--ccc :: x+y=6 ;; x-y=2 ;; x=4 ;; y=2 ;; 2x+3y=8+6=14
+--ccw :: x+y=6 ;; x-y=2 ;; x=4 ;; y=2 ;; 2x+3y=8+3=11 ## Put $x=4$ and $y=2$ into $2x+3y$
+--cw :: a+b=6 ;; a=2b ;; b=2, a=4 ;; m=ab=6 ## Put $a=4$ and $b=2$ into $ab$
+# The sum and the product of the solutions
+-ccc :: x^{2}-5x+2=0 ;; x_{1}+x_{2}=5 ;; x_{1}x_{2}=2 ;; x_{1}^{2}+x_{2}^{2}=(x_{1}+x_{2})^{2}-2x_{1}x_{2}=25-4=21
+-ccw :: x^{2}-5x+2=0 ;; x_{1}+x_{2}=5 ;; x_{1}x_{2}=2 ;; x_{1}^{2}+x_{2}^{2}=(x_{1}+x_{2})^{2}-2x_{1}x_{2}=25-2=23 ## Put $x_{1}+x_{2}=5$ and $x_{1}x_{2}=2$ into
+-wcc :: x^{2}-5x+2=0 ;; \alpha+\beta=-5 ;; \alpha\beta=2 ;; \alpha^{2}+\beta^{2}=25-4=21 ## Check the sign
+-ww :: 2x^{2}-6x+1=0 ;; \alpha+\beta=6 ;; \alpha\beta=1 ## Divide by $a=2$ as well
+-cc :: 2x^{2}-6x+1=0 ;; \alpha+\beta=-\frac{b}{a}=\frac{6}{2}=3 ;; \alpha\beta=\frac{c}{a}=\frac{1}{2}
+-wc :: 2x^{2}-6x+1=0 ;; \alpha+\beta=-\frac{b}{a}=-\frac{6}{2}=-3 ;; \alpha\beta=\frac{c}{a}=\frac{1}{2} ## Here $a=2$ and $b=-6$
+-w :: 2x^{2}-6x+1=0 ;; x_{1}+x_{2}=\frac{b}{a}=-3 ## The sum of the solutions is $-\frac{b}{a}$
+-ccw :: x^{2}+4x+1=0 ;; \alpha+\beta=-4 ;; \alpha\beta=1 ;; \frac{1}{\alpha}+\frac{1}{\beta}=\frac{\alpha+\beta}{\alpha\beta}=-\frac{1}{4} ## into $\frac{\alpha+\beta}{\alpha\beta}$
+-ccc :: 2x^{2}-3x-7=0 ;; \alpha+\beta=\frac{3}{2} ;; \alpha\beta=-\frac{7}{2} ;; (\alpha-\beta)^{2}=(\alpha+\beta)^{2}-4\alpha\beta=\frac{9}{4}+14=\frac{65}{4}
+-ccccc :: x^{2}-5x+2=0 ;; \alpha+\beta=5 ;; \alpha\beta=2 ;; \alpha^{2}+\beta^{2}=21 ;; \alpha^{2}\beta^{2}=4 ;; x^{2}-21x+4=0
+-ccccw :: x^{2}-5x+2=0 ;; \alpha+\beta=5 ;; \alpha\beta=2 ;; \alpha^{2}+\beta^{2}=21 ;; \alpha^{2}\beta^{2}=4 ;; x^{2}+21x+4=0 ## minus the sum of the solutions
+-cccc :: x^{3}-6x^{2}+11x-6=0 ;; \alpha+\beta+\gamma=6 ;; \alpha\beta\gamma=6 ;; \alpha\beta+\beta\gamma+\gamma\alpha=11 ;; \alpha^{2}+\beta^{2}+\gamma^{2}=36-22=14
+-ccw :: z^{2}-4z+5=0 ;; z_{1}=2+i, z_{2}=2-i ;; z_{1}+z_{2}=4 ;; z_{1}z_{2}=4-1=3 ## The product of the solutions
+-w- :: x^{2}-2(m+1)x+m^{2}=0 ;; x_{1}+x_{2}=-2(m+1) ;; x_{1}x_{2}=m^{2} ## Check the sign
+-ccc :: x_{1}=2, x_{2}=5 ;; x_{1}+x_{2}=7 ;; x_{1}x_{2}=10 ;; x^{2}-7x+10=0
+-ccw :: x_{1}=2, x_{2}=5 ;; x_{1}+x_{2}=7 ;; x_{1}x_{2}=10 ;; x^{2}+7x+10=0 ## minus the sum of the solutions
+-cc :: x_{1}=2, x_{2}=5 ;; x^{2}+7x+10=0 ;; x_{1}=-2, x_{2}=-5
+----cc :: x^{2}+px+12=0 ;; x_{1}=3 ;; x_{1}\cdot x_{2}=12 ;; x_{2}=4 ;; p=-(x_{1}+x_{2}) ;; p=-7
+----w :: x^{2}+px+12=0 ;; x_{1}=3 ;; x_{1}\cdot x_{2}=12 ;; x_{2}=4 ;; p=x_{1}+x_{2}=7 ## Here $p$ is minus the sum
+----cw :: x^{2}-6x+m=0 ;; x_{1}=2x_{2} ;; x_{1}+x_{2}=6 ;; 3x_{2}=6 ;; x_{2}=2, x_{1}=4 ;; m=x_{1}x_{2}=6 ## Put $x_{1}=4$ and $x_{2}=2$ into
+----- :: x^{2}+px+q=0 ;; p=-5, q=6 ;; x_{1}=2, x_{2}=3 ;; p=5, q=6 ;; x_{1}=-2, x_{2}=-3
+# Other ways to write an equation or its answer
+-cc :: x+7=3x+1 ;; 6=2x ;; 3=x
+-cw :: x+7=3x+1 ;; 6=2x ;; 4=x
+-ccc :: |t-1|=2t ;; t-1=2t \text{ or } t-1=-2t ;; t=-1 \text{ or } t=\frac{1}{3} ;; t=\frac{1}{3}
+--c :: 4=x+2y ;; 0=x-2y ;; x=2, y=1
+--w :: 4=x+2y ;; 0=x-2y ;; x=2, y=2
+-cc :: y=x^{2}-x-6 ;; y=0: x=-2,3 ;; x=0: y=-6
+-w :: y=x^{2}-5x+6 ;; y=0: x=1, 6 ## Put $x=1$ into the line above to check
+# Long division and taking out a factor
+-cccc :: x^{3}-6x^{2}+11x-6=0 ;; x_{1}=1 ;; (x-1)(x^{2}-5x+6)=0 ;; x_{2}=2 ;; x_{3}=3
+-cwcc :: x^{3}-6x^{2}+11x-6=0 ;; x_{1}=1 ;; (x-1)(x^{2}-5x-6)=0 ;; x_{2}=6 ;; x_{3}=-1 ## Multiply out to check
+-cccc :: x^{3}-3x-2=0 ;; x_{1}=2 ;; (x^{3}-3x-2):(x-2)=x^{2}+2x+1 ;; (x+1)^{2}=0 ;; x_{2}=-1
+-cwccc :: x^{3}-3x-2=0 ;; x_{1}=2 ;; (x^{3}-3x-2):(x-2)=x^{2}+x+1 ;; x^{2}+x+1=0 ;; D=1-4=-3<0 ;; L=\{2\} ## Multiply back to check
+-ccccc :: x^{3}+2x^{2}-5x-6=0 ;; x=2: 8+8-10-6=0 ;; (x^{3}+2x^{2}-5x-6):(x-2)=x^{2}+4x+3 ;; x^{2}+4x+3=0 ;; x=-2\pm1 ;; x=-1, x=-3
+-cwcc :: x^{3}+2x^{2}-5x-6=0 ;; x=2: 8+8-10-6=0 ;; (x^{3}+2x^{2}-5x-6):(x-2)=x^{2}+4x-3 ;; x^{2}+4x-3=0 ;; x=-2\pm\sqrt{7} ## Multiply back to check
+-cccccc :: x^{3}-8=0 ;; x_{1}=2 ;; (x^{3}-8):(x-2)=x^{2}+2x+4 ;; x^{2}+2x+4=0 ;; D=4-16=-12<0 ;; \text{no solution} ;; L=\{2\}
+-cwcccc :: x^{3}-8=0 ;; x=2 ;; (x-2)(x^{2}-2x+4)=0 ;; x^{2}-2x+4=0 ;; \Delta=-12<0 ;; \text{no solution} ;; S=\{2\} ## Multiply out to check
+-ccc :: x^{3}-1=0 ;; x=1 ;; x^{2}+x+1=0 ;; x_{2,3}=\frac{-1\pm i\sqrt{3}}{2}
+-ccccccc :: x^{4}-5x^{2}+4=0 ;; x_{1}=1 ;; (x^{4}-5x^{2}+4):(x-1)=x^{3}+x^{2}-4x-4 ;; x_{2}=-1 ;; (x^{3}+x^{2}-4x-4):(x+1)=x^{2}-4 ;; x^{2}-4=0 ;; x_{3}=2 ;; x_{4}=-2
+-cic :: x^{3}-2x^{2}-9x+18=0 ;; x^{2}(x-2)-9(x-2)=0 ;; x^{2}=9 ;; x=\pm3 ## $x=2$ also works
+-cwc :: x^{3}-7x+6=0 ;; x=1 ;; (x-1)(x^{2}-x-6)=0 ;; x=3, x=-2 ## Multiply out to check
+-cc :: \frac{x^{2}-9}{x-3}=5 ;; x+3=5 ;; x=2
+# One side of the equation in another form
+-cc :: 2x^{2}-7x+3=0 ;; 2x^{2}-7x+3=(2x-1)(x-3) ;; x=\frac{1}{2}, x=3
+-wc :: 2x^{2}-7x+3=0 ;; 2x^{2}-7x+3=(2x+1)(x-3) ;; x=-\frac{1}{2}, x=3 ## Multiply out to check
+-ccc :: x^{2}+6x+5=0 ;; x^{2}+6x+5=(x+3)^{2}-4 ;; (x+3)^{2}=4 ;; x=-1, x=-5
+-wccc :: x^{2}+6x=7 ;; x^{2}+6x=(x+3)^{2}+9 ;; (x+3)^{2}+9=7 ;; (x+3)^{2}=-2 ;; \text{no solution} ## $9$ has to be subtracted
+-cc :: x^{2}-4x=5 ;; x^{2}-4x=x(x-4) ;; x(x-4)=5
+-wc :: x^{2}-9=0 ;; x^{2}-9=(x-3)^{2} ;; x=3 ## Multiply out to check
+# A first solution, and the others later
+-cc :: x^{2}-6x+8=0, x_{1}=2 ;; (x-2)(x-4)=0 ;; x_{2}=4
+---ccc :: x_{1}=3 ;; x^{2}+px+12=0 ;; 9+3p+12=0 ;; p=-7 ;; x^{2}-7x+12=0 ;; x_{2}=4
+---cccw :: x_{1}=3 ;; x^{2}+px+12=0 ;; 9+3p+12=0 ;; p=-7 ;; x^{2}-7x+12=0 ;; (x-3)(x-4)=0 ;; x_{2}=-4 ## does not make $x-4$ zero
+-ccc :: x^{3}+3x^{2}-4=0 ;; x_{1}=1 \text{ (guess)} ;; x^{2}+4x+4=0 ;; x_{2}=-2
+-cc :: x^{2}=16 ;; x=4 \text{ larger root} ;; x=-4 \text{ smaller root}
+-cw :: x^{2}=16 ;; x=4 \text{ larger root} ;; x=-3 \text{ smaller root}
+-wc :: 2x^{2}-3x-5=0 ;; x_{1}=\frac{-3-7}{4}=-\frac{5}{2} ;; x_{2}=\frac{-3+7}{4}=1 ## starts with $-b$
+-cwc :: 2x^{2}-3x-5=0 ;; D=49 ;; x_{1}=\frac{3-7}{2}=-2 ;; x_{2}=\frac{3+7}{2}=5 ## is $2a$, here $4$
+# Roots that coincide
+-cc :: (x-2)^{3}=0 ;; x-2=0 ;; x=2
+-cc :: 4(x-3)^{3}=0 ;; x-3=0 ;; x=3
+-cc :: f(x)=(x-5)^{4} ;; f'(x)=4(x-5)^{3}=0 ;; x=5
+-c :: (x-1)^{2}(x-2)^{3}(x-3)^{4}=0 ;; x=1, x=2, x=3
+-c :: (x+4)^{3}=0 ;; x_{1,2,3}=-4
+-w :: (x+4)^{3}=0 ;; x=4
+-wc :: (x-2)^{3}=0 ;; x^{3}-8=0 ;; x=2 ## A power of a sum
+-c :: (x-1)^{3}(x+2)>0 ;; x<-2 \text{ or } x>1
+# Trying the values
+-c--c :: \sqrt{x+7}=x+1 ;; x=2, x=-3 ;; x=2: 3=3 ;; x=-3: 2=-2 ;; x=2
+-cc-c :: \sqrt{x+7}=x+1 ;; x=2, x=-3 ;; x=2: \sqrt{9}=3 ;; x=-3: \sqrt{4}=-2 ;; x=2
+-cc-c :: \sqrt{x+7}=x+1 ;; x=2, x=-3 ;; x=2 \Rightarrow \sqrt{9}=3 ;; x=-3 \Rightarrow \sqrt{4}=-2 ;; x=2
+-cc--c :: \sqrt{x+7}=x+1 ;; x=2, x=-3 ;; \sqrt{2+7}=2+1 ;; \sqrt{-3+7}=-3+1 ;; 2=-2 ;; x=2
+-w- :: \sqrt{x+7}=x+1 ;; x=2, x=-3 ;; x=-3: \sqrt{4}=-2 ## the left side is $2$ and the right side $-2$
+-cw :: 2x+3=7 ;; x=2 ;; 2\cdot2+3=8 ## it is $7$, not $8$
+-wcw :: 2x+3=7 ;; 2x=10 ;; x=5 ;; 2\cdot5+3=7
+-c :: 4x=15 ;; x=15:4=3.75
+-w :: 4x=15 ;; x=15:4=3.5
+-ccccc :: \log x+\log(x+3)=1 ;; \log(x^{2}+3x)=1 ;; x^{2}+3x=10 ;; x^{2}+3x-10=0 ;; x=2, x=-5 ;; x=-5 \text{ rejected}
+-ccw :: \log x+\log(x+3)=1 ;; x(x+3)=10 ;; x^{2}+3x-10=0 ;; x=2, x=-5 ## outside the domain of $\log x$
+# Two solutions with letters
+-cc :: x^{2}-(a+b)x+ab=0 ;; (x-a)(x-b)=0 ;; x=a, x=b
+-cw :: x^{2}-(a+b)x+ab=0 ;; (x-a)(x-b)=0 ;; x=a, x=-b ## does not make $x-b$ zero
+-ccw :: x^{2}-(a+b)x+ab=0 ;; (x-a)(x-b)=0 ;; x_{1}=a ;; x_{2}=-b ## the sign turns around
+-cc :: ax^{2}+bx=0 ;; x(ax+b)=0 ;; x=0, x=-\frac{b}{a}
+-cw :: ax^{2}+bx=0 ;; x(ax+b)=0 ;; x=0, x=-\frac{a}{b} ## upside down
+-ccc :: x(ax+b)=0 ;; x=0 ;; ax+b=0 ;; x=-\frac{b}{a}
+-ccw :: x(ax+b)=0 ;; x=0 ;; ax+b=0 ;; x=\frac{b}{a} ## changes when it moves
+-cw :: mr^{2}+cr=0 ;; r(mr+c)=0 ;; r=0, r=-c ## divide by $m$ as well
+-c :: x^{2}-(a+1)x+a=0 ;; x=1 \text{ or } x=a
+-w :: x^{2}-(a+1)x+a=0 ;; x=-1 \text{ or } x=a ## Check the sign of $-1$
+-cc :: x=\frac{3a\pm a}{2} ;; x_{1}=2a ;; x_{2}=a
+-cw :: x=\frac{3a\pm a}{2} ;; x_{1}=2a ;; x_{2}=-a
+-c :: x=a\pm b ;; x_{1}=a+b, x_{2}=a-b
+-c :: (a-b)(a+b)=0 ;; a=b \text{ or } a=-b
+--w :: f_{k}(x)=x^{2}-kx ;; x(x-k)=0 ;; x_{1}=0, x_{2}=-k ## does not make $x-k$ zero
+-- :: \lambda^{2}-(a+d)\lambda+ad-bc=0 ;; \lambda=a, \lambda=d
+-c :: t=0 \text{ or } v-\frac{1}{2}gt=0 ;; t=\frac{2v}{g}
+-w :: t=0 \text{ or } v-\frac{1}{2}gt=0 ;; t=\frac{v}{2g}
+# Angles that do not solve the problem
+-cccw :: \sin x+\cos x=1, 0\leq x<2\pi ;; (\sin x+\cos x)^{2}=1 ;; 1+2\sin x\cos x=1 ;; \sin 2x=0 ;; x=0, \frac{\pi}{2}, \pi, \frac{3\pi}{2} ## $x=\pi$ does not solve
+-ccccc :: \sin x+\cos x=1, 0\leq x<2\pi ;; (\sin x+\cos x)^{2}=1 ;; 1+2\sin x\cos x=1 ;; \sin 2x=0 ;; x=0, \frac{\pi}{2}, \pi, \frac{3\pi}{2} ;; x=0, x=\frac{\pi}{2}
+-cccw :: \sin x=\cos x+1 ;; \sin^{2}x=\cos^{2}x+2\cos x+1 ;; 2\cos^{2}x+2\cos x=0 ;; \cos x=0, \cos x=-1 ;; x=\frac{\pi}{2}+k\pi, x=\pi+2k\pi ## does not solve
+-cccc :: \sin x=\cos x+1 ;; \sin^{2}x=\cos^{2}x+2\cos x+1 ;; 2\cos^{2}x+2\cos x=0 ;; \cos x=0, \cos x=-1 ;; x=\frac{\pi}{2}+2k\pi, x=\pi+2k\pi
+-cw :: \frac{\sin x}{1-\cos x}=0 ;; \sin x=0 ;; x=k\pi ## makes the denominator $1-\cos x$ zero
+-cw :: \cos x\tan x=0, 0^{\circ}\leq x\leq360^{\circ} ;; \cos x=0, \tan x=0 ;; x=90^{\circ}, 270^{\circ}, 0^{\circ}, 180^{\circ}, 360^{\circ} ## outside the domain of $\tan x$
+-ccc :: \sin 2x=1.5\sin x, 0^{\circ}\leq x\leq360^{\circ} ;; 2\sin x\cos x=1.5\sin x ;; \sin x=0, \cos x=0.75 ;; x=0^{\circ}, 180^{\circ}, 360^{\circ}, 41^{\circ}, 319^{\circ}
+-iw :: \cos x=0.6, 0^{\circ}\leq x\leq360^{\circ} ;; x=53.1^{\circ} ;; x=180^{\circ}-53.1^{\circ}=126.9^{\circ}
+# Lengths, speeds and counted things
+-cccccc :: \frac{120}{v}-\frac{120}{v+10}=1 ;; 120(v+10)-120v=v(v+10) ;; 1200=v^{2}+10v ;; v^{2}+10v-1200=0 ;; v=\frac{-10\pm\sqrt{100+4800}}{2} ;; v=\frac{-10+70}{2}=30 ;; v=30\text{ km/h}
+-cccwc :: \frac{120}{v}-\frac{120}{v+10}=1 ;; 120(v+10)-120v=v(v+10) ;; 1200=v^{2}+10v ;; v^{2}+10v-1200=0 ;; (v-40)(v+30)=0 ;; v=40 ## add up to $10$, not $-10$
+-cccc :: \frac{n(n+1)}{2}=55 ;; n^{2}+n-110=0 ;; (n-10)(n+11)=0 ;; n=10, n=-11 ;; n\in\mathbb{N} \Rightarrow n=10
+--cwc :: a^{2}+b^{2}=c^{2} ;; 5^{2}+x^{2}=13^{2} ;; 25+x^{2}=169 ;; x^{2}=194 ;; x=13.9
+
+# Logarithms on both sides, and exponents taken in front of a logarithm
+-ccw :: \ln x=\ln(6-x^{2}) ;; x=6-x^{2} ;; x^{2}+x-6=0 ;; x=2, x=-3 ## $x=-3$ is outside the domain of $\ln x$
+-cccc :: \ln x=\ln(6-x^{2}) ;; x=6-x^{2} ;; x^{2}+x-6=0 ;; (x+3)(x-2)=0 ;; x=2
+-ccccc :: \ln x=\ln(6-x^{2}) ;; x=6-x^{2} ;; x^{2}+x-6=0 ;; (x+3)(x-2)=0 ;; x_{1}=-3, x_{2}=2 ;; x_{1} \text{ is not in the domain}
+-ccc :: \log_{2}(x^{2}-3)=\log_{2}(2x) ;; x^{2}-3=2x ;; x=3, x=-1 ;; L=\{3\}
+-cw :: \ln(x-2)=\ln(3x) ;; x-2=3x ;; x=-1 ## outside the domain
+-ccc :: \ln(x-2)=\ln(3x) ;; x-2=3x ;; x=-1 ;; \text{no solution}
+-ic :: \ln(x^{2})=4 ;; 2\ln x=4 ;; x=e^{2} ## With bars, as in $\ln\left|x\right|$, it stays
+-icc :: \log(x^{2})=2 ;; 2\log x=2 ;; \log x=1 ;; x=10 ## $x=-10$ also works
+-cc :: \ln(x^{2})=4 ;; 2\ln|x|=4 ;; x=\pm e^{2}
+-cc :: \ln(x^{2})=6, x>0 ;; 2\ln x=6 ;; x=e^{3}
+-iccc :: \log_{5}((x+1)^{2})=2 ;; 2\log_{5}(x+1)=2 ;; \log_{5}(x+1)=1 ;; x+1=5 ;; x=4 ## $x=-6$ also works
+-cw :: 2\ln x=\ln 9 ;; x^{2}=9 ;; x=\pm3 ## outside the domain of $\ln x$
+-cw :: 2\ln x=4 ;; \ln x^{2}=4 ;; x=\pm e^{2} ## outside the domain of $\ln x$
+-ic :: \ln(x^{2}-3x)=\ln 4 ;; \ln x+\ln(x-3)=\ln 4 ;; x=4 ## $x=-1$ also works
+-- :: \ddot{\theta}+\frac{g}{l}\sin\theta=0 ;; \ddot{\theta}+\frac{g}{l}\theta=0
+-- :: \ddot{\theta}=-\frac{g}{l}\sin\theta ;; \ddot{\theta}=-\frac{g}{l}\theta
+-c- :: \ddot{\theta}+\frac{g}{l}\sin\theta=0 ;; \sin\theta\approx\theta ;; \ddot{\theta}+\frac{g}{l}\theta=0
+-- :: x\sin\theta+a=0 ;; x\theta+a=0
+-- :: m\ddot{x}=-kl\tan\alpha ;; m\ddot{x}=-kl\alpha
+--c :: \mu=\frac{m_1m_2}{m_1+m_2} ;; \mu a=-\frac{Gm_1m_2}{r^3} ;; a=-\frac{G(m_1+m_2)}{r^3}
+-w :: T\sin\alpha=mg ;; T=mg
+-w :: ax=c+d ;; x=\frac{c}{a}+d
+-w :: ax=bc ;; x=bc
+
+# A solution set below the excluded values, and equations that are true for every allowed value
+--cccc :: \frac{x}{x-2}+\frac{1}{x}=\frac{4}{x(x-2)} ;; x\neq0, x\neq2 ;; x^{2}+x-2=4 ;; x^{2}+x-6=0 ;; x=2, x=-3 ;; L=\{-3\}
+-ccccc :: \frac{x}{x-2}+\frac{1}{x}=\frac{4}{x(x-2)} ;; D=\mathbb{R}\setminus\{0,2\} ;; x^{2}+x-2=4 ;; x^{2}+x-6=0 ;; x=2, x=-3 ;; x\in\{-3\}
+-cccw :: \frac{x}{x-2}+\frac{1}{x}=\frac{4}{x(x-2)} ;; D=\mathbb{R}\setminus\{0,2\} ;; x^{2}+x-2=4 ;; x^{2}+x-6=0 ;; L=\{2,-3\} ## makes the denominator $x-2$ zero
+--cccc :: \frac{x}{x-1}-\frac{1}{x}=\frac{1}{x(x-1)} ;; x\neq0, x\neq1 ;; x^{2}-(x-1)=1 ;; x^{2}-x=0 ;; x=0, x=1 ;; L=\emptyset
+c-ccc :: \frac{2}{x-1}-\frac{2}{x}=\frac{2}{x(x-1)} ;; x\neq0, x\neq1 ;; 2x-2(x-1)=2 ;; 2=2 ;; L=\mathbb{R}\setminus\{0,1\}
+c-ccw :: \frac{2}{x-1}-\frac{2}{x}=\frac{2}{x(x-1)} ;; x\neq0, x\neq1 ;; 2x-2(x-1)=2 ;; 2=2 ;; L=\mathbb{R} ## makes the denominator $x$ zero
+cccc :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; x\in\mathbb{R}\setminus\{3\}
+ccci :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; L=\mathbb{R}\setminus\{3,-3\} ## $x=-3$ is a solution as well
+cccc :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; \text{infinitely many solutions} ## for which the first line has a value
+cccw :: \frac{x^{2}-9}{x-3}=x+3 ;; x^{2}-9=x^{2}-9 ;; 0=0 ;; x=0 ## not only $0$
+cccc :: 2\ln x=\ln x^{2} ;; \ln x^{2}=\ln x^{2} ;; 0=0 ;; L=(0,\infty)
+cccw :: 2\ln x=\ln x^{2} ;; \ln x^{2}=\ln x^{2} ;; 0=0 ;; L=\mathbb{R} ## outside the domain of $\ln x$
+
+# Words that say what kind of number or angle a letter is
+-c :: x^{2}=4, x \text{ negative} ;; x=-2
+-w :: x^{2}=4, x \text{ positive} ;; x=-2 ## does not fit $x>0$
+-c :: x^{2}=9 \text{ with } x \text{ positive} ;; x=3
+-c :: x^{2}=9, x \text{ is not negative} ;; x=3
+-w :: x^{2}=9, x \text{ is a width} ;; x=-3
+-c :: \sin x=0.4, x \text{ is obtuse} ;; x=180^{\circ}-23.6^{\circ}=156.4^{\circ}
+-cc :: \sin x=0.4, x \text{ is obtuse} ;; x=23.6^{\circ} ;; x=180^{\circ}-23.6^{\circ}=156.4^{\circ}
+-i :: \sin x=0.4, x \text{ is an obtuse angle} ;; x=23.6^{\circ} ## not in the interval that was given
+-c :: \sin x=0.4, x \text{ in degrees} ;; x=156.4^{\circ}
+-c :: \cos\alpha=-0.4, \alpha \text{ in quadrant III} ;; \alpha=246.4^{\circ}
+
+# The sign of a ratio in a known quadrant
+-c :: \sin\alpha=\frac{3}{5}, 90^{\circ}<\alpha<180^{\circ} ;; \cos\alpha=-\frac{4}{5}
+-w :: \sin\alpha=\frac{3}{5}, 90^{\circ}<\alpha<180^{\circ} ;; \cos\alpha=\frac{4}{5} ## $\cos\alpha$ is negative
+-c :: \sin\alpha=\frac{3}{5}, 0<\alpha<\pi ;; \cos\alpha=-\frac{4}{5}
+-ccc :: \sin\alpha=\frac{3}{5}, \alpha \text{ obtuse} ;; \cos^{2}\alpha=1-\frac{9}{25}=\frac{16}{25} ;; \cos\alpha=-\frac{4}{5} ;; \tan\alpha=-\frac{3}{4}
+-cwc :: \cos x=-0.4, x \text{ in quadrant III} ;; \sin^{2}x=1-0.16=0.84 ;; \sin x=0.917 ;; \sin x=-0.917 ## $\sin x$ is negative
+-ccc :: \cos x=-0.4, x \text{ in the third quadrant} ;; \sin^{2}x=1-0.16=0.84 ;; \sin x=\pm0.917 ;; \sin x=-0.917
+-cw :: \tan x=2, 180^{\circ}<x<270^{\circ} ;; \cos^{2}x=\frac{1}{1+4}=\frac{1}{5} ;; \cos x=\frac{1}{\sqrt{5}}
+
+# The angle of the calculator is not in the interval
+-i :: \sin x=-0.4, 0^{\circ}<x<360^{\circ} ;; x=-23.6^{\circ} ## Use it to find the angles that are
+-cc :: \sin x=-0.4, 0^{\circ}<x<360^{\circ} ;; x=-23.6^{\circ} ;; x=203.6^{\circ}, 336.4^{\circ}
+-ci :: \sin x=-0.4, 0^{\circ}<x<360^{\circ} ;; x=-23.6^{\circ} ;; x=203.6^{\circ} ## one more solution
+-iw :: \sin x=-0.4, 0^{\circ}<x<360^{\circ} ;; x=-23.6^{\circ} ;; x=156.4^{\circ}
+-ccc :: \tan x=-1, 0\leq x<2\pi ;; x=-\frac{\pi}{4} ;; x=-\frac{\pi}{4}+\pi=\frac{3\pi}{4} ;; x=\frac{3\pi}{4}+\pi=\frac{7\pi}{4}
+-w :: \sin x=0.4, 90^{\circ}<x<180^{\circ} ;; x=23.6^{\circ}, x=156.4^{\circ} ## not in the interval that was given
+
+# Equal squares: two cases on separate lines, one of which may have no solution
+-cccc :: (x-1)^2=(x+3)^2 ;; x-1=x+3 ;; x-1=-x-3 ;; 2x=-2 ;; x=-1
+-cccc :: (x-1)^2=(x+3)^2 ;; x-1=x+3 ;; -1=3 ;; x-1=-x-3 ;; x=-1 ## this case has no solution
+-ccccc :: (2x+1)^2=(2x-3)^2 ;; 2x+1=2x-3 ;; 1=-3 ;; 2x+1=-2x+3 ;; 4x=2 ;; x=1/2
+-cc :: (x-1)^2=(x+3)^2 ;; x-1=-(x+3) ;; x=-1
+-ccccc :: (x-5)^2=(3-x)^2 ;; x-5=3-x ;; x=4 ;; x-5=x-3 ;; -5=-3 ;; L=\{4\}
+-cccc :: (x+1)^2=x^2 ;; x+1=x \text{ (impossible)} ;; x+1=-x ;; 2x=-1 ;; x=-1/2
+-icc :: x^2=(x-2)^2 ;; x=x-2 ;; 0=-2 ;; \text{no solution} ## Taking the root gives two cases
+-ic :: \sqrt{(x-1)^2}=\sqrt{(x+3)^2} ;; x-1=x+3 ;; \text{no solution} ## The other one is still missing
+-ccwc :: (3x-1)^2=(x+5)^2 ;; 3x-1=x+5 ;; x=3 ;; 3x-1=-x+5 ;; x=1.5 ## changes every sign inside
+-wcc :: (2x+1)^2=(2x-3)^2 ;; 2x+1=-2x-3 ;; 4x=-4 ;; x=-1 ## changes every sign inside
+-wc :: (x-1)^2=(x+3)^2 ;; x-1=x-3 ;; \text{no solution} ## stays as it is, or all of its signs change
+-w :: (x-5)^2=(3-x)^2 ;; x-5=3-x \lor x-5=-3-x ## changes every sign inside
+
+# Bars: cases on separate lines, one without solutions, one with a wrong sign
+-cccc :: |x-1|=|x+3| ;; x-1=x+3 ;; -1=3 ;; x-1=-x-3 ;; x=-1
+-ccccc :: |2x+1|=|2x-3| ;; 2x+1=2x-3 ;; 1=-3 ;; 2x+1=-2x+3 ;; 4x=2 ;; x=1/2
+-ccccc :: |x|=x-2 ;; x=x-2 ;; 0=-2 ;; -x=x-2 ;; x=1 ;; \text{no solution} ## $x=1$ does not solve
+-ccc :: |x|=x-2 ;; -x=x-2 ;; x=1 ;; \text{no solution}
+-ccccc :: |2x+1|=x+5 ;; 2x+1=x+5 ;; x=4 ;; -(2x+1)=x+5 ;; -2x-1=x+5 ;; x=-2
+-ccwc :: |3x-1|=x+5 ;; 3x-1=x+5 ;; x=3 ;; 3x-1=-x+5 ;; x=1.5 ## the minus belongs to all of $x+5$
+-ccwc :: x+5=|2x+1| ;; x+5=2x+1 ;; x=4 ;; x+5=-2x+1 ;; x=-4/3 ## changes every sign inside
+-ccwc :: |x-3|=5 ;; x-3=5 ;; x=8 ;; x+3=5 ;; x=2 ## For the other case
+-w :: |x-1|=|x+3| ;; x-1=x-3 ## Taking the bars away gives two cases
+-w :: |x-1|=|2x+3| ;; x-1=2x-3 \text{ or } x-1=-2x-3 ## leaves $2x+3$ as it is
+
+# The root of the other factor has the wrong sign
+-w :: (2x-3)(x+4)=0 ;; 2x=3, x=4 ## The sign of $4$ changes when it moves
+-cw :: 2x^2-7x+3=0 ;; (2x-1)(x-3)=0 ;; 2x-1=0, x=-3 ## The sign of $3$ changes when it moves
+-w :: (5x-10)(x+4)=0 ;; 5x=10, x=5 ## divide both sides by $5$
+-ccw :: 2x^2-7x+3=0 ;; (2x-1)(x-3)=0 ;; 2x=1, x=3 ;; x=2, x=3 ## divide both sides by $2$
+-ccc :: 2x^2-7x+3=0 ;; (2x-1)(x-3)=0 ;; 2x=1, x=3 ;; x=1/2, x=3
+-cc :: x(2x-6)=0 ;; 2x=6, x=0 ;; x=3, x=0
+-ci :: x(x^2-4)=0 ;; x^2=4, x=0 ;; x=2, x=0 ## $x=-2$ also works
+-cw :: (2x-3)(x+4)=0 ;; 2x-3=0 ;; x=4 ## $x=4$ does not make $x+4$ zero
+-ccw :: (2x-3)(x+4)=0 ;; 2x=3 ;; x=1.5 ;; x=4 ## the sign turns around
+-c :: (2x-3)(x+4)=0 ;; 2x=3, x=-4
+-c :: (5x-10)(x+4)=0 ;; 5x=10, x=2, x=-4
+-iw :: (5x-10)(x+5)=0 ;; 5x=10 ;; x=5 ## divide both sides by $5$
+
+# Roots of odd powers, and a wrong value for a whole bracket
+-w :: x^3=-8 ;; x=2 ## An odd power keeps the sign
+-wc :: (x-1)^3=-8 ;; x-1=2 ;; x=3 ## An odd power keeps the sign
+-cc :: (x-1)^3=-8 ;; x-1=-2 ;; x=-1
+-w :: x^5=1 ;; x=-1 ## An odd power keeps the sign
+-w :: |x-1|=3 ;; x-1=4 ## This value of $x-1$ does not solve
+-w :: (x-1)^2=4 ;; x-1=3 ## This value of $x-1$ does not solve
+-w :: (3x)^2=36 ;; 3x=5 ## This value of $3x$ does not solve
+-cc :: (x-1)^2+(x-1)=6 ;; x-1=2 ;; x-1=-3
+-ic :: (z+2)^2=-9 ;; z+2=3i ;; z=-2+3i ## The negative root solves it as well
+
+# Words behind a value: it is thrown out, or it counts twice
+-ccc :: \sqrt{x+6}=x ;; x^2-x-6=0 ;; x_1=3 ;; x_2=-2 \text{ is no solution}
+-ccc :: \sqrt{x+6}=x ;; x^2-x-6=0 ;; x=3 ;; x=-2, \text{ no solution}
+-ccc :: \sqrt{x+6}=x ;; x^2-x-6=0 ;; x=3 ;; x=-2 \text{ ist keine Lösung}
+-cc :: \sqrt{x+6}=x ;; x^2-x-6=0 ;; x_1=-2 \text{ no solution}, x_2=3
+-cc :: \sqrt{x+6}=x ;; x^2-x-6=0 ;; x=3 \text{ (}x=-2 \text{ does not work)}
+-cww :: \sqrt{x+6}=x ;; x^2-x-6=0 ;; x_1=3 \text{ is no solution} ;; x_2=-2 ## $x=3$ does solve
+-c :: \sqrt{x}=-2 ;; x=4 \text{ is no solution}
+-c :: x^2+4=0 ;; x=\sqrt{-4} \text{ no solution}
+-ccc :: x^{4}-3x^{2}-4=0 ;; x^{2}=4, x^{2}=-1 ;; x=\pm2 ;; x=\sqrt{-1} \text{ no solution}
+-w :: x^2-5=0 ;; x=\pm\sqrt{-5} \text{ no solution}
+-cc :: x^2-6x+9=0 ;; (x-3)^2=0 ;; x=3 \text{ (double root)}
+-cc :: x^2-6x+9=0 ;; (x-3)^2=0 ;; \text{double root } x=3
+-cw :: x^2-6x+9=0 ;; (x-3)^2=0 ;; x=-3 \text{ (double root)} ## changes when it moves
+-i :: x^2-5x+6=0 ;; x=3 \text{ (double root)} ## also works
+-cc :: x(x+3)=40 ;; x^2+3x-40=0 ;; x=5 \text{ (since } x \text{ is a length)}
+-cc :: x(x+3)=40 ;; x^2+3x-40=0 ;; x=5 \text{ (only positive)}
+-cw :: x(x+3)=40 ;; x^2+3x-40=0 ;; x=8 \text{ (since } x \text{ is a length)}
+
+# No solution in the real numbers
+-c :: x^2=-4 ;; \text{no solution in } \mathbb{R}
+-c :: x^2=-4 ;; \text{impossible in } \mathbb{R}
+-c :: x^2=-4 ;; \text{not possible in the real numbers}
+-c :: x^2=-4 ;; \nexists x\in\mathbb{R}
+-c :: x^2=-4 ;; \text{cannot be solved}
+-w :: x^2=4 ;; \text{no solution in } \mathbb{R} ## There are real solutions
+-cc :: x^2+4x+5=0 ;; D=16-20=-4 ;; \text{keine reelle Lösung}
+
+# A substitution with its bound in one chain
+--ccc :: x^4+3x^2-4=0 ;; u=x^2\geq0 ;; u^2+3u-4=0 ;; u=1, u=-4 ;; x=\pm1
+--cccc :: e^{2x}-e^x-2=0 ;; t=e^x>0 ;; t^2-t-2=0 ;; t=2 \text{ or } t=-1 ;; t=2 ;; x=\ln 2
+--ccc :: x^4+3x^2-4=0 ;; u=x^2 ;; u^2+3u-4=0 ;; u=1 \text{ (}u=-4\text{ is negative)} ;; x=\pm1
+--ccw :: x^4+3x^2-4=0 ;; u=x^2\geq0 ;; u^2+3u-4=0 ;; u=1, u=-4 ;; x=1, x=2
+
+# Words that say how many solutions there are, next to the discriminant
+-ccc :: x^2+4x+4=0 ;; D=16-16=0 ;; \text{two equal roots} ;; x_1=x_2=-2
+-cc :: x^2+4x+4=0 ;; D=0 \text{, so one solution} ;; x=-2
+-cw :: x^2+4x+4=0 ;; D=16-16=0 ;; \text{two distinct roots} ## only one solution
+-c :: x^2+4x+1=0 ;; D=16-4=12>0 \text{, two solutions}
+-w :: x^2+4x+1=0 ;; D=16-4=12>0 \text{, one solution} ## there are two real solutions
+-cc :: x^2+4x+1=0 ;; D=12 ;; \text{The roots are real and distinct}
+-cw :: x^2+4x+1=0 ;; D=12 ;; \text{The roots are real and equal} ## there are two real solutions
+-ccc :: x^2+4x+5=0 ;; D=16-20=-4 ;; \text{two complex roots} ;; x=-2\pm i
+-cw :: x^2+4x+5=0 ;; D=16-20=-4 ;; \text{two real roots} ## there is no real solution
+-cc :: x^2+4x+4=0 ;; \Delta=0 ;; \text{genau eine Lösung}
+-c :: x^2-5x+6=0 ;; \text{two solutions: } x=2, x=3
+-cc :: x^2+kx+4=0 ;; D=k^2-16=0 \text{ (one solution)} ;; k=\pm4
+
+# A wrong discriminant where the equation has no real solution: the next lines follow from it
+-wcc :: x^2+4x+5=0 ;; D=16+20=36 ;; x=\frac{-4\pm6}{2} ;; x=1, x=-5 ## it is $-20$
+-wcc :: x^2+4x+5=0 ;; D=36 ;; \text{two real roots} ;; x_{1,2}=\frac{-4\pm\sqrt{36}}{2}
+
+# An answer in centimetres or seconds is positive, and so is one where the negative value is rejected in words
+-ccc :: x(x+4)=21 ;; x^2+4x-21=0 ;; (x+7)(x-3)=0 ;; x=3\text{ cm} ## Leaving it out is fine
+-c :: (t-5)(t+1)=0 ;; t=5\text{ s} ## Leaving it out is fine
+-i :: (T-30)(T+20)=0 ;; T=30^\circ\text{C} ## also works
+-i :: (x-5)(x+1)=0 ;; x=5 ## also works
+-c :: x^2=16 ;; x=4 \text{ (negative rejected)}
+-c :: x^2=16 ;; x=4 \text{ (ignoring the negative root)}
+-cc :: x^2=16 ;; x=\pm4 ;; x=-4 \text{ is negative, rejected}
+-w :: x^2=16 ;; x=5 \text{ (negative rejected)}
+-cc :: y=x^2-4x ;; y+4=(x-2)^2 ;; x=2+\sqrt{y+4} ## With a minus in front of the root
+
+# Two solutions side by side, each worked out where it stands
+-cc :: x^2-7x+12=0 ;; x=\frac{7\pm1}{2} ;; x_1=\frac{8}{2}=4, x_2=\frac{6}{2}=3
+-cc :: x^2-7x+12=0 ;; x_{1,2}=\frac{7\pm1}{2} ;; x_1=\frac{7+1}{2}=\frac82=4,\ x_2=\frac{7-1}{2}=\frac62=3
+-c :: x^2-7x+12=0 ;; x=\frac{7+1}{2}=4 \text{ or } x=\frac{7-1}{2}=3
+-w :: x^2-7x+12=0 ;; x_1=\frac{7+1}{2}=4,\quad x_2=\frac{7-1}{2}=2 ## Check $\frac{7-1}{2}$
+-w :: 2x^2-5x+2=0 ;; x_1=\frac{5+3}{4}=2;\ x_2=\frac{5-3}{4}=2 ## The division by $4$ is missing
+-c :: 2x^2-5x+2=0 ;; x_1=\frac{5+3}{4}=2 \quad\text{and}\quad x_2=\frac{5-3}{4}=\frac12
+-cc :: x^2-3x+1=0 ;; x_1=\frac{3+\sqrt5}{2}\approx2.62, x_2=\frac{3-\sqrt5}{2}\approx0.38 ;; L=\{0.38;2.62\}
+-w :: x^2-3x+1=0 ;; x_1=\frac{3+\sqrt5}{2}=2.62, x_2=\frac{3-\sqrt5}{2}=0.83 ## it is about $0.382$
+-w :: x^2-3x+1=0 ;; x_1=\frac{-3+\sqrt5}{2}=-0.38, x_2=\frac{-3-\sqrt5}{2}=-2.62 ## starts with $-b$
+-cc :: x^2-7x+12=0 ;; x_1=4 ;; x_2=7-x_1=3
+-c :: x^2-7x+12=0 ;; x_1=4, x_2=\frac{12}{x_1}=3
+-w :: x^2-7x+12=0 ;; x_1=4, x_2=\frac{12}{x_1}=2 ## Check $\frac{12}{4}$
+-c :: \sin x=0.6 ;; x_1=36.87^\circ, x_2=180^\circ-x_1=143.13^\circ
+-c :: \cos x=0.6 ;; x=53.13^\circ, x=360^\circ-53.13^\circ=306.87^\circ
+-w :: \sin x=0.6 ;; x=36.87^\circ, x=180^\circ+36.87^\circ=216.87^\circ ## the second angle is $180^{\circ}-x$
+-w :: \cos x=0.6 ;; x=53.13^\circ, x=180^\circ-53.13^\circ=126.87^\circ ## the second angle is $360^{\circ}-x$
+-w :: \sin x=0.5 ;; x_1=\frac\pi6, x_2=\pi-\frac\pi6=\frac{7\pi}6 ## is subtracted
+
+# A value that does not exist, on the way to "no solution"
+-cc :: \sin x=2 ;; x=\sin^{-1}(2) ;; \text{no solution}
+-cc :: \cos x=1.5 ;; x=\cos^{-1}(1.5) ;; \text{Error}
+-c :: \sin x=2 ;; x=\arcsin 2=\text{undefined}
+-c :: \sin x=2 ;; x=\arcsin 2 \text{ (not possible)}
+-w :: \sin x=2 ;; x=\arcsin 2 ## always between $-1$ and $1$
+-cc :: x^2=-4 ;; x=\sqrt{-4} ;; \text{no real solution}
+-cc :: 2^x=-3 ;; x=\log_2(-3) ;; \text{no solution}
+-wc :: 2^x=3 ;; x=\log_2(-3) ;; \text{no solution} ## only takes positive numbers
+-cccc :: e^{2x}-e^x-6=0 ;; (e^x-3)(e^x+2)=0 ;; e^x=3, e^x=-2 ;; x=\ln3, x=\ln(-2) ;; x=\ln3
+-cc-ccc :: \sin^2x-3\sin x+2=0 ;; (\sin x-1)(\sin x-2)=0 ;; \sin x=1 ;; x=90^\circ ;; \sin x=2 ;; x=\sin^{-1}(2) ;; \text{no solution}
+-w :: x=\frac{4\pm2}{2} ;; x=2\pm2 ## $\pm 2$ has to be divided as well
+---- :: \min\frac{1}{2}x^{2}\quad\text{s.t.}\quad1-x\leq0 ;; L(x,\lambda)=\frac{1}{2}x^{2}+\lambda(1-x) ;; \nabla L=x-\lambda=0 ;; \lambda(1-x)=0,\quad\lambda\geq0,\quad x\geq1
+-- :: x-\lambda=0 ;; \lambda(1-x)=0
+-- :: x-\lambda=0 ;; \lambda\geq0,\ \lambda(1-x)=0
+-- :: x-\lambda=0 ;; \lambda(x-1)=0
+-- :: 2x-\lambda=0 ;; \lambda(x-1)=0
+-w :: x-a=0 ;; a(1-x)=0
+-w :: a+ax=0 ;; a(1+ax)=0
+-w :: x-ax^2=0 ;; x(1-ax^2)=0
+-w :: x+xy=0 ;; x(1+xy)=0
+-w :: a+ax=0 ;; a(1+2x)=0
+-w :: a+ax=0 ;; a(2+x)=0
+-w :: x+xy=0 ;; x(1+2y)=0
+-w :: x^2+xy=0 ;; x(x+2y)=0
+-w :: ax+bx=0 ;; x(a+2b)=0
+-w :: ax+bx=0 ;; x(a+bx)=0
+-w :: a+ax=5 ;; a(1+ax)=5
+-w :: b+bx=0 ;; b(1+2x)=0
+-w :: t+tx=0 ;; t(1+2x)=0
+-w :: 3x+xy=0 ;; x(3+2y)=0
+-w :: 3x+xy=0 ;; x(1+y)=0
+-c :: a+ax=0 ;; a(1+x)=0
+-c :: a+ax=0 ;; 1+x=0
+-c :: a+ax=0 ;; a=0
+-w :: a+ax=0 ;; 1+2x=0
+-w :: x+xy=0 ;; 1+2y=0
+-- :: 3x+xy=0 ;; x(1+y)=5
+-c :: 3x+xy=0 ;; x=0
+-c :: 3x+xy=0 ;; 5x=0
+-w :: 3x+xy=0 ;; 5xy=0
+-- :: 3x+xy=0 ;; x(z+y)=0
+-w :: 3x+x^2y=0 ;; x(1+y)=0
+-w :: 3a+a^2=0 ;; a(1+a)=0
+-w :: 3a+ab=0 ;; a(1+b)=0
+-w :: 3a+ab-0=0 ;; a(1+b)=0
+-w :: a+ab=0 ;; a(1+2b)=0
+-w :: a(1+b)=0 ;; a(1+2b)=0
+-- :: a(1+b)=0 ;; a(1-b)=0
+-- :: (a+c)(1+b)=0 ;; (a+c)(1-b)=0
+-c :: x(y-1)=0 ;; x=0
+-c :: x(y-1)=0 ;; y=1
+-c :: ab=0 ;; b=0
+-- :: \lambda x=0 ;; x^2+\lambda x=0
+-c :: x(a-b)=0 ;; ax=bx
+-c :: x(a-b)=0 ;; ax-bx=0
+-c :: x(x-a)(y-1)=0 ;; (x-a)(y-1)=0
+-c :: x^2-a^2=0 ;; (x-a)(x+a)=0
+-c :: x^2-a^2=0 ;; x-a=0
+-c :: \sqrt{a}(x-1)=0 ;; x=1
+-c :: e^{kx}(k^2-4)=0 ;; k^2-4=0
+-c :: e^{kt}(k^2+3k+2)=0 ;; k^2+3k+2=0
+-c :: A\sin(kL)=0 ;; \sin(kL)=0
+-c :: \ln(x)(y-1)=0 ;; y=1
+-c :: xy-x=0 ;; x(y-1)=0
+-c :: x\sqrt{y-1}=0 ;; x^2(y-1)=0
+-cc :: mgh-\frac12mv^2=0 ;; gh-\frac12v^2=0 ;; v^2=2gh
+-cc :: mgh=\frac12mv^2 ;; m(gh-\frac12v^2)=0 ;; v=\sqrt{2gh}
+-c :: \lambda^2 X e^{\lambda t}+4Xe^{\lambda t}=0 ;; X(\lambda^2+4)=0
+-c :: \frac{x(y+1)}{y-2}=0 ;; x(y+1)=0
+-cc :: 2xy+y=0 ;; y(2x+1)=0 ;; y=0\text{ or }x=-\frac12
+-- :: mx''+cx'+kx=0 ;; e^{\lambda t}(m\lambda^2+c\lambda+k)=0
+-c :: e^{\lambda t}(m\lambda^2+c\lambda+k)=0 ;; m\lambda^2+c\lambda+k=0
+-w :: e^{\lambda t}(m\lambda^2+c\lambda+k)=0 ;; m\lambda^2+c\lambda-k=0
+-- :: 2x\lambda+y=0 ;; 2y\lambda+x=0
+-- :: y+2x\lambda=0 ;; x(y-1)=0
+-cc :: x^2y-4y=0 ;; y(x^2-4)=0 ;; y(x-2)(x+2)=0
+-cc :: x^2y-4y=0 ;; y(x^2-4)=0 ;; y(x-2)=0
+-cc :: xy^2=9x ;; x(y^2-9)=0 ;; x=0\text{ or }y=\pm3
+-w :: xy^2=9x ;; x(y^2-3)=0
+-c :: xy^2=9x ;; y^2=9
+-cc :: 4xy-2y=0 ;; 2y(2x-1)=0 ;; y=0\text{ or }x=\frac12
+-w :: 4xy-2y=0 ;; 2y(2x-2)=0
+-c :: 4xy-2y=0 ;; y(2x-1)=0
+-cc :: P\cos\theta-Q\sin\theta=0 ;; P\cos\theta=Q\sin\theta ;; \tan\theta=\frac{P}{Q}
+-w :: A\cos\theta-B\sin\theta=0 ;; \tan\theta=\frac{B}{A}
+-c :: I(R+r)-E=0 ;; I=\frac{E}{R+r}
+-c :: \sin(x)(y-1)=0 ;; \sin(2x)(y-1)=0
+-- :: x\ln y=0 ;; x=0\text{ or }y=1
+-c :: (x-a)(y-b)=0 ;; xy-bx-ay+ab=0
+-w :: (x-a)(y-b)=0 ;; xy-bx-ay-ab=0
+-w :: (x-a)(y-b)=0 ;; xy+ab=0
+-c :: xyz=0 ;; xy=0
+-c :: xyz=0 ;; 2xyz=0
+-- :: x(y+z)=0 ;; xy+z=0
+-c :: x(y+z)=0 ;; xy+xz=0
+-c :: a(x+1)=b(x+1) ;; (x+1)(a-b)=0
+-w :: a(x+1)=b(x+1) ;; (x+1)(a+b)=0
+-c :: \frac{a(x-2)}{x+1}=0 ;; x=2
+--- :: y+2\lambda x=0 ;; x+2\lambda y=0 ;; x^2+y^2=1
+--- :: y-2\lambda x=0 ;; x-2\lambda y=0 ;; x^2+y^2-1=0
+--- :: 2x=\lambda y ;; 2y=\lambda x ;; xy=4
+--- :: 2x-\lambda y=0 ;; 2y-\lambda x=0 ;; xy-4=0
+--- :: yz-2\lambda x=0 ;; xz-2\lambda y=0 ;; xy-2\lambda z=0
+--- :: yz=\lambda x ;; xz=\lambda y ;; xy=\lambda z
+--- :: 2x-2\lambda x=0 ;; 2y-4\lambda y=0 ;; x^2+2y^2=1
+--- :: 2x-2\lambda x=0 ;; 4y-2\lambda y=0 ;; x^2+y^2=1
+--- :: y-\lambda=0 ;; x-\lambda=0 ;; x+y-10=0
+--- :: 2x+\lambda=0 ;; 2y+\lambda=0 ;; x+y=1
+--- :: 2x+\lambda=0 ;; 4y+\lambda=0 ;; x+y=3
+--- :: y+\lambda=0 ;; x+2\lambda=0 ;; x+2y=8
+--- :: L_x=y+\lambda=0 ;; L_y=x+2\lambda=0 ;; L_\lambda=x+2y-8=0
+--- :: 2xy=2\lambda x ;; x^2=2\lambda y ;; x^2+y^2=3
+--- :: 2xy-2\lambda x=0 ;; x^2-2\lambda y=0 ;; x^2+y^2-3=0
+--- :: 3x^2-\lambda y=0 ;; 3y^2-\lambda x=0 ;; xy=1
+--c :: 3x^2-3y=0 ;; 3y^2-3x=0 ;; x^2=y
+--c :: 4x^3-4y=0 ;; 4y^3-4x=0 ;; y=x^3
+--c :: 4x-4y=0 ;; 4y^3-4x=0 ;; x=y
+--c :: 2x-2y=0 ;; 4y-2x+2=0 ;; x=y
+--c :: 2x+y=0 ;; 2y+x=0 ;; x=0
+--c :: 2x+y-3=0 ;; x+2y-3=0 ;; x=1
+-- :: \frac{x}{\sqrt{x^2+y^2}}-\lambda=0 ;; \frac{y}{\sqrt{x^2+y^2}}-\lambda=0
+--- :: \lambda x=0 ;; \lambda(x-1)=0 ;; \mu y=0
+---- :: \mu_1 x=0 ;; \mu_2 y=0 ;; \mu_1\geq0 ;; \mu_2\geq0
+--- :: 2(x-1)+\lambda=0 ;; 2(y-2)+\lambda=0 ;; \lambda(x+y-1)=0
+--- :: 2(x-2)+\mu=0 ;; 2(y-1)+\mu=0 ;; \mu(x+y-2)=0
+--- :: x-2+\mu=0 ;; y-1+\mu=0 ;; \mu(x+y-2)=0
+--c :: 2x-\mu=0 ;; \mu(1-x)=0 ;; \mu=0
+--- :: 2x-\mu_1=0 ;; \mu_1(x-3)=0 ;; x\geq3
+--c :: a+2b=0 ;; b+2a=0 ;; a=0
+--- :: ax+by=0 ;; bx+ay=0 ;; x=0
+--- :: ax+by=c ;; bx+ay=d ;; ax-by=0
+--c :: ax+by=1 ;; ax-by=1 ;; ax=1
+--- :: xy+\lambda=0 ;; xz+\lambda=0 ;; yz+\lambda=0
+-- :: \lambda=\frac{y}{2x} ;; \lambda=\frac{x}{2y}
+--c :: \lambda=\frac{y}{2x} ;; \lambda=\frac{x}{2y} ;; \frac{y}{2x}=\frac{x}{2y}
+--c :: \lambda=-2x ;; \lambda=-2y ;; x=y
+-- :: x=-\frac{\lambda}{2} ;; y=-\frac{\lambda}{2}
+-w :: \lambda=\frac{h}{p} ;; p=\lambda h
+-w :: c=\lambda f ;; f=\lambda c
+-w :: y=2x ;; x=2y
+-w :: x+2y-4=0 ;; x=2y-4
+-w :: 2x\lambda+y=0 ;; x=\frac{y}{2\lambda}
+-c :: 2x\lambda+y=0 ;; x=-\frac{y}{2\lambda}
+-c :: 2x\lambda+y=0 ;; 2x\lambda=-y
+-w :: 2x\lambda+y=0 ;; 2x\lambda=y
+-w :: \lambda x+2\lambda y=0 ;; \lambda(x+3y)=0
+-c :: \lambda x+2\lambda y=0 ;; \lambda(x+2y)=0
+-w :: \lambda x-3\lambda=0 ;; \lambda(x+3)=0
+-c :: \lambda x-3\lambda=0 ;; \lambda(x-3)=0
+-w :: 2x+2y\lambda=0 ;; x+2y\lambda=0
+-c :: 2x+2y\lambda=0 ;; x+y\lambda=0
+-- :: 2x+2y\lambda=0 ;; 2y+2x\lambda=0
+-cc- :: L(x,y,\lambda)=xy+\lambda(1-x^2-y^2) ;; L_x=y-2\lambda x=0 ;; L_y=x-2\lambda y=0 ;; L_\lambda=1-x^2-y^2=0
+-cc--c :: L=xy-\lambda(x^2+y^2-1) ;; \frac{\partial L}{\partial x}=y-2\lambda x=0 ;; \frac{\partial L}{\partial y}=x-2\lambda y=0 ;; y^2=x^2 ;; 2x^2=1 ;; x=\pm\frac{1}{\sqrt2}
+----cccc :: L=xy-\lambda(x^2+y^2-1) ;; y-2\lambda x=0 ;; x-2\lambda y=0 ;; x^2+y^2=1 ;; \lambda=\frac{y}{2x} ;; x-\frac{y^2}{x}=0 ;; x^2=y^2 ;; 2x^2=1
+-w :: L=xy-\lambda(x^2+y^2-1) ;; \frac{\partial L}{\partial x}=y-\lambda x=0
+----cc :: f(x,y)=x^2+y^2 ;; g(x,y)=xy-4=0 ;; 2x=\lambda y ;; 2y=\lambda x ;; x^2=y^2 ;; x=2
+-cccccc :: f(x,y)=x^3+y^3-3xy ;; f_x=3x^2-3y=0 ;; f_y=3y^2-3x=0 ;; y=x^2 ;; 3x^4-3x=0 ;; 3x(x^3-1)=0 ;; x=0\text{ or }x=1
+---cccc :: f(x,y)=x^3+y^3-3xy ;; 3x^2-3y=0 ;; 3y^2-3x=0 ;; y=x^2 ;; x^4-x=0 ;; x(x^3-1)=0 ;; x=0,\ x=1
+--cw :: 3x^2-3y=0 ;; 3y^2-3x=0 ;; y=x^2 ;; x^4+x=0
+---cc :: f(x,y)=x^4+y^4-4xy ;; 4x^3-4y=0 ;; 4y^3-4x=0 ;; y=x^3 ;; x^9-x=0
+---ccc :: f(x,y)=2x^2-4xy+y^4 ;; 4x-4y=0 ;; 4y^3-4x=0 ;; x=y ;; 4x^3-4x=0 ;; x(x^2-1)=0
+----cccc :: L=x^2+y^2+\lambda(x+y-1) ;; 2x+\lambda=0 ;; 2y+\lambda=0 ;; x+y=1 ;; x=y ;; 2x=1 ;; x=\frac12 ;; \lambda=-1
+---c-c :: L=x^2+y^2+\lambda(x+y-1) ;; 2x+\lambda=0 ;; 2y+\lambda=0 ;; x=-\frac{\lambda}{2},\ y=-\frac{\lambda}{2} ;; -\lambda-1=0 ;; \lambda=-1
+----cccc :: \nabla f=\lambda\nabla g ;; 2x=\lambda ;; 4y=\lambda ;; x+y=3 ;; x=2y ;; 3y=3 ;; y=1 ;; x=2
+---c- :: L(x,\mu)=(x-2)^2+\mu(x-1) ;; 2(x-2)+\mu=0 ;; \mu(x-1)=0 ;; \mu=0:\ x=2 ;; x=1:\ \mu=2
+----- :: V=xyz ;; yz=\lambda(2y+2z) ;; xz=\lambda(2x+2z) ;; xy=\lambda(2x+2y) ;; x=y=z
+---- :: U=x^{0.5}y^{0.5} ;; \frac{0.5y^{0.5}}{x^{0.5}}=2\lambda ;; \frac{0.5x^{0.5}}{y^{0.5}}=4\lambda ;; \frac{y}{x}=\frac12
+---c :: \frac{y}{2x}=\lambda ;; \frac{x}{2y}=\lambda ;; \frac{y}{2x}=\frac{x}{2y} ;; 2y^2=2x^2
+--cc :: 3x^2-3y=0 ;; 3y^2-3x=0 ;; y=x^2 ;; x^4-x=0
+--cc :: 3x^2-3y=0 ;; 3y^2-3x=0 ;; y=x^2 ;; 3x^4-3x=0
+--cc :: 3x^2-3y=0 ;; 3y^2-3x=0 ;; y=x^2 ;; x^3=1
+--cw :: 3x^2-3y=0 ;; 3y^2-3x=0 ;; y=x^2 ;; 3x^4-x=0
+--cc :: y=x^2 ;; y=x+2 ;; x^2=x+2 ;; x^2-x-2=0
+--w :: y=x^2 ;; y=x+2 ;; x^2+x-2=0
+--w :: y=x^2 ;; y=x+2 ;; x^2+x+2=0
+--w :: y=x^2-4 ;; y=2x-1 ;; x^2-2x-5=0
+--c :: y=x^2-4 ;; y=2x-1 ;; x^2-2x-3=0
+--w :: y=x^2-4x ;; y=x ;; x^2-3x=0
+--c :: y=x^2-4x ;; y=x ;; x^2-5x=0
+--c :: y=x^2-4x ;; y=x ;; x=5
+--c :: y=x^2-4x ;; y=x ;; x-4=1
+--w :: y=x^3 ;; y=4x ;; x(x^2-2)=0
+--c :: y=x^3 ;; y=4x ;; x(x^2-4)=0
+--c :: y=x^3 ;; y=4x ;; x^2-4=0
+--c :: x+y=5 ;; x^2+y^2=25 ;; x^2+(5-x)^2=25
+--w :: x+y=5 ;; x^2+y^2=25 ;; x^2+(x-5)^2=5
+--cc :: x+y=5 ;; x^2+y^2=25 ;; 2x^2-10x=0 ;; x(x-5)=0
+--c :: y=\sqrt{x} ;; y=x-2 ;; x=x^2-4x+4
+--w :: y=\sqrt{x} ;; y=x-2 ;; x=x^2-4
+-w :: x^2-4x=x ;; x^2-3x=0
+-w :: x=x^2-4x ;; x^2-3x=0
+-w :: 5=x^2-4x ;; x^2-4x+5=0
+-w :: 2x-1=x^2-4 ;; x^2+2x-5=0
+-w :: x^2-4=2x-1 ;; x^2+2x-5=0
+-w :: 3x=x^2+2 ;; x^2+3x+2=0
+-w :: x^3=4x ;; x^3+4x=0
+-w :: x^2=x+2 ;; x^2+x+2=0
+-w :: x+2=x^2 ;; x^2+x+2=0
+-w :: 3x-2=x^2+1 ;; x^2+3x-1=0
+-w :: 2x^2+3x=x^2-4x+1 ;; 3x^2-x+1=0
+-cc :: A\sin(kL)=0 ;; \sin(kL)=0 ;; kL=n\pi
+-c :: A\sin kL=0 ;; \sin kL=0
+-c :: A\sin(x)=0 ;; \sin(x)=0
+-c :: A\sin(kx)=0 ;; \sin(kx)=0
+-c :: A\cos(kL)=0 ;; \cos(kL)=0
+-c :: B\sin(kL)=0 ;; \sin(kL)=0
+-c :: 2\sin(kL)=0 ;; \sin(kL)=0
+-c :: \sin(kL)=0 ;; kL=n\pi
+-cc :: \sin(kL)=0 ;; kL=n\pi ;; k=\frac{n\pi}{L}
+-cc :: A\sin(kL)=0 ;; kL=n\pi ;; k=\frac{n\pi}{L}
+-c :: \sin(kL)=0 ;; k=\frac{n\pi}{L}
+-- :: \sin(kL)=0 ;; k=\frac{n\pi}{2L}
+-- :: \sin(kL)=0 ;; kL=\frac{n\pi}{2}
+-c :: \cos(kL)=0 ;; kL=\frac{\pi}{2}+n\pi
+-w :: \cos(kL)=0 ;; kL=n\pi
+-c :: \sin(kL)=0 ;; kL=n\pi,\ n\in\mathbb{Z}
+-c :: \sin(2x)=0 ;; 2x=n\pi
+-c :: \sin(\omega t)=0 ;; \omega t=n\pi
+-c :: \sin(\omega t+\varphi)=0 ;; \omega t+\varphi=n\pi
+-c :: \sin(\omega t)=1 ;; \omega t=\frac{\pi}{2}+2\pi n
+-c :: \cos(\omega t)=1 ;; \omega t=2\pi n
+-- :: \cos(\omega t)=1 ;; \omega t=\pi n
+-- :: \sin(\omega t)=0 ;; \omega t=2\pi n
+-c :: \tan(kL)=0 ;; kL=n\pi
+-c :: \sin(kL)=0 ;; kL=\pi
+-w :: \sin(kL)=0 ;; kL=\frac{\pi}{2}
+-w :: \cos(kL)=0 ;; kL=\pi
+-c :: \cos(kL)=0 ;; kL=\frac{\pi}{2}
+-c :: \cos(kL)=0 ;; kL=\frac{3\pi}{2}
+-c :: \sin(\omega t)=\frac12 ;; \omega t=\frac{\pi}{6}
+-w :: \sin(\omega t)=\frac12 ;; \omega t=\frac{\pi}{3}
+-c :: \sin(\omega t)=\frac12 ;; \omega t=30^\circ
+-w :: \sin(\omega t)=\frac12 ;; \omega t=60^\circ
+-c :: \sin(\omega t)=\frac12 ;; t=\frac{\pi}{6\omega}
+-w :: \sin(\omega t)=\frac12 ;; t=\frac{\pi}{3\omega}
+-- :: \sin(\omega t)=\frac12 ;; \omega=2\pi
+-- :: \sin(\omega t)=\frac12 ;; t=2
+-c :: \sin(\omega t)=\frac12 ;; \omega t=0.52
+-c :: \sin(\omega t)=0.3 ;; \omega t=0.305
+-c :: \sin(\omega t)=0.3 ;; \omega t=\arcsin 0.3
+-c :: \cos(kx-\omega t)=1 ;; kx-\omega t=0
+-c :: \cos(kx-\omega t)=1 ;; kx-\omega t=2\pi n
+-c :: \cos(kx-\omega t)=1 ;; x=\frac{\omega t}{k}
+-c :: \cos(kx-\omega t)=1 ;; x=\frac{\omega}{k}t
+-w :: \cos(kx-\omega t)=0 ;; x=\frac{\omega}{k}t
+-c :: A\sin(kL)+B\cos(kL)=0 ;; \tan(kL)=-\frac{B}{A}
+-cc :: 2A\sin(ka)=0 ;; ka=n\pi ;; k=\frac{n\pi}{a}
+-ccc :: \psi(L)=A\sin(kL)=0 ;; kL=n\pi ;; k=\frac{n\pi}{L} ;; E=\frac{\hbar^2k^2}{2m}=\frac{n^2\pi^2\hbar^2}{2mL^2}
+-c :: \sin(\alpha+\beta)=1 ;; \alpha+\beta=90^\circ
+-w :: \sin(\alpha+\beta)=1 ;; \alpha+\beta=180^\circ
+-c :: \cos(\alpha-\beta)=1 ;; \alpha=\beta
+-c :: \cos(\alpha-\beta)=1 ;; \alpha-\beta=0
+-c :: \sin(2\alpha+\beta)=0 ;; 2\alpha+\beta=180^\circ
+-c :: \sin(kL)=0 ;; kL=0
+-c :: \sin(kL)=0 ;; \cos(kL)=\pm1
+-c :: \sin(kL)=0 ;; k=0
+-cc :: \cos(\omega t+\varphi)=0 ;; \omega t+\varphi=\frac{\pi}{2} ;; t=\frac{\pi/2-\varphi}{\omega}
+-c :: \cos(\omega t+\varphi)=0 ;; \omega t=\frac{\pi}{2}-\varphi
+-w :: \cos(\omega t+\varphi)=0 ;; \omega t=\frac{\pi}{2}+\varphi
+-cc :: x_0\cos(\omega t)=0 ;; \omega t=\frac{\pi}{2} ;; t=\frac{\pi}{2\omega}
+-c :: x_0\cos(\omega t)=\frac{x_0}{2} ;; \omega t=\frac{\pi}{3}
+--c :: x_0\cos(\omega t)=\frac{x_0}{2} ;; \cos(\omega t)=\frac12 ;; \omega t=\frac{\pi}{3}
+--w :: x_0\cos(\omega t)=\frac{x_0}{2} ;; \cos(\omega t)=\frac12 ;; \omega t=\frac{\pi}{6}
+-cc :: \sin(\omega T)=0 ;; \omega T=2\pi ;; T=\frac{2\pi}{\omega}
+-cc :: \cos(\omega T)=1 ;; \omega T=2\pi ;; T=\frac{2\pi}{\omega}
+-c :: \sin(k_nL)=0 ;; k_nL=n\pi
+-c :: \sin(k_xa)=0 ;; k_x=\frac{n\pi}{a}
+-- :: \sin(k_xa)=0 ;; k_x=\frac{n_x\pi}{a}
+-cc :: \sin(\sqrt{\lambda}L)=0 ;; \sqrt{\lambda}L=n\pi ;; \lambda=\frac{n^2\pi^2}{L^2}
+-cw :: \sin(\sqrt{\lambda}L)=0 ;; \sqrt{\lambda}L=n\pi ;; \lambda=\frac{n\pi^2}{L^2}
+-- :: \sin(\sqrt{\lambda}L)=0 ;; \lambda=\left(\frac{n\pi}{L}\right)^2
+-c :: \cos(\sqrt{\lambda}L)=0 ;; \sqrt{\lambda}L=\left(n+\frac12\right)\pi
+-c :: \cos(\sqrt{\lambda}L)=0 ;; \sqrt{\lambda}L=\frac{(2n+1)\pi}{2}
+-c :: \cos(\sqrt{\lambda}L)=0 ;; \sqrt{\lambda}L=\frac{(2n-1)\pi}{2}
+--- :: \cos(kL)=0 ;; kL=\frac{n\pi}{2} ;; n=1,3,5,...
+-c :: d\sin\theta=m\lambda ;; \sin\theta=\frac{m\lambda}{d}
+-c :: \sin(\omega t)=\frac12 ;; \omega t=30
+-c :: \sin(\omega t)=\frac12 ;; \omega t=0.524
+-c :: \sin(\omega t)=0.8 ;; \omega t=53.1^\circ
+-c :: \sin(\omega t)=0.8 ;; \omega t=53^\circ
+-c :: \sin(\omega t)=0.8 ;; \omega t=0.93
+-c :: \sin(\omega t)=0.8 ;; t=\frac{0.927}{\omega}
+-- :: \sin(kL)=0 ;; kL=2n\pi
+-c :: \sin(2\pi n x)=0 ;; 2\pi nx=\pi k
+-cc :: \sin(nx)=0 ;; nx=k\pi ;; x=\frac{k\pi}{n}
+-c :: \sin(nx)=0 ;; x=\frac{\pi}{n}
+-c :: \sin x=\frac12 ;; x=30
+-cc :: \sin\left(\frac{n\pi x}{L}\right)=0 ;; \frac{n\pi x}{L}=m\pi ;; x=\frac{mL}{n}
+-cc :: \cos(3x)=0 ;; 3x=\frac{\pi}{2}+k\pi ;; x=\frac{\pi}{6}+\frac{k\pi}{3}
+-- :: \sin(kx)=0 ;; \sin(kL)=0
+c :: \sin(k\cdot 0)=0
+- :: \sin(kL)=0,\ kL=n\pi
+c :: \sin(kL)=0\Rightarrow kL=n\pi
+c :: \sin(kL)=0\Rightarrow k=\frac{n\pi}{L}
+- :: \sin(kL)=0\Rightarrow k_n=\frac{n\pi}{L}
+-- :: \sin(kL)=0 ;; k_n=\frac{n\pi}{L}
+--cc :: x=A\cos(\omega t) ;; 0=A\cos(\omega t) ;; \omega t=\frac{\pi}{2} ;; t=\frac{\pi}{2\omega}=\frac{T}{4}
+---cc :: x=A\cos(\omega t) ;; \frac{A}{2}=A\cos(\omega t) ;; \cos(\omega t)=\frac12 ;; \omega t=\frac{\pi}{3} ;; t=\frac{\pi}{3\omega}
+-cc :: \tan(\omega t)=1 ;; \omega t=\frac{\pi}{4} ;; t=\frac{\pi}{4\omega}
+-c :: \tan(\omega t)=1 ;; \omega t=45^\circ
+-w :: \tan(\omega t)=1 ;; \omega t=\frac{\pi}{2}
+-c :: \sin^2(kL)=0 ;; kL=n\pi
+-c :: \sin^2(kL)=1 ;; kL=\frac{\pi}{2}+n\pi
+-cc :: \sin(kL)\cos(kL)=0 ;; \sin(2kL)=0 ;; 2kL=n\pi
+--c :: D\sin(ka)=0 ;; ka=n\pi\quad(n=1,2,3,\dots) ;; k=\frac{n\pi}{a}
+-cc-c :: \sin(kL)=0 ;; kL=n\pi ;; k^2=\frac{n^2\pi^2}{L^2} ;; \frac{2mE}{\hbar^2}=\frac{n^2\pi^2}{L^2} ;; E=\frac{n^2\pi^2\hbar^2}{2mL^2}
+-c-c :: \sin(kL)=0 ;; kL=n\pi ;; \frac{2\pi}{\lambda}L=n\pi ;; \lambda=\frac{2L}{n}
+-c :: \sin(\theta-\phi)=0 ;; \theta=\phi
+-c :: \sin(\theta-\phi)=0 ;; \theta-\phi=n\pi
+-w :: \cos(\theta-\phi)=0 ;; \theta=\phi
+-c :: \cos(\theta-\phi)=0 ;; \theta=\phi+\frac{\pi}{2}
+-c :: \sin(\alpha+\beta)=\sin\alpha ;; \alpha+\beta=\alpha
+-- :: x^2+y^2=25 ;; x+y=7
+-- :: xy=12 ;; x+y=7
+-- :: x+y=7 ;; xy=12
+-- :: x^2+y^2=13 ;; xy=6
+-- :: x^2+y^2=25 ;; x-y=1
+-- :: x^2-y^2=5 ;; x+y=5
+-- :: x^2+y^2=25 ;; y=x+1
+-- :: x^2+y^2=25 ;; y=2x-5
+-- :: x^2+y=5 ;; x+y=3
+-- :: y=x^2 ;; y^2=x
+-- :: y=x^2 ;; y=2x+3
+-- :: y=\frac{1}{x} ;; x+y=2
+-- :: x^2+y^2=1 ;; x^2+y^2=2x
+-- :: x^2+xy=6 ;; y^2+xy=3
+-- :: x^2+y^2=10 ;; x^2-y^2=8
+-- :: 2x^2+3y^2=30 ;; x^2+y^2=13
+-- :: \frac{1}{x}+\frac{1}{y}=\frac{5}{6} ;; \frac{1}{x}-\frac{1}{y}=\frac{1}{6}
+-- :: 2^x+3^y=17 ;; 2^x-3^y=-1
+-- :: 2^x\cdot 3^y=72 ;; x+y=5
+-- :: \log x+\log y=3 ;; x-y=15
+-- :: \sqrt{x}+\sqrt{y}=5 ;; xy=36
+-- :: A=xy ;; 2x+2y=20
+-- :: V=\pi r^2h ;; A=2\pi r^2+2\pi rh
+-- :: V=x^2h=32 ;; O=x^2+4xh
+--- :: x+y+z=6 ;; xy+yz+zx=11 ;; xyz=6
+--c :: a+b=5 ;; ab=6 ;; a^2+b^2=13
+--w :: a+b=5 ;; ab=6 ;; a^2+b^2=12
+-- :: \lambda_1+\lambda_2=5 ;; \lambda_1\lambda_2=6
+-- :: p+q=1 ;; p^2+2pq=0.51
+-- :: 2a+b=5 ;; a^2+b^2=10
+-c :: y'=2x ;; y=x^2+C
+-- :: m_1v_1+m_2v_2=0 ;; \frac12m_1v_1^2+\frac12m_2v_2^2=E
+-- :: F-\mu mg=ma ;; T-mg=0
+-- :: T-m_1g=m_1a ;; m_2g-T=m_2a
+-- :: m_1g-T=m_1a ;; T-m_2g=m_2a
+-- :: T-m_1g=m_1a ;; T-m_2g=m_2a
+-- :: N-mg\cos\theta=0 ;; mg\sin\theta-f=ma
+-- :: U=RI ;; P=UI
+-- :: P=UI ;; P=RI^2
+-- :: P=\frac{U^2}{R} ;; P=RI^2
+-- :: pV=nRT ;; pV^\kappa=C
+--- :: I_1+I_2=I_3 ;; 10-2I_1-5I_3=0 ;; 5-3I_2-5I_3=0
+--- :: I_1=I_2+I_3 ;; 12-4I_1-6I_2=0 ;; 6I_2-3I_3=0
+-- :: v=v_0+at ;; s=v_0t+\frac12at^2
+-- :: v=v_0-gt ;; h=v_0t-\frac12gt^2
+-- :: x=v_0t\cos\alpha ;; y=v_0t\sin\alpha-\frac12gt^2
+-- :: x=r\cos\varphi ;; y=r\sin\varphi
+-- :: E=\frac12mv^2 ;; p=mv
+-- :: \frac{1}{f}=\frac{1}{g}+\frac{1}{b} ;; \frac{B}{G}=\frac{b}{g}
+-- :: a^2+b^2=c^2 ;; a^2+h^2=c^2
+--- :: h^2=pq ;; a^2=pc ;; b^2=qc
+--- :: \sin\alpha=\frac{a}{c} ;; \cos\alpha=\frac{b}{c} ;; \tan\alpha=\frac{a}{b}
+-- :: f_x=2xy+1 ;; f_y=x^2+2y
+-w :: y=x^2 ;; x=y^2
+-- :: y=x^3 ;; y^3=x
+-- :: 2x+y=4 ;; 2y+x=4
+-c :: x+y=5 ;; y+x=5
+
+# Values of a substitution on separate lines, one of which leads nowhere
+--ccccccc :: e^{2x}-e^x-12=0 ;; t=e^x ;; t^2-t-12=0 ;; t_1=4 ;; t_2=-3 ;; e^x=4 ;; x=\ln4 ;; e^x=-3 ;; \text{no solution}
+--cccc :: x^4-7x^2-144=0 ;; t=x^2 ;; t^2-7t-144=0 ;; t_1=16 ;; t_2=-9 ;; x=\pm4
+--cccw :: x^4-7x^2-144=0 ;; t=x^2 ;; t^2-7t-144=0 ;; t_1=16 ;; t_2=-9 ;; x=\pm3 ## A square is never negative
+--cccccc :: x^4-3x^2-4=0 ;; u=x^2 ;; u^2-3u-4=0 ;; u=4, u=-1 ;; x^2=4 ;; x=\pm2 ;; x^2=-1 \text{ is not possible} ;; L=\{-2,2\}
+--cccccc :: x^4-3x^2-4=0 ;; u=x^2 ;; u^2-3u-4=0 ;; u=4 ;; u=-1 ;; x^2=-1 \text{ is not possible} ;; x^2=4 ;; x=\pm2
+--ccccccc :: e^{2x}-2e^x-15=0 ;; u=e^x ;; u^2-2u-15=0 ;; u=5 ;; u=-3 ;; e^x=5 ;; x=\ln5 ;; e^x=-3 \text{ impossible} ;; x=\ln5
+-c :: x^2+9=0 ;; x^2=-9 \text{ is not possible}
+-w :: x^2+9=0 ;; x^2=-8 \text{ is not possible} ## has $9$, not $8$
+
+# The first solution of a cubic equation is tried, guessed or found with a factor
+-cccc :: x^3+3x^2-4x-12=0 ;; \text{try }x=-2 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x=2, x=-3
+--ccc :: x^3+3x^2-4x-12=0 ;; x=-2: 0=0 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x=2, x=-3
+--ccc :: x^3+3x^2-4x-12=0 ;; f(-2)=0 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x=2, x=-3
+--ccc :: x^3+3x^2-4x-12=0 ;; (x+2) \text{ is a factor} ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x=2, x=-3
+--cic :: x^3+3x^2-4x-12=0 ;; \text{try }x=1 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x=2, x=-3 ## also works
+-cccc :: x^3+3x^2-4x-12=0 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x_2=2 ;; x_3=-3
+-cic :: x^3+3x^2-4x-12=0 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x_1=2, x_2=-3 ## also works
+-cicw :: x^3+3x^2-4x-12=0 ;; (x+2)(x^2+x-6)=0 ;; x^2+x-6=0 ;; x_2=2 ;; x_3=3 ## Check the signs
+
+# Values with a gap between them, and arrows in front of sets and verdicts
+-c :: x^2-4x-5=0 ;; x=5\quad -1
+-w :: x^2-14x+48=0 ;; \therefore x=8\quad -6 ## Check the signs
+-c :: \tan x=\sqrt3, 0\leq x<360^\circ ;; x=60^\circ\quad 240^\circ
+-cc :: 2x+3=11 \quad -3 ;; 2x=8 \quad :2 ;; x=4
+-c :: x^2-5x+4=0 ;; \rightarrow x\in\{4; 1\}
+-w :: x^2-5x+4=0 ;; \rightarrow x\in\{4; 2\} ## Put $x=2$ into the line above
+-c :: x^2-9=0 ;; \rightarrow \{3,-3\}
+-c :: x^2=-9 ;; \rightarrow \text{no solution}
+-ccccc :: \frac{x^2}{x-5}=\frac{12x-35}{x-5} ;; x^2-12x+35=0 ;; (x-7)(x-5)=0 ;; x_1=7\quad x_2=5 ;; \Rightarrow x=5 \text{ no solution} ;; x=7
+
+# What is positive in the words is not always the unknown
+-cccc :: 2e^{2x}+3e^x-2=0 ;; (2e^x-1)(e^x+2)=0 ;; e^x=-2 \text{ impossible, always positive} ;; e^x=\frac12 ;; x=-\ln2
+-ccccc :: 2e^{2x}+3e^x-2=0 ;; (2e^x-1)(e^x+2)=0 ;; e^x=-2 ;; \text{no solution, exponential is always positive} ;; e^x=\frac12 ;; x=-\ln2
+-ccccc :: \sqrt{x+7}=x+5 ;; x+7=x^2+10x+25 ;; x^2+9x+18=0 ;; x=-3, x=-6 ;; x=-6\text{ rejected since the root is not negative} ;; x=-3
+-cccc :: \sqrt{x+7}=x+5 ;; x+7=x^2+10x+25 ;; x^2+9x+18=0 ;; x=-3, x=-6 ;; \text{square root must be positive} \Rightarrow x=-3
+-cccc :: x^2-13x+40=0 ;; (x-5)(x-8)=0 ;; x=5, x=8 ;; x=5 ;; x=8
+--cc :: \log_2(x+4)=1 ;; \text{argument must be positive} ;; x+4=2 ;; x=-2
+--cc :: |x+1|=2 ;; \text{absolute value is always positive} ;; x+1=\pm2 ;; x=1, x=-3
+-cc :: x(x+3)=40 ;; x^2+3x-40=0 ;; x=5 \text{ since the side length is positive}
+-- :: \sin x=1 ;; \sin x=\frac12
+
+# One solution stands there twice, and the other one is missing
+-cci :: x^2=36 ;; x=\pm6 ;; x_1=6 ;; x_2=6 ## $6$ stands here twice
+-ccc :: x^2=36 ;; x=\pm6 ;; x_1=6 ;; x_2=-6
+-ci :: x^2-5x+4=0 ;; x=\frac{5\pm3}{2} ;; x_1=\frac{5+3}{2}=4, x_2=\frac{5+3}{2}=4 ## $4$ stands here twice
+-ci :: x^2+4x+29=0 ;; x=-2\pm5i ;; L=\{-2-5i;-2-5i\} ## twice
+-cc :: x^2-8x+16=0 ;; x_1=4 ;; x_2=4
+-cccc :: x^3-3x+2=0 ;; (x-1)(x^2+x-2)=0 ;; x_1=1 ;; x_2=1 ;; x_3=-2
+--cccc :: x^4-10x^2+9=0 ;; u=x^2 ;; u^2-10u+9=0 ;; u_1=9, u_2=1 ;; x_{1,2}=\pm3 ;; x_{3,4}=\pm1
+-ccc :: x^2+x-6=0 ;; x_{1,2}=\frac{-1\pm5}{2} ;; x_1=2 ;; x_2=-3
+
+# A solution that was found says nothing about the next step of the equation
+-ccw :: x^3+6x^2+5x-12=0 ;; x=-3 ;; (x+3)(x^2+3x-4)=0 ;; (x+3)(x+4)(x-2)=0
+-ccc :: x^3+6x^2+5x-12=0 ;; x=-3 ;; (x+3)(x^2+3x-4)=0 ;; (x+3)(x+4)(x-1)=0
+
+# Whole numbers next to each other are no rounded values
+--ccw :: 25^x-20\cdot5^x-125=0 ;; t=5^x ;; t^2-20t-125=0 ;; t=-5, t=25 ;; t=24 ## This is none of the solutions above
+-cw :: 2x=50 ;; x=25 ;; x=20 ## Above you found $x=25$
+-cw :: \lg(x(x-15))=2 ;; x^2-15x=100 ;; x^2-15x-100=1 ## With everything on the left side
+-cw :: n+3=\pm3 ;; n+3=3, n+3=-3 ;; n=1
+
+# A division by another factor
+-wc :: x^3-7x^2+7x+15=0 ;; (x^3-7x^2+7x+15):(x+3)=x^2-8x+15 ;; (x+1)(x^2-8x+15)=0 ## belongs to the solution $x=-1$ is $x+1$
+-cwcc :: x^3+2x^2-5x-6=0 ;; x_1=2 ;; (x^3+2x^2-5x-6):(x+2)=x^2+4x+3 ;; x^2+4x+3=0 ;; x_2=-1, x_3=-3 ## $x-2$, so divide by that
+-cccc :: x^3+2x^2-5x-6=0 ;; x_1=2 ;; (x^3+2x^2-5x-6):(x-2)=x^2+4x+3 ;; x^2+4x+3=0 ;; x_2=-1, x_3=-3
+w :: (x^2+1):(x-1)=x+1 ## Multiply back to check
+c :: (x^2+1):(x-1)=x+1+\frac{2}{x-1}
+
+# A line that starts with a minus is an equation of its own, and a slip stays one when the other solution follows
+-w :: -x=-6 ;; -x+6=1 ## With everything on the left side
+-c :: -x=-6 ;; -x+6=0
+-wc :: t^2+7t-18=0 ;; t_1=\frac{-7+11}{2}=3 ;; t_2=\frac{-7-11}{2}=-9
+-cc :: t^2+7t-18=0 ;; t_1=\frac{-7+11}{2}=2 ;; t_2=\frac{-7-11}{2}=-9
+
+# x_{12} stands for both values, and equations without a polynomial have single solutions as well
+-ccc :: x^2-5x+6=0 ;; x_{12}=\frac{5\pm1}{2} ;; x_1=3 ;; x_2=2
+-cci :: |x|=3 ;; x=\pm3 ;; x_1=3 ;; x_2=3 ## $3$ stands here twice
+-cci :: (\ln x)^2=1 ;; \ln x=\pm1 ;; x_1=e ;; x_2=e ## $e$ stands here twice
+-cc :: |x|=|x-4| ;; x_1=2 ;; x_2=2
+
+# An arrow and a factorised equation after the solution that was found
+-cw :: x^3+4x^2+x-6=0 ;; \text{try }x=1 ;; \Rightarrow (x-1)(x^2-5x+6)=0 ## Multiply out to check
+-cc :: x^3+4x^2+x-6=0 ;; \text{try }x=1 ;; \Rightarrow (x-1)(x^2+5x+6)=0
+-ccc :: x^3+4x^2+x-6=0 ;; \text{try }x=1 ;; \Rightarrow x^2+5x+6=0 ;; \Rightarrow x=-2, x=-3
+-cccc :: x^2+5x+6=0 ;; (x+2)(x+3)=0 ;; x=-2 ;; \Rightarrow x+3=0 ;; \Rightarrow x=-3
+
+# Back from a substitution with another expression than the one that was replaced
+--ccwc :: 25^x-20\cdot5^x-125=0 ;; t=5^x ;; t^2-20t-125=0 ;; t_1=25, t_2=-5 ;; 7^x=25 ;; x=2 ## $t$ stands for $5^{x}$, not for $7^{x}$
+--cccwc :: 25^x-20\cdot5^x-125=0 ;; t=5^x ;; t^2-20t-125=0 ;; t_1=25, t_2=-5 ;; 5^x=-5 \text{ impossible} ;; \Rightarrow 7^x=25 ;; x=2 ## $t$ stands for $5^{x}$, not for $7^{x}$
+--ccccwc :: x^4-13x^2+36=0 ;; u=x^2 ;; u^2-13u+36=0 ;; u=4, u=9 ;; x^2=4 ;; x=\pm2 ;; x^3=9 ;; x=\pm3 ## $u$ stands for $x^{2}$, not for $x^{3}$
+--ccc-c :: 4^x-12\cdot2^x+32=0 ;; u=2^x ;; u^2-12u+32=0 ;; u=4, u=8 ;; x=2, x=3 ;; 4^x=8 ;; x=1.5
+
+# Conditions below an equation, worked out line by line
+-----cccc :: \sqrt{3-x}=x-1 ;; 3-x\geq0 ;; x\leq3 ;; x-1\geq0 ;; x\geq1 ;; 3-x=x^2-2x+1 ;; x^2-x-2=0 ;; x=2, x=-1 ;; x=2
+--w--cccc :: \sqrt{3-x}=x-1 ;; 3-x\geq0 ;; x\geq3 ;; x-1\geq0 ;; x\geq1 ;; 3-x=x^2-2x+1 ;; x^2-x-2=0 ;; x=2, x=-1 ;; x=2 ## Turn the sign around
+--wcc :: \sqrt{5-x}=2 ;; 5-x\geq0 ;; x\geq 5 ;; 5-x=4 ;; x=1 ## Turn the sign around
+--wccc :: \ln(2x-6)=0 ;; 2x-6>0 ;; 2x>-6 ;; x>-3 ;; 2x-6=1 ;; x=3.5 ## The sign of $6$ changes
+--w-cc :: \ln(2x-6)=0 ;; 2x-6>0 ;; 2x>-6 ;; x>3 ;; 2x-6=1 ;; x=3.5
+---wcc :: \ln(6-2x)=0 ;; 6-2x>0 ;; -2x>-6 ;; x>3 ;; 6-2x=1 ;; x=2.5 ## Turn the sign around
+-wcc :: \ln(2x-6)=0 ;; 2x-6>0 \Rightarrow x>-3 ;; 2x-6=1 ;; x=3.5
+----wcc :: \log_2(x+1)+\log_2(x-3)=5 ;; x+1>0 ;; x>-1 ;; x-3>0 ;; x>-3 ;; (x+1)(x-3)=32 ;; x=7 ## The sign of $3$ changes
+-----cc :: \log_2(x+1)+\log_2(x-3)=5 ;; x+1>0 ;; x-3>0 ;; x>-1 ;; x>3 ;; (x+1)(x-3)=32 ;; x=7
+----ccc :: \sqrt{x+1}+\sqrt{x-2}=3 ;; x+1\geq0 ;; x-2\geq0 ;; x\geq2 ;; \sqrt{x+1}=3-\sqrt{x-2} ;; x+1=9-6\sqrt{x-2}+x-2 ;; x=3
+------cccc :: \ln(x^2-4)=\ln(3x) ;; x^2-4>0 ;; x<-2, x>2 ;; 3x>0 ;; x>0 ;; x>2 ;; x^2-4=3x ;; x^2-3x-4=0 ;; x=4, x=-1 ;; x=4
+
+# Conditions below an equation that are written down at once
+-wcc :: \sqrt{x-3}=2 ;; x\geq -3 ;; x-3=4 ;; x=7 ## $x-3$ is zero for $x=3$, not for $x=-3$
+-wcc :: \log_2(x+1)+\log_2(x-3)=5 ;; x>1 ;; (x+1)(x-3)=32 ;; x=7 ## $x+1$ is zero for $x=-1$, not for $x=1$
+-wcc :: \ln(6-2x)=0 ;; x>3 ;; 6-2x=1 ;; x=2.5 ## needs $6-2x>0$
+-wcc :: \log_2 x+\log_2(x-3)=2 ;; x>6 ;; \log_2(x(x-3))=2 ;; x=4 ## needs $x-3>0$
+--cc :: \log_2 x+\log_2(x-3)=2 ;; x>0 ;; \log_2(x(x-3))=2 ;; x=4
+--cc :: \sqrt{x+5}=x-1 ;; x\geq1 ;; x+5=x^2-2x+1 ;; x=4
+--cc :: \sqrt{x+3}=5 ;; x>0 ;; x+3=25 ;; x=22
+--cc :: \sqrt{2x+3}=5 ;; x\geq-1.5 ;; 2x+3=25 ;; x=11
+-wcc :: \frac{2}{x+3}=\frac{1}{x-2} ;; D=\mathbb{R}\setminus\{2\} ;; 2(x-2)=x+3 ;; x=7 ## $x=-3$ does not belong to the domain
+-ccc :: \frac{2}{x+3}=\frac{1}{x-2} ;; D=\mathbb{R}\setminus\{-3;2\} ;; 2(x-2)=x+3 ;; x=7
+
+# Two values from one formula, one of them worked out wrongly
+-ccw :: x^2-5x+6=0 ;; x=\frac{5\pm 1}{2} ;; x_1=3 ;; x_2=\frac{4}{2}=1 ## Check $\frac{4}{2}$
+-ccc :: x^2-5x+6=0 ;; x=\frac{5\pm 1}{2} ;; x_1=\frac{6}{2}=3 ;; x_2=\frac{4}{2}=2
+-cwc :: x^2-5x+6=0 ;; x=\frac{5\pm 1}{2} ;; x_1=\frac{5+1}{2}=2 ;; x_2=\frac{5-1}{2}=2
+-ccw :: 3b^2-27b=0 ;; b_{1,2}=\frac{27\pm\sqrt{729}}{6} ;; b_1=\frac{27+27}{6}=9 ;; b_2=\frac{0}{6}=1 ## Check $\frac{0}{6}$
+# Complex solutions on separate lines
+-cccccc :: x^2+4x+13=0 ;; (x+2)^2+9=0 ;; (x+2)^2=-9 ;; x+2=3i ;; x=-2+3i ;; x+2=-3i ;; x=-2-3i
+-ccccc :: x^2-6x+34=0 ;; (x-3)^2=-25 ;; x-3=5i ;; x-3=-5i ;; x=3+5i ;; x=3-5i
+-ccccw :: x^2-6x+34=0 ;; (x-3)^2=-25 ;; x-3=5i ;; x=3+5i ;; x-3=-5i ;; x=-3-5i
+-ccc :: x^2-6x+34=0 ;; D=-100<0 ;; \text{no real solutions} ;; x=3\pm5i
+-ccw :: x^2-6x+34=0 ;; D=-100<0 ;; \text{no real solutions} ;; x=3\pm10i
+-ccw :: z^2-6z+34=0 ;; z=3\pm5i ;; z_1=3+5i ;; z_2=-3-5i ## Check the sign of the real part.
+-ccw :: z^2-6z+34=0 ;; z=3\pm5i ;; z_1=3+5i ;; z_2=5-3i
+-cw :: z^2-(3+i)z+2+2i=0 ;; z=2 ;; z=1-i ## This does not solve the equation.
+-cc :: z^2-(3+i)z+2+2i=0 ;; z=2 ;; z=1+i
+--ccc :: z^4+10z^2+9=0 ;; w=z^2 ;; w^2+10w+9=0 ;; w=-1, w=-9 ;; z=\pm i, z=\pm3i
+--cci :: z^4+10z^2+9=0 ;; w=z^2 ;; w^2+10w+9=0 ;; w=-1, w=-9 ;; z=\pm i
+--ccw :: z^4+10z^2+9=0 ;; w=z^2 ;; w^2+10w+9=0 ;; w=-1, w=-9 ;; z=\pm i, z=\pm9i
+# A product that is not zero cannot be split
+-wc :: (x-1)(x+4)=6 ;; x-1=6, x+4=6 ;; x=7, x=2 ## only works if the other side is $0$
+-wc :: (x-1)(x+4)=6 ;; x-1=6 ;; x=7
+-wc :: (x-1)(x+4)=6 ;; x-1=0 ;; x+4=0
+-cw :: x^2-3x=10 ;; x(x-3)=10 ;; x=0, x=3 ## only works if the other side is $0$
+-wc :: x(x-3)=10 ;; x=10, x-3=10 ;; x=10, x=13
+-wc :: (3x-1)(x+2)=20 ;; 3x-1=20 \text{ or } x+2=20 ;; x=7 \text{ or } x=18
+# A case that has no solution, on its own line
+-cccc :: 2\sin^2x+3\cos x=0,\ 0\leq x<2\pi ;; 2\cos^2x-3\cos x-2=0 ;; \cos x=2 \text{ or } \cos x=-\frac12 ;; \cos x=2 \text{ impossible} ;; x=\frac{2\pi}{3},\frac{4\pi}{3}
+-ccci :: 2\sin^2x+3\cos x=0,\ 0\leq x<2\pi ;; 2\cos^2x-3\cos x-2=0 ;; \cos x=2 \text{ or } \cos x=-\frac12 ;; \cos x=2 \text{ impossible} ;; x=\frac{2\pi}{3}
+-ccccc :: 2\sin^2x+3\cos x=0,\ 0\leq x<2\pi ;; 2\cos^2x-3\cos x-2=0 ;; \cos x=\frac{3\pm5}{4} ;; \cos x=2 \text{ (no solution)} ;; \cos x=-\frac12 ;; x=\frac{2\pi}{3},\frac{4\pi}{3}
+-cccc :: e^{2x}-2e^x-8=0 ;; e^x=\frac{2\pm6}{2} ;; e^x=-2 \text{ impossible} ;; e^x=4 ;; x=\ln4
+-cccc :: x^4-7x^2-18=0 ;; x^2=\frac{7\pm11}{2} ;; x^2=-2 \text{ no solution} ;; x^2=9 ;; x=\pm3
+-cwc :: 8\cos^2x-6\cos x-2=0 ;; \cos x=\frac{6\pm10}{16} ;; \cos x=2 ;; \cos x=-\frac14
+--cccw :: 2^{x+1}+2^{-x}=3 ;; t=2^x ;; 2t+\frac1t=3 ;; 2t^2-3t+1=0 ;; t=1, t=\frac12 ;; x=0, x=1 ## But $2^{1}$ is $2$
+c :: \frac{d}{dt}e^{At}=Ae^{At}
+- :: \frac{d}{dx}(x\frac{dy}{dx})=\frac{dy}{dx}
+- :: \frac{d}{dx}(x^2\frac{dy}{dx})=2x\frac{dy}{dx}
+c :: \frac{d}{dx}(x^2\frac{dy}{dx})=2x\frac{dy}{dx}+x^2\frac{d^2y}{dx^2}
+c :: \gcd(12,6) = \gcd(6,0)
+c :: \gcd(12,6) = \gcd(6,0)=6
+c :: \gcd(12,6) = \gcd(6,12 - 2\cdot6)
+w :: \gcd(12,8) = 3
+c :: \gcd(12,8) = 4
+w :: \gcd(12,8) = \gcd(8,3)
+c :: \gcd(12,8) = \gcd(8,4)
+w :: \operatorname{ggT}(12,8) = 3
+w :: \text{ggT}(12;8) = 3
+w :: ggT(12,8) = 3
+-w :: (my')'=-ky ;; my''=ky
+-c :: (r^2\Phi')'=0 ;; \Phi'=\frac{C}{r^2}
+-c :: (r^2\Phi')'=0 ;; r^2\Phi'=C
+-c :: (xy')'+y=0 ;; xy''+y'+y=0
+-c :: (xy')'=0 ;; xy''+y'=0
+-- :: (xy')'=0 ;; xy''=0
+-c :: (xy')'=4x ;; xy'=2x^2+C
+-w :: (xy')'=4x ;; xy'=4x^2+C
+-w :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-\frac{\rho}{\epsilon_0} ;; r^2\frac{d\Phi}{dr}=-\frac{\rho r^3}{2\epsilon_0}
+-- :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-\frac{\rho}{\epsilon_0} ;; r^2\frac{d\Phi}{dr}=-\frac{\rho r^3}{3\epsilon_0}
+-c :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; \frac{d}{dr}(r^2\frac{d\Phi}{dr})=-kr^2
+-w :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{2}
+-- :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3}
+-c :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3}+C_1
+-w :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=\frac{kr^3}{3}
+-c :: \frac{1}{r}\frac{d}{dr}(r\frac{dv}{dr})=-\frac{G}{\mu} ;; \frac{dv}{dr}=-\frac{Gr}{2\mu}+\frac{C_1}{r}
+-- :: \frac{1}{r}\frac{d}{dr}(r\frac{dv}{dr})=-k ;; r\frac{dv}{dr}=-\frac{kr^2}{2}
+-c :: \frac{1}{r}\frac{d}{dr}(r\frac{dv}{dr})=-k ;; r\frac{dv}{dr}=-\frac{kr^2}{2}+C_1
+-w :: \frac{1}{r}\frac{d}{dr}(r\frac{dv}{dr})=-k ;; r\frac{dv}{dr}=-kr^2
+-- :: \frac{d}{d\xi}(\xi^2\frac{d\theta}{d\xi})=-\xi^2 ;; \xi^2\frac{d\theta}{d\xi}=-\frac{\xi^3}{3}
+-c :: \frac{d}{dr}(r^2\frac{dT}{dr})=0 ;; T=-\frac{C}{r}+D
+-w :: \frac{d}{dr}(r^2\frac{dT}{dr})=0 ;; T=\frac{C}{r^2}+D
+-- :: \frac{d}{dr}(r^2\frac{dT}{dr})=0 ;; \frac{dT}{dr}=0
+-c :: \frac{d}{dr}(r^2\frac{dT}{dr})=0 ;; \frac{dT}{dr}=\frac{C}{r^2}
+-- :: \frac{d}{dr}(r^2\frac{dT}{dr})=0 ;; \frac{dT}{dr}=\frac{C}{r}
+-c :: \frac{d}{dr}(r^2\frac{dT}{dr})=0 ;; r^2\frac{dT}{dr}=C
+-w :: \frac{d}{dt}(3\dot{x})=-4x ;; 3\ddot{x}=4x
+-c :: \frac{d}{dt}(\frac{1}{2}m\dot{x}^2)=0 ;; m\dot{x}\ddot{x}=0
+-- :: \frac{d}{dt}(\frac{1}{2}m\dot{x}^2+\frac{1}{2}kx^2)=0 ;; m\ddot{x}+kx=0
+-- :: \frac{d}{dt}(\frac{1}{2}m\dot{x}^2+\frac{1}{2}kx^2)=0 ;; m\ddot{x}-kx=0
+-- :: \frac{d}{dt}(\frac{1}{2}m\dot{x}^2+\frac{1}{2}kx^2)=0 ;; m\dot{x}\ddot{x}+kx\dot{x}=0
+-c :: \frac{d}{dt}(m\dot{x})+kx=0 ;; m\ddot{x}+kx=0
+-w :: \frac{d}{dt}(m\dot{x})+kx=0 ;; m\ddot{x}-kx=0
+-- :: \frac{d}{dt}(m\dot{x})+kx=0 ;; x=\cos(\frac{k}{m}t)
+-c :: \frac{d}{dt}(m\dot{x})+kx=0 ;; x=\cos(\sqrt{\frac{k}{m}}t)
+-c :: \frac{d}{dt}(m\dot{x})=-ax ;; m\ddot{x}+ax=0
+-w :: \frac{d}{dt}(m\dot{x})=-ax ;; m\ddot{x}=ax
+-- :: \frac{d}{dt}(m\dot{x})=-kx ;; \ddot{x}=17
+-c :: \frac{d}{dt}(m\dot{x})=-kx ;; m\ddot{x}=-kx
+-- :: \frac{d}{dt}(m\dot{x})=-kx ;; m\ddot{x}=17
+-- :: \frac{d}{dt}(m\dot{x})=-kx ;; m\ddot{x}=2kx
+-w :: \frac{d}{dt}(m\dot{x})=-kx ;; m\ddot{x}=kx
+-w :: \frac{d}{dt}(m\dot{x})=5 ;; m\ddot{x}=6
+-- :: \frac{d}{dt}(m\dot{x})=F ;; m\ddot{x}=2F
+-c :: \frac{d}{dt}(m\dot{x})=F ;; m\ddot{x}=F
+-c :: \frac{d}{dt}(m\dot{x})=F ;; m\dot{x}=Ft+C
+-c :: \frac{d}{dt}(m\frac{dx}{dt})=0 ;; m\frac{dx}{dt}=p
+-- :: \frac{d}{dt}(mv)=F ;; m\dot{v}=F
+-- :: \frac{d}{dt}(r^2\dot{\theta})=0 ;; r^2\ddot{\theta}+2r\dot{r}\dot{\theta}=0
+-c :: \frac{d}{dt}(r^2\dot{\theta})=0 ;; r^2\dot{\theta}=L
+-c :: \frac{d}{dx}(\frac{dy}{dx})=6x ;; \frac{dy}{dx}=3x^2+C
+-w :: \frac{d}{dx}(\frac{dy}{dx})=6x ;; \frac{dy}{dx}=6x^2+C
+-w :: \frac{d}{dx}(my')=-ky ;; my''=ky
+-c :: \frac{d}{dx}(p(x)y')=0 ;; p(x)y''+p'(x)y'=0
+-- :: \frac{d}{dx}(p(x)y')=0 ;; p(x)y''=0
+-c :: \frac{d}{dx}(p(x)y')=0 ;; p(x)y'=C
+-- :: \frac{d}{dx}(x^2\frac{dy}{dx})=6x ;; 2x\frac{dy}{dx}=6x
+-- :: \frac{d}{dx}(x^2\frac{dy}{dx})=6x ;; x^2\frac{dy}{dx}=3x^2
+-c :: \frac{d}{dx}(x^2y')=6x ;; 2xy'+x^2y''=6x
+-w :: \frac{d}{dx}(x^2y')=6x ;; 2xy'-x^2y''=6x ## Check the sign in front of $x^2y''$
+-- :: \frac{d}{dx}(x^2y')=6x ;; 2xy'=6x
+-c :: \frac{d}{dx}(x^2y')=6x ;; x^2y''+2xy'=6x
+-- :: \frac{d}{dx}(x^2y')=6x ;; x^2y''+xy'=6x
+-c :: \frac{d}{dx}(x^2y')=6x ;; x^2y'=3x^2+C
+-- :: \frac{d}{dx}(xy)=6x ;; xy'=6x
+-c :: \frac{d}{dx}(xy)=6x ;; y+xy'=6x
+-c :: \frac{d}{dx}(y'e^{x})=6x ;; y'e^{x}=3x^2+C
+-w :: \frac{d}{dx}(y'e^{x})=6x ;; y'e^{x}=6x^2+C
+-c :: m\ddot{x}=-kx ;; 2m\ddot{x}=-2kx
+-- :: m\ddot{x}=-kx ;; m\ddot{x}=kx
+-c :: my''=-ky ;; 2my''=-2ky
+-c :: my''=-ky ;; my''=-ky
+-- :: my''=-ky ;; my''=ky
+-- :: y''+y'=1 ;; \frac{d}{dx}(y'e^{x})=e^x
+-cw :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3}+C_1 ;; \frac{d\Phi}{dr}=-\frac{kr}{3}+C_1
+-cc :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3}+C_1 ;; \frac{d\Phi}{dr}=-\frac{kr}{3}+\frac{C_1}{r^2}
+-cc :: \frac{1}{r}\frac{d}{dr}(r\frac{dv}{dr})=-\frac{G}{\mu} ;; \frac{dv}{dr}=-\frac{Gr}{2\mu}+\frac{C_1}{r} ;; v=-\frac{Gr^2}{4\mu}+C_1\ln r+C_2
+-cw :: \frac{1}{r}\frac{d}{dr}(r\frac{dv}{dr})=-\frac{G}{\mu} ;; r\frac{dv}{dr}=-\frac{Gr^2}{2\mu}+C_1 ;; v=-\frac{Gr^2}{2\mu}+C_1\ln r+C_2
+-cc :: \frac{d}{dx}(x\frac{dy}{dx})=4x ;; x\frac{dy}{dx}=2x^2+C ;; \frac{dy}{dx}=2x+\frac{C}{x}
+-wc :: \frac{d}{dx}(x\frac{dy}{dx})=4x ;; x\frac{dy}{dx}=4x^2+C ;; \frac{dy}{dx}=4x+\frac{C}{x}
+--c :: \frac{d}{dx}(xy')=0 ;; xy'=0 ;; y=C
+-cc :: \frac{d}{dx}(xy')=0 ;; xy'=C ;; y'=\frac{C}{x}
+-cc :: \frac{d}{dx}(xy')=0 ;; xy'=C ;; y=C\ln x+D
+--cw :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3} ;; \frac{d\Phi}{dr}=-\frac{kr}{3} ;; \Phi=-\frac{kr^2}{3}+C
+--cc :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3} ;; \frac{d\Phi}{dr}=-\frac{kr}{3} ;; \Phi=-\frac{kr^2}{6}+C
+-ccc :: \frac{1}{r^2}\frac{d}{dr}(r^2\frac{d\Phi}{dr})=-k ;; r^2\frac{d\Phi}{dr}=-\frac{kr^3}{3}+C_1 ;; \frac{d\Phi}{dr}=-\frac{kr}{3}+\frac{C_1}{r^2} ;; \Phi=-\frac{kr^2}{6}-\frac{C_1}{r}+C_2
+--- :: L=\frac{1}{2}(m_1+m_2)v^2-(m_1-m_2)gx ;; a=\frac{dv}{dt} ;; (m_1+m_2)a=(m_2-m_1)g
+-c :: W=\int_{p_1}^{p_2}\frac{RT}{p}dp ;; W=RT\ln(p_2/p_1)
+-w :: W=\int_{p_1}^{p_2}\frac{RT}{p}dp ;; W=RT\ln(p_1/p_2)
+- :: xy=-yx
+- :: y_1y_2+y_2y_1=0
+- :: gxg^{-1}=x^{-1}
+- :: \iota_X\iota_Y\omega=-\iota_Y\iota_X\omega
+-- :: \sigma=(123) ;; \sigma^{-1}=(132)
+-- :: x[0]=1, x[1]=1, x[2]=1, x[3]=1 ;; x[n]=[1,1,1,1]
+- :: \lim_{x\to 0}\frac{x^2}{x}=0,(2)
+cc :: \gcd(24,18)=\gcd(18,6) ;; \gcd(18,6)=\gcd(6,0)
+ccc :: \gcd(24,18)=\gcd(18,6) ;; \gcd(18,6)=\gcd(6,0) ;; \gcd(24,18)=6
+cc :: \gcd(18,12)=\gcd(12,18-12) ;; \gcd(12,6)=\gcd(6,12-2\cdot 6)
+cc :: \gcd(18,12)=\gcd(12,18-12) ;; \gcd(12,6)=\gcd(6,12-6)=6
+wc :: \gcd(18,12)=\gcd(12,5) ;; \gcd(12,5)=1
+-- :: (a+b)^2\leq 2a^2+2b^2 ;; (a-b)^2\leq 2a^2+2b^2
+-- :: 2ab\leq a^2+b^2 ;; (a-b)^2\leq 2a^2+2b^2
+-c :: 2ab\leq a^2+b^2 ;; (a+b)^2\leq 2a^2+2b^2
+-- :: \mathbf{E}=\frac{q}{4\pi\epsilon_0r^2}\hat{\mathbf{r}} ;; \mathbf{E}=\frac{q}{4\pi\epsilon_0r^3}\mathbf{r}
+-- :: E^2=c^2\mathbf{p}^2+m^2c^4 ;; E^2=p^2c^2+m^2c^4
+-- :: \hat{L}_+\hat{L}_-=\hat{L}^2-\hat{L}_z^2+\hbar\hat{L}_z ;; \hat{L}_-\hat{L}_+=\hat{L}^2-\hat{L}_z^2-\hbar\hat{L}_z
+-- :: X_C=\frac{1}{\omega C} ;; X_C(2\omega)=\frac{1}{2\omega C}=\frac{1}{2}X_C(\omega)
+-- :: f_x=ikf, f_{xx}=-k^2f ;; f_t+\frac{1}{2}f_{xx}=0
+-- :: x_1(t)=e^{-t}x_1(0) ;; x_2(t)=e^{2t}x_2(0)
+-- :: \lambda_1=0.5, \lambda_2=1.2 ;; |\lambda_1|<1, |\lambda_2|>1
+--c :: r=\frac{a-b}{a+b} ;; t=1-r ;; r=\frac{a-b}{a+b}
+--c :: s+t=1 ;; s=2t ;; s=\frac{2}{3}
+-c :: v_1(m_1-m_2)=v_2(m_1+m_2) ;; v_2=\frac{m_1-m_2}{m_1+m_2}v_1
+-w :: v_1(m_1-m_2)=v_2(m_1+m_2) ;; v_2=\frac{m_2-m_1}{m_1+m_2}v_1
+-w :: v_1(m_1-m_2)=v_2(m_1+m_2) ;; v_2=\frac{m_1+m_2}{m_1-m_2}v_1
+-- :: \int_{-\infty}^{\infty}\frac{e^{ix}}{1+x^2}dx=\frac{\pi}{e} ;; \int_{-\infty}^{\infty}\frac{\sin x}{1+x^2}dx=0
+-- :: \int_{-\infty}^{\infty}\frac{e^{ix}}{1+x^2}dx=\frac{\pi}{e} ;; \int_{-\infty}^{\infty}\frac{\cos x}{1+x^2}dx=\frac{\pi}{e}
+-- :: \int_{-\infty}^{\infty}\frac{e^{ix}}{1+x^2}dx=\frac{\pi}{e} ;; \int_{-\infty}^{\infty}\frac{\cos x}{1+x^2}dx=\pi e
+-- :: S(n,k)=\frac1{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n ;; S(n,k)=\frac{1}{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n
+-- :: k=\mathrm{M^{-1}\,s^{-1}} ;; k=0.20\,\mathrm{M^{-1}\,s^{-1}}
+- :: A^{-1}=A
+-- :: u_{tt}-c^2u_{xx}=F(x,t), u(x,0)=0 ;; u(x,t)=\frac{1}{2c}\int_0^t\int_{x-c(t-\tau)}^{x+c(t-\tau)}F(s,\tau)\,ds\,d\tau
+-- :: X''+\lambda X=0, X'(0)=X'(L)=0 ;; \lambda_0=0, X_0=1
+-- :: a_1=2, a_2=4 ;; a_3=6
+-- :: \delta q(t_1)=0 ;; \delta q(t_1)=\delta q(t_2)=0
+-- :: \oint\frac{dz}{z}=2\pi i ;; |z|>1\Rightarrow w=0
+w :: \int_{-\infty}^{\infty}\frac{\cos x+1}{x^2}dx=-\pi
+- :: \int_{-\infty}^{\infty}\frac{\cos x-1}{x^2}dx=-\pi
+w :: \int_{-\infty}^{\infty}\frac{\cos x+1}{x^2}dx=5
+-- :: S(n,k)=\frac{1}{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n ;; S(n,k)=\frac{1}{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n
+-c :: S(n,k)=\frac{1}{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n ;; k!S(n,k)=\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n
+-- :: A=PDP^{-1} ;; \frac{d}{dt}e^{At}=Ae^{At}
+-w :: A=PDP^{-1} ;; \frac{d}{dt}e^{At}=-Ae^{At}
+-w :: D=\operatorname{diag}(\lambda_1,\dots,\lambda_n) ;; \frac{d}{dt}e^{At}=-Ae^{At}
+--w :: e^{At}=Pe^{Dt}P^{-1} ;; e^{Dt}=\operatorname{diag}(e^{\lambda_1t},\dots,e^{\lambda_nt}) ;; \frac{d}{dt}e^{At}=-Ae^{At}
+---- :: A=PDP^{-1}, \quad D=\operatorname{diag}(\lambda_1,\dots,\lambda_n) ;; e^{At}=Pe^{Dt}P^{-1} ;; e^{Dt}=\operatorname{diag}(e^{\lambda_1t},\dots,e^{\lambda_nt}) ;; \frac{d}{dt}e^{At}=-Ae^{At}, \quad e^{A0}=I
+cw :: \binom{n}{k} = \frac{n!}{k!(n-k)!} ;; \binom{n}{k}\binom{n-k}{r-k} = \frac{n!}{k!(n+k)!}\cdot\frac{(n-k)!}{(r-k)!(n-r)!}
+cc :: \binom{n}{k} = \frac{n!}{k!(n-k)!} ;; \binom{n}{k}\binom{n-k}{r-k} = \frac{n!}{k!(n-k)!}\cdot\frac{(n-k)!}{(r-k)!(n-r)!}
+cc :: \binom{n}{k} = \frac{n!}{k!(n-k)!} ;; \binom{n}{r} = \frac{n!}{r!(n-r)!}
+cw :: \binom{n}{k} = \frac{n!}{k!(n-k)!} ;; \binom{n}{r} = \frac{n!}{r!(n+r)!}
+cc :: \binom{n}{k} = \frac{n!}{k!(n-k)!} ;; \binom{n-k}{r-k} = \frac{(n-k)!}{(r-k)!(n-r)!}
+-- :: e^{At}=e^{Dt} ;; \frac{d}{dt}e^{At}=-Ae^{At}, b=1
+-- :: e^{at}=e^{bt} ;; \frac{d}{dt}e^{at}=-ae^{at}, c=1
+-- :: e^{at}=e^{bt} ;; \frac{d}{dt}e^{at}=5, c=1
+-- :: y=e^{at} ;; \frac{d}{dt}e^{at}=5, c=1
+-- :: y=e^{at} ;; \frac{d}{dt}e^{at}=ae^{at}, c=1
+-- :: y=a+b ;; \frac{d}{dx}x^2=5, c=1
+-- :: y=a+b ;; \frac{d}{dx}x^2=5x, c=1
+-- :: y=a+b ;; \frac{d}{dx}x^2=2x, \frac{d}{dx}x^3=2x^2
+-- :: y=a+b ;; \frac{d}{dx}x^2=2x, \frac{d}{dx}x^3=3x^2
+- :: \frac{d}{dx}x^2=2x, \frac{d}{dx}x^3=3x^2
+- :: \frac{d}{dx}x^2=2x, \frac{d}{dx}x^3=2x^2
+- :: \frac{d}{dx}x^2=2x, \quad \frac{d}{dx}x^3=2x^2
+-w :: e^{At}=e^{Dt} ;; \frac{d}{dt}e^{At}=-Ae^{At}
+-- :: e^{At}=e^{Dt} ;; \frac{d}{dt}e^{At}=-Ae^{At}, B=1
+-- :: e^{At}=e^{Dt} ;; \frac{d}{dt}e^{At}=7e^{At}, b=1
+-- :: e^{At}=2 ;; \frac{d}{dt}e^{At}=7e^{At}, b=1
+-- :: At=2 ;; \frac{d}{dt}e^{At}=7e^{At}, b=1
+-- :: at=2 ;; \frac{d}{dt}e^{at}=7e^{at}, b=1
+-- :: ax=2 ;; \frac{d}{dx}e^{ax}=7e^{ax}, b=1
+-- :: Bx=2 ;; \frac{d}{dx}e^{Bx}=7e^{Bx}, b=1
+-- :: Bx=2 ;; \frac{d}{dx}e^{Bx}=7e^{Bx}
+-c :: S=\frac1{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n ;; S=\frac{1}{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n
+-c :: S=\frac1{k!}\sum_{j=0}^{k}j ;; S=\frac{1}{k!}\sum_{j=0}^{k}j
+-c :: S=\frac1{k}x ;; S=\frac{1}{k}x
+-c :: S=\frac1{k!}x ;; S=\frac{1}{k!}x
+-c :: S=\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n ;; S=\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}j^n
+-c :: S=\frac1{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j} ;; S=\frac{1}{k!}\sum_{j=0}^{k}(-1)^{k-j}\binom{k}{j}
+-c :: S=\sum_{j=0}^{k}(-1)^{k-j}j^n ;; S=\sum_{j=0}^{k}(-1)^{k-j}j^n
+-- :: S=\sum_{j=0}^{k}j^n ;; 2S=\sum_{j=0}^{k}j^n
+cw :: \binom{n}{r}\binom{r}{k} = \frac{n!}{r!(n-r)!}\cdot\frac{r!}{k!(r-k)!} ;; \binom{n}{k}\binom{n-k}{r-k} = \frac{n!}{k!(n+k)!}\cdot\frac{(n-k)!}{(r-k)!(n-r)!}
+cc :: \binom{n}{r}\binom{r}{k} = \frac{n!}{r!(n-r)!}\cdot\frac{r!}{k!(r-k)!} ;; \binom{n}{k}\binom{n-k}{r-k} = \frac{n!}{k!(n-k)!}\cdot\frac{(n-k)!}{(r-k)!(n-r)!}
+ccw :: \binom{n}{r}\binom{r}{k} = \frac{n!}{r!(n-r)!}\cdot\frac{r!}{k!(r-k)!} ;; = \frac{n!}{k!(n-r)!(r-k)!} ;; \binom{n}{k}\binom{n-k}{r-k} = \frac{n!}{k!(n+k)!}\cdot\frac{(n-k)!}{(r-k)!(n-r)!}
+cc- :: \binom{n}{r}\binom{r}{k} = \frac{n!}{r!(n-r)!}\cdot\frac{r!}{k!(r-k)!} ;; = \frac{n!}{k!(n-r)!(r-k)!} ;; \binom{n}{k}\binom{n-k}{r-k} = 5\frac{n!}{k!(n-k)!}\cdot\frac{(n-k)!}{(r-k)!(n-r)!}
+c :: \binom{n}{r}\binom{r}{k} = \frac{n!}{r!(n-r)!}\cdot\frac{r!}{k!(r-k)!}
+c :: \binom{n}{r}\binom{r}{k} = \frac{n!}{k!(n-r)!(r-k)!}
+c :: \binom{n}{r}\binom{r}{k} = \binom{n}{k}\binom{n-k}{r-k}
+- :: \binom{n}{r}\binom{r}{k} = \binom{n}{k}\binom{n-k}{r}
+- :: \binom{n}{r}\binom{r}{k} = \binom{n}{k}\binom{n}{r-k}
+c :: \binom{n}{k}+\binom{n}{k+1} = \binom{n+1}{k+1}
+w :: \binom{n}{k}+\binom{n}{k+1} = \binom{n+1}{k}
+c :: \binom{n}{k} = \binom{n}{n-k}
+c :: k\binom{n}{k} = n\binom{n-1}{k-1}
+- :: k\binom{n}{k} = n\binom{n}{k-1}
+c :: \binom{n-1}{k-1}+\binom{n-1}{k} = \binom{n}{k}
+c :: \binom{m+n}{r} = \sum_{k=0}^{r}\binom{m}{k}\binom{n}{r-k}
+- :: \binom{m+n}{r} = \sum_{k=0}^{r}\binom{m}{k}\binom{n}{k}
+cc :: \frac{(n+1)!}{(n-k)!k!} = (n+1)\frac{n!}{(n-k)!k!} ;; = (n+1)\binom{n}{k}
+- :: \frac{n!}{(n-k)!} = n(n-1)\cdots(n-k+1)
+c :: \frac{n!}{k!(n-k)!}+\frac{n!}{(k+1)!(n-k-1)!} = \frac{(n+1)!}{(k+1)!(n-k)!}
+- :: \frac{n!}{k!(n-k)!}+\frac{n!}{(k+1)!(n-k-1)!} = \frac{(n+1)!}{(k+1)!(n-k+1)!}
+-c :: \binom{n}{2}=15 ;; n=6
+-- :: P=\frac{n!}{(n-k)!} ;; C=\frac{P}{k!}
+- :: (123)(12)=(13)
+- :: (12)(23)=(123)
+- :: \sigma=(12)(34)
+-- :: \sigma=(12)(34) ;; \sigma^2=e
+-- :: \sigma=(12)(34) ;; \sigma^2=1
+--- :: \sigma=(123) ;; \tau=(12) ;; \sigma\tau=(13)
+- :: (1\,2\,3)(1\,2)=(1\,3)
+- :: (1\ 2\ 3)^{-1}=(1\ 3\ 2)
+- :: (12)^{-1}=(12)
+- :: \sigma(1)=2, \sigma(2)=3, \sigma(3)=1
+-- :: \sigma=(1 2 3) ;; \sigma^3=e
+-- :: \sigma=(123) ;; \sigma^3=e
+-- :: \sigma=(123) ;; \sigma^2=(132)
+c :: (12)(34)=408
+c :: 3\cdot(12)=36
+w :: 3\cdot(12)=35
+c :: 4\cdot 3=(12)
+w :: 4\cdot 3=(13)
+- :: x=(12)
+# After a division, the quotient set to zero is the next equation, written or not
+-ccwcc :: x^3-3x^2-4x+12=0 ;; x_1=2 ;; (x^3-3x^2-4x+12):(x-2)=x^2-x-6 ;; x_{2,3}=-\frac12\pm\sqrt{\frac14+6} ;; x_2=2 ;; x_3=-3 ## The formula starts with $-\frac{p}{2}$
+-ccccc :: x^3-3x^2-4x+12=0 ;; x_1=2 ;; (x^3-3x^2-4x+12):(x-2)=x^2-x-6 ;; x_{2,3}=\frac12\pm\sqrt{\frac14+6} ;; x_2=3 ;; x_3=-2
+-ccw :: x^3-3x^2-4x+12=0 ;; x_1=2 ;; (x^3-3x^2-4x+12):(x-2)=x^2-x-6 ;; x_{2,3}=\frac12\pm\sqrt{\frac14-6} ## Here $q=-6$
+-ccwc :: x^3-3x^2-4x+12=0 ;; x_1=2 ;; (x^3-3x^2-4x+12):(x-2)=x^2-x-6 ;; (x-2)(x+3)=0 ;; x_2=2, x_3=-3 ## they have to add up to $-1$
+--cccc :: x^3-3x^2-4x+12=0 ;; f(2)=0 ;; (x^3-3x^2-4x+12):(x-2)=x^2-x-6 ;; (x-2)(x^2-x-6)=0 ;; (x-2)(x-3)(x+2)=0 ;; x=2, x=3, x=-2
+-ccc :: x^3-3x^2-4x+12=0 ;; x^3-3x^2-4x+12=(x-2)(x^2-x-6) ;; x=2 \text{ or } x^2-x-6=0 ;; x=2 \text{ or } x=3 \text{ or } x=-2
+-ccc :: x^3-3x^2-4x+12=0 ;; \frac{x^3-3x^2-4x+12}{x-2}=x^2-x-6 ;; =(x-3)(x+2) ;; x=2, 3, -2
+# Values of the substitute lead to values of x, behind a colon or an arrow as well
+--cccc :: x^4-10x^2+9=0 ;; u=x^2 ;; u^2-10u+9=0 ;; u=1, u=9 ;; u=1: x=\pm1 ;; u=9: x=\pm3
+--ccii :: x^4-10x^2+9=0 ;; u=x^2 ;; u^2-10u+9=0 ;; u=1, u=9 ;; u=1: x=1 ;; u=9: x=3
+--ccii :: x^4-10x^2+9=0 ;; u=x^2 ;; u^2-10u+9=0 ;; u=1, u=9 ;; x^2=1 \Rightarrow x=1 ;; x^2=9 \Rightarrow x=3 ## $x=-1$ also works
+--cccw :: x^4-10x^2+9=0 ;; u=x^2 ;; u^2-10u+9=0 ;; u=1, u=9 ;; u=1 \rightarrow x=\pm1 ;; u=9 \rightarrow x=\pm9 ## $9$ is a value of $u$
+--cccw :: 9^x-4\cdot3^x+3=0 ;; y=3^x ;; y^2-4y+3=0 ;; y=3, y=1 ;; y=3 \rightarrow x=1 ;; y=1 \rightarrow x=\frac13
+--cccc :: 9^x-4\cdot3^x+3=0 ;; y=3^x ;; y^2-4y+3=0 ;; y=3, y=1 ;; y=3: x=1 ;; y=1: x=0
+--cci :: x^4-13x^2+36=0 ;; z=x^2 ;; z^2-13z+36=0 ;; z_1=9, z_2=4 ;; L=\{4,9\} ## These are the values of $z$
+--ccc :: x^4-13x^2+36=0 ;; z=x^2 ;; z^2-13z+36=0 ;; z_1=9, z_2=4 ;; L=\{-3,-2,2,3\}
+--cccc :: x^4-13x^2+36=0 ;; z=x^2 ;; z^2-13z+36=0 ;; z_1=9, z_2=4 ;; L=\{4,9\} ;; x=\pm2, x=\pm3
+# The solution of the case before, written again
+-cccw :: (x-3)(x-5)=0 ;; x-3=0 ;; x=3 ;; x-5=0 ;; x=3 ## $x=3$ belongs to the other case
+-cccc :: (x-3)(x-5)=0 ;; x-3=0 ;; x=3 ;; x-5=0 ;; x=3, x=5
+-cccccc :: \sqrt{x+7}=x-5 ;; x^2-11x+18=0 ;; (x-9)(x-2)=0 ;; x-9=0 ;; x=9 ;; x-2=0 ;; x=9
+# A denominator that is zero throws the value out
+-cccc :: \frac{x}{x-3}+\frac{2}{x}=\frac{9}{x(x-3)} ;; x^2+2x-15=0 ;; x=-5 \text{ or } x=3 ;; x=3 \text{ makes the denominator } 0 ;; x=-5
+-cccc :: \frac{x}{x-3}+\frac{2}{x}=\frac{9}{x(x-3)} ;; x^2+2x-15=0 ;; x=-5 \text{ or } x=3 ;; \text{for } x=3 \text{ the denominator is } 0 ;; x=-5
+-cc-c :: \frac{x}{x-3}+\frac{2}{x}=\frac{9}{x(x-3)} ;; x^2+2x-15=0 ;; x=-5 \text{ or } x=3 ;; x-3=0 \text{ for } x=3 ;; x=-5
+-cwwc :: \frac{x}{x-3}+\frac{2}{x}=\frac{9}{x(x-3)} ;; x^2+2x-15=0 ;; x=-5 \text{ or } x=3 ;; x=-5 \text{ makes the denominator } 0 ;; x=3
+-cc- :: A=x(x+2)=48 ;; x^2+2x-48=0 ;; x=6 ;; x+2=8
+# A case in front of a colon, with its solutions behind it
+-cccc :: \sin 2x=\cos x,\ 0\leq x<2\pi ;; 2\sin x\cos x-\cos x=0 ;; \cos x(2\sin x-1)=0 ;; \cos x=0: x=\frac{\pi}{2},\frac{3\pi}{2} ;; \sin x=\frac12: x=\frac{\pi}{6},\frac{5\pi}{6}
+-cccw :: \sin 2x=\cos x,\ 0\leq x<2\pi ;; 2\sin x\cos x-\cos x=0 ;; \cos x(2\sin x-1)=0 ;; \cos x=0: x=\frac{\pi}{2},\frac{3\pi}{2} ;; \sin x=\frac12: x=\frac{\pi}{3},\frac{2\pi}{3}
+-ccic :: \sin 2x=\cos x,\ 0\leq x<2\pi ;; 2\sin x\cos x-\cos x=0 ;; \cos x(2\sin x-1)=0 ;; \cos x=0: x=\frac{\pi}{2} ;; \sin x=\frac12: x=\frac{\pi}{6},\frac{5\pi}{6}
+-ccw :: x^2-5x+6=0 ;; (x-2)(x-3)=0 ;; x-2=0: x=2 ;; x-3=0: x=-3 ## The sign of $3$ changes
+-cc :: |x-2|=5 ;; x-2=5: x=7 ;; x-2=-5: x=-3
+-cw :: (\ln x)^2=1 ;; \ln x=1: x=e ;; \ln x=-1: x=-e ## It is a power, not a product
+# Sum and product in words are only a note
+--c :: x^2-4x-21=0 ;; \text{sum }4,\ \text{product }-21 ;; (x-7)(x+3)=0
+--w :: x^2-4x-21=0 ;; \text{sum }4,\ \text{product }-21 ;; (x+7)(x-3)=0
+--w :: x^2-4x-21=0 ;; \text{sum }4,\ \text{product }-21 ;; x_1=-7,\ x_2=3
+# A common bracket with a plus in front of the second term
+-w :: x(x-7)+3(x-7)=0 ;; (x-7)(x-3)=0 ## There is a plus in front of $3\left(x-7\right)$
+-w :: x^2(x-2)+4(x-2)=0 ;; (x-2)(x^2-4)=0 ## There is a plus in front of $4\left(x-2\right)$
+# Sides and widths are positive
+-ccc :: x^2+(x+2)^2=10^2 ;; 2x^2+4x+4=100 ;; x^2+2x-48=0 ;; x=6 ## Leaving it out is fine for a positive quantity
+-cci :: x^2+(x+2)^2=100 ;; 2x^2+4x+4=100 ;; x^2+2x-48=0 ;; x=6
+-cc :: w(w+5)=84 ;; w^2+5w-84=0 ;; w=7
+-ci :: w(w+5)=84 ;; w^2+5w-84=0 ;; w=-12
+-cc :: \frac{b(b+4)}{2}=30 ;; b^2+4b-60=0 ;; b=6
+-w :: 0x+4x=8 ;; x=4

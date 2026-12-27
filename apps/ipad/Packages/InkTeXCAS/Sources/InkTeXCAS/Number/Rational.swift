@@ -120,9 +120,9 @@ public struct Rational: Hashable, Comparable, Sendable, ExpressibleByIntegerLite
         return inverse?.raised(to: -exponent)
     }
 
-    /// The exact `n`-th root, or `nil` if it is irrational or not real.
+    /// The exact `n`-th root, or `nil` if it is irrational, not real, or of a number with a thousand digits.
     public func root(_ n: Int) -> Rational? {
-        guard n > 0, n < 64 else { return nil }
+        guard n > 0, n < 64, bitWidth < 4000 else { return nil }
         if isNegative { return n % 2 == 1 ? (-self).root(n).map { -$0 } : nil }
         let t = top.root(n), b = bottom.root(n)
         guard t.raised(to: n, limit: .max) == top, b.raised(to: n, limit: .max) == bottom else { return nil }

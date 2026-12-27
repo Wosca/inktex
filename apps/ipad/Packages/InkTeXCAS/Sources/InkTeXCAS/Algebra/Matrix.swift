@@ -43,7 +43,13 @@ extension Algebra {
             return try scaled(try value(a), try divide(.one, bottom))
         case .power(let a, let n):
             guard let n = n.int, abs(n) <= 20 else { throw AlgebraFailure.unsupported }
-            guard case .matrix(let rows) = try value(a) else { return .scalar(try fraction(e)) }
+            guard case .matrix(let rows) = try value(a) else {
+                // |\vec a|^{2}
+                guard case .scalar(let size) = try value(a) else { throw AlgebraFailure.unsupported }
+                return .scalar(try power(size, n))
+            }
+            // \vec a^{2} is \vec a\cdot\vec a.
+            if n == 2, rows[0].count == 1, rows.count > 1 { return try product(.matrix(rows), .matrix(rows)) }
             guard rows.count == rows[0].count else { throw AlgebraFailure.undefined }
             let base = n < 0 ? try inverse(rows) : rows
             var result = Self.identity(rows.count)
@@ -53,7 +59,11 @@ extension Algebra {
             guard case .matrix(let rows) = try value(a) else { throw AlgebraFailure.unsupported }
             return .matrix(rows[0].indices.map { i in rows.map { $0[i] } })
         case .determinant(let a), .function(.abs, let a):
-            guard case .matrix(let rows) = try value(a) else { return .scalar(try fraction(e)) }
+            guard case .matrix(let rows) = try value(a) else {
+                // |\vec a\cdot\vec b|
+                guard case .scalar(let number) = try value(a), case .function = e else { throw AlgebraFailure.unsupported }
+                return .scalar(try fraction(.function(.abs, expr(number))))
+            }
             if case .determinant = e { return .scalar(try determinant(rows)) }
             guard rows[0].count == 1 else { return .scalar(try determinant(rows)) }
             // The length of a vector.
@@ -65,8 +75,20 @@ extension Algebra {
                 let (j, k) = ((i + 1) % 3, (i + 2) % 3)
                 return [try subtract(try multiply(u[j][0], v[k][0]), try multiply(u[k][0], v[j][0]))]
             })
+        case .apply("\\operatorname{tr}", 0, let all) where all.count == 1:
+            guard case .matrix(let rows) = try value(all[0]), rows.count == rows[0].count else { throw AlgebraFailure.undefined }
+            return .scalar(try rows.indices.reduce(.zero) { try add($0, rows[$1][$1]) })
+        case .apply("\\operatorname{rank}", 0, let all) where all.count == 1:
+            guard case .matrix(let rows) = try value(all[0]), rows.allSatisfy({ $0.allSatisfy { $0.constant != nil } }) else { throw AlgebraFailure.unsupported }
+            return .scalar(Fraction(Rational(try rowReduced(rows).pivots.count)))
         case .derivative(let a, let name, let order):
             return try value((0..<order).reduce(a) { result, _ in result.differentiated(by: name) })
+        case .root, .log, .function:
+            // \arccos\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}: numbers inside
+            return .scalar(try fraction(e.with(try e.children.map { part in
+                guard case .scalar(let number) = try value(part) else { throw AlgebraFailure.unsupported }
+                return expr(number)
+            })))
         default: throw AlgebraFailure.unsupported
         }
     }
@@ -108,6 +130,17 @@ extension Algebra {
             let minor = rows.dropFirst().map { row in row.indices.filter { $0 != j }.map { row[$0] } }
             let part = try multiply(rows[0][j], try determinant(minor))
             return try add(sum, j % 2 == 0 ? part : -part)
+        }
+    }
+
+    /// `\begin{pmatrix}d&-b\\-c&a\end{pmatrix}`, which is the inverse times the determinant. It exists for every square matrix.
+    func adjugate(_ rows: [[Fraction]]) throws -> [[Fraction]] {
+        guard (2...5).contains(rows.count), rows.allSatisfy({ $0.count == rows.count }) else { throw AlgebraFailure.undefined }
+        return try rows.indices.map { i in
+            try rows.indices.map { j in
+                let part = try determinant(rows.indices.filter { $0 != j }.map { row in rows.indices.filter { $0 != i }.map { rows[row][$0] } })
+                return (i + j) % 2 == 0 ? part : -part
+            }
         }
     }
 

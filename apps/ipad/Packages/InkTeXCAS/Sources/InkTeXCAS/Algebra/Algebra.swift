@@ -10,10 +10,23 @@ final class Algebra {
     /// Steps left; every conversion costs some.
     private var work = 4000
     private var cache: [Expr: Fraction] = [:]
-    /// Writes 0.5 instead of a half, because the student works with decimals.
-    var prefersDecimals = false
+    /// By the letter of the integral, for `Expr.antiderivative`.
+    var antiderivatives: [String: [Expr: Expr?]] = [:]
+    /// How numbers and angles are written.
+    let style: Style
+    /// Quotients of the student that are no fractions but divisions, such as `12\div 3`.
+    private(set) lazy var divisions = style.divisions
+    /// The order of the letters in the student's lines.
+    private(set) lazy var letters = style.letters
+    /// Bases of the student that are taken apart into primes here, such as 10 and 1.2.
+    private(set) lazy var bases = style.bases.compactMap { base -> (base: Expr, primes: [(prime: Int, count: Int)])? in
+        guard let value = base.rational, let primes = try? Self.primes(value), primes.count > 1 else { return nil }
+        return (base, primes)
+    }
+    /// Numbers that were rounded further up on the page, so that results from them are not exact.
+    var rough: Set<Rational> = []
 
-    init(prefersDecimals: Bool = false) { self.prefersDecimals = prefersDecimals }
+    init(style: Style = Style()) { self.style = style }
 
     func atom(_ e: Expr) -> Int {
         if let known = index[e] { return known }
@@ -29,7 +42,7 @@ final class Algebra {
 
     func reduced(_ p: Poly) throws -> Poly {
         var p = p
-        for atom in p.atoms {
+        for atom in p.atoms.sorted() {
             guard let rule = rules[atom], p.degree(in: atom) >= rule.power else { continue }
             var result = Poly()
             for (n, c) in p.coefficients(in: atom).enumerated() where !c.isZero {
@@ -53,7 +66,7 @@ final class Algebra {
     private func rationalised(_ top: Poly, _ bottom: Poly) throws -> (Poly, Poly) {
         var (top, bottom) = (top, bottom)
         for _ in 0..<3 {
-            guard let atom = bottom.atoms.first(where: { rules[$0] != nil }), let rule = rules[atom] else { break }
+            guard let atom = bottom.atoms.sorted().first(where: { rules[$0] != nil }), let rule = rules[atom] else { break }
             if bottom.terms.count == 1 {
                 let factor = Poly(atom: atom, power: rule.power - bottom.degree(in: atom))
                 (top, bottom) = (try reduced(try Poly.times(top, factor)), try reduced(try Poly.times(bottom, factor)))
@@ -92,6 +105,12 @@ final class Algebra {
             guard let result = value.raised(to: n) else { throw value.isZero ? AlgebraFailure.undefined : .tooLarge }
             return Fraction(result)
         }
+        // i^{2023} = i^{3}
+        if n > 60, a == Fraction(imaginary()) { return try power(a, n % 4) }
+        // An exponent has 16 bits.
+        if abs(n) > 8, (a.top.terms.keys.map(\.degree).max() ?? 0) * abs(n) > 20_000 || (a.bottom.terms.keys.map(\.degree).max() ?? 0) * abs(n) > 20_000 { throw AlgebraFailure.tooLarge }
+        // x^{1000}
+        if n > 60, n <= 2000, a.isPolynomial, a.top.terms.count == 1, let (m, c) = a.top.terms.first, c.isOne, m.powers.count == 1, rules[m.powers[0].atom] == nil { return Fraction(Poly(atom: m.powers[0].atom, power: m.powers[0].power * n)) }
         guard abs(n) <= 60 else { throw AlgebraFailure.tooLarge }
         if n < 0 { return try divide(.one, try power(a, -n)) }
         var result = Fraction.one, base = a, left = n
@@ -130,6 +149,19 @@ final class Algebra {
         return result
     }
 
+    /// `F(b)-F(a)`. A bound may be infinite, or a place where F has only a limit, as `x\ln x` at 0.
+    private func difference(_ a: Expr, _ x: String, _ from: Expr, _ to: Expr) throws -> Fraction {
+        func end(_ point: Expr, _ other: Expr) throws -> Fraction {
+            if !point.isInfinite {
+                do { return try fraction(a.evaluated(x, at: point)) } catch AlgebraFailure.undefined {}
+            }
+            let side = point.isInfinite ? 0 : other.number() > point.number() ? 1 : -1
+            guard let value = a.exactLimit(by: x, to: point, side: side, self), !value.isInfinite else { throw AlgebraFailure.unsupported }
+            return try fraction(value)
+        }
+        return try subtract(try end(to, from), try end(from, to))
+    }
+
     private func imaginary() -> Poly {
         let i = atom(.i)
         rules[i] = (2, Poly(-1))
@@ -158,21 +190,16 @@ final class Algebra {
         case .integral(let a, let name, let from, let to):
             guard let inner = a.antiderivative(by: name, self) else { throw AlgebraFailure.unsupported }
             guard let from, let to else { return try fraction(inner) }
-            return try subtract(try fraction(inner.replacing(name, with: to)), try fraction(inner.replacing(name, with: from)))
+            return try difference(inner, name, from, to)
         case .evaluated(let a, let name, let from, let to):
-            let end = try fraction(a.evaluated(name, at: to))
-            return try from.map { try subtract(end, try fraction(a.evaluated(name, at: $0))) } ?? end
+            return try from.map { try difference(a, name, $0, to) } ?? (try fraction(a.evaluated(name, at: to)))
         case .limit(let a, let name, let to, let side):
             guard let value = a.exactLimit(by: name, to: to, side: side, self), value != .infinity, value.negated != .infinity else { throw AlgebraFailure.unsupported }
             return try fraction(value)
         case .series(let a, let name, let from, let to, let isProduct):
+            if !isProduct { return try sum(a, name, from: from, to: to) }
             guard let start = try fraction(from).constant?.int, let end = try fraction(to).constant?.int, end - start < 60 else { throw AlgebraFailure.unsupported }
-            var result = isProduct ? Fraction.one : .zero
-            for k in stride(from: start, through: end, by: 1) {
-                let term = try fraction(a.replacing(name, with: Expr(k)))
-                result = isProduct ? try multiply(result, term) : try add(result, term)
-            }
-            return result
+            return try stride(from: start, through: end, by: 1).reduce(.one) { try multiply($0, try fraction(a.replacing(name, with: Expr($1)))) }
         case .binomial(let n, let k):
             guard let k = try fraction(k).constant?.int, k >= 0, k <= 60 else { throw AlgebraFailure.unsupported }
             var result = Fraction.one, n = try fraction(n)
@@ -181,6 +208,8 @@ final class Algebra {
                 n = try subtract(n, .one)
             }
             return result
+        case .list(.mixed, let all): return try add(try fraction(all[0]), try fraction(all[1]))
+        case .list(.ratio, _): return try fraction(e.divided)
         case .list(let name, let all): return try list(name, try all.map { try fraction($0) })
         case .determinant(let a):
             guard case .matrix(let rows) = try matrix(a), rows.count == rows[0].count else { throw AlgebraFailure.unsupported }
@@ -198,11 +227,12 @@ final class Algebra {
             case .max: result = Swift.max(result, next)
             case .min: result = Swift.min(result, next)
             case .gcd, .lcm, .mod:
-                guard result.isInteger, next.isInteger, !next.isZero else { throw AlgebraFailure.undefined }
+                guard result.isInteger, next.isInteger, !next.isZero || name == .gcd && !result.isZero else { throw AlgebraFailure.undefined }
                 let shared = BigInt.gcd(result.top, next.top)
                 if name == .gcd { result = Rational(shared) } else if name == .lcm { result = Rational((result.top * next.top).magnitude / shared) } else {
                     result = result - next * Rational(result.divided(by: next)!.floor)
                 }
+            case .mixed, .ratio: throw AlgebraFailure.unsupported
             }
         }
         return Fraction(result)
@@ -222,11 +252,27 @@ final class Algebra {
         if a == .e || base == Fraction(Poly(atom: atom(.e))) { return try exponential(.e, exponent) }
         // 4^{x} = (2^{x})^{2}, 6^{x} = 2^{x}3^{x}
         if let value = base.constant, !value.isNegative, !value.isZero {
-            var result = Fraction.one
+            var result = Fraction.one, exponent = exponent
+            // 10^{2\log 3} = 3^{2}
+            for (monomial, factor) in exponent.isPolynomial && exponent.top.terms.count <= 8 ? exponent.top.terms : [:] {
+                guard let (log, u) = monomial.powers.lazy.compactMap({ part in part.power == 1 ? self.insideLogarithm(part.atom, base: value).map { (part.atom, $0) } : nil }).first else { continue }
+                result = try multiply(result, try fraction(.power(u, expr(Fraction(Poly(monomial.without(log), factor))))))
+                exponent = Fraction(exponent.top - Poly(monomial, factor))
+            }
+            if exponent.isZero { return result }
             for (prime, count) in try Self.primes(value) { result = try multiply(result, try exponential(Expr(prime), try multiply(exponent, Fraction(Rational(count))))) }
             return result
         }
         return try exponential(expr(base), exponent)
+    }
+
+    /// The `u` of `\log_{b}u`
+    private func insideLogarithm(_ atom: Int, base: Rational) -> Expr? {
+        switch atoms[atom] {
+        case .function(.log, let u): return base == 10 ? u : nil
+        case .log(let b, let u): return b.rational == base ? u : nil
+        default: return nil
+        }
     }
 
     /// `base^exponent` as one atom for every term of the exponent, so that `e^{x+1} = e\cdot e^{x}`.
@@ -348,6 +394,7 @@ final class Algebra {
 
     private func root(_ value: Rational, _ n: Int) throws -> Fraction {
         if value.isZero { return .zero }
+        guard value.bitWidth < 700 else { throw AlgebraFailure.tooLarge }
         if value.isNegative {
             if n % 2 == 1 { return -(try root(-value, n)) }
             guard n == 2 else { throw AlgebraFailure.undefined }
@@ -396,6 +443,7 @@ final class Algebra {
                 var env = Env()
                 return expr(u).lanes(&env).v[0] < 0 ? -u : u
             }
+            if let (re, im) = complexParts(u) { return try root(add(multiply(Fraction(re), Fraction(re)), multiply(Fraction(im), Fraction(im))), 2) }
             let content = try Fraction(Poly(u.top.content.magnitude), Poly(u.bottom.content.magnitude))
             var rest = try divide(u, content)
             if rest.top.content.isNegative { rest = -rest }
@@ -413,6 +461,11 @@ final class Algebra {
             let parts = u.top.coefficients(in: atom(.i)), real = parts[0], imaginary = parts.count > 1 ? parts[1] : .zero
             return Fraction(name == .re ? real : name == .im ? imaginary : real - imaginary.multiplied(by: Monomial(atom: atom(.i))))
         default: break
+        }
+        if name == .arg, let (re, im) = complexParts(u) {
+            var env = Env()
+            let (x, y) = (expr(re).lanes(&env).v[0], expr(im).lanes(&env).v[0])
+            if let turns = Rational(near: atan2(y, x) / .pi, largestDivisor: 12, tolerance: 1e-12), x != 0 || y != 0 { return try fraction(.multiply([Expr(turns), .pi])) }
         }
         // Values at multiples of \pi/12, and those of the inverse functions.
         if name.isTrigonometric, let turns = turns(u), let value = try Self.exactValue(name, turns) { return try fraction(value) }
@@ -462,6 +515,13 @@ final class Algebra {
         return name == .tan ? .quotient(s, c) : name == .cot ? .quotient(c, s) : .quotient(.one, name == .sec ? c : s)
     }
 
+    /// `a` and `b` of a number `a+bi`
+    private func complexParts(_ u: Fraction) -> (re: Poly, im: Poly)? {
+        guard u.isPolynomial, u.atoms.allSatisfy({ isConstant($0) && (atoms[$0] == .i || !atoms[$0].isComplex) }) else { return nil }
+        let parts = u.top.coefficients(in: atom(.i))
+        return parts.count > 2 ? nil : (parts.first ?? .zero, parts.count > 1 ? parts[1] : .zero)
+    }
+
     private static func exactAngle(_ name: MathFunction, _ u: Expr) -> Expr? {
         var env = Env()
         let angle = Expr.call(name, u.lanes(&env)).v[0] / .pi
@@ -472,6 +532,8 @@ final class Algebra {
     private func logarithm(_ a: Expr, base: Expr) throws -> Fraction {
         let u = try fraction(a), b = try fraction(base), isNatural = b == Fraction(Poly(atom: atom(.e)))
         func atomic(_ e: Expr) -> Fraction { Fraction(Poly(atom: atom(isNatural ? .function(.ln, e) : base == .number(10) ? .function(.log, e) : .log(base: expr(b), e)))) }
+        // \log_{a}a
+        if u == b, u.constant == nil { return .one }
         if let value = u.constant {
             guard !value.isZero, !value.isNegative else { throw AlgebraFailure.undefined }
             if value.isOne { return .zero }
@@ -497,7 +559,7 @@ final class Algebra {
                     case .power(let inner, let n) where try fraction(inner) == b: part = try fraction(n)
                     case .power(let inner, let n): part = try multiply(try fraction(n), try logarithm(inner, base: base))
                     case .root(let inner, let index): part = try divide(try logarithm(inner, base: base), try fraction(index))
-                    default: part = atomic(atoms[atom])
+                    default: part = b == Fraction(Poly(atom: atom)) ? .one : atomic(atoms[atom])
                     }
                     result = try add(result, try multiply(part, Fraction(Rational(count))))
                 }

@@ -14,6 +14,7 @@ extension Algebra {
             let power = Expr.power(.e, tidied(exponent))
             return top.isOne ? power : top.terms.count == 1 ? .multiply([expr(top), power]) : .product([expr(top), power])
         }
+        if let whole = withFractionalBase(f) { return whole }
         // Whole numbers above and below.
         let content = f.top.content, scale = Rational(content.bottom)
         let top = f.top.scaled(by: scale), bottom = f.bottom.scaled(by: scale)
@@ -23,13 +24,43 @@ extension Algebra {
 
     private func tidied(_ e: Expr) -> Expr { form(e).map(expr) ?? e }
 
+    /// `10^{x}` for `2^{x}\cdot 5^{x}`, if the student has the base 10.
+    func joined(_ powers: [(atom: Int, power: Int)], isFractional: Bool = false) -> (used: Set<Int>, powers: [Expr]) {
+        var used = Set<Int>(), result: [Expr] = []
+        guard bases.contains(where: { base in !isFractional || base.primes.contains { $0.count < 0 } }) else { return (used, result) }
+        var groups: [Expr: [Int: (atom: Int, power: Int)]] = [:]
+        for part in powers {
+            if case .power(let base, let n) = atoms[part.atom], let prime = base.int, !n.variables.isEmpty { groups[n, default: [:]][prime] = part }
+        }
+        for (n, parts) in groups.sorted(by: { $0.key.latex < $1.key.latex }) {
+            let found = bases.compactMap { base -> (base: Expr, primes: [Int], count: Int)? in
+                guard !isFractional || base.primes.contains(where: { $0.count < 0 }), let first = base.primes.first, let part = parts[first.prime], part.power % first.count == 0 else { return nil }
+                let count = part.power / first.count
+                guard base.primes.allSatisfy({ parts[$0.prime]?.power == $0.count * count }) else { return nil }
+                return (base.base, base.primes.map(\.prime), count)
+            }
+            guard let best = found.max(by: { ($0.primes.count, abs($0.count)) < ($1.primes.count, abs($1.count)) }) else { continue }
+            used.formUnion(best.primes.compactMap { parts[$0]?.atom })
+            result.append(.power(best.base, best.count == 1 ? n : tidied(.multiply([Expr(best.count), n]))))
+        }
+        return (used, result)
+    }
+
+    /// `60\cdot 1.2^{t}` for `\frac{60\cdot 2^{t}\cdot 3^{t}}{5^{t}}`
+    private func withFractionalBase(_ f: Fraction) -> Expr? {
+        guard f.top.terms.count == 1, f.bottom.terms.count == 1, let (m, c) = f.top.terms.first, let (k, d) = f.bottom.terms.first else { return nil }
+        let (used, powers) = joined(m.powers + k.powers.map { ($0.atom, -$0.power) }, isFractional: true)
+        guard !powers.isEmpty, let rest = try? Fraction(Poly(used.reduce(m) { $0.without($1) }, c), Poly(used.reduce(k) { $0.without($1) }, d)) else { return nil }
+        return rest == .one ? .times(powers) : .multiply([expr(rest)] + powers)
+    }
+
     /// Sorted by degree, constants last.
     func expr(_ p: Poly) -> Expr {
         if p.isZero { return .zero }
         if let value = p.constant { return number(value) }
         let isNumber = p.atoms.allSatisfy(isConstant)
         // (1+\sqrt{5})/2 rather than two halves
-        if isNumber, p.terms.count > 1 {
+        if isNumber, p.terms.count > 1, !style.hasDegrees {
             let bottom = p.content.bottom
             if !bottom.isOne { return .quotient(sum(p.scaled(by: Rational(bottom)), isNumber: true), number(Rational(bottom))) }
         }
@@ -52,51 +83,55 @@ extension Algebra {
                     key.names.append((atoms[atom].latex, power))
                 }
             }
-            key.names.sort { Self.precedes($0.0, $1.0) }
+            key.names.sort { letters.precedes($0.0, $1.0) }
             return key
         }
         // The constant of integration
         func isLast(_ key: Key) -> Bool { key.kernels == 0 && key.names.count == 1 && key.names[0] == ("C", 1) }
+        func hasImaginary(_ m: Monomial) -> Bool { isNumber && m.powers.contains { atoms[$0.atom] == .i } }
         let terms = p.terms.map { (monomial: $0.key, value: $0.value, key: key($0.key)) }.sorted { a, b in
             if isLast(a.key) != isLast(b.key) { return isLast(b.key) }
             if a.key.degree != b.key.degree { return a.key.degree > b.key.degree }
             if a.key.kernels != b.key.kernels { return a.key.kernels > b.key.kernels }
             for (x, y) in zip(a.key.names, b.key.names) {
-                if x.0 != y.0 { return Self.precedes(x.0, y.0) }
+                if x.0 != y.0 { return letters.precedes(x.0, y.0) }
                 if x.1 != y.1 { return x.1 > y.1 }
             }
+            // 3+4i, -5+12i
+            if hasImaginary(a.monomial) != hasImaginary(b.monomial) { return hasImaginary(b.monomial) }
             // 1+\sqrt{2}, but \pi-3
             if a.monomial.isOne != b.monomial.isOne { return isNumber ? a.monomial.isOne != a.value.isNegative && (a.monomial.isOne || b.value.isNegative) : b.monomial.isOne }
             return Monomial.precedes(b.monomial, a.monomial)
         }
         // 3-x rather than -x+3
-        if terms.count == 2, terms[0].value.isNegative, !terms[1].value.isNegative, !isLast(terms[1].key) { return .total([term(terms[1].monomial, terms[1].value), term(terms[0].monomial, terms[0].value)]) }
+        if terms.count == 2, terms[0].value.isNegative, !terms[1].value.isNegative, !isLast(terms[1].key), !isNumber || !hasImaginary(terms[1].monomial) { return .total([term(terms[1].monomial, terms[1].value), term(terms[0].monomial, terms[0].value)]) }
         return .total(terms.map { term($0.monomial, $0.value) })
     }
 
-    /// Alphabetical, small letters first, so that a constant `C` comes last.
-    private static func precedes(_ a: String, _ b: String) -> Bool {
-        func rank(_ s: String) -> Int { s.first?.isLowercase == true ? 0 : s.first == "\\" ? 1 : 2 }
-        return rank(a) != rank(b) ? rank(a) < rank(b) : a < b
-    }
+    /// A number the way the student writes them, always exact.
+    func number(_ value: Rational) -> Expr { style.number(value) ?? Expr(value) }
 
-    func number(_ value: Rational) -> Expr {
-        guard prefersDecimals, !value.isInteger, let places = value.decimalPlaces, places <= 6 else { return Expr(value) }
-        return value.isNegative ? .negative(.decimal(-value, places: places)) : .decimal(value, places: places)
-    }
-
-    /// For a hint: next to decimals a long fraction is shown as one too.
-    func shown(_ value: Rational) -> Expr {
-        guard prefersDecimals, !value.isInteger, value.decimalPlaces.map({ $0 > 6 }) ?? (value.bottom > 99), let rounded = Rational(value.double, places: max(0, 4 - Int(log10(max(abs(value.double), 1))))) else { return number(value) }
-        return number(rounded)
+    /// Short functions first, `\sin^{2}x\cos x` rather than `\cos x\sin^{2}x`, and `|a|^{3}|b|`.
+    private static func place(of e: Expr) -> (Int, String, Int) {
+        let base = { if case .power(let a, _) = e { return a } else { return e } }(), size = e.size(limit: 20)
+        guard case .function(let name, let inside) = base else { return (size, "~", 0) }
+        if name == .abs, let letter = inside.name { return (base.size(limit: 20), letter, size) }
+        guard let i = [MathFunction.sin, .cos, .tan].firstIndex(of: name) else { return (size, "~", 0) }
+        return (base.size(limit: 20), "\(i)", size)
     }
 
     /// `c\cdot m` with everything in its usual place.
     private func term(_ m: Monomial, _ value: Rational) -> Expr {
         let size = value.magnitude
         if m.isOne { return value.isNegative ? .negative(number(size)) : number(size) }
+        if style.hasDegrees, let pi = m.powers.first(where: { atoms[$0.atom] == .pi }), pi.power == 1 {
+            let angle = Expr.degrees(term(m.without(pi.atom), size * 180))
+            return value.isNegative ? .negative(angle) : angle
+        }
         var constants: [Expr] = [], variables: [(String, Expr)] = [], functions: [Expr] = [], exponents: [Expr] = [], signs: [Expr] = [], radicand: [Int: Rational] = [:], last: [Expr] = []
-        for (atom, power) in m.powers {
+        let joined = joined(m.powers)
+        functions += joined.powers
+        for (atom, power) in m.powers where !joined.used.contains(atom) {
             let base = atoms[atom]
             switch base {
             case .plusMinus: signs.append(base)
@@ -109,17 +144,28 @@ extension Algebra {
             default: if isConstant(atom) { constants.append(.raise(base, Expr(power))) } else { functions.append(.raise(base, Expr(power))) }
             }
         }
-        variables.sort { Self.precedes($0.0, $1.0) }
+        variables.sort { letters.precedes($0.0, inProductWith: $1.0) }
         let roots = radicand.sorted { $0.key < $1.key }.map { Expr.root(Expr($0.value), index: Expr($0.key)) }
         let sum = exponents.isEmpty ? nil : exponents.count == 1 ? exponents[0] : tidied(.add(exponents))
         var parts = signs, numeric = constants + roots
         let power = sum.map { Expr.raise(.e, $0) }
         if let power, sum!.variables.isEmpty { numeric.append(power) }
-        let rest = variables.map(\.1) + (power != nil && !sum!.variables.isEmpty ? [power!] : []) + functions.sorted { $0.size(limit: 20) < $1.size(limit: 20) } + last
+        // 2xyi, but 2i\sin x
+        var rest = variables.map(\.1) + (power != nil && !sum!.variables.isEmpty ? [power!] : []) + (functions.isEmpty ? last : last + functions.sorted { Self.place(of: $0) < Self.place(of: $1) })
+        // u'v, but uv'; f'(g(x))g'(x)
+        let named = functions.compactMap(\.nameOfFunction)
+        if named.count == functions.count, power == nil, last.isEmpty, !named.isEmpty {
+            rest = variables.map(\.1)
+            for (name, function) in zip(named, functions).sorted(by: { $0.0 < $1.0 }) { rest.insert(function, at: rest.firstIndex { e in (e.nameOfFunction ?? e.name).map { $0 > name && !["x", "y", "z", "t"].contains($0) } ?? false } ?? rest.count) }
+        }
         // \frac{\sqrt{3}}{2}, \frac{\pi}{6}, but \frac{5}{6}x
-        if !numeric.isEmpty, !size.isInteger, rest.isEmpty || !roots.isEmpty, !(prefersDecimals && size.decimalPlaces != nil) {
+        if !numeric.isEmpty, !size.isInteger, rest.isEmpty || !roots.isEmpty, style.number(size) == nil {
             let top = size.top.isOne ? numeric : [Expr(Rational(size.top))] + numeric
             parts.append(.quotient(.times(top), Expr(Rational(size.bottom))))
+        } else if style.hasLettersAbove, !rest.isEmpty, !size.isInteger, style.number(size) == nil {
+            let top = (size.top.isOne ? [] : [Expr(Rational(size.top))]) + numeric + rest
+            let whole = Expr.times(signs + [.quotient(.times(top), Expr(Rational(size.bottom)))])
+            return value.isNegative ? .negative(whole) : whole
         } else {
             if !size.isOne { parts.append(number(size)) }
             parts += numeric
@@ -138,6 +184,11 @@ extension Rational {
         while n % 5 == 0 { (n, fives) = (n / 5, fives + 1) }
         return n == 1 ? max(twos, fives) : nil
     }
+}
+
+private extension Expr {
+    /// `u` for `u'` and `f` for `f(x)`
+    var nameOfFunction: String? { if case .apply(let name, _, _) = self, name.count == 1 { return name } else { return nil } }
 }
 
 // MARK: - Factoring
@@ -185,7 +236,8 @@ extension Algebra {
         if atoms.count == 1 {
             let c = p.coefficients(in: atoms[0]).map { $0.constant! }
             if c.count == 2 { return nil }
-            for root in Roots.real(c.map(\.double)) {
+            // x^{1100}-1 has too many roots to look for. It still splits as a difference of squares.
+            for root in c.count > 60 ? [] : Roots.real(c.map(\.double)) {
                 guard let exact = Rational(near: root, largestDivisor: 5000, tolerance: 1e-9), c.reversed().reduce(Rational.zero, { $0 * exact + $1 }).isZero else { continue }
                 var line = Poly(atom: atoms[0]).scaled(by: Rational(exact.bottom))
                 line.add(.one, -Rational(exact.top))
@@ -218,11 +270,34 @@ extension Algebra {
     /// `x/\sqrt{x^{2}+1}` rather than `x\sqrt{x^{2}+1}/(x^{2}+1)`.
     func withRootBelow(_ f: Fraction) -> Expr? {
         guard !f.isPolynomial else { return nil }
-        for (atom, rule) in rules where rule.power == 2 && !isConstant(atom) && f.bottom.degree(in: atom) == 0 && f.top.degree(in: atom) == 1 {
+        let roots = rules.sorted { $0.key < $1.key }.filter { atom, rule in rule.power == 2 && !isConstant(atom) && f.bottom.degree(in: atom) == 0 && f.top.degree(in: atom) == 1 }
+        // \frac{1}{2\sqrt{ax}} for \frac{\sqrt{a}\sqrt{x}}{2ax}
+        if roots.count > 1, roots.count < 4 {
+            let all = roots.reduce(Monomial.one) { $0 * Monomial(atom: $1.key) }
+            if let top = f.top.divided(by: Poly(all)), let bottom = roots.reduce(f.bottom, { $0?.divided(by: $1.value.value) }), bottom.constant?.isNegative != true {
+                let scale = Rational(top.content.bottom), above = expr(top.scaled(by: scale)), isNegative = above.terms.count == 1 && above.unsigned.isNegative
+                let inside = tidied(.multiply(roots.map { expr($0.value.value) }))
+                let result = Expr.quotient(isNegative ? above.unsigned.1 : above, .multiply([expr(bottom.scaled(by: scale)), .sqrt(inside)]))
+                return isNegative ? .negative(result) : result
+            }
+        }
+        // \frac{1}{\sqrt[3]{x}} for \frac{(\sqrt[3]{x})^{2}}{x}
+        for (atom, rule) in rules.sorted(by: { $0.key < $1.key }) where rule.power > 2 && !isConstant(atom) && f.bottom.degree(in: atom) == 0 {
+            guard case .root(_, let index) = atoms[atom], index.int == rule.power, case let n = f.top.degree(in: atom), n > 0, let top = f.top.divided(by: Poly(Monomial(atom: atom, power: n))), let bottom = f.bottom.divided(by: rule.value), bottom.constant?.isNegative != true else { continue }
+            let scale = Rational(top.content.bottom), above = expr(top.scaled(by: scale)), isNegative = above.terms.count == 1 && above.unsigned.isNegative
+            let result = Expr.quotient(isNegative ? above.unsigned.1 : above, .multiply([expr(bottom.scaled(by: scale)), .root(.raise(expr(rule.value), Expr(rule.power - n)), index: index)]))
+            return isNegative ? .negative(result) : result
+        }
+        for (atom, rule) in roots {
             let root = Poly(atom: atom)
-            guard let top = f.top.divided(by: root), let bottom = f.bottom.divided(by: rule.value), let below = try? Poly.times(bottom, root) else { continue }
-            let content = top.content, scale = Rational(content.bottom)
-            return .quotient(expr(top.scaled(by: scale)), expr(below.scaled(by: scale)))
+            guard let top = f.top.divided(by: root), let bottom = f.bottom.divided(by: rule.value) else { continue }
+            // 4-x^{2} below and not x^{2}-4, when that is what the root is of
+            let isTurned = !bottom.isZero && rule.value.leading.value.isNegative != bottom.leading.value.isNegative && bottom.divided(by: rule.value) != nil
+            let scale = Rational(top.content.bottom) * (isTurned || bottom.constant?.isNegative == true ? -1 : 1), below = bottom.scaled(by: scale)
+            let split = below.terms.count > 1 ? factored(Fraction(below)) : nil, rest = split.flatMap { $0.unsigned.isNegative ? nil : $0 } ?? expr(below)
+            let above = expr(top.scaled(by: scale)), isNegative = above.terms.count == 1 && above.unsigned.isNegative
+            let result = Expr.quotient(isNegative ? above.unsigned.1 : above, .multiply([rest, expr(root)]))
+            return isNegative ? .negative(result) : result
         }
         return nil
     }
@@ -238,11 +313,45 @@ extension Algebra {
             let product = Expr.times(all)
             return (content.isNegative ? .negative(product) : product, parts.reduce(content.magnitude.isOne ? 0 : 1) { $0 + $1.power })
         }
-        let (top, count) = write(f.top)
-        if f.isPolynomial { return count > 1 ? top : nil }
-        let (bottom, below) = write(f.bottom)
+        if f.isPolynomial {
+            let (whole, count) = write(f.top)
+            return count > 1 ? whole : nil
+        }
+        // Whole numbers above and below
+        let scale = Rational(f.top.content.bottom)
+        let (top, count) = write(f.top.scaled(by: scale)), (bottom, below) = write(f.bottom.scaled(by: scale))
         guard count > 1 || below > 1 else { return nil }
         if case .negative(let size) = top { return .negative(.quotient(size, bottom)) }
         return .quotient(top, bottom)
+    }
+}
+
+extension Expr {
+    /// `-0.75` for the number, and the fraction if it has no end as a decimal
+    static func written(_ value: Rational) -> Expr {
+        guard !value.isInteger, let places = value.decimalPlaces, places < 9 else { return Expr(value) }
+        return value.isNegative ? .negative(.decimal(value.magnitude, places: places)) : .decimal(value, places: places)
+    }
+
+    /// `30e^{0.3t}` for `100\cdot 0.3e^{0.3t}`, and `\frac{0.25}{\sqrt{x}}` for `\frac{0.5}{2\sqrt{x}}`: decimals stay decimals.
+    var withNumbersJoined: Expr {
+        map { node in
+            let (isNegative, body) = node.unsigned
+            var above = [Expr](), below = [Expr](), value = Rational.one
+            func take(_ factors: [Expr], isBelow: Bool) {
+                for factor in factors {
+                    if let number = factor.rational, !(isBelow && number.isZero) { value = isBelow ? value.divided(by: number)! : value * number }
+                    else if case .quotient(let a, let b) = factor { take(a.factors, isBelow: isBelow); take(b.factors, isBelow: !isBelow) }
+                    else if isBelow { below.append(factor) } else { above.append(factor) }
+                }
+            }
+            switch body {
+            case .product, .quotient: take(body.factors, isBelow: false)
+            default: return node
+            }
+            guard node.hasDecimals, !above.isEmpty || !below.isEmpty, let places = value.decimalPlaces, places < 7 else { return node }
+            let size = value.magnitude, top = Expr.times(size.isOne && !above.isEmpty ? above : [.written(size)] + above), result = Expr.divide(top, .times(below))
+            return isNegative != value.isNegative ? .negative(result) : result
+        }
     }
 }

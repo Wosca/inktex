@@ -93,7 +93,7 @@ struct Poly: Hashable {
     /// The value if there are no atoms.
     var constant: Rational? { terms.isEmpty ? .zero : terms.count == 1 ? terms[.one] : nil }
     var atoms: Set<Int> { terms.keys.reduce(into: []) { result, m in for p in m.powers { result.insert(p.atom) } } }
-    var leading: (key: Monomial, value: Rational) { terms.max { Monomial.precedes($0.key, $1.key) }! }
+    var leading: (key: Monomial, value: Rational) { terms.max { Monomial.precedes($0.key, $1.key) }.map { ($0.key, $0.value) } ?? (.one, .zero) }
 
     mutating func add(_ monomial: Monomial, _ value: Rational) {
         guard let old = terms[monomial] else {
@@ -214,9 +214,9 @@ struct Poly: Hashable {
         if a.terms.count == 1 || b.terms.count == 1 { return Poly(monomial) }
         let (inA, inB) = (a.atoms, b.atoms)
         // An atom of only one of them cannot be in the common part, so only its coefficients count.
-        if let only = inA.subtracting(inB).first { return gcd(content(a, only, &work), b, &work) }
-        if let only = inB.subtracting(inA).first { return gcd(a, content(b, only, &work), &work) }
-        guard let atom = inA.min(by: { a.degree(in: $0) + b.degree(in: $0) < a.degree(in: $1) + b.degree(in: $1) }) else { return .one }
+        if let only = inA.subtracting(inB).min() { return gcd(content(a, only, &work), b, &work) }
+        if let only = inB.subtracting(inA).min() { return gcd(a, content(b, only, &work), &work) }
+        guard let atom = inA.sorted().min(by: { a.degree(in: $0) + b.degree(in: $0) < a.degree(in: $1) + b.degree(in: $1) }) else { return .one }
         guard let ca = content(a, atom, &work), let cb = content(b, atom, &work), let shared = gcd(ca, cb, &work),
               var p = a.divided(by: ca), var q = b.divided(by: cb) else { return nil }
         if p.degree(in: atom) < q.degree(in: atom) { swap(&p, &q) }

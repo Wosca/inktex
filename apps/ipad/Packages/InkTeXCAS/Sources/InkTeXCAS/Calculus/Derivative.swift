@@ -34,6 +34,7 @@ extension Expr {
 
     /// The exponent one lower.
     var lowered: Expr {
+        if hasDecimals, let value = rational { return .written(value - .one) }
         if let value = rational { return Expr(value - .one) }
         if case .sum(var all) = self, let i = all.firstIndex(where: { $0.rational != nil }) {
             let value = all[i].rational! - .one
@@ -108,6 +109,8 @@ extension Expr {
             guard !index.depends(on: x) else { return Expr.power(a, .quotient(.one, index)).differentiated(by: x) }
             if index == .two { return .divide(d(a), .multiply([.two, self])) }
             return .multiply([.quotient(.one, index), .power(a, .sum([.quotient(.one, index), .minusOne])), d(a)])
+        // The bars change nothing: the derivative of \ln|u| is u'/u.
+        case .function(.ln, .function(.abs, let u)): return .divide(d(u), u)
         case .function(let name, let u):
             guard let slope = Expr.slope(of: name, at: u) else { return .undefined }
             return .multiply([slope, d(u)])
@@ -148,13 +151,20 @@ extension Expr {
 // MARK: - Slips
 
 extension Expr {
+    static let partsAreAdded = "The two parts are added, not subtracted."
+
     /// The derivative with one slip in it, for every slip and place that is common.
     func misdifferentiated(by x: String) -> [(Expr, Mistake)] {
-        guard depends(on: x) else {
-            return isZero || rational == nil && name == nil ? [] : [(self, Mistake(.constantRule, "The derivative of the constant \(inline) is $0$.")), (.one, Mistake(.constantRule, "The derivative of the constant \(inline) is $0$.", weight: -1))]
-        }
+        guard depends(on: x) else { return constantSlips(x) }
         func d(_ e: Expr) -> Expr { e.differentiated(by: x) }
         func bad(_ e: Expr) -> [(Expr, Mistake)] { e.misdifferentiated(by: x) }
+        /// The slip of changing the inside: `\sin 5x` gets `5\cos x`. `rule` is the outer derivative.
+        func insideChanged(_ u: Expr, _ rule: (Expr) -> Expr) -> [(Expr, Mistake)] {
+            let du = d(u)
+            guard !du.isOne || u.terms.count > 1 else { return [] }
+            let varying = Expr.total(u.terms.filter { $0.depends(on: x) }), start = du.isOne ? "Chain rule: " : "Chain rule: multiplying by \(du.neat.inline) is right, but "
+            return [varying, .variable(x), du].filter { $0 != u && $0.depends(on: x) }.map { (.multiply([rule($0), du]), Mistake(.chainRule, start + "the inside stays \(u.inline).", weight: 3)) }
+        }
         /// The slips of one part, put into the right rule for the rest.
         func inside(_ part: Expr, _ rule: (Expr) -> Expr) -> [(Expr, Mistake)] { bad(part).map { (rule($0.0), $0.1) } }
         let whole = inline
@@ -173,9 +183,11 @@ extension Expr {
                 var terms = right
                 terms[i] = all[i]
                 result.append((.add(terms), Mistake(.derivative, "The term \(all[i].unsigned.1.inline) still has to be differentiated.", weight: -1)))
+                terms[i] = .zero
+                result.append((.add(terms), Mistake(.derivative, "The derivative of \(all[i].unsigned.1.inline) is missing. Only constants disappear.", weight: 1)))
             }
             return result
-        case .negative(let a): return inside(a) { .negative($0) }
+        case .negative(let a): return [(d(a), Mistake(.wrongSign, "The minus in front of \(a.inline) stays when you differentiate.", weight: 3))] + inside(a) { .negative($0) }
         case .product(let all):
             let constant = all.filter { !$0.depends(on: x) }, rest = all.filter { $0.depends(on: x) }
             func scaled(_ e: Expr) -> Expr { .multiply(constant + [e]) }
@@ -183,7 +195,19 @@ extension Expr {
                 var result = inside(rest[0], scaled)
                 if !constant.isEmpty {
                     let factor = Expr.times(constant)
+                    // \pi^{2}x and a^{2}x: the power belongs to a constant.
+                    for (i, part) in constant.enumerated() {
+                        guard case .power(let a, let n) = part, n.rational != nil else { continue }
+                        var others = constant
+                        others[i] = .multiply([n, .raise(a, n.lowered)])
+                        for inner in [rest[0], d(rest[0])] { result.append((.multiply(others + [inner]), Mistake(.constantRule, "\(part.inline) does not change with $\(x)$, so it stays in front as a factor.", weight: 1))) }
+                    }
                     result.append((d(rest[0]), Mistake(.constantRule, "The factor \(factor.inline) stays in front when you differentiate.")))
+                    let letters = constant.filter { !$0.variables.isEmpty }
+                    if !letters.isEmpty, letters.count < constant.count {
+                        let kept = constant.filter { $0.variables.isEmpty } + [d(rest[0])]
+                        result.append((.multiply(kept), Mistake(.constantRule, "\(Expr.times(letters).inline) does not change with $\(x)$, so it stays as a factor.", weight: 1)))
+                    }
                 }
                 return result
             }
@@ -203,8 +227,8 @@ extension Expr {
                     parts[i] = right[i]
                     result.append((scaled(.multiply(parts)), Mistake(.productRule, name + "The part with the derivative of \(rest[1 - i].inline) is missing.", weight: 2)))
                 }
-                result.append((rule(right) { $0[0] - $0[1] }, Mistake(.productRule, name + "The two parts are added, not subtracted.", weight: 1)))
-                result.append((rule(right) { $0[1] - $0[0] }, Mistake(.productRule, name + "The two parts are added, not subtracted.", weight: 1)))
+                result.append((rule(right) { $0[0] - $0[1] }, Mistake(.productRule, name + Self.partsAreAdded, weight: 1)))
+                result.append((rule(right) { $0[1] - $0[0] }, Mistake(.productRule, name + Self.partsAreAdded, weight: 1)))
                 result.append((scaled(.add([.multiply([right[0], right[1]]), .multiply(rest)])), Mistake(.productRule, name)))
             }
             for i in rest.indices {
@@ -225,16 +249,22 @@ extension Expr {
             var result: [(Expr, Mistake)] = [
                 (.divide(da, db), Mistake(.quotientRule, name + "The derivative of a quotient is not the quotient of the derivatives.", weight: 3)),
                 (.divide(.add([.multiply([a, db]), .negative(.multiply([da, b]))]), square), Mistake(.quotientRule, name + "The numerator is the wrong way round: $u^{\\prime}v$ comes first.", weight: 2)),
-                (.divide(.add([.multiply([da, b]), .multiply([a, db])]), square), Mistake(.quotientRule, name + "There is a minus between the two parts.", weight: 2)),
+                (.divide(.add([.multiply([da, b]), .multiply([a, db])]), square), Mistake(.quotientRule, name + "There is a minus between the two parts.", weight: db.unsigned.isNegative ? 1 : 2)),
                 (.divide(.add([.multiply([da, b]), .negative(.multiply([a, db]))]), b), Mistake(.quotientRule, name + "The denominator has to be squared.", weight: 2)),
                 (.add([.multiply([da, b]), .negative(.multiply([a, db]))]), Mistake(.quotientRule, name + "The denominator $v^{2}$ is missing.", weight: 2)),
                 (.divide(.add([.multiply([da, b]), .negative(.multiply([a, db]))]), .power(db, .two)), Mistake(.quotientRule, name + "The denominator is $v^{2}$, not the derivative squared.")),
                 (.divide(.add([.multiply([da, db]), .negative(.multiply([a, b]))]), square), Mistake(.quotientRule, name)),
+                (.divide(da, b), Mistake(.quotientRule, name + "This is the derivative of the numerator alone. The denominator \(b.inline) has to be differentiated as well.", weight: 3)),
             ]
             if !a.depends(on: x) {
+                // -\frac{6}{(2x-1)^{2}} for \frac{1}{(2x-1)^{3}}
+                if case .power(let u, let n) = b, let value = n.rational {
+                    let m = Expr(-value), hint = "Power rule: $\\left(x^{n}\\right)^{\\prime}=nx^{n-1}$. \(Expr.quotient(.one, b).inline) is \(Expr.power(u, m).inline), and one less than \(m.inline) is \(m.lowered.inline)."
+                    result.append((.negative(.divide(.multiply([a, n, d(u)]), .raise(u, n.lowered))), Mistake(.powerRule, hint, weight: 3)))
+                }
                 result.append((.divide(.multiply([a, db]), square), Mistake(.quotientRule, "The derivative of \(whole) starts with a minus: $\\left(\\frac{1}{v}\\right)^{\\prime}=-\\frac{v^{\\prime}}{v^{2}}$.", weight: 4)))
                 result.append((.negative(.divide(a, square)), Mistake(.chainRule, "Multiply by the derivative of the denominator \(b.inline).", weight: 3)))
-                result.append((.divide(a, db), Mistake(.quotientRule, "The derivative of \(whole) is not found by differentiating the denominator alone: $\\left(\\frac{1}{v}\\right)^{\\prime}=-\\frac{v^{\\prime}}{v^{2}}$.", weight: 4)))
+                result.append((.divide(a, db), Mistake(.quotientRule, "The derivative of \(whole) is not found by differentiating the denominator alone: $\\left(\\frac{1}{v}\\right)^{\\prime}=-\\frac{v^{\\prime}}{v^{2}}$.", weight: db.isOne ? 2 : 4)))
                 result.append((.function(.ln, b), Mistake(.differentiatedInstead, "This is the integral of \(whole), not its derivative.", weight: 1)))
             }
             return result + inside(a) { rule($0, db) } + inside(b) { rule(da, $0) }
@@ -243,10 +273,11 @@ extension Expr {
                 let da = d(a), hasInner = !da.isOne
                 var result: [(Expr, Mistake)] = []
                 if hasInner {
-                    result.append((.multiply([n, .raise(a, n.lowered)]), Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside, \(a.inline).", weight: 3)))
+                    result.append((.multiply([n, .raise(a, n.lowered)]), Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside \(a.inline).", weight: 3)))
                     result.append((.multiply([n, .raise(da, n.lowered)]), Mistake(.chainRule, "Chain rule: keep the inside \(a.inline) as it is and multiply by its derivative.", weight: 2)))
                     result.append((.power(da, n), Mistake(.chainRule, "Chain rule: the derivative of \(whole) is not the power of the derivative.", weight: 1)))
                 }
+                result += insideChanged(a) { .multiply([n, .raise($0, n.lowered)]) }
                 let rule = "Power rule: $\\left(x^{n}\\right)^{\\prime}=nx^{n-1}$. "
                 let sign = n.rational?.isNegative == true
                 result += [
@@ -256,12 +287,15 @@ extension Expr {
                     (.multiply([n, .raise(a, .add([n, .one])), da]), Mistake(.powerRule, rule + (sign ? "One less than \(n.inline) is \(n.lowered.inline)." : "The exponent goes down by one, not up."), weight: 1)),
                     (.divide(.multiply([.raise(a, .add([n, .one])), da]), .add([n, .one])), Mistake(.differentiatedInstead, "This is the integral of \(whole), not its derivative.", weight: 1)),
                 ]
+                // x^{\frac{2}{3}} gets x^{\frac{1}{3}}
+                if let value = n.rational, !value.isNegative, value < .one { result.append((.multiply([n, .raise(a, n.lowered.negated.neat), da]), Mistake(.powerRule, rule + "One less than \(n.inline) is \(n.lowered.inline).", weight: 2))) }
                 if let value = n.rational, value.isNegative { result.append((.multiply([.negative(n), .raise(a, n.lowered), da]), Mistake(.powerRule, rule + "The exponent \(n.inline) brings a minus to the front.", weight: 1))) }
                 return result + inside(a) { .multiply([n, .raise(a, n.lowered), $0]) }
             }
             if !a.depends(on: x) {
                 let dn = d(n), log: [Expr] = a == .e ? [] : [.function(.ln, a)]
                 var result: [(Expr, Mistake)] = []
+                result += insideChanged(n) { .multiply([.power(a, $0)] + log) }
                 if !dn.isOne { result.append((.multiply([self] + log), Mistake(.chainRule, "Chain rule: multiply by the derivative of the exponent \(n.inline).", weight: 3))) }
                 if !log.isEmpty {
                     result.append((.multiply([self, dn]), Mistake(.exponentialDerivative, "The derivative of $a^{x}$ is $a^{x}\\ln a$, so the factor \(Expr.function(.ln, a).inline) is missing.", weight: 2)))
@@ -286,11 +320,20 @@ extension Expr {
                 (.multiply([.quotient(.one, .two), self, da]), Mistake(.powerRule, "$\\sqrt{x}$ is $x^{\\frac{1}{2}}$, so its derivative is $\\frac{1}{2\\sqrt{x}}$: the root goes below.", weight: 1)),
             ]
             if !da.isOne {
-                result.append((.divide(.one, .multiply([.two, self])), Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside, \(a.inline).", weight: 3)))
+                result.append((.divide(.one, .multiply([.two, self])), Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside \(a.inline).", weight: 3)))
                 result.append((.root(da, index: .two), Mistake(.chainRule, "The derivative of a root is not the root of the derivative.", weight: 1)))
                 result.append((.divide(.one, .multiply([.two, .root(da, index: .two)])), Mistake(.chainRule, "Chain rule: keep the inside \(a.inline) and multiply by its derivative.")))
             }
-            return result + inside(a) { .divide($0, .multiply([.two, self])) }
+            return result + insideChanged(a) { .divide(.one, .multiply([.two, .sqrt($0)])) } + inside(a) { .divide($0, .multiply([.two, self])) }
+        case .integral(let a, let t, let from?, let to?) where t != x && !a.depends(on: x) && !from.depends(on: x):
+            let end = a.replacing(t, with: to), du = d(to), rule = "$\\frac{d}{d\(x)}\\int_{a}^{\(x)}f(t)\\,dt=f(\(x))$"
+            var result: [(Expr, Mistake)] = [
+                (.add([.multiply([end, du]), .negative(a.replacing(t, with: from))]), Mistake(.derivative, "The lower bound \(from.inline) is a constant, so nothing comes from it: \(rule).", weight: 2)),
+                (.multiply([a.differentiated(by: t).replacing(t, with: to), du]), Mistake(.derivative, "The function in the integral stays as it is: \(rule).", weight: 3)),
+                (.multiply([.negative(end), du]), Mistake(.wrongSign, "The minus belongs to a lower bound that changes. Here it is the upper one: \(rule).", weight: 1)),
+            ]
+            if !du.isOne { result.append((end, Mistake(.chainRule, "Chain rule: the upper bound \(to.inline) also brings its derivative as a factor.", weight: 3))) }
+            return result
         case .function(let name, let u):
             guard let slope = Expr.slope(of: name, at: u) else { return [] }
             let du = d(u), kind: MistakeKind = name.isTrigonometric || name.isInverseTrigonometric ? .trigDerivative : name == .ln || name == .log ? .logDerivative : name == .exp ? .exponentialDerivative : .derivative
@@ -298,11 +341,12 @@ extension Expr {
             let fact = "The derivative of \(Expr.function(name, x0).inline) is \(plain.inline)"
             var result: [(Expr, Mistake)] = []
             if !du.isOne {
-                result.append((slope, Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside, \(u.inline).", weight: 3)))
+                result.append((slope, Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside \(u.inline).", weight: 3)))
                 result.append((Expr.slope(of: name, at: du) ?? .undefined, Mistake(.chainRule, "Chain rule: keep the inside \(u.inline) and multiply by its derivative.", weight: 1)))
-                result.append((.multiply([Expr.slope(of: name, at: du) ?? .undefined, du]), Mistake(.chainRule, "Chain rule: the inside stays \(u.inline).", weight: 1)))
+                result.append((du, Mistake(.chainRule, "Chain rule: only the inside \(u.inline) was differentiated, but \(whole) needs the derivative of the outside as well.", weight: 1)))
             }
-            result.append((.multiply([.negative(slope), du]), Mistake(kind, fact + (slope.unsigned.isNegative ? ", with a minus." : ", without a minus."), weight: 2)))
+            result += insideChanged(u) { Expr.slope(of: name, at: $0) ?? .undefined }
+            result.append((.multiply([.negative(slope), du]), Mistake(kind, fact + (slope.unsigned.isNegative ? ", with a minus." : ", without a minus."), weight: slope.unsigned.isNegative ? 2 : kind == .trigDerivative ? 1 : 0)))
             var others: [Expr] = []
             switch name {
             case .tan: others = [.function(.sec, u), .function(.cot, u), .quotient(.one, .function(.cos, u)), .multiply([.function(.sec, u), .function(.tan, u)]), .quotient(.one, .one + .power(u, .two))]
@@ -326,9 +370,17 @@ extension Expr {
                 (.divide(.multiply([d(u), .function(.ln, base)]), u), Mistake(.logDerivative, fact + ": \(Expr.function(.ln, base).inline) goes below.", weight: 1)),
             ] + inside(u) { .divide($0, .multiply([u, .function(.ln, base)])) }
         case .apply(let name, let primes, let arguments) where arguments.count == 1 && arguments[0] != .variable(x):
-            return [(.apply(name, primes: primes + 1, arguments), Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside, \(arguments[0].inline).", weight: 2))]
+            return [(.apply(name, primes: primes + 1, arguments), Mistake(.chainRule, "Chain rule: multiply by the derivative of the inside \(arguments[0].inline).", weight: 2))]
         default: return []
         }
+    }
+
+    /// `y^{2}` when differentiating by x: it is a constant.
+    private func constantSlips(_ x: String) -> [(Expr, Mistake)] {
+        if isZero || rational == nil && name == nil && variables.isEmpty { return [] }
+        let hint = variables.isEmpty ? "The derivative of the constant \(inline) is $0$." : "\(inline) does not depend on $\(x)$, so its derivative is $0$."
+        let own = variables.sorted().map { differentiated(by: $0) }.filter { !$0.isUndefined && $0 != .one }
+        return [(self, Mistake(.constantRule, hint)), (.one, Mistake(.constantRule, hint, weight: -1))] + own.map { ($0, Mistake(.constantRule, hint, weight: 1)) }
     }
 
     /// `self^n` as it stands, also for an exponent of 0 or 1.

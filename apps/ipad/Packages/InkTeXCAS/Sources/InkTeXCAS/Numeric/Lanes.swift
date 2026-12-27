@@ -53,10 +53,12 @@ struct Env {
     private(set) var values: [Lanes] = []
     /// The value of `\pm`.
     var sign = 1.0
-    /// Treats every number with a point as rounded: its error is half a unit of the last digit.
-    var roundsDecimals = false
+    /// Numbers that were rounded further up on the page: each may be off by half a unit of its last digit.
+    var rough: Set<Rational> = []
     /// Steps left for sums and integrals, so that nothing takes long.
     var work = 4000
+    /// Inside of a sum or an integral.
+    fileprivate(set) var isInside = false
 
     subscript(name: String) -> Lanes? {
         for i in names.indices.reversed() where names[i] == name { return values[i] }
@@ -87,9 +89,12 @@ struct Env {
     static func hash(_ name: String) -> UInt64 { name.utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 } }
 
     enum Region: Int, CaseIterable {
-        /// Positive and moderate; both signs; below one; far out; negative.
-        case near, both, small, far, negative
+        /// Positive and moderate; all positive or all negative; below one; far out; negative; close to zero; each letter with signs of its own.
+        case near, both, small, far, negative, tiny, mixed
     }
+
+    /// Every way to give four of eight values a minus, so that two letters have equal signs in some lanes and different ones in others.
+    private static let mixedSigns: [Int] = (0..<256).filter { $0.nonzeroBitCount == 4 }
 
     /// Points that depend only on the names, so that values of different expressions can be compared.
     static func sample(_ names: some Sequence<String>, integers: Set<String> = [], in region: Region = .near) -> Env {
@@ -97,6 +102,7 @@ struct Env {
         for name in names {
             var random = SeededRandom(hash(name) &+ UInt64(region.rawValue) &* 0x9e37_79b9_7f4a_7c15)
             var v = Eight.zero
+            let signs = mixedSigns[Int(hash(name) >> 7 % UInt64(mixedSigns.count))]
             for i in 0..<8 {
                 if integers.contains(name) {
                     let start = region == .far ? 9 : 1
@@ -109,6 +115,8 @@ struct Env {
                 case .small: v[i] = Double.random(in: 0.03...0.96, using: &random)
                 case .far: v[i] = Double.random(in: 5...70, using: &random) * (i % 4 == 3 ? -1 : 1)
                 case .negative: v[i] = -Double.random(in: 0.2...3.7, using: &random)
+                case .tiny: v[i] = Double.random(in: 0.005...0.3, using: &random) * (i % 2 == 0 ? 1 : -1)
+                case .mixed: v[i] = Double.random(in: 0.3...4.2, using: &random) * (signs >> i & 1 == 0 ? 1 : -1)
                 }
             }
             env.push(name, Lanes(v: v, e: .zero))
@@ -120,13 +128,23 @@ struct Env {
 // MARK: - Evaluation
 
 extension Expr {
+    /// The value at one point; NaN if a letter has none.
+    func number(_ values: [String: Double] = [:]) -> Double {
+        var env = Env()
+        for (name, value) in values { env.push(name, Lanes(value)) }
+        return lanes(&env).v[0]
+    }
+
     /// Eight values at once. Definitions, derivatives and matrices must have been worked out before (`Scope.resolve`).
     func lanes(_ env: inout Env) -> Lanes {
         switch self {
-        case .number(let value): return Lanes(value.double)
+        case .number(let value):
+            var result = Lanes(value.double)
+            if !env.rough.isEmpty, value.isInteger, env.rough.contains(value) { result.e = Eight(repeating: 0.5) }
+            return result
         case .decimal(let value, let places):
             var result = Lanes(value.double)
-            if env.roundsDecimals { result.e = Eight(repeating: 0.5 * pow(10, -Double(places))) }
+            if places >= 0, !env.rough.isEmpty, env.rough.contains(value) { result.e = Eight(repeating: 0.5 * pow(10, -Double(places))) }
             return result
         case .constant(.pi): return Lanes(.pi)
         case .constant(.e): return Lanes(M_E)
@@ -155,6 +173,8 @@ extension Expr {
         case .function(let name, let a): return Self.call(name, a.lanes(&env))
         case .log(let base, let a): return Self.call(.ln, a.lanes(&env)) / Self.call(.ln, base.lanes(&env))
         case .degrees(let a): return a.lanes(&env) * Lanes(.pi / 180)
+        case .list(.mixed, let all): return all[0].lanes(&env) + all[1].lanes(&env)
+        case .list(.ratio, _): return divided.lanes(&env)
         case .list(let name, let all): return Self.list(name, all.map { $0.lanes(&env) })
         case .apply(let name, let primes, let arguments): return Self.unknown(name, primes, arguments.map { $0.lanes(&env) })
         case .binomial(let a, let b):
@@ -162,27 +182,39 @@ extension Expr {
             var result = Lanes.nan
             for i in 0..<8 {
                 let top: Double = n.v[i], bottom: Double = k.v[i]
-                guard top == top.rounded(), bottom == bottom.rounded(), bottom >= 0, bottom <= 200 else { continue }
+                // Nothing can be chosen from n = -5 things.
+                guard top == top.rounded(), bottom == bottom.rounded(), bottom >= 0, bottom <= 200, top >= 0 || a.variables.isEmpty else { continue }
                 var value = 1.0
                 for j in 0..<Int(bottom) { value *= (top - Double(j)) / Double(j + 1) }
                 result.v[i] = value.rounded()
                 result.e[i] = Swift.abs(value) * 1e-14
             }
             return result
-        case .series(let body, let name, let from, let to, let isProduct): return Self.series(body, name, from.lanes(&env), to.lanes(&env), isProduct, &env)
-        case .integral(let body, let name, let from?, let to?): return Self.integral(body, name, from.lanes(&env), to.lanes(&env), &env)
+        case .series(let body, let name, let from, let to, let isProduct): 
+            let (a, b) = (from.lanes(&env), to.lanes(&env))
+            return Memo.value(isProduct ? .product : .sum, body, name, a, b, &env) { Self.series(body, name, a, b, isProduct, &$0) }
+        case .integral(let body, let name, let from?, let to?): 
+            let (a, b) = (from.lanes(&env), to.lanes(&env))
+            return Memo.value(.integral, body, name, a, b, &env) { Self.integral(body, name, a, b, &$0) }
         case .limit(let body, let name, let to, let side): return Self.limit(body, name, to.lanes(&env), side, &env)
         case .derivative(let body, let name, let order):
             guard order > 0, order < 6 else { return .nan }
             return (0..<order).reduce(body) { result, _ in result.differentiated(by: name) }.lanes(&env)
         case .evaluated(let body, let name, let from, let to):
-            func at(_ point: Expr) -> Lanes {
+            func at(_ point: Expr, _ side: Int) -> Lanes {
                 let value = point.lanes(&env)
                 env.push(name, value)
-                defer { env.pop() }
-                return body.lanes(&env)
+                let result = body.lanes(&env)
+                env.pop()
+                // xe^{-x} at infinity
+                if value.v[0].isInfinite, result.v[0].isNaN || result.e[0].isNaN { return Self.limit(body, name, value, 0, &env) }
+                // x\ln x at 0
+                if side != 0, result.v[0].isNaN { return Self.limit(body, name, value, side, &env) }
+                return result
             }
-            return from.map { at(to) + -at($0) } ?? at(to)
+            guard let from else { return at(to, 0) }
+            let isUp = !(to.lanes(&env).v[0] < from.lanes(&env).v[0])
+            return at(to, isUp ? -1 : 1) + -at(from, isUp ? 1 : -1)
         case .piecewise(let pieces):
             var result = Lanes.nan, isOpen = SIMDMask<SIMD8<Int64>>(repeating: true)
             for piece in pieces {
@@ -278,8 +310,11 @@ extension Expr {
         case .arcosh: return a.map({ $0 < 1 ? .nan : acosh($0) }, slope: { x, _ in 1 / max(1e-6, x * x - 1).squareRoot() })
         case .artanh: return a.map({ abs($0) >= 1 ? .nan : atanh($0) }, slope: { x, _ in 1 / max(1e-6, 1 - x * x) })
         case .exp: return a.map({ Foundation.exp($0) }, slope: { _, y in y })
-        case .ln: return a.map({ $0 > 0 ? Foundation.log($0) : .nan }, slope: { x, _ in 1 / x })
-        case .log: return a.map({ $0 > 0 ? log10($0) : .nan }, slope: { x, _ in 1 / x })
+        case .ln, .log:
+            var a = a
+            // An argument that is zero except for rounding has no logarithm.
+            a.v.replace(with: .nan, where: a.v .<= a.e)
+            return a.map({ $0 > 0 ? (name == .ln ? Foundation.log($0) : log10($0)) : .nan }, slope: { x, _ in 1 / x })
         case .abs: return Lanes(v: Lanes.magnitude(a.v), e: a.e)
         case .floor: return a.map({ ($0 + 1e-10).rounded(.down) }, slope: { _, _ in 0 })
         case .ceil: return a.map({ ($0 - 1e-10).rounded(.up) }, slope: { _, _ in 0 })
@@ -299,7 +334,7 @@ extension Expr {
                 case .max: result.v[i] = Swift.max(x, y)
                 case .min: result.v[i] = Swift.min(x, y)
                 default:
-                    guard x == x.rounded(), y == y.rounded(), abs(x) < 1e15, abs(y) < 1e15, y != 0 else { result.v[i] = .nan; continue }
+                    guard x == x.rounded(), y == y.rounded(), abs(x) < 1e15, abs(y) < 1e15, y != 0 || name == .gcd && x != 0 else { result.v[i] = .nan; continue }
                     let shared = BigInt.gcd(BigInt(Int(x)), BigInt(Int(y))).double
                     result.v[i] = name == .gcd ? shared : name == .lcm ? abs(x * y) / shared : x - y * (x / y).rounded(.down)
                 }
@@ -350,6 +385,7 @@ extension Expr {
             guard a == a.rounded(), abs(a) < 1e9, b == b.rounded() || b == .infinity else { return (.nan, 0) }
             if b < a { return b == a - 1 ? (isProduct ? 1 : 0, 0) : (.nan, 0) }
             env.push(name, Lanes(0))
+            env.isInside = true
             var total = isProduct ? 1.0 : 0, error = 0.0, k = a, partial: [Double] = [], checkpoint = 64.0, last = 0.0
             while k <= b {
                 left -= 1
@@ -412,7 +448,49 @@ extension Expr {
         }
     }
 
+    /// `\int_{-1}^{2}|x|\,dx` goes from -1 to 0 and from 0 to 2: with the corner between the points, only a few digits would be right.
     private static func integral(_ body: Expr, _ variable: String, _ from: Lanes, _ to: Lanes, _ env: inout Env) -> Lanes {
+        let corners = corners(body, variable, from, to, env)
+        guard !corners.isEmpty else { return smooth(body, variable, from, to, &env) }
+        var result = Lanes(0), start = from
+        for corner in corners.map({ Lanes($0) }) + [to] {
+            result = result + smooth(body, variable, start, corner, &env)
+            start = corner
+        }
+        return result
+    }
+
+    /// Where the inside of `|u|` changes its sign between the bounds, in order.
+    private static func corners(_ body: Expr, _ variable: String, _ from: Lanes, _ to: Lanes, _ env: Env) -> [Double] {
+        var inside: [Expr] = []
+        body.visit { if case .function(.abs, let u) = $0, u.depends(on: variable), !u.usesCalculus, inside.count < 4 { inside.append(u) } }
+        let (a, b) = (from.v[0], to.v[0])
+        guard !inside.isEmpty, a.isFinite, b.isFinite, from.v == Eight(repeating: a), to.v == Eight(repeating: b), body.isUniform(apart: variable, env) else { return [] }
+        var env = env, result: [Double] = []
+        env.push(variable, Lanes(0))
+        func value(_ u: Expr, _ x: Double) -> Double {
+            env.set(variable, Lanes(x))
+            return u.lanes(&env).v[0]
+        }
+        for u in inside {
+            var x = a, y = value(u, a)
+            for k in 1...64 {
+                let next = a + (b - a) * Double(k) / 64, end = value(u, next)
+                if y * end < 0 {
+                    var (p, q) = (x, next)
+                    for _ in 0..<50 {
+                        let middle = (p + q) / 2
+                        if (value(u, middle) < 0) == (y < 0) { p = middle } else { q = middle }
+                    }
+                    result.append((p + q) / 2)
+                } else if end == 0, k < 64 { result.append(next) }
+                (x, y) = (next, end)
+            }
+        }
+        return result.count > 12 ? [] : a < b ? result.sorted() : result.sorted(by: >)
+    }
+
+    private static func smooth(_ body: Expr, _ variable: String, _ from: Lanes, _ to: Lanes, _ env: inout Env) -> Lanes {
         let isUniform = from.v == Eight(repeating: from.v[0]) && to.v == Eight(repeating: to.v[0]) && body.isUniform(apart: variable, env)
         var left = env.work
         // \int_{-\infty}^{\infty}\frac{\cos x}{x^{2}+1}dx: far out, the points are too few for the waves.
@@ -423,6 +501,7 @@ extension Expr {
             if a == b { return (0, 0) }
             if a > b { (a, b, sign) = (b, a, -1) }
             env.push(variable, Lanes(0))
+            env.isInside = true
             env.work = left / 4
             func at(_ t: Eight) -> (x: Eight, slope: Eight) {
                 var x = Eight.zero, slope = Eight.zero
@@ -446,7 +525,7 @@ extension Expr {
                 }
                 return (x, slope)
             }
-            var sum = 0.0, size = 0.0, previous = Double.nan, bad = 0, tail = 0.0
+            var sum = 0.0, size = 0.0, previous = Double.nan, bad = 0, tail = 0.0, last = Double.infinity
             for level in 0..<4 {
                 if Deadline.isOver { return (.nan, 0) }
                 let h = 0.5 / pow(2, Double(level))
@@ -474,6 +553,9 @@ extension Expr {
                 guard bad <= 2 else { return (.nan, 0) }
                 if level > 0 {
                     let spread = abs(value - previous)
+                    // It does not settle down: there is a pole between the points.
+                    if level == 3, spread > 1e-3 * size * h, spread > last / 2 { return (.nan, 0) }
+                    defer { last = spread }
                     if spread <= 1e-9 * max(size * h, 1e-12) || level == 3 { return spread > 0.02 * size * h ? (.nan, 0) : (value * sign, spread * (level == 3 ? 4 : 1) + 1e-14 * size * h + (a.isFinite && b.isFinite ? 0 : tail * h)) }
                 }
                 previous = value
