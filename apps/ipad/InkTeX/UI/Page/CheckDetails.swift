@@ -18,7 +18,8 @@ extension CheckMark {
     /// How its chip differs from others of its level.
     var style: String { level != .correct ? "" : follows != nil ? "follows" : note != nil ? "noted" : "" }
 
-    var spoken: String { [title, remark ?? note].compactMap { $0 }.map(MathText.spoken).joined(separator: ". ") }
+    /// What VoiceOver says.
+    var spoken: String { [title, kind?.title, (remark ?? note).map(SpokenMath.sentence)].compactMap { $0 }.joined(separator: ". ") }
 }
 
 extension CheckMark.Level {

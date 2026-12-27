@@ -24,7 +24,9 @@ final class PageReviewTests: XCTestCase {
 
     func testQuickReadingsAreNotJudged() {
         let page = PageContent(objects: [equation("3x=12", x: 0, y: 0), equation("x=9", x: 0, y: 90, refined: false)])
-        XCTAssertEqual(PageReview(page), PageReview())
+        let review = PageReview(page)
+        XCTAssertEqual(review.marks, [:])
+        XCTAssertEqual(review.undecided, 1)
     }
 
     func testStruckOutLinesAreSkipped() {
@@ -82,6 +84,25 @@ final class PageReviewTests: XCTestCase {
         XCTAssertNil(review.sparing(last, shown: PageReview()).marks[last])
         XCTAssertEqual(review.sparing(last, shown: review), review)
         XCTAssertEqual(review.sparing(nil, shown: PageReview()), review)
+        XCTAssertTrue(review.isFinal)
+        XCTAssertFalse(review.sparing(last, shown: PageReview()).isFinal)
+    }
+
+    /// The old mark belongs to the old text, and the lines below may follow from the new one.
+    func testALineTypedAnewLosesItsMark() {
+        var page = PageContent(objects: [
+            equation("2x+6=14", x: 0, y: 0), equation("2x=1", x: 0, y: 90), equation("x=4", x: 0, y: 180), equation("3y=6", x: 500, y: 0), equation("y=2", x: 500, y: 90),
+        ])
+        let review = PageReview(page), ids = page.objects.map(\.id)
+        XCTAssertEqual(review.marks[ids[1]]?.level, .wrong)
+        XCTAssertNotNil(review.marks[ids[2]])
+        XCTAssertEqual(review.kept(on: page), review)
+        page.objects[1].edit = "2x=8"
+        let kept = review.kept(on: page)
+        XCTAssertEqual(kept.marks.mapValues(\.level), [ids[4]: .correct])
+        XCTAssertFalse(kept.isFinal)
+        XCTAssertEqual(ids.map { PageReview(page).marks[$0]?.level }, [nil, .correct, .correct, nil, .correct])
+        XCTAssertEqual(PageReview(page).undecided, 0)
     }
 
     func testAlternativesAreNearlyAsLikely() {
@@ -96,7 +117,8 @@ final class PageReviewTests: XCTestCase {
     func testWhatAMarkSays() {
         XCTAssertEqual(CheckMark(level: .correct).spoken, "Correct")
         XCTAssertEqual(CheckMark(level: .correct, follows: 1).style, "follows")
-        XCTAssertEqual(CheckMark(level: .correct, note: "This can be simplified to $2x$.").spoken, "Correct. This can be simplified to 2x.")
+        XCTAssertEqual(CheckMark(level: .correct, note: "This can be simplified to $2x$.").spoken, "Correct. This can be simplified to 2 x.")
+        XCTAssertEqual(CheckMark(level: .wrong, hint: "Check $\\frac{1}{2}$.", kind: .partialDistribution).spoken, "Mistake. \(MistakeKind.partialDistribution.title). Check 1 over 2.")
         XCTAssertEqual(CheckMark(level: .correct, note: "a").style, "noted")
         XCTAssertEqual(CheckMark(level: .wrong, hint: "Check the sign of $3$.", follows: 1).remark, "Check the sign of $3$.")
         XCTAssertEqual(CheckMark(level: .wrong, hint: "", follows: 1).style, "")

@@ -39,6 +39,10 @@ private final class FakeRecognizer: EquationRecognizing, @unchecked Sendable {
     var cancelled: Int { lock.withLock { _cancelled } }
     var refineDelay = Duration.zero
     var failingColumn: Int?
+    /// Fails only when it is read for the second time.
+    var unrefinableColumn: Int?
+    /// What the refined reading of a column says.
+    var texts: [Int: String] = [:]
 
     func readGreedy(_ strokes: [RawStroke]) async throws -> EquationReading {
         let column = Int(strokes[0].points[0].x / 100)
@@ -54,7 +58,8 @@ private final class FakeRecognizer: EquationRecognizing, @unchecked Sendable {
         }
         let column = Int(strokes[0].points[0].x / 100)
         lock.withLock { _refined.append(column) }
-        return reading("r\(column).\(strokes.count)", .refined)
+        if column == unrefinableColumn { throw InkOrtError.invalidArgument("test") }
+        return reading(texts[column] ?? "r\(column).\(strokes.count)", .refined)
     }
 }
 
@@ -83,11 +88,11 @@ final class PageSessionTests: XCTestCase {
         recognizer = FakeRecognizer()
     }
 
-    private func makeSession(settle: Int = 5, idle: Int = 20, hasRecognizer: Bool = true) async -> PageSession {
+    private func makeSession(settle: Int = 5, idle: Int = 20, unfinished: Int = 1, hasRecognizer: Bool = true) async -> PageSession {
         let coordinator = coordinator!, recognizer = recognizer!
         let session = PageSession(
             recognizer: { hasRecognizer ? recognizer : nil },
-            pace: .init(settle: .milliseconds(settle), idle: .milliseconds(idle))) { coordinator }
+            pace: .init(settle: .milliseconds(settle), idle: .milliseconds(idle), unfinished: .milliseconds(unfinished))) { coordinator }
         await session.load()
         return session
     }
@@ -218,6 +223,37 @@ final class PageSessionTests: XCTestCase {
         await wait("others") { self.latex(session) == ["r0.1", nil, "r2.1"] }
         XCTAssertTrue(session.content.objects[1].readingFailed)
         XCTAssertNil(session.problem)
+    }
+
+    /// Two lines of working below each other, the second one wrong.
+    private func writeASlip() -> [RawStroke] {
+        recognizer.texts = [0: "2x=6", 1: "x=4"]
+        return [boxStroke(60, 0), boxStroke(100, 60)]
+    }
+
+    func testTheRestIsCheckedWhenOneEquationCannotBeRefined() async {
+        recognizer.unrefinableColumn = 5
+        let strokes = writeASlip(), session = await makeSession()
+        session.strokesChanged(strokes + [boxStroke(500, 0)])
+        await wait("review") { session.review.mistakes == 1 }
+        XCTAssertEqual(latex(session), ["2x=6", "x=4", "g5.1"])
+    }
+
+    /// The line under the pen may be half written, however long the check has been done.
+    func testNothingIsCalledWrongWhileThePenMoves() async {
+        let session = await makeSession(settle: 200, unfinished: 1500)
+        var strokes = writeASlip()
+        session.strokesChanged(strokes)
+        await wait("check") { session.perf.checkedLines == 2 }
+        XCTAssertFalse(session.review.isFinal)
+        for i in 0..<40 {
+            strokes.append(boxStroke(100 + Double(i), 62))
+            session.strokesChanged(strokes)
+            try? await Task.sleep(for: .milliseconds(50))
+            XCTAssertEqual(session.review.mistakes, 0)
+        }
+        await wait("review") { session.review.mistakes == 1 }
+        XCTAssertTrue(session.review.isFinal)
     }
 
     func testWithoutRecognizerThePageIsStillGrouped() async {

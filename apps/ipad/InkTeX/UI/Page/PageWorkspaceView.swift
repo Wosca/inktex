@@ -14,6 +14,8 @@ struct PageWorkspaceView: View {
     var onOpenModels: () -> Void = {}
 
     @Environment(\.colorScheme) private var colorScheme
+    /// Chips grow with the text size of the system, as far as the page has room for them.
+    @ScaledMetric(relativeTo: .callout) private var chipFontSize: CGFloat = 16
     @AppStorage("inktex.page.showsOutlines") private var showsOutlines = true
     @AppStorage("inktex.page.showsReadings") private var showsReadings = true
     @AppStorage("inktex.page.showsMistakes") private var showsMistakes = true
@@ -125,12 +127,12 @@ struct PageWorkspaceView: View {
                 controller: canvas, pencilOnly: pencilOnly, isDark: colorScheme == .dark,
                 onDrawingChanged: session.strokesChanged)
             if showsReadings {
-                ChipBoard(chips: chips, frames: chipFrames, isDark: colorScheme == .dark) { chipSizes = $0 }
+                ChipBoard(chips: chips, frames: chipFrames, isDark: colorScheme == .dark, textScale: min(chipFontSize / 16, 1.5)) { chipSizes = $0 }
                     .allowsHitTesting(false)
-                ChipTapCatcher(canvas: canvas, frames: chipFrames, onTap: inspect)
-                    .allowsHitTesting(false)
-                chipLabels
             }
+            ChipTapCatcher(canvas: canvas, targets: targets, onTap: inspect)
+                .allowsHitTesting(false)
+            chipLabels
             if canvas.strokeCount == 0 { emptyHint }
         }
     }
@@ -154,10 +156,20 @@ struct PageWorkspaceView: View {
             .compactMap { EquationChip($0, isReading: isReading, mark: marks[$0.id]) }
     }
 
-    /// VoiceOver cannot look into the web view, so each chip gets an invisible stand-in.
+    /// Chips can be tapped, and marked lines themselves if there are no chips or if a finger does not write there.
+    private var targets: [(id: UInt64, frame: CGRect)] {
+        let chips = showsReadings ? chipFrames.map { (id: $0.key, frame: $0.value) } : []
+        guard pencilOnly || !showsReadings else { return chips }
+        let marks = review.marks
+        return chips + session.content.equations.filter { marks[$0.id] != nil }.map { (id: $0.id, frame: $0.outline) }
+    }
+
+    /// VoiceOver cannot look into the web view, so each chip gets an invisible stand-in. Without chips, each marked line does.
     private var chipLabels: some View {
-        ForEach(chips) { chip in
-            if let frame = chipFrames[chip.id] {
+        let outlines = showsReadings ? [:] : Dictionary(
+            session.content.equations.filter { review.marks[$0.id] != nil }.map { ($0.id, $0.outline) }, uniquingKeysWith: { a, _ in a })
+        return ForEach(chips) { chip in
+            if let frame = showsReadings ? chipFrames[chip.id] : outlines[chip.id] {
                 Color.clear
                     .frame(width: frame.width, height: frame.height)
                     .accessibilityElement()
@@ -216,14 +228,15 @@ struct PageWorkspaceView: View {
         .controlSize(isCompact ? .small : .regular)
     }
 
-    /// The result for the whole page.
+    /// The result for the whole page. Nothing is praised before every line is read and checked.
     @ViewBuilder private func verdict(isCompact: Bool) -> some View {
         let review = review
-        if !review.marks.isEmpty {
+        if !review.marks.isEmpty, review.isFinal || review.mistakes + review.warnings + review.misreadings > 0 {
             let count = review.mistakes, unfinished = review.warnings + review.misreadings
             let (title, icon, color): (String, String, Color) = count > 0
                 ? ("\(count) mistake\(count == 1 ? "" : "s")" + (unfinished > 0 ? ", \(unfinished) to look at" : ""), "xmark.circle.fill", .red)
-                : unfinished > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange) : ("All correct", "checkmark.circle.fill", .green)
+                : unfinished > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange)
+                : (review.undecided > 0 ? "No mistakes found" : "All steps correct", "checkmark.circle.fill", .green)
             Group {
                 if isCompact { Label(title, systemImage: icon).labelStyle(.iconOnly) } else { Label(title, systemImage: icon).labelStyle(.titleAndIcon) }
             }

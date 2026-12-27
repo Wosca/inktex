@@ -1,3 +1,4 @@
+import InkTeXCAS
 import SwiftUI
 import WebKit
 
@@ -6,17 +7,17 @@ struct MathText: View {
     let text: String
 
     @Environment(\.colorScheme) private var colorScheme
+    /// Grows with the text size of the system.
+    @ScaledMetric(relativeTo: .body) private var fontSize: CGFloat = 17
     @State private var height: CGFloat = 24
 
     var body: some View {
-        MathTextWeb(text: text, isDark: colorScheme == .dark, height: $height)
+        MathTextWeb(text: text, isDark: colorScheme == .dark, fontSize: fontSize, height: $height)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .accessibilityElement()
-            .accessibilityLabel(Self.spoken(text))
+            .accessibilityLabel(SpokenMath.sentence(text))
     }
-
-    static func spoken(_ text: String) -> String { text.replacingOccurrences(of: "$", with: "") }
 
     /// Writes such a text into a node of a page that has KaTeX.
     static let script = """
@@ -35,6 +36,7 @@ struct MathText: View {
 private struct MathTextWeb: UIViewRepresentable {
     let text: String
     let isDark: Bool
+    let fontSize: CGFloat
     @Binding var height: CGFloat
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -56,8 +58,8 @@ private struct MathTextWeb: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         coordinator.onHeight = { if abs($0 - height) > 0.5 { height = $0 } }
-        guard coordinator.text != text || coordinator.isDark != isDark else { return }
-        (coordinator.text, coordinator.isDark) = (text, isDark)
+        guard coordinator.text != text || coordinator.isDark != isDark || coordinator.fontSize != fontSize else { return }
+        (coordinator.text, coordinator.isDark, coordinator.fontSize) = (text, isDark, fontSize)
         coordinator.render(in: webView)
     }
 
@@ -77,6 +79,7 @@ private struct MathTextWeb: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         var text = ""
         var isDark = false
+        var fontSize: CGFloat = 17
         var onHeight: (CGFloat) -> Void = { _ in }
         private var isLoaded = false
 
@@ -87,9 +90,10 @@ private struct MathTextWeb: UIViewRepresentable {
 
         func render(in webView: WKWebView) {
             guard isLoaded else { return }
-            Task { [text, isDark] in
-                let result = try? await webView.callAsyncJavaScript("return await show(text, dark)", arguments: ["text": text, "dark": isDark], contentWorld: .page)
-                if let height = result as? Double, self.text == text { onHeight(max(20, height)) }
+            Task { [text, isDark, fontSize] in
+                let result = try? await webView.callAsyncJavaScript(
+                    "return await show(text, dark, size)", arguments: ["text": text, "dark": isDark, "size": Double(fontSize)], contentWorld: .page)
+                if let height = result as? Double, self.text == text, self.fontSize == fontSize { onHeight(max(20, height)) }
             }
         }
     }
@@ -103,7 +107,8 @@ private struct MathTextWeb: UIViewRepresentable {
     <link rel="stylesheet" href="katex.min.css">
     <style>
       html, body { margin: 0; background: transparent; overflow: hidden; }
-      #text { font: 17px/1.5 -apple-system, sans-serif; color: #111827; overflow-wrap: break-word; }
+      /* flow-root: the margins of formulas count as height. */
+      #text { display: flow-root; font: 17px/1.5 -apple-system, sans-serif; color: #111827; overflow-wrap: break-word; }
       .dark #text { color: #f3f4f6; }
       .katex { font-size: 1.08em; }
       .katex-display { margin: 0.35em 0; }
@@ -114,16 +119,18 @@ private struct MathTextWeb: UIViewRepresentable {
     <div id="text"></div>
     <script>
       \(MathText.script)
-      async function show(text, dark) {
+      async function show(text, dark, size) {
         document.body.className = dark ? 'dark' : '';
         const node = document.getElementById('text');
+        node.style.fontSize = size + 'px';
         writeMath(node, text);
         document.body.offsetWidth;  // lays out the maths, which starts loading its fonts
         await document.fonts.ready;
         // A long formula is made smaller, because nothing scrolls here.
         for (const formula of node.querySelectorAll('.katex')) {
           formula.style.fontSize = '';
-          const room = node.clientWidth, width = formula.getBoundingClientRect().width;
+          // A formula on its own line is a block as wide as the page, whatever sticks out.
+          const room = node.clientWidth, width = formula.scrollWidth || formula.getBoundingClientRect().width;
           if (width > room) formula.style.fontSize = Math.max(0.5, room / width) + 'em';
         }
         return Math.ceil(node.getBoundingClientRect().height);

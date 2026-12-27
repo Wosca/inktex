@@ -27,7 +27,7 @@ def doc(request) -> dict:
 
 
 def test_index_lists_every_demo_once_and_the_folder_is_small():
-    assert NAMES == [f"{d['id']}.json" for d in ex.DEMOS] and len(set(NAMES)) == 8
+    assert NAMES == [f"{d['id']}.json" for d in ex.DEMOS] and len(set(NAMES)) == 11
     assert NAMES[:3] == ["algebra-mistakes.json", "calculus-mistakes.json", "graph-labels.json"]
     assert {p.name for p in ex.OUT.iterdir()} == {*NAMES, "index.json", "ATTRIBUTION.md"}
     assert sum(p.stat().st_size for p in ex.OUT.iterdir()) < 1_000_000
@@ -82,7 +82,10 @@ def test_pages_with_mistakes_are_rebuilt_exactly_from_the_stored_ink():
 def test_mistakes_are_kept_as_written():
     want = {"algebra-mistakes": ["2(x+3)=14", "2x+3=14", "2x=11", r"x=\frac{11}{2}", "x^{2}=9", "x=3"],
             "calculus-mistakes": ["(x+2)^{2}=x^{2}+4", r"\frac{x^{2}-9}{x-3}=x+3", "f(x)=x^{3}-4x", r"f^{\prime}(x)=3x^{2}-4x"],
-            "graph-labels": ["y=x^{2}", "y=2x+1", r"y=\cos x"]}
+            "graph-labels": ["y=x^{2}", "y=2x+1", r"y=\cos x"],
+            "derivative-rules": ["y=(3x+1)^{5}", r"y^{\prime}=5(3x+1)^{4}", "f(x)=x^{2}e^{x}", r"f^{\prime}(x)=2xe^{x}", r"\int(2x+3)dx=x^{2}+3x"],
+            "carried-slip": ["3(x-2)=2x+5", "3x-2=2x+5", "x-2=5", "x=7", "x^{2}=4x", "x=4"],
+            "fractions-logs": [r"\frac{1}{2}+\frac{1}{3}=\frac{2}{5}", r"\ln(xy)=\ln x\cdot\ln y", r"x^{2}\cdot x^{3}=x^{6}", "-2x>6", "x>-3"]}
     assert {k: json.loads((ex.OUT / f"{k}.json").read_text(encoding="utf-8"))["expected"] for k in want} == want
 
 

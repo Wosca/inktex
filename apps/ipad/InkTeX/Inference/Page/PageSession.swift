@@ -240,7 +240,7 @@ final class PageSession: ObservableObject {
                 // One unreadable equation must not stop the others. The next pass tries it again.
                 try check(current)
                 if error is CancellationError { throw error }
-                if phase == .greedy { records[equation.id, default: Record()].failed = true }
+                records[equation.id, default: Record()].failed = true
             }
             showRecords()
         }
@@ -286,14 +286,16 @@ final class PageSession: ObservableObject {
         guard page.equations.allSatisfy({ $0.edit != nil || $0.refined != nil || $0.readingFailed }) else { return }
         let written = strokes.last.flatMap { last in page.equations.first { $0.strokes.contains(last) }?.id }
         checking = Task { [weak self, checker] in
-            let (new, ms) = await Task.detached(priority: .userInitiated) {
+            let work = Task.detached(priority: .userInitiated) {
                 let start = CFAbsoluteTimeGetCurrent(), review = PageReview(page, checker: checker)
                 return (review, (CFAbsoluteTimeGetCurrent() - start) * 1000)
-            }.value
+            }
+            let (new, ms) = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
             guard !Task.isCancelled, let self else { return }
             (perf.checkMs, perf.checkedLines) = (ms, page.equations.count)
             let early = new.sparing(written, shown: review)
-            if early != new, ContinuousClock.now < lastChange + pace.unfinished {
+            // The pen may go on meanwhile, which moves the end of the wait.
+            while early != new, ContinuousClock.now < lastChange + pace.unfinished {
                 if review != early { review = early }
                 try? await Task.sleep(until: lastChange + pace.unfinished, clock: .continuous)
                 guard !Task.isCancelled else { return }

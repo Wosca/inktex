@@ -10,7 +10,14 @@ struct PageReview: Equatable, Sendable {
     var origins: [UInt64: UInt64] = [:]
     var ghosts: [GraphChecker.Ghost] = []
     var graphs: [CGRect] = []
+    /// False while a line changed since the check, or a complaint about the last line waits for the pen to rest.
+    private(set) var isFinal = false
+    /// The equations as they were checked, by id, and the pieces of working they form.
+    private var checked: [UInt64: String] = [:]
+    private var columns: [[UInt64]] = []
 
+    /// Lines below others that nothing was said about.
+    var undecided: Int { columns.reduce(0) { $0 + $1.dropFirst().filter { marks[$0] == nil }.count } }
     var mistakes: Int { count(.wrong) }
     var warnings: Int { count(.incomplete) }
     var misreadings: Int { count(.misread) }
@@ -21,9 +28,11 @@ struct PageReview: Equatable, Sendable {
 
     /// Equations are only checked as the refined model or the user reads them, so that a slip of the quick
     /// first reading is never called a mistake.
+    /// Stops early in a cancelled task.
     /// - Parameter checker: Remembers what it has seen, so after a change only the lines from there on are worked out again.
     init(_ content: PageContent, checker: StepChecker = StepChecker()) {
         let objects = content.objects
+        checked = Self.texts(content)
         let struckOut = Set(content.relations.filter { $0.kind == .strikes }.map(\.to))
         let ready = objects.indices.filter { i in
             objects[i].kind == .equation && !struckOut.contains(i) && (objects[i].edit != nil || objects[i].refined.map { $0.confidence > 0.4 } == true)
@@ -41,22 +50,35 @@ struct PageReview: Equatable, Sendable {
         let isReady = Set(ready)
         let lines = objects.indices.filter { objects[$0].kind == .equation && !graphs.labels.contains(objects[$0].id) }
         for column in Self.columns(lines, content).map({ $0.filter { !struckOut.contains($0) } }) {
+            guard !Task.isCancelled else { return }
             let read = column.map { isReady.contains($0) ? objects[$0].line : nil }
+            columns.append(column.map { objects[$0].id })
             for (line, mark) in zip(column, checker.check(read)) {
                 marks[objects[line].id] = mark
                 if let origin = mark?.follows, column.indices.contains(origin) { origins[objects[line].id] = objects[column[origin]].id }
             }
         }
+        isFinal = true
     }
 
-    /// What still applies after the page changed: marks of lines that are still there.
+    private static func texts(_ content: PageContent) -> [UInt64: String] {
+        Dictionary(content.equations.map { ($0.id, $0.latex ?? "") }, uniquingKeysWith: { a, _ in a })
+    }
+
+    /// What still applies after the page changed: marks of lines that are still there and say the same. A line that
+    /// was read or typed anew takes the marks of the lines below it along.
     func kept(on content: PageContent) -> PageReview {
-        let ids = Set(content.objects.map(\.id))
+        let texts = Self.texts(content)
+        guard texts != checked else { return self }
+        let anew = Set(checked.compactMap { id, text in texts[id] == nil || texts[id] == text ? nil : id })
+        let below = columns.flatMap { $0.drop { !anew.contains($0) } }
+        let ids = Set(texts.keys).subtracting(anew).subtracting(below)
         var result = self
+        result.isFinal = false
         result.marks = marks.filter { ids.contains($0.key) }
         result.origins = origins.filter { ids.contains($0.key) && ids.contains($0.value) }
         result.ghosts = ghosts.filter { ids.contains($0.id) }
-        if ids.isEmpty { result.graphs = [] }
+        if texts.isEmpty { result.graphs = [] }
         return result
     }
 
@@ -64,6 +86,7 @@ struct PageReview: Equatable, Sendable {
     func sparing(_ line: UInt64?, shown: PageReview) -> PageReview {
         guard let line, let mark = marks[line], mark.level != .correct, shown.marks[line] != mark else { return self }
         var result = self
+        result.isFinal = false
         result.marks[line] = shown.marks[line]
         result.ghosts.removeAll { $0.id == line }
         return result

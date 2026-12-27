@@ -25,6 +25,22 @@ The demos were picked by hand among samples the app reads correctly, so they do 
 | `graph-labels` | `y=x^{2}` |
 | `graph-labels` | `y=2x+1` |
 | `graph-labels` | `y=\cos x` |
+| `derivative-rules` | `y=(3x+1)^{5}` |
+| `derivative-rules` | `y^{\prime}=5(3x+1)^{4}` |
+| `derivative-rules` | `f(x)=x^{2}e^{x}` |
+| `derivative-rules` | `f^{\prime}(x)=2xe^{x}` |
+| `derivative-rules` | `\int(2x+3)dx=x^{2}+3x` |
+| `carried-slip` | `3(x-2)=2x+5` |
+| `carried-slip` | `3x-2=2x+5` |
+| `carried-slip` | `x-2=5` |
+| `carried-slip` | `x=7` |
+| `carried-slip` | `x^{2}=4x` |
+| `carried-slip` | `x=4` |
+| `fractions-logs` | `\frac{1}{2}+\frac{1}{3}=\frac{2}{5}` |
+| `fractions-logs` | `\ln(xy)=\ln x\cdot\ln y` |
+| `fractions-logs` | `x^{2}\cdot x^{3}=x^{6}` |
+| `fractions-logs` | `-2x>6` |
+| `fractions-logs` | `x>-3` |
 
 ## Equations: MathWriting
 

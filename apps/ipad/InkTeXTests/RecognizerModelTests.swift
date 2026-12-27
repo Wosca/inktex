@@ -95,7 +95,8 @@ final class RecognizerModelTests: XCTestCase {
     }
 
     func testModalitiesAndEmptyInk() async throws {
-        let bundle = try XCTUnwrap(DevModels.bundles().first)
+        let bundles = try DevModels.bundles() // Outside of XCTUnwrap, which reports a skip as a failure.
+        let bundle = try XCTUnwrap(bundles.first)
         let reader = try reader(bundle)
         defer { reader.close() }
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
@@ -112,7 +113,8 @@ final class RecognizerModelTests: XCTestCase {
     }
 
     func testCancellationStopsTheModel() async throws {
-        let reader = try reader(XCTUnwrap(DevModels.bundles().first))
+        let bundles = try DevModels.bundles()
+        let reader = try reader(XCTUnwrap(bundles.first))
         defer { reader.close() }
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
         // Different ink each time, so nothing comes from the cache.
@@ -193,7 +195,8 @@ final class RecognizerModelTests: XCTestCase {
     }
 
     func testMemoryReleaseAndClose() async throws {
-        let reader = try reader(XCTUnwrap(DevModels.bundles().first))
+        let bundles = try DevModels.bundles()
+        let reader = try reader(XCTUnwrap(bundles.first))
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
         let before = try await reader.readRefined(demo.rawStrokes)
         XCTAssertEqual(reader.facts.components.map(\.id), ["encoder", "decoder_step", "lm"])
