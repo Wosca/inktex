@@ -1,0 +1,6 @@
+// Settings for everyone. Your own go into Local.xcconfig next to this file, which git ignores, for example
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+//
+// Then the project itself never holds a team, and signing survives a pull.
+#include? "Local.xcconfig"

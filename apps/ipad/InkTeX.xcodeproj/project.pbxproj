@@ -23,6 +23,7 @@
 
 /* Begin PBXFileReference section */
 		A10000010000000000000001 /* InkTeX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InkTeX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000010000000000000001 /* InkTeX.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = InkTeX.xcconfig; sourceTree = "<group>"; };
 		A10000020000000000000002 /* InkTeXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InkTeXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -84,8 +85,17 @@
 			children = (
 				010000020000000000000002 /* InkTeX */,
 				010000040000000000000004 /* InkTeXTests */,
+				010000050000000000000005 /* Config */,
 				010000030000000000000003 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		010000050000000000000005 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* InkTeX.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		010000030000000000000003 /* Products */ = {
@@ -232,6 +242,7 @@
 /* Begin XCBuildConfiguration section */
 		BC0000010000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10000010000000000000001 /* InkTeX.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
@@ -253,6 +264,7 @@
 		};
 		BC0000020000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10000010000000000000001 /* InkTeX.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
