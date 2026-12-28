@@ -10,7 +10,7 @@ struct InkTeXApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AppRootView()
         }
     }
 }

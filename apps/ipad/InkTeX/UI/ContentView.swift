@@ -8,9 +8,12 @@ struct ContentView: View {
         var id: String { rawValue }
     }
 
-    @StateObject private var engine: InkTeXEngine
+    // Owned by AppRootView and shared with the Notebook page, so the models load once.
+    @ObservedObject private var engine: InkTeXEngine
+    @ObservedObject private var personalization: PersonalizationStore
+    @ObservedObject private var tutor: TutorCoordinator
+    @Binding private var page: AppPage
     @StateObject private var pageSession: PageSession
-    @StateObject private var personalization = PersonalizationStore()
     @StateObject private var store = ModelStore()
     @StateObject private var reader = EquationReader()
     @StateObject private var player = DemoPlayer()
@@ -49,9 +52,22 @@ struct ContentView: View {
     @State private var chosenDemo: InkDemo?
     @State private var asksToReplaceInk = false
 
-    init() {
-        let engine = InkTeXEngine()
-        _engine = StateObject(wrappedValue: engine)
+    // The tutor checks the single equation canvas. Full page mode has its own live marks.
+    @AppStorage(TutorPreferences.autoCheckKey) private var tutorAutoCheck = false
+    @State private var showTutorSheet = false
+    @State private var explainsMistake = false
+    @State private var tutorPenIsDown = false
+    @State private var tutorDrawingChangedDuringStroke = false
+    @State private var tutorPenLiftedAt: ContinuousClock.Instant?
+    @State private var canvasSize = CGSize.zero
+    /// Page names, mode picker and memory reading do not fit side by side.
+    @State private var isNarrow = true
+
+    init(engine: InkTeXEngine, personalization: PersonalizationStore, tutor: TutorCoordinator, page: Binding<AppPage>) {
+        self.engine = engine
+        self.personalization = personalization
+        self.tutor = tutor
+        _page = page
         _pageSession = StateObject(wrappedValue: PageSession(recognizer: { engine.equationRecognizer }))
     }
 
@@ -71,6 +87,13 @@ struct ContentView: View {
                 ModelSetupSheet(
                     engine: engine, store: store, coordinatorRAM: coordinatorRAM, onUse: use, onRemove: remove)
                     .pageSizedSheet()
+            }
+            .sheet(isPresented: $showTutorSheet) { TutorSettingsSheet(tutor: tutor) }
+            .onChange(of: tutorAutoCheck) { _, isOn in
+                if !isOn { tutor.cancelAutoCheck() }
+            }
+            .onChange(of: tutor.isShowingFeedback) { _, isShowing in
+                if !isShowing { explainsMistake = false }
             }
             .sheet(isPresented: $showPersonalizationSheet) {
                 PersonalizationSheet(store: personalization, engine: engine)
@@ -100,8 +123,10 @@ struct ContentView: View {
                 }
             }
             .onAppear(perform: connect)
+            .onGeometryChange(for: Bool.self) { $0.size.width < 1000 } action: { isNarrow = $0 }
             .onChange(of: mode) { _, mode in
                 if let demo = player.demo, Self.mode(of: demo) != mode { player.stop() }
+                if mode == .page { tutor.clearPage() }
                 if mode == .page { openPage() } else if isEquationStale { rereadEquation() }
             }
             .onChange(of: engine.status) { _, status in
@@ -171,6 +196,8 @@ struct ContentView: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) { AppPageSwitcher(page: $page, isTight: isNarrow) }
+
         ToolbarItemGroup(placement: .topBarLeading) {
             Button {
                 showModelSheet = true
@@ -278,9 +305,23 @@ struct ContentView: View {
                     controller: equationCanvas,
                     pencilOnly: pencilOnly,
                     isDark: colorScheme == .dark,
-                    onDrawingChanged: handleDrawingChanged
+                    onDrawingChanged: handleDrawingChanged,
+                    onBeginStroke: handleBeginStroke,
+                    onEndStroke: handleEndStroke
+                )
+                .background(
+                    GeometryReader { geo in
+                        Color.clear
+                            .onAppear { canvasSize = geo.size }
+                            .onChange(of: geo.size) { _, new in canvasSize = new }
+                    }
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                TutorOverlayView(ink: tutor.canvasInk)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                tutorNote
 
                 if equationCanvas.strokeCount == 0 && player.state == .idle {
                     VStack(spacing: 8) {
@@ -355,6 +396,27 @@ struct ContentView: View {
 
             Spacer()
 
+            tutorStatusChip
+
+            Button {
+                runTutorCheck(strokes: equationCanvas.extractRawStrokes())
+            } label: {
+                Label("Check", systemImage: "checkmark.bubble")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(Self.tutorTint)
+            .disabled(equationCanvas.strokeCount == 0 || engine.status != .ready)
+
+            Button {
+                showTutorSheet = true
+            } label: {
+                Image(systemName: "graduationcap")
+                    .font(.body.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel("Tutor settings")
+
             if !autoRecognize {
                 Button {
                     readEquation(immediate: true)
@@ -367,6 +429,7 @@ struct ContentView: View {
             }
 
             Button {
+                tutorPenLiftedAt = nil
                 equationCanvas.undo()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
@@ -376,6 +439,7 @@ struct ContentView: View {
             .disabled(!equationCanvas.canUndo)
 
             Button {
+                tutorPenLiftedAt = nil
                 equationCanvas.redo()
             } label: {
                 Image(systemName: "arrow.uturn.forward")
@@ -564,6 +628,7 @@ struct ContentView: View {
     // MARK: - Models
 
     private func connect() {
+        tutor.prepare()
         reader.recognize = { [weak engine] strokes, modality, decoding in
             guard let engine else { throw CancellationError() }
             return try await engine.recognize(strokes: strokes, modality: modality, decodingMode: decoding)
@@ -668,16 +733,22 @@ struct ContentView: View {
         equationCanvas.clear()
         engine.clearCaches()
         reader.clear()
+        tutorPenLiftedAt = nil
+        tutor.clearPage()
     }
 
     private func handleDrawingChanged(_ strokes: [RawStroke]) {
         if strokes.isEmpty {
             engine.clearCaches()
             reader.clear()
-        } else if autoRecognize {
-            readEquation(strokes)
+            tutor.clearPage()
+            return
+        }
+        if autoRecognize { readEquation(strokes) } else { reader.stop() }
+        if tutorPenIsDown {
+            tutorDrawingChangedDuringStroke = true
         } else {
-            reader.stop()
+            scheduleTutorAutoCheck(strokes, liftedAt: tutorPenLiftedAt ?? .now)
         }
     }
 
@@ -745,6 +816,102 @@ struct ContentView: View {
         reader.read(EquationReader.Request(
             strokes: strokes, modality: modality, decoding: decodingMode, timing: isV3 ? .v3 : .legacy,
             twoPhase: engine.liveTwoPhase && decodingMode != .greedy && (isV3 || !immediate), immediate: immediate))
+    }
+
+    // MARK: - Tutor
+
+    private static let tutorTint = Color(red: 0.722, green: 0.353, blue: 0.204)
+
+    @ViewBuilder private var tutorStatusChip: some View {
+        switch tutor.phase {
+        case .reading, .asking, .writing:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.mini)
+                Text(tutor.phase.label).font(.caption).foregroundStyle(.secondary)
+            }
+        case .failed(let message):
+            Button { showTutorSheet = true } label: {
+                Text(message)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: 260)
+            }
+            .buttonStyle(.plain)
+            if tutor.verdict?.status == .error { explainButton }
+        case .showing, .nothingFound:
+            HStack(spacing: 6) {
+                switch tutor.verdict?.status {
+                case .correct: Text("Looks right").foregroundStyle(Color(red: 0.369, green: 0.604, blue: 0.471))
+                case .incomplete: Text("Keep going").foregroundStyle(Color(red: 0.369, green: 0.604, blue: 0.471))
+                case .error: explainButton
+                case nil: Text(tutor.phase.label).foregroundStyle(.secondary)
+                }
+                if let source = tutor.verdictSource {
+                    Text(source).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .lineLimit(1)
+        case .idle:
+            EmptyView()
+        }
+    }
+
+    private var explainButton: some View {
+        Button(explainsMistake ? "Hide" : "Explain", systemImage: explainsMistake ? "eye.slash" : "lightbulb") {
+            withAnimation { explainsMistake.toggle() }
+        }
+        .font(.caption.weight(.semibold))
+        .tint(Self.tutorTint)
+    }
+
+    /// What is missing, or on request the explanation of a mistake. Stands on the paper below the ink.
+    @ViewBuilder private var tutorNote: some View {
+        if tutor.isShowingFeedback, let verdict = tutor.verdict, verdict.status == .incomplete || explainsMistake,
+           let text = verdict.note(withCorrection: explainsMistake) {
+            VStack {
+                Spacer(minLength: 0)
+                TutorNote(text: text)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(14)
+            }
+            .allowsHitTesting(false)
+            .transition(.opacity)
+        }
+    }
+
+    private func handleBeginStroke() {
+        tutorPenIsDown = true
+        tutorDrawingChangedDuringStroke = false
+        tutorPenLiftedAt = nil
+        tutor.dismiss()
+    }
+
+    private func handleEndStroke(at liftedAt: ContinuousClock.Instant) {
+        tutorPenIsDown = false
+        tutorPenLiftedAt = liftedAt
+        // If the stroke has yet to be committed, handleDrawingChanged will schedule it.
+        if tutorDrawingChangedDuringStroke {
+            scheduleTutorAutoCheck(equationCanvas.extractRawStrokes(), liftedAt: liftedAt)
+        }
+    }
+
+    private func runTutorCheck(strokes: [RawStroke], automatic: TutorAutoCheckSchedule? = nil) {
+        guard !strokes.isEmpty, engine.status == .ready else { return }
+        let modality = modality
+        let decoding = decodingMode == .greedy ? DecodingMode.beam : decodingMode
+        tutor.check(page: strokes, canvasSize: canvasSize, apiKey: TutorKeychain.read, automatic: automatic) { [engine] line in
+            try await TutorReading(engine.recognize(
+                strokes: line, modality: modality, decodingMode: decoding, reportsProgress: automatic == nil))
+        }
+    }
+
+    private func scheduleTutorAutoCheck(_ strokes: [RawStroke], liftedAt: ContinuousClock.Instant) {
+        guard tutorAutoCheck else { return }
+        runTutorCheck(strokes: strokes, automatic: TutorAutoCheckSchedule(liftedAt: liftedAt, pace: TutorPreferences.autoCheckPace()))
     }
 }
 
