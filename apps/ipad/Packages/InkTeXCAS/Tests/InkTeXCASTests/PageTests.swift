@@ -4,7 +4,7 @@ import XCTest
 
 /// Twenty thousand pages of working with the marks that belong to them, one table for each area.
 final class PageTests: XCTestCase {
-    private static let names = ["core", "derivatives", "equationhints", "handwriting", "hints", "inequalities", "integrals", "linear", "notation", "pages", "rounding", "sets", "solving"]
+    private static let names = ["core", "derivatives", "equationhints", "firsttries", "handwriting", "hints", "inequalities", "integrals", "linear", "notation", "pages", "rounding", "sets", "solving"]
 
     private func check(_ name: String) throws {
         let pages = try XCTUnwrap(Page.tables().first { $0.name == name }).pages
@@ -24,6 +24,7 @@ final class PageTests: XCTestCase {
     func testCore() throws { try check("core") }
     func testDerivatives() throws { try check("derivatives") }
     func testEquationHints() throws { try check("equationhints") }
+    func testFirstTries() throws { try check("firsttries") }
     func testHandwriting() throws { try check("handwriting") }
     func testHints() throws { try check("hints") }
     func testInequalities() throws { try check("inequalities") }

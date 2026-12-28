@@ -245,6 +245,8 @@ struct Line: Equatable, Sendable {
     var hasDecimalComma = false
     /// There is a star, which may stand for a convolution between two functions.
     var hasStar = false
+    /// `\frac{dy}{dx}` stands in front of a formula and was read as `\frac{d}{dx}`: how to write it.
+    var rateNote: String?
     /// `nil` if the line has no units.
     var units: UnitUse?
 

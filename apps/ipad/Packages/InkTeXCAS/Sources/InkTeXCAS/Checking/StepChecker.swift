@@ -540,7 +540,7 @@ public final class StepChecker: @unchecked Sendable {
         return latex.replacingOccurrences(of: point, with: "", options: .regularExpression).range(of: "[0-9](,|\\{,\\})[0-9]", options: .regularExpression) == nil
     }
 
-    private static let unlikely: Reading = [.noteAtEnd, .inverseIsReciprocal, .pointIsTimes, .pointIsThousands, .commaIsThousands, .commaIsList, .letterIsUnit, .factorialIsMark, .zeroIsDegree, .decimalIsLabel, .slashIsOr, .logOfNumber]
+    private static let unlikely: Reading = [.noteAtEnd, .inverseIsReciprocal, .pointIsTimes, .pointIsThousands, .commaIsThousands, .commaIsList, .letterIsUnit, .factorialIsMark, .zeroIsDegree, .decimalIsLabel, .slashIsOr, .logOfNumber, .rateIsOperator]
 
     /// 12 metres per second are off in centimetres per minute, too, although it does not show in rounded numbers.
     private static let unitSystems: Reading = [.unitsInSI, .unitsOfDay, .unitsSmall]
@@ -576,6 +576,10 @@ public final class StepChecker: @unchecked Sendable {
         let isFactor = isWrong && latex.contains("(") && node.state.claim?.written.chain?.solvedName.map { latex.contains("\($0)(") || latex.contains("\($0)\\left(") } == true
         func isBetter(_ finding: Finding, _ choice: Reading = []) -> Bool {
             if isFactor, choice == .nameIsFunction, finding == .silent { return false }
+            // \frac{dy}{dx}4\cos x = 4\sin x: hardly anybody writes an equation for y like this, and the lines below would show it.
+            if choice == .rateIsFactor, finding == .silent, case .wrong(let mistake, _, _)? = first?.finding, mistake.weight > 2 || (chain.compactMap(\.parsed) + [first?.parsed].compactMap { $0 }).contains(where: \.hasRateOfCurve) { return false }
+            // The y of the exercise above has nothing to do with it, and the slip has a name.
+            if choice == .rateIsOperator, first?.finding.rank == 3, case .wrong(let mistake, _, _) = finding { return mistake.weight >= 5 }
             // 5m = 50cm: with centimetres next to it, m is no letter. And 12m/s for \frac{100m}{8s} is off whatever m and s are.
             if choice == .letterIsUnit || choice == .unitIsProduct, first?.finding == .silent, case .wrong(let mistake, _, _) = finding, mistake.kind == .units || choice == .unitIsProduct && mistake.weight >= 5 && [.coefficient, .arithmetic].contains(mistake.kind) { return true }
             // 4.9t^{2} = 60 is not number 4 with 9t^{2} = 60 because of a value that is only close to that.
@@ -636,7 +640,13 @@ public final class StepChecker: @unchecked Sendable {
                 // = 2.5 below \frac{4.5}{2} is close enough to 2.25 to be a slip.
                 if choice == .pointIsTimes, !isTrusted(choice, other) { continue }
                 // Nobody goes from \lambda = h/mv to v = m\lambda/h because of (h/m)v.
-                if other.finding != .silent, isTrusted(choice, other), choice != .divisorIsLetter { return other }
+                if other.finding != .silent, isTrusted(choice, other), choice != .divisorIsLetter {
+                    guard choice == .rateIsFactor else { return other }
+                    // So it was an equation for y, not a slip in the derivative.
+                    var other = other
+                    for (i, node) in chain.enumerated() where node.finding.rank == 3 && node.ambiguities.contains(choice) { other.amendments[index - chain.count + i] = .posed }
+                    return other
+                }
                 silent = silent ?? other
             }
         }
@@ -740,6 +750,7 @@ public final class StepChecker: @unchecked Sendable {
         var context = state.context
         (context.readsUnits, context.units) = (true, state.units)
         context.isCalculation = state.expression.map { !$0.written.children.isEmpty && $0.written.variables.isEmpty } ?? false
+        if latex.contains("{d") || latex.contains("/") && latex.contains("d") { (context.letters, context.formulas) = state.formulas }
         var line: Line
         do { line = try LineParser.parse(latex, context: context, reading: reading) } catch ParseFailure.remark(let isLabel) { return .remark(isLabel: isLabel) } catch { return .unknown }
         // Two entries in round brackets that are equal to a number
@@ -793,6 +804,8 @@ public final class StepChecker: @unchecked Sendable {
             finding = .silent
             judge.forgive()
         }
+        if case .wrong(let mistake, _, let above) = finding, let better = judge.derivedInside(line, mistake) { finding = .wrong(better.0, correction: better.1, follows: above) }
+        if let note = line.rateNote, case .correct(nil, let above) = finding { finding = .correct(note: note, follows: above) }
         judge.state.units = UnitCheck.page(after: line, before: state)
         judge.state.latex = text
         judge.state.sides = line.steps.last?.claim.chain?.exprs.dropLast() ?? []
