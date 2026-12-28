@@ -9,6 +9,7 @@ The demos were picked by hand among samples the app reads correctly, so they do 
 - Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share alike)
 - The mistakes in the working and in the graph labels are there on purpose, for the app's checker to find.
 - Graphs (axes and curves): drawn by code in `ml/export_ipad_demos.py`
+- `notebook-exercises` reuses the ink of `algebra-mistakes`, `calculus-mistakes` and `carried-slip`, scaled, moved and sped up.
 
 | Demo | Equation |
 |---|---|
@@ -18,6 +19,17 @@ The demos were picked by hand among samples the app reads correctly, so they do 
 | `algebra-mistakes` | `x=\frac{11}{2}` |
 | `algebra-mistakes` | `x^{2}=9` |
 | `algebra-mistakes` | `x=3` |
+| `notebook-exercises` | `2(x+3)=14` |
+| `notebook-exercises` | `2x+3=14` |
+| `notebook-exercises` | `2x=11` |
+| `notebook-exercises` | `x=\frac{11}{2}` |
+| `notebook-exercises` | `f(x)=x^{3}-4x` |
+| `notebook-exercises` | `f^{\prime}(x)=3x^{2}-4x` |
+| `notebook-exercises` | `x^{2}=9` |
+| `notebook-exercises` | `x=3` |
+| `notebook-exercises` | `3x-2=2x+5` |
+| `notebook-exercises` | `x-2=5` |
+| `notebook-exercises` | `x=7` |
 | `calculus-mistakes` | `(x+2)^{2}=x^{2}+4` |
 | `calculus-mistakes` | `\frac{x^{2}-9}{x-3}=x+3` |
 | `calculus-mistakes` | `f(x)=x^{3}-4x` |

@@ -163,7 +163,10 @@ struct EscalationInkOverlay: View {
         drawTutorStrokes(playback.strokes, playhead: playhead, machine: machine, in: gc)
 
         if let local = machine.spatialLocalMs(atMs: playhead) {
-            for mark in machine.spatialMarks where mark.startMs <= local {
+            // Between lines that nearly touch there is no room for the arrow, and none is needed.
+            let shaft = machine.spatialMarks.first { $0.kind == .arrowShaft }?.points ?? []
+            let hasArrow = zip(shaft, shaft.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) } > 14
+            for mark in machine.spatialMarks where mark.startMs <= local && (hasArrow || mark.kind == .circle) {
                 stroke(mark.visiblePoints(atMs: local), color: markColor, width: 2.2, in: gc)
             }
         }

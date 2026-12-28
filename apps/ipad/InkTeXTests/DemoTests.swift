@@ -27,7 +27,7 @@ final class DemoTests: ShellTestCase {
     func testBundledDemos() throws {
         let demos = try demos()
         XCTAssertEqual(demos.map(\.id), [
-            "algebra-mistakes", "calculus-mistakes", "graph-labels", "derivative-rules", "carried-slip", "fractions-logs", "nested-fractions",
+            "algebra-mistakes", "notebook-exercises", "calculus-mistakes", "graph-labels", "derivative-rules", "carried-slip", "fractions-logs", "nested-fractions",
             "fourier-integral", "matrix", "relativity-notes", "integral-flowchart",
         ])
         for demo in demos {
