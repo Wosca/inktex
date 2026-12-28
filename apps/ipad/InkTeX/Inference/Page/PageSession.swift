@@ -260,7 +260,7 @@ final class PageSession: ObservableObject {
         recognizer()?.releaseGPU()
         startSampling()
         let strokes = strokes
-        let analysis = try await coordinator.analyze(strokes)
+        let analysis = try await StrayDots(strokes).analyze(with: coordinator)
         try check(current)
         let new = await Task.detached(priority: .userInitiated) { PageContent(analysis, strokes: strokes) }.value
         try check(current)
@@ -351,7 +351,9 @@ final class PageSession: ObservableObject {
         let page = content, kept = review.kept(on: page)
         if kept != review { review = kept }
         guard page.equations.allSatisfy({ $0.edit != nil || $0.refined != nil || $0.readingFailed }) else { return }
-        let written = strokes.last.flatMap { last in page.equations.first { $0.strokes.contains(last) }?.id }
+        // A stray dot is part of nothing, and the pen may still be busy with the line before it.
+        let last = strokes.last { stroke in page.objects.contains { $0.strokes.contains(stroke) } }
+        let written = last.flatMap { last in page.equations.first { $0.strokes.contains(last) }?.id }
         checking = Task { [weak self, checker] in
             let work = Task.detached(priority: .userInitiated) {
                 let start = CFAbsoluteTimeGetCurrent(), review = PageReview(page, checker: checker)
