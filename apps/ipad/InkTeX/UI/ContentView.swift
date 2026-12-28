@@ -181,7 +181,7 @@ struct ContentView: View {
                     ForEach(WritingMode.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: width == .wide ? 270 : 236)
+                .frame(width: width == .wide ? 270 : 256)
             }
         } actions: {
             if width == .wide { examplesButton }
