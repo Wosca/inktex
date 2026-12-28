@@ -182,6 +182,9 @@ final class PageSession: ObservableObject {
     /// What to say about a line without a mark when someone asks. Maths stands between dollar signs.
     func remark(on equation: PageObject) async -> String {
         let line = equation.isReadWell ? equation.line : nil, mark = review.marks[equation.id]
+        // An exercise with its working below it.
+        if review.isFinal, line != nil, mark == nil, review.columns.contains(where: { $0.contains(equation.id) }),
+           !review.unjudged.contains(equation.id) { return "The line below is checked against this one." }
         return await Task.detached(priority: .userInitiated) { [checker] in TutorRemark.note(line, mark, checker) }.value
     }
 

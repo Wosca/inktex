@@ -270,6 +270,18 @@ final class PageSessionTests: XCTestCase {
         watching.cancel()
     }
 
+    func testAnExerciseWithWorkingBelowIsNotAskedForTheNextStep() async {
+        let session = await makeSession()
+        session.strokesChanged(writeASlip())
+        await wait("review") { session.review.isFinal && session.review.mistakes == 1 }
+        let withStep = await session.remark(on: session.content.equations[0])
+        XCTAssertEqual(withStep, "The line below is checked against this one.")
+        session.strokesChanged([writeASlip()[0]])
+        await wait("one line") { session.review.isFinal && session.content.equations.count == 1 }
+        let alone = await session.remark(on: session.content.equations[0])
+        XCTAssertEqual(alone, "This is an equation for $x$. Write the next step below it.")
+    }
+
     func testNewInkIsKnownUntilThePageIsAnalysed() async {
         let session = await makeSession(settle: 60)
         session.strokesChanged([a])
