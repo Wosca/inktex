@@ -144,7 +144,8 @@ Drawing strokes are usually recognised as drawing (stroke F1 93.7), but where on
 ```text
 inktex/
 ├── apps/
-│   └── ipad/         # Native SwiftUI + PencilKit + offline KaTeX iPadOS app (ONNX Runtime)
+│   └── ipad/         # Native SwiftUI + PencilKit + offline KaTeX iPadOS app (ONNX Runtime + Core ML)
+│       └── Packages/InkTeXCAS/  # The maths checker: a Swift package without dependencies
 ├── export/           # v1 PyTorch (.pt) -> split KV-cached ONNX exporter & parity tests
 └── ml/               # Training, evaluation, ONNX export, and personalization pipelines
     ├── configs/      # YAML configs for all training stages
@@ -158,7 +159,7 @@ inktex/
 ## Quick Start (iPad App in Xcode)
 
 1. **Open [`apps/ipad/InkTeX.xcodeproj`](apps/ipad/InkTeX.xcodeproj)** in Xcode on macOS and wait for Swift Package Manager to resolve `onnxruntime`.
-2. Select the **InkTeX** target → **Signing & Capabilities** → choose your Apple ID team.
+2. Select the **InkTeX** target → **Signing & Capabilities** → choose your Apple ID team. To keep your team out of git, put `DEVELOPMENT_TEAM = <your team id>` in `apps/ipad/Config/Local.xcconfig` instead.
 3. Set the scheme's Build Configuration to **Release** for full speed, select your iPad, and press **⌘R**.
 4. **Get a model.** On first launch the app offers InkTeX v4-Mini FP16 (170 MB). Every download is checked against its SHA-256. The model manager in Settings has the others, and imports a bundle `.zip` or folder from Files:
 
@@ -167,13 +168,19 @@ inktex/
    | v4-Mini FP16 | 170 MB | Most iPads (default) |
    | v4-Mini INT8 | 131 MB | Less memory; reads a few formulas differently from FP16 |
    | v4 Base FP16 | 401 MB | The full-size model: slower, more memory |
-   | Page Coordinator v2 FP16 | 59 MB | Needed for Full Page mode |
+   | Page Coordinator v2 FP16 | 59 MB | Needed for Full page, and for the Notebook to handle more than one column |
 
-**Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. **Full page** finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed. The showcase plays eleven examples.
+The app has three ways to write. **Examples** plays twelve recorded pieces of handwriting, so you can try them without a pen.
 
-**Check my work** (Full page) looks for mistakes on the iPad itself, without a language model or a network connection. It compares each line of working with the ones above, from arithmetic and algebra to equations, inequalities, systems, calculus, matrices, complex numbers, chances and units. Tap a mark to see what kind of mistake it is, what to look at, and the corrected step. If a later line goes on correctly from a slip, only the slip is marked as wrong. If another reading of the handwriting would make the line right, it says so. For a sketched graph it finds the axes and the curve, compares the shape with the equation beside it, and draws the labelled function as a dashed line. It says nothing about steps it cannot decide, so no mark does not mean correct.
+- **Full page** (the start screen) finds the equations, text, boxes and arrows on a page, reads each equation, and exports the page as LaTeX or Markdown. Handwritten words are found but not transcribed.
+- **Notebook** is dotted paper that marks your working while you write. The page coordinator finds the exercises, also side by side, InkTeX reads each line, and the checker puts a tick beside a correct line and underlines a slip. Each tap on a mark shows a little more, from where to look up to the corrected line. Hints are typeset. **Handwritten explanations** in the page's menu lets InkForge write them by hand instead; that needs a separate model.
+- **Single equation** shows a fast greedy reading first, then refines it with beam search, R2L rescoring and the LaTeX prior once the pen rests. Its **Check** button looks at the working with the same checker. With your own Gemini API key it can also ask Gemini about lines the checker has no opinion on; without a key your writing never leaves the iPad.
 
-The algebra engine is a Swift package of its own, [`apps/ipad/Packages/InkTeXCAS`](apps/ipad/Packages/InkTeXCAS), written for this project without other libraries. `swift test` in that folder runs its tests without a simulator.
+[`apps/ipad/TUTOR.md`](apps/ipad/TUTOR.md) describes the marks, the hints and the set-up in detail.
+
+**The maths checker** looks for mistakes on the iPad itself, without a language model or a network connection. It compares each line of working with the ones above, from arithmetic and algebra to equations, inequalities, systems, calculus, matrices, complex numbers, chances and units. Tap a mark to see what kind of mistake it is, what to look at, and the corrected step. If a later line goes on correctly from a slip, only the slip is marked as wrong. If another reading of the handwriting would make the line right, it says so. For a sketched graph it finds the axes and the curve, compares the shape with the equation beside it, and draws the labelled function as a dashed line. It gives no mark to steps it cannot decide, so no mark does not mean correct. Tap such a line in the Notebook to see how it was read and what the checker can say about it.
+
+The checker is a Swift package of its own, [`apps/ipad/Packages/InkTeXCAS`](apps/ipad/Packages/InkTeXCAS), written for this project without other libraries. `swift test` in that folder runs its tests without a simulator.
 
 To export the page coordinator yourself:
 
