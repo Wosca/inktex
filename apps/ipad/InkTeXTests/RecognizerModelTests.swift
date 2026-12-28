@@ -1,3 +1,4 @@
+import os
 import XCTest
 @testable import InkTeX
 
@@ -149,23 +150,35 @@ final class RecognizerModelTests: XCTestCase {
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
         // Different ink each time, so nothing comes from the cache.
         func ink(_ i: Int) -> [RawStroke] { demo.rawStrokes + [RawStroke(points: [RawStrokePoint(x: Double(i), y: 0, timeMs: nil)])] }
-        _ = try await reader.readRefined(ink(-1)) // Loads the language model.
-        let full = try await reader.readRefined(ink(0)).timings.totalMs
-        var slowest = 0.0
+        _ = try await reader.readRefined(ink(-3)) // Loads the language model.
+        // The fastest of three: one slow reading would move the last cancels past the end of the others.
+        var full = Double.infinity
+        for i in -2...0 { full = min(full, try await reader.readRefined(ink(i)).timings.totalMs) }
+        var slowest = 0.0, stopped = 0
         for i in 1...12 {
-            let task = Task { try await reader.readRefined(ink(i)) }
+            let finished = OSAllocatedUnfairLock(initialState: false)
+            let task = Task {
+                _ = try await reader.readRefined(ink(i))
+                finished.withLock { $0 = true }
+            }
             try await Task.sleep(nanoseconds: UInt64(Double(i) / 14 * full * 1e6))
+            let wasFinished = finished.withLock { $0 }
             let start = CFAbsoluteTimeGetCurrent()
             task.cancel()
             do {
-                _ = try await task.value
-                XCTFail("reading \(i) was not cancelled")
-            } catch { XCTAssertTrue(error is CancellationError, "\(error)") }
+                try await task.value
+                XCTAssertTrue(wasFinished, "reading \(i) was not cancelled")
+            } catch {
+                XCTAssertTrue(error is CancellationError, "\(error)")
+                stopped += 1
+            }
             // The queue is free again once a new block gets its turn.
             await withCheckedContinuation { done in Self.queue.async { done.resume() } }
             slowest = max(slowest, (CFAbsoluteTimeGetCurrent() - start) * 1000)
         }
-        print(String(format: "V3 cancellation | full reading %.0f ms | slowest stop %.0f ms", full, slowest))
+        print(String(
+            format: "V3 cancellation | full reading %.0f ms | %d of 12 stopped | slowest stop %.0f ms", full, stopped, slowest))
+        XCTAssertGreaterThanOrEqual(stopped, 8, "too few readings were still running when they were cancelled")
         // The reader still works afterwards.
         let reading = try await reader.readRefined(demo.rawStrokes)
         XCTAssertEqual(try normalized(reading.latex), try normalized(demo.expected[0]))
