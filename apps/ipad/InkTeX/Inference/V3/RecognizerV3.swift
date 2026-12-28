@@ -36,24 +36,43 @@ final class RecognizerV3 {
 
     let bundle: BundleV3
     let tokenizer: LatexTokenizer
-    private(set) var memoryComponents: [MemoryComponent] = []
+    private var components: [MemoryComponent] = []
+    var memoryComponents: [MemoryComponent] {
+        // Its sizes come and go.
+        guard let coreMLEncoder, !coreMLEncoder.loaded.isEmpty else { return components }
+        return components + [MemoryComponent(
+            id: "encoder_coreml", name: "Encoder on the GPU", ramMB: coreMLEncoder.megabytes,
+            diskMB: bundle.coreMLEncoder.map(MemoryMonitor.fileSizeMB) ?? 0, coreMLEnabled: true, colorRGB: (0.13, 0.45, 0.65))]
+    }
+
+    /// What ran the last encoder pass. The decoder always runs on the CPU.
+    private(set) var provider = ComputeProvider.cpu
 
     private let config: ModelManifestV3.Config
     private let preprocessing: ModelManifest.PreprocessingManifest
     private let rasterizer: StripRasterizerV3
     private let encoder: InkOrtSession
+    /// Faster, but it takes more memory, needs time to get ready and does not cover every size.
+    let coreMLEncoder: CoreMLGraph?
     private let decoder: InkOrtSession
     private var languageModel: InkOrtSession?
     private var didLogLanguageFailure = false
     private static let logger = Logger(subsystem: "com.wosca.inktex", category: "recognizer")
     private let rule: AppRerank.Rule?
 
-    private let encoderOutputs: [String]
+    /// What the decoder takes from the encoder.
+    private let encoderOutputs: [String: InkOrtElementType]
     private let vocabulary: Int
     /// Tokens the beam search never writes.
     private let banned: Set<Int>
     private let cache: DecoderCache
-    private var encoderSlots: [String: TensorSlot] = [:]
+    private let encoderSlots = [
+        "images": TensorSlot(.float), "image_widths": TensorSlot(.int64), "chunk_points": TensorSlot(.float),
+        "chunk_point_mask": TensorSlot(.bool), "chunk_meta": TensorSlot(.float), "chunk_mask": TensorSlot(.bool),
+        "writer_style": TensorSlot(.float),
+    ]
+    /// What one buffer may keep between equations. The widest strip takes 2.3 MB.
+    private static let slotBytes = 4 << 20
     private let tokenSlot = TensorSlot(.int64), positionSlot = TensorSlot(.int64), logitSlot = TensorSlot(.float)
 
     // MARK: Loading
@@ -72,35 +91,54 @@ final class RecognizerV3 {
             checkpoint: bundle.manifest.source.checkpoint.sha256, lm: bundle.manifest.source.lmCheckpoint?.sha256)
         banned = [config.padId, config.bosL2RId, config.bosR2LId, config.unkId]
 
-        let start = MemoryMonitor.physicalFootprintMB()
-        encoder = try InkOrtSession(modelPath: encoderURL.path, options: Self.sessionOptions(.encoder))
-        let afterEncoder = MemoryMonitor.physicalFootprintMB()
-        decoder = try InkOrtSession(modelPath: decoderURL.path, options: Self.sessionOptions(.decoderStep))
-        let afterDecoder = MemoryMonitor.physicalFootprintMB()
+        // Loading leaves freed memory behind, which would be counted as the model's.
+        let start = MemoryMonitor.trim()
+        encoder = try InkOrtModelCache.shared.session(modelPath: encoderURL.path, options: Self.sessionOptions(.encoder))
+        coreMLEncoder = Self.coreMLEncoder(of: bundle)
+        let afterEncoder = MemoryMonitor.trim()
+        decoder = try InkOrtModelCache.shared.session(modelPath: decoderURL.path, options: Self.sessionOptions(.decoderStep))
+        let afterDecoder = MemoryMonitor.trim()
         cache = try DecoderCache(decoder: decoder)
 
-        let decoderInputs = Set(decoder.inputs.map(\.name))
-        encoderOutputs = encoder.outputs.map(\.name).filter(decoderInputs.contains)
+        encoderOutputs = Dictionary(uniqueKeysWithValues: decoder.inputs
+            .filter { !["token_ids", "position"].contains($0.name) && !$0.name.hasPrefix("past_") }
+            .map { ($0.name, $0.elementType) })
         guard case let .fixed(vocabulary)? = decoder.outputs.first(where: { $0.name == "logits" })?.shape.last,
               vocabulary == bundle.manifest.tokenizer.tokens.count else {
             throw InkOrtError.invalidArgument("The decoder does not match the tokenizer")
         }
         self.vocabulary = vocabulary
-        for input in encoder.inputs { encoderSlots[input.name] = TensorSlot(input.elementType) }
-        memoryComponents = [
+        components = [
             component(.encoder, "Encoder (image and ink)", ramMB: afterEncoder - start, color: (0.22, 0.74, 0.97)),
             component(.decoderStep, "Decoder (both directions)", ramMB: afterDecoder - afterEncoder, color: (0.75, 0.52, 0.99)),
         ]
     }
+
+    /// `nil` if the bundle has none or this system cannot run it.
+    private static func coreMLEncoder(of bundle: BundleV3) -> CoreMLGraph? {
+        guard let url = bundle.coreMLEncoder else { return nil }
+        do {
+            // Not the Neural Engine, whose compiler rejects this graph.
+            return try CoreMLGraph(archive: url, fastUnits: .cpuAndGPU, usesCPU: false)
+        } catch {
+            logger.error("No Core ML encoder: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Loads that still run in the background would hold on to the memory.
+    deinit { coreMLEncoder?.releaseMemory() }
 
     /// The only place for these settings. They are chosen by design, not yet tuned on an iPad.
     static func sessionOptions(_ graph: ModelManifestV3.Graph) -> InkOrtSessionOptions {
         var options = InkOrtSessionOptions()
         options.allowSpinning = false
         options.intraOpThreads = graph == .encoder ? 4 : 2
-        // An arena keeps the memory of the widest strip for good, which costs the encoder hundreds of MB.
-        options.useCpuArena = graph != .encoder
-        options.useMemoryPattern = graph != .encoder
+        // An arena keeps the memory of the largest run for good. That costs the encoder hundreds of MB and the
+        // language model 60. The decoder needs little and runs for every token, so there it saves time.
+        options.useCpuArena = graph == .decoderStep
+        options.useSharedArena = graph == .decoderStep
+        options.useMemoryPattern = false
         return options
     }
 
@@ -113,14 +151,21 @@ final class RecognizerV3 {
         _ = try greedy(encoded, options: options, timings: &timings, maxTokens: 3)
     }
 
+    /// Shrinks the buffers after an unusually long equation. Cheap enough to call after every reading.
+    func trim() {
+        cache.trim(toBytes: Self.slotBytes)
+        for slot in Array(encoderSlots.values) + [tokenSlot, positionSlot, logitSlot] { slot.trim(toBytes: Self.slotBytes) }
+    }
+
     /// Frees everything that can be rebuilt, the language model last.
     func releaseMemory() {
         rasterizer.releaseMemory()
         cache.release()
+        coreMLEncoder?.releaseMemory()
         encoderSlots.values.forEach { $0.release() }
         [tokenSlot, positionSlot, logitSlot].forEach { $0.release() }
         languageModel = nil
-        memoryComponents.removeAll { $0.id == ModelManifestV3.Graph.lm.rawValue }
+        components.removeAll { $0.id == ModelManifestV3.Graph.lm.rawValue }
     }
 
     private func component(
@@ -133,8 +178,10 @@ final class RecognizerV3 {
 
     // MARK: Encoder
 
+    /// - Parameter onGPU: Use the Core ML encoder if there is one. It saves about 0.1 s, which counts while someone
+    ///   writes. A page has equations of many sizes, so it would cost 150 MB there, and time to load each size.
     func encode(
-        _ strokes: [RawStroke], modality: ModalityMode, options: InkOrtRunOptions, timings: inout RecognitionTimings
+        _ strokes: [RawStroke], modality: ModalityMode, onGPU: Bool = false, options: InkOrtRunOptions, timings: inout RecognitionTimings
     ) throws -> Encoded {
         let start = CFAbsoluteTimeGetCurrent()
         // A modality that is switched off gets the exporter's stand-in: an empty image of width 0, or fully masked ink.
@@ -144,11 +191,29 @@ final class RecognizerV3 {
         let ready = CFAbsoluteTimeGetCurrent()
         timings.preprocessMs += (ready - start) * 1000
 
-        let outputs = try encoder.run(inputs: inputs, outputs: encoderOutputs, runOptions: options)
+        let memory = try runEncoder(inputs, size: "w\(strip.width)_c\(ink.bucket)", onGPU: onGPU, options: options)
         timings.encodeMs += (CFAbsoluteTimeGetCurrent() - ready) * 1000
         return Encoded(
-            memory: Dictionary(uniqueKeysWithValues: zip(encoderOutputs, outputs)), strip: strip,
+            memory: memory, strip: strip,
             strokeCount: strokes.count, pointCount: strokes.reduce(0) { $0 + $1.points.count }, chunkBucket: ink.bucket)
+    }
+
+    private func runEncoder(
+        _ inputs: [String: InkOrtValue], size: String, onGPU: Bool, options: InkOrtRunOptions
+    ) throws -> [String: InkOrtValue] {
+        let names = Array(encoderOutputs.keys)
+        if !onGPU { coreMLEncoder?.releaseMemory() }
+        if onGPU, let outputs = coreMLEncoder?.run(size, inputs, outputs: names) {
+            provider = .mixed
+            // Core ML cannot be interrupted.
+            if options.isTerminated { throw InkOrtError.cancelled }
+            return try Dictionary(uniqueKeysWithValues: outputs.map { name, value in
+                (name, try value.converted(to: encoderOutputs[name] ?? value.elementType))
+            })
+        }
+        provider = .cpu
+        let values = try encoder.run(inputs: inputs, outputs: names, runOptions: options)
+        return Dictionary(uniqueKeysWithValues: zip(names, values))
     }
 
     private func encoderInputs(strip: StripV3, imageWidth: Int, ink: InkPreprocessorV2.ChunkedOutput) throws -> [String: InkOrtValue] {
@@ -386,11 +451,11 @@ final class RecognizerV3 {
     private func loadLanguageModel() throws -> InkOrtSession? {
         if let languageModel { return languageModel }
         guard let url = bundle.url(.lm) else { return nil }
-        let before = MemoryMonitor.physicalFootprintMB()
-        let session = try InkOrtSession(modelPath: url.path, options: Self.sessionOptions(.lm))
+        let before = MemoryMonitor.trim()
+        let session = try InkOrtModelCache.shared.session(modelPath: url.path, options: Self.sessionOptions(.lm))
         languageModel = session
-        memoryComponents.append(component(
-            .lm, "Language model", ramMB: MemoryMonitor.physicalFootprintMB() - before, color: (0.98, 0.75, 0.14)))
+        components.append(component(
+            .lm, "Language model", ramMB: MemoryMonitor.trim() - before, color: (0.98, 0.75, 0.14)))
         return session
     }
 }

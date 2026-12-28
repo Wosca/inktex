@@ -94,6 +94,36 @@ final class RecognizerModelTests: XCTestCase {
         }
     }
 
+    /// The Core ML encoder must lead to the same text. Skipped if the bundle has none or no size runs here.
+    func testTheGPUReadsTheSame() async throws {
+        // On its own line, because XCTUnwrap turns the skip without models into a failure.
+        let bundles = try DevModels.bundles(), options = try InkOrtRunOptions()
+        let model = try DevModels.recognizer(XCTUnwrap(bundles.first))
+        guard let graph = model.coreMLEncoder else { throw XCTSkip("no Core ML encoder") }
+        var compared = 0
+        for item in try Fixture.load(Fixture.Recognizer.self, "recognizer_fixtures").expressions {
+            var timings = RecognitionTimings()
+            let reference = try model.encode(item.rawStrokes, modality: .bimodal, options: options, timings: &timings)
+            let size = "w\(reference.strip.width)_c\(reference.chunkBucket)", deadline = Date.now + 30
+            var encoded = reference
+            repeat {
+                timings = RecognitionTimings()
+                encoded = try model.encode(item.rawStrokes, modality: .bimodal, onGPU: true, options: options, timings: &timings)
+                if model.provider == .cpu { try await Task.sleep(for: .milliseconds(100)) }
+            } while model.provider == .cpu && graph.isFast(size) != false && .now < deadline
+            guard model.provider == .mixed else { continue }
+            compared += 1
+            let encodeMs = timings.encodeMs
+            let expected = try model.greedy(reference, options: options, timings: &timings)
+            let greedy = try model.greedy(encoded, options: options, timings: &timings)
+            XCTAssertEqual(greedy.body, expected.body, item.id)
+            let difference = zip(greedy.logProbs, expected.logProbs).map { abs($0 - $1) }.max() ?? 0
+            XCTAssertLessThan(difference, 0.05, item.id)
+            print("COREML encoder \(size): \(String(format: "%.1f", encodeMs)) ms, largest log-prob difference \(difference)")
+        }
+        if compared == 0 { throw XCTSkip("no size runs on this GPU") }
+    }
+
     func testModalitiesAndEmptyInk() async throws {
         let bundles = try DevModels.bundles() // Outside of XCTUnwrap, which reports a skip as a failure.
         let bundle = try XCTUnwrap(bundles.first)

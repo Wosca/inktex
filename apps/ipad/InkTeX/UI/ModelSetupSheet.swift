@@ -115,7 +115,7 @@ struct ModelSetupSheet: View {
                 }
 
                 // 5. Runtime Acceleration (CoreML MLProgram + On-Disk Cache)
-                // v3 models choose their own beam width and weights and run on the CPU, which was faster and exact.
+                // v3 models choose their own beam width and weights, and use Core ML only where it helps.
                 if !isV3 {
                     Section("CoreML Acceleration (MLProgram)") {
                         Picker("CoreML Profile", selection: Binding(

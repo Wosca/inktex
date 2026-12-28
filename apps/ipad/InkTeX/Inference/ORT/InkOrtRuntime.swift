@@ -79,6 +79,8 @@ enum OrtRuntime {
         return api
     }()
 
+    static let version = OrtGetApiBase().flatMap { $0.pointee.GetVersionString() }.map { String(cString: $0) } ?? ""
+
     /// Throws if `status` is an error, and releases it.
     static func check(_ status: OrtStatusPtr?) throws {
         guard let status else { return }

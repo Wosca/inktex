@@ -35,6 +35,27 @@ public final class InkOrtEnv: @unchecked Sendable {
                 )
             }
         }
+        do {
+            try Self.registerSharedArena(in: result.get())
+        } catch {
+            // Sessions that ask for the shared arena then get a private one.
+            Self.logger.error("No shared arena: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// By default an arena doubles with every allocation and keeps the rest. This one takes only what is asked for.
+    private static func registerSharedArena(in env: OpaquePointer) throws {
+        let api = OrtRuntime.api
+        let settings = [("arena_extend_strategy", 1), ("initial_chunk_size_bytes", 1 << 20), ("max_dead_bytes_per_chunk", 1 << 20)]
+        let names = settings.map { strdup($0.0) }
+        defer { names.forEach { free($0) } }
+        let arena = try OrtRuntime.make {
+            api.pointee.CreateArenaCfgV2(names.map { UnsafePointer($0) }, settings.map(\.1), settings.count, $0)
+        }
+        defer { api.pointee.ReleaseArenaCfg(arena) }
+        let memory = try OrtRuntime.make { api.pointee.CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, $0) }
+        defer { api.pointee.ReleaseMemoryInfo(memory) }
+        try OrtRuntime.check(api.pointee.CreateAndRegisterAllocator(env, memory, arena))
     }
 
     func handle() throws -> OpaquePointer { try result.get() }

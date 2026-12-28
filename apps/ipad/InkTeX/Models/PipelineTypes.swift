@@ -65,6 +65,12 @@ public protocol EquationRecognizing: AnyObject, Sendable {
     func readGreedy(_ strokes: [RawStroke]) async throws -> EquationReading
     /// Reuses the encoder output of an earlier `readGreedy` on the same strokes while that is still cached.
     func readRefined(_ strokes: [RawStroke]) async throws -> EquationReading
+    /// Frees what only `live` readings use. Called before a page is analysed.
+    func releaseGPU()
+}
+
+public extension EquationRecognizing {
+    func releaseGPU() {}
 }
 
 /// The loaded recogniser, for display.
@@ -80,6 +86,25 @@ public struct RecognizerInfo: Sendable, Equatable {
     }
 }
 
+/// The app's RAM at the points that matter for a full page. `nil` if not measured.
+public struct MemoryStages: Sendable, Equatable {
+    public struct Component: Sendable, Equatable {
+        public let name: String
+        public let megabytes: Double
+    }
+
+    /// Before any model was loaded.
+    public var baselineMB: Double?
+    /// With the page model loaded, before the first page.
+    public var loadedMB: Double?
+    /// Highest footprint while the last page was analysed and read.
+    public var pagePeakMB: Double?
+    /// After that, with freed memory given back.
+    public var trimmedMB: Double?
+    /// What each loaded model holds between runs.
+    public var components: [Component] = []
+}
+
 /// Everything the performance HUD shows. `nil` means not measured.
 public struct PerfSnapshot: Sendable, Equatable {
     public var coordinatorMs: Double?
@@ -87,7 +112,9 @@ public struct PerfSnapshot: Sendable, Equatable {
     public var cacheHits: Int?
     public var cacheMisses: Int?
     public var footprintMB = 0.0
+    /// Highest footprint since launch.
     public var peakMB = 0.0
+    public var memory = MemoryStages()
     public var recognizer: RecognizerInfo?
     public var phase = RecognitionPhase.greedy
     public var greedyConfidence: Float?

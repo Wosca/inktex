@@ -19,7 +19,7 @@ final class DevModelTests: XCTestCase {
             self.url = url
             config = try XCTUnwrap(manifest["model_config"] as? [String: Any])
             let precisions = try XCTUnwrap(manifest["files"] as? [String: [String: [String: Any]]])
-            let (precision, graphs) = try XCTUnwrap(precisions.first)
+            let (precision, graphs) = try XCTUnwrap(precisions.first { $0.key != "coreml" })
             name = precision
             files = graphs.compactMapValues { $0["file"] as? String }
         }

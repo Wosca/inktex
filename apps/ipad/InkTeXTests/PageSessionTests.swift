@@ -292,6 +292,24 @@ final class PageSessionTests: XCTestCase {
         await wait("loaded again") { session.content.objects.count == 2 }
     }
 
+    func testAMemoryWarningFreesTheModelButKeepsThePage() async {
+        let session = await makeSession()
+        session.strokesChanged([a, b])
+        await wait("first pass") { self.recognizer.refined.count == 2 && !session.isWorking }
+        await wait("measured") { session.perf.memory.trimmedMB != nil }
+        XCTAssertGreaterThan(session.perf.memory.pagePeakMB ?? 0, 0)
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        XCTAssertFalse(session.isLoaded)
+        XCTAssertEqual(session.status, .ready)
+        XCTAssertEqual(latex(session), ["r0.1", "r1.1"])
+        session.invalidateReadings()
+        await wait("read again without the page model") { self.latex(session) == ["r0.1", "r1.1"] && !session.isWorking }
+        XCTAssertEqual(coordinator.calls, 1)
+        session.strokesChanged([a, b, c])
+        await wait("loaded again") { self.latex(session).compactMap { $0 }.count == 3 }
+        XCTAssertTrue(session.isLoaded)
+    }
+
     func testMissingAndBrokenModel() async {
         let missing = PageSession(recognizer: { nil }, pace: .init()) { nil }
         await missing.load()

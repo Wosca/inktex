@@ -4,6 +4,7 @@ import Foundation
 final class TensorSlot {
     let elementType: InkOrtElementType
     private var buffer: InkOrtBuffer?
+    var byteCount: Int { buffer?.byteCount ?? 0 }
 
     init(_ elementType: InkOrtElementType) { self.elementType = elementType }
 
@@ -28,6 +29,11 @@ final class TensorSlot {
     }
 
     func release() { buffer = nil }
+
+    /// Frees the memory if it has grown beyond `limit`.
+    func trim(toBytes limit: Int) {
+        if let buffer, buffer.byteCount > limit { release() }
+    }
 }
 
 /// The decoder's self-attention cache. Two sets of buffers take turns as input and output, so a decoding step
@@ -100,6 +106,13 @@ final class DecoderCache {
         past = [:]
         new = []
         layers.forEach { $0.slots.forEach { $0.release() } }
+    }
+
+    /// Call between equations. The next one starts with `reset`.
+    func trim(toBytes limit: Int) {
+        past = [:]
+        new = []
+        layers.forEach { $0.slots.forEach { $0.trim(toBytes: limit) } }
     }
 
     private func wrapPast() throws {

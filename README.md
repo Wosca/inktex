@@ -220,6 +220,40 @@ Measured on a Ryzen 7 7800X3D CPU (greedy decoding; median time over 5 validatio
 | **v4-Mini** INT8 | 115.9 MB | 17.0 MB | 8.9 MB | 5 / 5 | 0.18 | **56.9 ms** |
 
 ONNX Runtime's x64 CPU provider runs most FP16 operations in FP32, so FP16 saves space here, not time, and this check does not replace one on a device with native FP16.
+
+### Core ML and memory on the iPad
+
+FP16 graphs hold only finite values that FP16 hardware can represent: attention masks are -1e4 instead of -inf, and the exporter fails if a constant is infinite or if `--verify` finds a tensor near the limit of 65,504. The largest value over 24 real expressions was 10,064.
+
+Two graphs also have a native Core ML version, which needs iPadOS 18. The converters run on Linux or macOS and need `coremltools` 9:
+
+```bash
+cd ml
+python -m v3.export_coreml_v3 --checkpoint soup.pt --output encoder.mlpackage --bundle ./inktex-v4-mini-onnx
+python -m v4.coordinator.export_coreml_coordinator --checkpoint coordinator.pt --output vision.mlpackage --bundle ./coordinator-onnx --zip fp16
+```
+
+`--bundle` adds the package to an ONNX bundle of the same checkpoint. The published downloads do not contain it yet; they work as before, on the CPU. The package also holds test inputs with PyTorch's results. The app compares them before it trusts the GPU or Neural Engine, and checks every later output for zeros and NaN. If anything is wrong, ONNX Runtime does the work.
+
+| Median time, Apple M5 (Mac) | ONNX Runtime, CPU | Core ML | Same result as the FP32 ONNX graphs |
+|---|---:|---:|---|
+| v4-Mini encoder, by input size | 47-348 ms | 8-30 ms (GPU) | 196 of 197 expressions give the same tokens |
+| Page coordinator, vision graph | 111-149 ms | 9-11 ms (Neural Engine) | 90 of 90 pages give the same groups and classes |
+
+- **Single equations** use the GPU encoder: about 0.13 s instead of 0.25 s for a reading on that Mac. ONNX Runtime reads until the GPU is ready, which takes a few seconds the first time.
+- **Full pages** use the Neural Engine for vision and ONNX Runtime for the encoder. On the GPU, a page was at most 0.2 s faster but needed more memory.
+- **The decoder** stays on the CPU, where a step takes about 2 ms. Core ML was not faster.
+
+ONNX models are opened file-backed: the app optimises each one once and stores the result in its Caches folder (0.9 GB for v4-Mini FP16 with the coordinator, 0.5 GB for INT8). iPadOS can drop those pages at any time, so they do not count as the app's memory. Peak RAM for the flowchart demo in Full page mode, in the iPad simulator:
+
+| Models | Before | First launch | Later launches |
+|---|---:|---:|---:|
+| Published v4-Mini FP16 and coordinator | 716-794 MB | 425-436 MB | 410-452 MB |
+| New v4-Mini FP16 export with Core ML | - | 426 MB | 221-271 MB |
+| New v4-Mini INT8 export with Core ML | - | 241 MB | 206 MB |
+
+These numbers are not from a physical iPad. A Mac Catalyst build of the same page peaked at 512-519 MB instead of 1328-1380 MB. The app itself starts 75 MB higher there, and macOS keeps over 100 MB of freed memory.
+
 ## InkForge v3 Handwriting Generator
 
 InkForge goes the other way from InkTeX: give it LaTeX and it writes the formula by hand, as online pen strokes (`x, y, time` points grouped into strokes). We use it to make synthetic training ink for formulas that no human has written for us, in the styles of real writers.
