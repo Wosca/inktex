@@ -189,6 +189,7 @@ struct ChipBoard: UIViewRepresentable {
           .hint.long .katex { white-space: normal; }
           .wrong .hint, .incomplete .hint, .misread .hint, .follows .hint { display: block; }
           /* Narrow, so that it fits next to its line. */
+          .incomplete .hint { max-width: calc(200px * var(--scale, 1)); }
           .follows .hint { max-width: calc(170px * var(--scale, 1)); font-size: calc(13px * var(--scale, 1)); color: #6b7280; }
           .dark .chip {
             background: rgba(28, 32, 42, .96); color: #f3f4f6; border-color: rgba(120, 180, 255, .45); box-shadow: none;

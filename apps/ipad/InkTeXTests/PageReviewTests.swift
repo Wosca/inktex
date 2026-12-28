@@ -121,6 +121,11 @@ final class PageReviewTests: XCTestCase {
         XCTAssertEqual(CheckMark(level: .wrong, hint: "Check $\\frac{1}{2}$.", kind: .partialDistribution).spoken, "Mistake. \(MistakeKind.partialDistribution.title). Check 1 over 2.")
         XCTAssertEqual(CheckMark(level: .correct, note: "a").style, "noted")
         XCTAssertEqual(CheckMark(level: .wrong, hint: "Check the sign of $3$.", follows: 1).remark, "Check the sign of $3$.")
+        // The page must not give the answer away, neither to the eye nor to VoiceOver.
+        let unfinished = CheckMark(level: .incomplete, hint: "$x=-3$ also works.")
+        XCTAssertEqual(unfinished.remark, "Right so far, but something is missing. Can you find it?")
+        XCTAssertFalse(unfinished.spoken.contains("3"))
+        XCTAssertEqual(unfinished.explanation, "$x=-3$ also works.")
         XCTAssertEqual(CheckMark(level: .wrong, hint: "", follows: 1).style, "")
     }
 

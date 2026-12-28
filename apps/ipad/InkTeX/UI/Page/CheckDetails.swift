@@ -12,8 +12,11 @@ extension CheckMark {
         }
     }
 
-    /// What stands under the reading of the line.
-    var remark: String? { follows != nil && level == .correct ? "Right, but it builds on the slip above." : hint }
+    /// What stands under the reading of the line. The hint for unfinished work often is the answer, so it takes a tap.
+    var remark: String? { level == .incomplete ? TutorVerdict.unfinished : explanation }
+
+    /// What the details of the line say.
+    var explanation: String? { follows != nil && level == .correct ? "Right, but it builds on the slip above." : hint }
 
     /// How its chip differs from others of its level.
     var style: String { level != .correct ? "" : follows != nil ? "follows" : note != nil ? "noted" : "" }
@@ -69,7 +72,7 @@ struct CheckDetails: View {
                         .accessibilityLabel("Kind: \(kind.title)")
                 }
             }
-            if let remark = mark.remark { MathText(text: remark) }
+            if let explanation = mark.explanation { MathText(text: explanation) }
             if let note = mark.note { MathText(text: note) }
             if let onShowOrigin { Button("Go to the slip", systemImage: "arrow.turn.left.up", action: onShowOrigin) }
             if let suggestion = mark.suggestion {
