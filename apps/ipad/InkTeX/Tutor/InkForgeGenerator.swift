@@ -40,28 +40,18 @@ final class InkForgeGenerator {
     func generate(_ pieces: [String], candidates K: Int, seed: UInt64,
                   isCancelled: () -> Bool = { false }) throws -> [GeneratedPiece] {
         guard !pieces.isEmpty, K > 0 else { return [] }
-        let enc = pieces.map { tokenizer.encode($0) }
-        let L = enc.map(\.count).max()!
-        var cond: [[Int64]] = []
-        for e in enc {
-            let row = e.map(Int64.init) + Array(repeating: Int64(tokenizer.padId), count: L - e.count)
-            for _ in 0..<K { cond.append(row) }
-        }
-        var uncondRow = Array(repeating: Int64(tokenizer.padId), count: L)
-        uncondRow[0] = Int64(tokenizer.bosId)
-        if L > 1 { uncondRow[1] = Int64(tokenizer.eosId) }
-        let B = cond.count
-        let maxSteps = min(maxStepsCap, 80 + 28 * L)
-        try backend.begin(tokenRows: cond + Array(repeating: uncondRow, count: B), style: style, maxSteps: maxSteps)
+        try Self.checkCancellation(isCancelled)
         defer { backend.end() }
+        let maxSteps = try begin(pieces, candidates: K)
 
         var rng = TutorRNG(seed: seed)
-        var rollout = InkForgeRollout(rows: B, cfg: sampling)
+        var rollout = InkForgeRollout(rows: pieces.count * K, cfg: sampling)
         let need = (K + 1) / 2   // stop once every piece has at least half its candidates finished
         var stepsRun = 0
         for step in 0..<maxSteps {
-            if isCancelled() { throw CancellationError() }
+            try Self.checkCancellation(isCancelled)
             let geom = try backend.step(features: rollout.features, offset: step, cfgScale: Float(sampling.cfgScale))
+            try Self.checkCancellation(isCancelled)
             geom.withUnsafeBufferPointer { rollout.step(geom: $0, stepIndex: step, rng: &rng) }
             stepsRun = step + 1
             if rollout.allDone { break }
@@ -79,6 +69,57 @@ final class InkForgeGenerator {
             return GeneratedPiece(latex: latex, strokes: best.strokes, glyphScale: best.gs, finished: best.finished,
                                   candidates: K, steps: stepsRun)
         }
+    }
+
+    /// One rollout in glyph units. Emit each complete stroke as soon as the decoder lifts the pen.
+    func stream(_ latex: String, seed: UInt64,
+                isCancelled: () -> Bool = { false }, emit: (TStroke) -> Void) throws {
+        try Self.checkCancellation(isCancelled)
+        defer { backend.end() }
+        let maxSteps = try begin([latex], candidates: 1)
+        var config = sampling
+        config.temperature = 0.24
+        config.cfgScale = 1.5
+        var rng = TutorRNG(seed: seed)
+        var rollout = InkForgeRollout(rows: 1, cfg: config)
+        var stroke: TStroke = []
+
+        for step in 0..<maxSteps {
+            try Self.checkCancellation(isCancelled)
+            let geom = try backend.step(features: rollout.features, offset: step, cfgScale: Float(config.cfgScale))
+            try Self.checkCancellation(isCancelled)
+            geom.withUnsafeBufferPointer { rollout.step(geom: $0, stepIndex: step, rng: &rng) }
+            // EOS carries no new coordinates. The rollout's first pen stroke begins at (0, 0).
+            if rollout.allDone { break }
+            if step == 0 { stroke.append(TPoint(0, 0)) }
+            stroke.append(TPoint(rollout.xs[0][step], rollout.ys[0][step]))
+            if rollout.lift[0] {
+                emit(stroke)
+                stroke.removeAll(keepingCapacity: true)
+            }
+        }
+        try Self.checkCancellation(isCancelled)
+        // Also flush the final stroke if the decoder ran up to the step limit without a lift.
+        if !stroke.isEmpty { emit(stroke) }
+    }
+
+    private func begin(_ pieces: [String], candidates: Int) throws -> Int {
+        let encoded = pieces.map { tokenizer.encode($0).map(Int64.init) }
+        let length = encoded.map(\.count).max()!
+        let pad = Int64(tokenizer.padId)
+        let conditioned = encoded.flatMap { tokens in
+            let row = tokens + Array(repeating: pad, count: length - tokens.count)
+            return Array(repeating: row, count: candidates)
+        }
+        let unconditioned = [Int64(tokenizer.bosId), Int64(tokenizer.eosId)] + Array(repeating: pad, count: length - 2)
+        let maxSteps = min(maxStepsCap, 80 + 28 * length)
+        try backend.begin(tokenRows: conditioned + Array(repeating: unconditioned, count: conditioned.count),
+                          style: style, maxSteps: maxSteps)
+        return maxSteps
+    }
+
+    private static func checkCancellation(_ isCancelled: () -> Bool) throws {
+        if Task.isCancelled || isCancelled() { throw CancellationError() }
     }
 
     /// Candidate scoring from the demo's `_pick`, without the InkTeX read-back term.

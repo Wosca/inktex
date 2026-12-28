@@ -1,9 +1,18 @@
 import SwiftUI
 
-/// Draws the tutor's ink over the canvas, stroke by stroke at the timestamps the pen timing model chose,
-/// and un-writes it in reverse (3.5x) when dismissed. Purely visual: it never takes touches.
+/// What the tutor says in print, with typeset maths.
+struct TutorNote: View {
+    var text: String
+
+    var body: some View {
+        MathText(text: text, look: .note)
+            .frame(maxWidth: 620)
+    }
+}
+
+/// Draws streamed ink and its reverse playback over the page without taking touches.
 struct TutorOverlayView: View {
-    @ObservedObject var tutor: TutorCoordinator
+    @ObservedObject var ink: TutorCanvasInk
     @Environment(\.colorScheme) private var colorScheme
 
     private var inkColor: Color {
@@ -12,46 +21,45 @@ struct TutorOverlayView: View {
     private var checkColor: Color { Color(red: 0.369, green: 0.604, blue: 0.471) }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 120.0, paused: !tutor.hasInk)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 120.0, paused: !ink.hasInk)) { context in
             Canvas { gc, _ in
-                guard tutor.hasInk else { return }
-                let playhead = tutor.playheadMs(at: context.date)
-                var tip: CGPoint? = nil
-                for stroke in tutor.strokes where stroke.startMs <= playhead && stroke.points.count > 0 {
-                    var path = Path()
-                    let pts = stroke.points
-                    path.move(to: CGPoint(x: pts[0].x, y: pts[0].y))
-                    var last = CGPoint(x: pts[0].x, y: pts[0].y)
-                    for i in 1..<max(1, pts.count) {
-                        let t1 = stroke.times[i]
-                        if t1 <= playhead {
-                            last = CGPoint(x: pts[i].x, y: pts[i].y)
-                            path.addLine(to: last)
-                        } else {
-                            let t0 = stroke.times[i - 1]
-                            let f = t1 > t0 ? (playhead - t0) / (t1 - t0) : 1
-                            last = CGPoint(x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f,
-                                           y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * f)
-                            path.addLine(to: last)
-                            tip = last
-                            break
-                        }
-                    }
-                    let color = stroke.role == .check ? checkColor : inkColor
-                    let width: CGFloat = stroke.role == .hintMath || stroke.role == .hintWords ? 2.3 : 2.6
-                    gc.stroke(path, with: .color(color.opacity(0.95)),
-                              style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-                    if pts.count == 1 {
-                        gc.fill(Path(ellipseIn: CGRect(x: pts[0].x - 1.4, y: pts[0].y - 1.4, width: 2.8, height: 2.8)),
-                                with: .color(color))
-                    }
+                let date = context.date
+                for rubOut in ink.rubOuts {
+                    draw(rubOut.strokes, at: rubOut.playheadMs(at: date), in: gc)
                 }
-                if let tip, tutor.unwriteStart == nil {
-                    gc.fill(Path(ellipseIn: CGRect(x: tip.x - 3, y: tip.y - 3, width: 6, height: 6)),
-                            with: .color(inkColor.opacity(0.35)))
-                }
+                let playback = ink.playback
+                let playhead = playback.playheadMs(at: date)
+                draw(playback.strokes, at: playhead, in: gc, tipIndex: playback.activeStrokeIndex(at: playhead))
             }
         }
         .allowsHitTesting(false)
+    }
+
+    private func draw(_ strokes: [TutorInkStroke], at playhead: Double, in gc: GraphicsContext, tipIndex: Int? = nil) {
+        var tip: (CGPoint, Color)?
+        for (index, stroke) in strokes.enumerated() {
+            if stroke.startMs > playhead { break }
+            let points = stroke.visiblePoints(at: playhead)
+            guard let first = points.first, let last = points.last else { continue }
+            let color = stroke.role == .check ? checkColor : inkColor
+            let width: CGFloat = stroke.role == .hintMath || stroke.role == .hintWords ? 2.3 : 2.6
+            if points.count == 1 {
+                let dot = CGRect(x: first.x - width / 2, y: first.y - width / 2, width: width, height: width)
+                gc.fill(Path(ellipseIn: dot), with: .color(color))
+            } else {
+                var path = Path()
+                path.move(to: CGPoint(x: first.x, y: first.y))
+                for point in points.dropFirst() { path.addLine(to: CGPoint(x: point.x, y: point.y)) }
+                gc.stroke(path, with: .color(color.opacity(0.95)),
+                          style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            }
+            if index == tipIndex {
+                tip = (CGPoint(x: last.x, y: last.y), color)
+            }
+        }
+        if let (point, color) = tip {
+            gc.fill(Path(ellipseIn: CGRect(x: point.x - 3, y: point.y - 3, width: 6, height: 6)),
+                    with: .color(color.opacity(0.35)))
+        }
     }
 }

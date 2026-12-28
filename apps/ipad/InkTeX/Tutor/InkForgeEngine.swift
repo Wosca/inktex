@@ -137,38 +137,52 @@ final class InkForgeEngine: ObservableObject {
     private let queue = DispatchQueue(label: "com.wosca.inktex.inkforge", qos: .userInitiated)
     private var runtime: Runtime?
 
+    // Dispatch-based inference cannot see the awaiting Swift task's cancellation state.
+    private final class Cancellation: @unchecked Sendable {
+        private let lock = NSLock()
+        private var cancelled = false
+
+        var isCancelled: Bool { lock.withLock { cancelled } }
+        func cancel() { lock.withLock { cancelled = true } }
+    }
+
     final class Runtime: @unchecked Sendable {
         let manifest: InkForgeManifest
         let generator: InkForgeGenerator
-        let timingSession: ORTSession?
-        let env: ORTEnv
+        private let directory: URL
+        private let env: ORTEnv
+        // Accessed on the inference queue only when Human pace asks for learned timing.
+        private lazy var timingSession = try? Self.session("timing", manifest: manifest, directory: directory, env: env)
 
         init(directory: URL) throws {
-            // locals only until every stored property is set (the helper below must not capture self)
             let manifest = try InkForgeManifest.load(from: directory)
             let env = try ORTEnv(loggingLevel: .warning)
-            func session(_ key: String) throws -> ORTSession {
-                guard let name = manifest.files[key]?.file else {
-                    throw NSError(domain: "InkTeX.Tutor", code: 21,
-                                  userInfo: [NSLocalizedDescriptionKey: "inkforge_manifest.json lists no '\(key)' graph"])
-                }
-                let opts = try ORTSessionOptions()
-                try opts.setGraphOptimizationLevel(.all)
-                try opts.setIntraOpNumThreads(4)
-                return try ORTSession(env: env, modelPath: directory.appendingPathComponent(name).path, sessionOptions: opts)
-            }
-            let backend = InkForgeORTBackend(textSession: try session("text"), stepSession: try session("step"), manifest: manifest)
+            let text = try Self.session("text", manifest: manifest, directory: directory, env: env)
+            let step = try Self.session("step", manifest: manifest, directory: directory, env: env)
+            let backend = InkForgeORTBackend(textSession: text, stepSession: step, manifest: manifest)
             self.generator = InkForgeGenerator(tokenizer: manifest.makeTokenizer(), sampling: manifest.makeSampling(),
                                                style: manifest.neatStyle, backend: backend,
                                                maxStepsCap: min(480, manifest.config.maxSteps))
-            self.timingSession = try? session("timing")
             self.manifest = manifest
+            self.directory = directory
             self.env = env
         }
 
-        /// Learned pen timing (falls back to constant speed if the timing graph is missing).
-        func times(_ strokes: [TStroke], seed: UInt64) -> [[Double]] {
-            guard let timingSession, let prep = InkTiming.prepare(strokes) else { return InkTiming.heuristicTimes(strokes) }
+        private static func session(_ key: String, manifest: InkForgeManifest, directory: URL, env: ORTEnv) throws -> ORTSession {
+            guard let name = manifest.files[key]?.file else {
+                throw NSError(domain: "InkTeX.Tutor", code: 21,
+                              userInfo: [NSLocalizedDescriptionKey: "inkforge_manifest.json lists no '\(key)' graph"])
+            }
+            let opts = try ORTSessionOptions()
+            try opts.setGraphOptimizationLevel(.all)
+            try opts.setIntraOpNumThreads(4)
+            return try ORTSession(env: env, modelPath: directory.appendingPathComponent(name).path, sessionOptions: opts)
+        }
+
+        /// Learned pen timing with a curvature-based fallback.
+        func times(_ strokes: [TStroke], seed: UInt64, glyphHeight: Double) -> [[Double]] {
+            func fallback() -> [[Double]] { InkTiming.heuristicTimes(strokes, glyphHeight: glyphHeight) }
+            guard let timingSession, let prep = InkTiming.prepare(strokes, glyphHeight: glyphHeight) else { return fallback() }
             var mu: [Float] = [], ls: [Float] = []
             do {
                 for w in prep.windows {
@@ -176,12 +190,12 @@ final class InkForgeEngine: ObservableObject {
                         withInputs: ["feats": try InkForgeORTBackend.floatTensor(w.feats, [1, w.count, InkTiming.nFeatures]),
                                      "kinds": try InkForgeORTBackend.int64Tensor(w.kinds, [1, w.count])],
                         outputNames: ["mu", "log_sigma"], runOptions: nil)
-                    guard let m = out["mu"], let l = out["log_sigma"] else { return InkTiming.heuristicTimes(strokes) }
+                    guard let m = out["mu"], let l = out["log_sigma"] else { return fallback() }
                     mu += try InkForgeORTBackend.floats(m)
                     ls += try InkForgeORTBackend.floats(l)
                 }
             } catch {
-                return InkTiming.heuristicTimes(strokes)
+                return fallback()
             }
             var rng = TutorRNG(seed: seed)
             return InkTiming.times(prep, mu: mu, logSigma: ls, rng: &rng, speed: 1.0, noise: 0.6)
@@ -255,25 +269,51 @@ final class InkForgeEngine: ObservableObject {
     func generate(_ pieces: [String], candidates: Int? = nil, seed: UInt64) async throws -> [GeneratedPiece] {
         guard let rt = runtime else { return [] }
         let k = candidates ?? max(1, rt.manifest.sampling.candidates)
-        return try await withCheckedThrowingContinuation { cont in
-            queue.async {
-                cont.resume(with: Result { try rt.generator.generate(pieces, candidates: k, seed: seed) })
+        let cancellation = Cancellation()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { cont in
+                queue.async {
+                    cont.resume(with: Result {
+                        try rt.generator.generate(pieces, candidates: k, seed: seed, isCancelled: { cancellation.isCancelled })
+                    })
+                }
             }
+        } onCancel: {
+            cancellation.cancel()
         }
     }
 
-    /// Compose feedback on the InkForge queue (timing runs there too).
-    func compose(_ work: @escaping @Sendable (_ timer: @escaping FeedbackComposer.Timer) -> FeedbackComposer.Result) async -> FeedbackComposer.Result {
-        let rt = runtime
-        return await withCheckedContinuation { cont in
+    /// Produce math on the inference queue and deliver each completed stroke in order to the canvas.
+    func streamMath(_ latex: String, mode: TutorPlaybackMode, margin: FeedbackComposer.Margin, seed: UInt64,
+                    receive: @MainActor (TutorInkStroke) -> Void) async throws {
+        guard let rt = runtime else { return }
+        let cancellation = Cancellation()
+        let (strokes, continuation) = AsyncThrowingStream<TutorInkStroke, Error>.makeStream()
+        try await withTaskCancellationHandler {
             queue.async {
-                var seed: UInt64 = 3
-                let timer: FeedbackComposer.Timer = { strokes in
-                    seed &+= 1
-                    return rt?.times(strokes, seed: seed) ?? InkTiming.heuristicTimes(strokes)
+                var timingSeed = seed
+                do {
+                    try rt.generator.stream(latex, seed: seed, isCancelled: { cancellation.isCancelled }) { stroke in
+                        guard !cancellation.isCancelled else { return }
+                        let ink = margin.mathInk(stroke, mode: mode) { points in
+                            timingSeed &+= 1
+                            return rt.times([points], seed: timingSeed, glyphHeight: margin.glyphHeight)[0]
+                        }
+                        if !cancellation.isCancelled { continuation.yield(ink) }
+                    }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
                 }
-                cont.resume(returning: work(timer))
             }
+            for try await stroke in strokes {
+                try Task.checkCancellation()
+                receive(stroke)
+            }
+            try Task.checkCancellation()
+        } onCancel: {
+            cancellation.cancel()
+            continuation.finish(throwing: CancellationError())
         }
     }
 

@@ -4,7 +4,14 @@ import WebKit
 
 /// Sentences with maths between dollar signs, and formulas on lines of their own between double ones. As tall as needed.
 struct MathText: View {
+    enum Look: String {
+        case plain
+        /// The tutor's handwriting: its ink on the paper.
+        case note
+    }
+
     let text: String
+    var look = Look.plain
 
     @Environment(\.colorScheme) private var colorScheme
     /// Grows with the text size of the system.
@@ -12,7 +19,7 @@ struct MathText: View {
     @State private var height: CGFloat = 24
 
     var body: some View {
-        MathTextWeb(text: text, isDark: colorScheme == .dark, fontSize: fontSize, height: $height)
+        MathTextWeb(text: text, look: look, isDark: colorScheme == .dark, fontSize: fontSize, height: $height)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .accessibilityElement()
@@ -35,6 +42,7 @@ struct MathText: View {
 
 private struct MathTextWeb: UIViewRepresentable {
     let text: String
+    let look: MathText.Look
     let isDark: Bool
     let fontSize: CGFloat
     @Binding var height: CGFloat
@@ -57,6 +65,7 @@ private struct MathTextWeb: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
+        coordinator.look = look
         coordinator.onHeight = { if abs($0 - height) > 0.5 { height = $0 } }
         guard coordinator.text != text || coordinator.isDark != isDark || coordinator.fontSize != fontSize else { return }
         (coordinator.text, coordinator.isDark, coordinator.fontSize) = (text, isDark, fontSize)
@@ -78,6 +87,7 @@ private struct MathTextWeb: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate {
         var text = ""
+        var look = MathText.Look.plain
         var isDark = false
         var fontSize: CGFloat = 17
         var onHeight: (CGFloat) -> Void = { _ in }
@@ -90,9 +100,10 @@ private struct MathTextWeb: UIViewRepresentable {
 
         func render(in webView: WKWebView) {
             guard isLoaded else { return }
-            Task { [text, isDark, fontSize] in
+            Task { [text, look, isDark, fontSize] in
                 let result = try? await webView.callAsyncJavaScript(
-                    "return await show(text, dark, size)", arguments: ["text": text, "dark": isDark, "size": Double(fontSize)], contentWorld: .page)
+                    "return await show(text, look, dark, size)",
+                    arguments: ["text": text, "look": look.rawValue, "dark": isDark, "size": Double(fontSize)], contentWorld: .page)
                 if let height = result as? Double, self.text == text, self.fontSize == fontSize { onHeight(max(20, height)) }
             }
         }
@@ -110,6 +121,8 @@ private struct MathTextWeb: UIViewRepresentable {
       /* flow-root: the margins of formulas count as height. */
       #text { display: flow-root; font: 17px/1.5 -apple-system, sans-serif; color: #111827; overflow-wrap: break-word; }
       .dark #text { color: #f3f4f6; }
+      .note #text { font-family: ui-serif, serif; color: #9e4a29; }
+      .note.dark #text { color: #e38c66; }
       .katex { font-size: 1.08em; }
       .katex-display { margin: 0.35em 0; }
     </style>
@@ -119,8 +132,8 @@ private struct MathTextWeb: UIViewRepresentable {
     <div id="text"></div>
     <script>
       \(MathText.script)
-      async function show(text, dark, size) {
-        document.body.className = dark ? 'dark' : '';
+      async function show(text, look, dark, size) {
+        document.body.className = dark ? look + ' dark' : look;
         const node = document.getElementById('text');
         node.style.fontSize = size + 'px';
         writeMath(node, text);

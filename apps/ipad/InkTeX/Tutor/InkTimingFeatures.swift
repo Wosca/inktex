@@ -103,10 +103,10 @@ enum InkTiming {
         return windows
     }
 
-    static func prepare(_ strokes: [TStroke]) -> Prepared? {
+    static func prepare(_ strokes: [TStroke], glyphHeight: Double? = nil) -> Prepared? {
         let nonEmpty = strokes.enumerated().filter { !$0.element.isEmpty }
         guard let first = nonEmpty.first?.element.first else { return nil }
-        var h = InkGeometry.glyphScale(nonEmpty.map(\.element))
+        var h = glyphHeight ?? InkGeometry.glyphScale(nonEmpty.map(\.element))
         if !h.isFinite || h <= 1e-9 { h = 1.0 }
         let normalized = nonEmpty.map { $0.element.map { TPoint(($0.x - first.x) / h, ($0.y - first.y) / h) } }
         // long strokes are cut so a single stroke never exceeds one model window
@@ -182,19 +182,29 @@ enum InkTiming {
         return out
     }
 
-    /// Constant-speed fallback when the timing graph is unavailable (~5 glyph heights per second).
-    static func heuristicTimes(_ strokes: [TStroke]) -> [[Double]] {
-        let h = max(InkGeometry.glyphScale(strokes.filter { !$0.isEmpty }), 1e-6)
+    /// Pen timing when the graph is unavailable: about five glyph heights per second, slower through turns.
+    static func heuristicTimes(_ strokes: [TStroke], glyphHeight: Double? = nil, curvatureWeight: Double = 0.35) -> [[Double]] {
+        let h = max(glyphHeight ?? InkGeometry.glyphScale(strokes), 1e-6)
         var tNow = 0.0
         var prev: TPoint? = nil
         return strokes.map { s in
             guard !s.isEmpty else { return [] }
             if let p = prev { tNow += 80 + 60 * min((s[0] - p).length / h, 4) }
-            let cum = InkGeometry.arcLengths(s)
-            let start = tNow
-            tNow += cum[cum.count - 1] / h * 200
+            let segments = s.indices.dropFirst().map { s[$0] - s[$0 - 1] }
+            let lengths = segments.map(\.length)
+            var turns = [Double](repeating: 0, count: s.count)
+            for i in segments.indices.dropFirst() {
+                let a = segments[i - 1], b = segments[i]
+                let dot = (a.x * b.x + a.y * b.y) / max(lengths[i - 1] * lengths[i], 1e-9)
+                turns[i] = 1 - TutorMath.clamp(dot, -1, 1)
+            }
+            var times = [tNow]
+            for i in segments.indices {
+                tNow += lengths[i] / h * 200 * (1 + curvatureWeight * (turns[i] + turns[i + 1]))
+                times.append(tNow)
+            }
             prev = s[s.count - 1]
-            return cum.map { start + $0 / h * 200 }
+            return times
         }
     }
 }

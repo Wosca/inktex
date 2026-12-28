@@ -1,13 +1,16 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Tutor settings: Gemini key (Keychain), model, auto-check, and the on-device InkForge handwriting bundle.
+/// Tutor settings: the checker on the iPad, Gemini key (Keychain), model, auto-check, and the on-device InkForge handwriting bundle.
 struct TutorSettingsSheet: View {
     @ObservedObject var tutor: TutorCoordinator
     @ObservedObject var inkforge: InkForgeEngine
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("tutor.autoCheck") private var autoCheck: Bool = false
+    @AppStorage(TutorPreferences.autoCheckKey) private var autoCheck: Bool = false
+    @AppStorage(TutorPreferences.autoCheckPaceKey) private var autoCheckPace = TutorPreferences.autoCheckPaceDefault
+    @AppStorage(TutorPreferences.casFirstKey) private var casFirst = TutorPreferences.casFirstDefault
+    @AppStorage(TutorPreferences.playbackModeKey) private var playbackMode = TutorPreferences.playbackModeDefault
     @State private var keyField: String = ""
     @State private var hasKey: Bool = TutorKeychain.hasKey
     @State private var model: String = ""
@@ -23,6 +26,14 @@ struct TutorSettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Toggle("Check on this iPad first", isOn: $casFirst)
+                } header: {
+                    Text("Checking")
+                } footer: {
+                    Text("InkTeX's own maths checker follows your working line by line, offline and without a Gemini key. It covers algebra, equations, derivatives, integrals, limits, matrices and more. Only work it can't judge goes to Gemini. Without a key it then says \u{201C}No mistakes found\u{201D}.")
+                }
+
                 Section {
                     if hasKey {
                         HStack {
@@ -55,8 +66,25 @@ struct TutorSettingsSheet: View {
 
                 Section {
                     Toggle("Check automatically after a pause", isOn: $autoCheck)
+                    Picker("Auto-check sensitivity", selection: $autoCheckPace) {
+                        ForEach(TutorAutoCheckPace.allCases, id: \.self) { pace in
+                            Text(pace.label).tag(pace)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(!autoCheck)
                 } footer: {
-                    Text("Checks your working 2 s after you stop writing. Touching the page with the pen un-writes the tutor's ink.")
+                    Text("Checks when your work looks ready. Choose how long the tutor waits after you lift the pen.")
+                }
+
+                Section("Writing playback") {
+                    Picker("Writing playback", selection: $playbackMode) {
+                        ForEach(TutorPlaybackMode.allCases, id: \.self) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
 
                 Section {
@@ -80,7 +108,7 @@ struct TutorSettingsSheet: View {
                     Text("Copy the `inkforge-ipad-bundle` folder to the iPad (Files or AirDrop), then import it here. Without it the tutor still works, but it can only write words it has pre-written and won't write maths.")
                 }
 
-                if !tutor.timingsMs.isEmpty || !tutor.lineLatex.isEmpty {
+                if !tutor.timingsMs.isEmpty || !tutor.lineLatex.isEmpty || tutor.casReason != nil {
                     Section("Last check") {
                         ForEach(Array(tutor.lineLatex.enumerated()), id: \.offset) { i, tex in
                             Text("\(i + 1): \(tex)").font(.caption.monospaced())
@@ -89,10 +117,18 @@ struct TutorSettingsSheet: View {
                             Text("\(v.status.rawValue) · line \(v.errorLine) · \(v.hintMath) · \(v.hintWords)")
                                 .font(.caption.monospaced())
                             if !v.explanation.isEmpty {
-                                Text(v.explanation).font(.caption).foregroundStyle(.secondary)
+                                MathText(text: v.explanation)
                             }
                         }
                         if let m = tutor.modelUsed { Text("Model: \(m)").font(.caption) }
+                        if let src = tutor.verdictSource { Text("Source: \(src)").font(.caption.monospacedDigit()) }
+                        if let reason = tutor.casReason {
+                            LabeledContent("Checker") {
+                                Text(reason)
+                                    .font(.caption.monospaced())
+                                    .textSelection(.enabled)
+                            }
+                        }
                         ForEach(Array(tutor.timingsMs.enumerated()), id: \.offset) { _, t in
                             HStack {
                                 Text(t.0).font(.caption)

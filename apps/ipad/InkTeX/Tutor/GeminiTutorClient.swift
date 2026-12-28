@@ -244,6 +244,7 @@ final class GeminiTutorClient: @unchecked Sendable {
         var tried: [String] = []
         var last: GeminiError? = nil
         for (i, m) in chain.enumerated() {
+            try Task.checkCancellation()
             do {
                 let (v, ms, rep) = try await checkWork(lines: lines, model: m, key: key, vocabulary: vocabulary,
                                                        timeout: i < chain.count - 1 ? 10 : 25)

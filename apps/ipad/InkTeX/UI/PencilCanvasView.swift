@@ -217,9 +217,11 @@ public struct PencilCanvasView: UIViewRepresentable {
     var isDark: Bool
     var onDrawingChanged: ([RawStroke]) -> Void
     var onBeginStroke: (() -> Void)? = nil
+    var onEndStroke: ((ContinuousClock.Instant) -> Void)? = nil
 
     public func makeCoordinator() -> Coordinator {
-        Coordinator(controller: controller, onDrawingChanged: onDrawingChanged, onBeginStroke: onBeginStroke)
+        Coordinator(controller: controller, onDrawingChanged: onDrawingChanged,
+                    onBeginStroke: onBeginStroke, onEndStroke: onEndStroke)
     }
 
     public func makeUIView(context: Context) -> PKCanvasView {
@@ -238,22 +240,21 @@ public struct PencilCanvasView: UIViewRepresentable {
         uiView.drawingPolicy = pencilOnly ? .pencilOnly : .anyInput
         context.coordinator.onDrawingChanged = onDrawingChanged
         context.coordinator.onBeginStroke = onBeginStroke
+        context.coordinator.onEndStroke = onEndStroke
     }
 
     public final class Coordinator: NSObject, PKCanvasViewDelegate {
         let controller: PencilCanvasController
         var onDrawingChanged: ([RawStroke]) -> Void
         var onBeginStroke: (() -> Void)?
+        var onEndStroke: ((ContinuousClock.Instant) -> Void)?
 
         init(controller: PencilCanvasController, onDrawingChanged: @escaping ([RawStroke]) -> Void,
-             onBeginStroke: (() -> Void)?) {
+             onBeginStroke: (() -> Void)?, onEndStroke: ((ContinuousClock.Instant) -> Void)?) {
             self.controller = controller
             self.onDrawingChanged = onDrawingChanged
             self.onBeginStroke = onBeginStroke
-        }
-
-        public func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
-            onBeginStroke?()
+            self.onEndStroke = onEndStroke
         }
 
         public func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
@@ -261,7 +262,14 @@ public struct PencilCanvasView: UIViewRepresentable {
             onDrawingChanged(controller.extractRawStrokes())
         }
 
-        public func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) { controller.onPenDown() }
-        public func canvasViewDidEndUsingTool(_ canvasView: PKCanvasView) { controller.onPenUp() }
+        public func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
+            controller.onPenDown()
+            onBeginStroke?()
+        }
+
+        public func canvasViewDidEndUsingTool(_ canvasView: PKCanvasView) {
+            controller.onPenUp()
+            onEndStroke?(.now)
+        }
     }
 }
