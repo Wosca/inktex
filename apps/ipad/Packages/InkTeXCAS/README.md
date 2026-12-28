@@ -14,7 +14,7 @@ marks[1]?.correction  // LaTeX of the line as it should be
 
 A line without a mark (`nil`) was not judged: it stands on its own, or the engine is not sure. It never calls a line wrong because it could not read or finish it.
 
-Keep one `StepChecker` for a page. It remembers what it has worked out, so only lines that changed, and those below them, are checked again.
+Keep one `StepChecker` for a page. It remembers what it has worked out, so only lines that changed, and those below them, are checked again. Call `StepChecker.prepare()` once in the background when the app starts: the first page is then as fast as the others.
 
 ## Where things are
 

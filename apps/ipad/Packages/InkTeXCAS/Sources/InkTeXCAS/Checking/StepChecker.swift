@@ -100,6 +100,21 @@ public final class StepChecker: @unchecked Sendable {
         #endif
     }
 
+    /// Builds the tables that the first page would otherwise wait for, so that all of its time goes into the maths.
+    /// Takes a moment: call it in the background when the app starts. Later calls do nothing.
+    public static func prepare() { _ = prepared }
+
+    private static let prepared: Void = {
+        let checker = StepChecker(milliseconds: 400)
+        for page in [
+            ["x^{2}-5x+6=0", "(x-2)(x-3)=0", "x=2\\text{ or }x=4"], ["2(x+3)=10", "2x+3=10"], ["\\frac{x}{2}+\\frac{1}{3}", "\\frac{3x+1}{6}"],
+            ["f(x)=x^{2}\\sin(x)", "f'(x)=2x\\cos(x)"], ["\\int_{0}^{1}xe^{x}\\,dx", "=[xe^{x}]_{0}^{1}-\\int_{0}^{1}e^{x}\\,dx", "=e-e-1"],
+            ["\\ln(x)+\\ln(x-1)=\\ln(6)", "\\ln(2x-1)=\\ln(6)"], ["\\sin^{2}(x)=\\frac{1}{4}", "\\sin(x)=\\frac{1}{2}"], ["-2x<6", "x<-3"],
+            ["P(A)=0.3", "P(\\overline{A})=0.6"], ["\\lim_{x\\to 0}\\frac{\\sin(3x)}{x}=1"], ["z^{2}=-4", "z=2i"],
+            ["\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}\\begin{pmatrix}1\\\\1\\end{pmatrix}=\\begin{pmatrix}3\\\\8\\end{pmatrix}"],
+        ] { _ = checker.check(page.map { MathLine(latex: $0) }) }
+    }()
+
     /// Marks for every line; `nil` where there is nothing to say. A `nil` line is something that could not be read.
     public func check(_ lines: [MathLine?]) -> [CheckMark?] { Worker.shared.run { checked(lines) } }
 

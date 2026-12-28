@@ -61,6 +61,8 @@ indirect enum ChanceEvent: Hashable {
         case .compare(let a, let relation, let b):
             return Printer.join(a.latex + relation.rawValue, b.latex)
         case .oneOf(let a, let all): return a.latex + "\\in\\{" + all.map(\.latex).joined(separator: ",") + "\\}"
+        // P(-) and P(T^{-}), the results of a test
+        case .not(.name(let name)) where name.contains("+"): return name.replacingOccurrences(of: "+", with: "-")
         case .not(let a): return bar.first == "\\" ? "\(bar){\(a.latex(bar))}" : inner(a) + bar
         // 1 < X \leq 4
         case .both(.compare(let a, let r, let x), .compare(let y, let s, let b)) where x == y: return Printer.join(Printer.join(a.latex + r.rawValue, x.latex) + s.rawValue, b.latex)
@@ -185,6 +187,14 @@ struct ChanceParser {
         }
     }
 
+    /// `+`, `-`, `T^{+}` and `T^{-}`: a test is positive or it is not.
+    static func testResult(_ text: String) -> ChanceEvent? {
+        guard let sign = text.last(where: { $0 != "}" }), sign == "+" || sign == "-" else { return nil }
+        let name = text.replacingOccurrences(of: "-", with: "+")
+        guard name == "+" || name.first!.isASCII && name.first!.isUppercase && ["^+", "^{+}"].contains(String(name.dropFirst())) else { return nil }
+        return sign == "+" ? .name(name) : .not(.name(name))
+    }
+
     private static func unwrapped(_ tokens: ArraySlice<String>) -> ArraySlice<String> { tokens.first == "{" && tokens.last == "}" ? tokens.dropFirst().dropLast() : tokens }
 
     private static func expr(_ tokens: ArraySlice<String>) -> Expr? {
@@ -237,6 +247,7 @@ struct ChanceParser {
         if tokens.first == "\\overline", tokens.dropFirst().first == "{", tokens.last == "}" { return event(tokens.dropFirst(2).dropLast()).map { .not($0) } }
         // A', A^{c}
         let text = tokens.joined()
+        if let result = testResult(text) { return result }
         for end in ["^{\\prime}", "\\prime", "^{c}", "^{C}", "^{\\complement}", "^c", "^C", "'"] where text.hasSuffix(end) {
             let rest = text.dropLast(end.count)
             if rest.count == 1, rest.first!.isLetter { return .not(.name(String(rest))) }
