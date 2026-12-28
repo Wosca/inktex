@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-DEFAULT_ML = r"C:\Users\oscar\Home\Github\inktex\ml"
+DEFAULT_ML = str(Path(__file__).resolve().parents[3] / "ml")
 p = argparse.ArgumentParser()
 p.add_argument("--inktex-ml", default=DEFAULT_ML)
 p.add_argument("--generator", default=r"E:\math-recogniser-training\inkforge_v3_spelled_ft\best.pt")

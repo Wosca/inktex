@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-DEFAULT_ML = r"C:\Users\oscar\Home\Github\inktex\ml"
+DEFAULT_ML = str(Path(__file__).resolve().parents[3] / "ml")
 DEFAULT_GEN = r"E:\math-recogniser-training\inkforge_v3_spelled_ft\best.pt"
 DEFAULT_TIMING = r"E:\math-recogniser-training\inkforge_timing\inkforge_timing.pt"
 DEFAULT_NEAT = r"E:\math-recogniser-training\inkforge_ipad_export\neat_style.npy"
