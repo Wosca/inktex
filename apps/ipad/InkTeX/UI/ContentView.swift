@@ -243,25 +243,19 @@ struct ContentView: View {
                             .strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1)
                     )
 
-                PencilCanvasView(
-                    controller: equationCanvas,
-                    pencilOnly: pencilOnly,
-                    isDark: colorScheme == .dark,
-                    onDrawingChanged: handleDrawingChanged,
-                    onBeginStroke: handleBeginStroke,
-                    onEndStroke: handleEndStroke
-                )
-                .background(
-                    GeometryReader { geo in
-                        Color.clear
-                            .onAppear { canvasSize = geo.size }
-                            .onChange(of: geo.size) { _, new in canvasSize = new }
-                    }
-                )
+                // Turning the iPad must not cut off the ink.
+                FittedPaper(canvas: equationCanvas, size: $canvasSize) {
+                    PencilCanvasView(
+                        controller: equationCanvas,
+                        pencilOnly: pencilOnly,
+                        isDark: colorScheme == .dark,
+                        onDrawingChanged: handleDrawingChanged,
+                        onBeginStroke: handleBeginStroke,
+                        onEndStroke: handleEndStroke
+                    )
+                    TutorOverlayView(ink: tutor.canvasInk)
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                TutorOverlayView(ink: tutor.canvasInk)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                 tutorNote
 
