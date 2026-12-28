@@ -66,7 +66,8 @@ struct PerfText {
             ("RAM after trim", Self.mb(snapshot.memory.trimmedMB)),
             ("Model", snapshot.recognizer?.name ?? Self.none),
             ("Precision", snapshot.recognizer?.precision?.title ?? Self.none),
-            ("Runs on", snapshot.recognizer?.provider.rawValue ?? Self.none),
+            ("Runs on", snapshot.accelerator?.runsOn ?? snapshot.recognizer?.provider.rawValue ?? Self.none),
+            ("Page model on", snapshot.pageAccelerator?.runsOn ?? (snapshot.coordinatorMs == nil ? Self.none : "CPU")),
             ("Greedy → refined", confidence),
             ("Text after refining", textDifference),
         ] + snapshot.memory.components.map { ("RAM " + $0.name, String(format: "%.0f MB", $0.megabytes)) }

@@ -203,9 +203,10 @@ final class RecognizerV3 {
     ) throws -> [String: InkOrtValue] {
         let names = Array(encoderOutputs.keys)
         if !onGPU { coreMLEncoder?.releaseMemory() }
+        // Unlike ONNX Runtime, Core ML does not look at the options, neither before a run nor during it.
+        if options.isTerminated { throw InkOrtError.cancelled }
         if onGPU, let outputs = coreMLEncoder?.run(size, inputs, outputs: names) {
             provider = .mixed
-            // Core ML cannot be interrupted.
             if options.isTerminated { throw InkOrtError.cancelled }
             return try Dictionary(uniqueKeysWithValues: outputs.map { name, value in
                 (name, try value.converted(to: encoderOutputs[name] ?? value.elementType))

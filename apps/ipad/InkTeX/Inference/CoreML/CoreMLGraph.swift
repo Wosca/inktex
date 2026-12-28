@@ -102,6 +102,8 @@ final class CoreMLGraph: @unchecked Sendable {
     /// Raised by `releaseMemory`, so that a model that was still loading then is dropped.
     private var generation = 0
     private var isInBackground = false
+    /// The last run was on the fast processor.
+    private var lastRunWasFast = false
     /// Raised whenever the app goes to the background, where a GPU run may fail, perhaps without an error.
     private var departures = 0
     private var observers: [NSObjectProtocol] = []
@@ -155,6 +157,8 @@ final class CoreMLGraph: @unchecked Sendable {
 
     /// Floating-point outputs are FP16. Inputs the package does not have are ignored. Not for concurrent use.
     func run(_ function: String, _ inputs: [String: InkOrtValue], outputs: [String]) -> [String: InkOrtValue]? {
+        var isFast = false
+        defer { lock.withLock { lastRunWasFast = isFast } }
         guard let check = checks[function] else { return nil }
         do {
             let features = try MLDictionaryFeatureProvider(dictionary: Dictionary(uniqueKeysWithValues: check.inputs.map { name, spec in
@@ -169,6 +173,7 @@ final class CoreMLGraph: @unchecked Sendable {
                         // Left from a run that failed.
                         functions[function]?.cpu.unload()
                     }
+                    isFast = true
                     return result
                 } catch {
                     if case Failure.inBackground? = error as? Failure {} else { lock.withLock { countFailedRun(function) } }
@@ -333,6 +338,7 @@ final class CoreMLGraph: @unchecked Sendable {
     func releaseMemory() {
         lock.withLock {
             generation += 1
+            lastRunWasFast = false
             for name in Array(functions.keys) {
                 functions[name]?.cpu.unload()
                 functions[name]?.fast.unload()
@@ -349,6 +355,32 @@ final class CoreMLGraph: @unchecked Sendable {
             return slot.passed ? true : fastFailures >= Self.maximumErrors ? false : nil
         }
     }
+
+    /// What the fast processor does at the moment, for display.
+    var accelerator: AcceleratorInfo {
+        lock.withLock {
+            let slots = functions.values.map(\.fast)
+            let state: AcceleratorInfo.State = if !Self.isHere(fastUnits) { .refused }
+                else if lastRunWasFast { .active }
+                else if slots.contains(where: \.isLoading) { .preparing }
+                else if fastFailures >= Self.maximumErrors || !slots.isEmpty && slots.allSatisfy(\.isRefused) { .refused }
+                else { .idle }
+            return AcceleratorInfo(unit: fastUnits == .cpuAndGPU ? .gpu : .neuralEngine, state: state)
+        }
+    }
+
+    /// Core ML takes the CPU without a word where the processor asked for is missing, as in the simulator.
+    private static func isHere(_ units: MLComputeUnits) -> Bool {
+        devices.contains {
+            switch $0 {
+            case .gpu: units == .cpuAndGPU
+            case .neuralEngine: units != .cpuAndGPU
+            default: false
+            }
+        }
+    }
+
+    private static let devices = MLComputeDevice.allComputeDevices
 
     /// The loaded sizes, with one entry for each processor that has them.
     var loaded: [String] {

@@ -29,12 +29,17 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     private let readings: ReadingQueue
     private let lockedFacts: OSAllocatedUnfairLock<Facts>
     private var memoryWarnings: NSObjectProtocol?
+    /// Thread-safe, unlike `model`, which owns it.
+    private weak var gpuEncoder: CoreMLGraph?
     // Only touched on `queue`.
     private var model: RecognizerV3?
     /// Most recently used last.
     private var cache: [CacheEntry] = []
 
     var facts: Facts { lockedFacts.withLock { $0 } }
+
+    /// What the GPU does for the encoder. `nil` if this model has no Core ML version.
+    var accelerator: AcceleratorInfo? { gpuEncoder?.accelerator }
 
     /// Loads and warms up the model. Call on `queue`, which must be serial.
     init(bundle: LocatedModelBundle, v3: BundleV3, queue: DispatchQueue) throws {
@@ -44,6 +49,7 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
         try model.warmUp()
         self.queue = queue
         self.model = model
+        gpuEncoder = model.coreMLEncoder
         readings = ReadingQueue(queue: queue)
         lockedFacts = OSAllocatedUnfairLock(initialState: Facts(
             info: RecognizerInfo(name: v3.manifest.modelName, precision: v3.precision, provider: model.provider),

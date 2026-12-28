@@ -123,6 +123,9 @@ actor PageCoordinatorEngine: PageAnalyzing {
     /// RAM of the Core ML vision graph, which is loaded by the first page.
     nonisolated var coreMLMegabytes: Double { coreMLVision?.megabytes ?? 0 }
 
+    /// What Core ML does for the vision graph. `nil` if this model has no Core ML version.
+    nonisolated var accelerator: AcceleratorInfo? { coreMLVision?.accelerator }
+
     private static func coreMLVision(in folder: URL, _ manifest: CoordinatorManifest) -> CoreMLGraph? {
         guard let url = manifest.files["coreml"]?["vision"].map({ folder.appendingPathComponent($0.file) }),
               FileManager.default.fileExists(atPath: url.path) else { return nil }
@@ -139,8 +142,9 @@ actor PageCoordinatorEngine: PageAnalyzing {
     private func featureMaps(of image: PageImage, _ options: InkOrtRunOptions) throws -> [InkOrtValue] {
         let names = ["map_0", "map_1", "map_2"]
         let inputs = try ["image": InkOrtValue(floats: image.pixels, shape: [1, 1, image.height, image.width])]
+        // Core ML does not look at the options, neither before a run nor during it.
+        if options.isTerminated { throw InkOrtError.cancelled }
         if let maps = coreMLVision?.run("h\(image.height)_w\(image.width)", inputs, outputs: names) {
-            // Core ML cannot be interrupted.
             if options.isTerminated { throw InkOrtError.cancelled }
             return try names.compactMap { try maps[$0]?.converted(to: .float) }
         }
