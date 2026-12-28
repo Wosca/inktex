@@ -59,6 +59,8 @@ public final class InkTeXEngine: ObservableObject {
     @Published public var r2lWeight: Double = 0.5
 
     private var preferredBundleId: String? = nil
+    /// Readings that `isRecognizing` stands for. Two pages can read at the same time.
+    private var visibleReadings = 0
     /// Folder name of the model the user chose. Not the path, which can change with an app update.
     private static let chosenModelKey = "inktex.chosenModel"
     private let defaults: UserDefaults
@@ -780,15 +782,26 @@ public final class InkTeXEngine: ObservableObject {
         strokes: [RawStroke],
         modality: ModalityMode,
         decodingMode: DecodingMode = .beamR2L,
-        maxTokens: Int = 200
+        maxTokens: Int = 200,
+        reportsProgress: Bool = true
     ) async throws -> RecognitionResult {
+        try Task.checkCancellation()
+        if reportsProgress {
+            visibleReadings += 1
+            if visibleReadings == 1 { isRecognizing = true }
+        }
+        defer {
+            if reportsProgress {
+                visibleReadings -= 1
+                if visibleReadings == 0 { isRecognizing = false }
+            }
+        }
         if let readerV3 {
             // v3 models use the settings they were evaluated with: 256 tokens, beam 5 and their own rescoring weights.
-            isRecognizing = true
-            defer { isRecognizing = false }
-            let before = MemoryMonitor.physicalFootprintMB()
+            // The reader stops by itself when the task is cancelled.
+            let before = reportsProgress ? MemoryMonitor.physicalFootprintMB() : 0
             let result = try await readerV3.recognize(strokes, modality: modality, mode: decodingMode)
-            refreshMemory(lastInferenceDeltaMB: max(0, MemoryMonitor.physicalFootprintMB() - before))
+            if reportsProgress { refreshMemory(lastInferenceDeltaMB: max(0, MemoryMonitor.physicalFootprintMB() - before)) }
             return result
         }
         guard let runtime else {
@@ -798,33 +811,39 @@ public final class InkTeXEngine: ObservableObject {
                 userInfo: [NSLocalizedDescriptionKey: "Model is not loaded yet."]
             )
         }
-        isRecognizing = true
-        defer { isRecognizing = false }
-
         let width = beamWidth
         let weight = r2lWeight
+        let cancelled = OSAllocatedUnfairLock(initialState: false)
+        let checkCancellation: @Sendable () throws -> Void = {
+            if cancelled.withLock({ $0 }) { throw CancellationError() }
+        }
 
-        let (result, inferDeltaMB): (RecognitionResult, Double) = try await withCheckedThrowingContinuation { continuation in
-            workerQueue.async {
-                let beforeMB = MemoryMonitor.physicalFootprintMB()
-                do {
-                    let res = try Self.runInference(
-                        runtime: runtime,
-                        strokes: strokes,
-                        modality: modality,
-                        decodingMode: decodingMode,
-                        beamWidth: width,
-                        r2lWeight: weight,
-                        maxTokens: maxTokens
-                    )
-                    let afterMB = MemoryMonitor.physicalFootprintMB()
-                    continuation.resume(returning: (res, max(0, afterMB - beforeMB)))
-                } catch {
-                    continuation.resume(throwing: error)
+        let (result, inferDeltaMB): (RecognitionResult, Double) = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                workerQueue.async {
+                    continuation.resume(with: Result {
+                        try checkCancellation()
+                        let beforeMB = reportsProgress ? MemoryMonitor.physicalFootprintMB() : 0
+                        let result = try Self.runInference(
+                            runtime: runtime,
+                            strokes: strokes,
+                            modality: modality,
+                            decodingMode: decodingMode,
+                            beamWidth: width,
+                            r2lWeight: weight,
+                            maxTokens: maxTokens,
+                            checkCancellation: checkCancellation
+                        )
+                        let delta = reportsProgress ? max(0, MemoryMonitor.physicalFootprintMB() - beforeMB) : 0
+                        return (result, delta)
+                    })
                 }
             }
+        } onCancel: {
+            cancelled.withLock { $0 = true }
         }
-        refreshMemory(lastInferenceDeltaMB: inferDeltaMB)
+        try Task.checkCancellation()
+        if reportsProgress { refreshMemory(lastInferenceDeltaMB: inferDeltaMB) }
         return result
     }
 
@@ -837,7 +856,8 @@ public final class InkTeXEngine: ObservableObject {
         decodingMode: DecodingMode,
         beamWidth: Int,
         r2lWeight: Double,
-        maxTokens: Int
+        maxTokens: Int,
+        checkCancellation: () throws -> Void
     ) throws -> RecognitionResult {
         let totalStart = CFAbsoluteTimeGetCurrent()
         let manifest = runtime.bundle.manifest
@@ -868,6 +888,7 @@ public final class InkTeXEngine: ObservableObject {
             encoderCacheHit = false
         }
 
+        try checkCancellation()
         // 2. Decode (InkTeX v2 Shared Static-KV / v1 Static-KV / Legacy)
         let decodeStart = CFAbsoluteTimeGetCurrent()
         let kvCap = (runtime.staticKvLen ?? manifest.maxTokens) - 1
@@ -895,7 +916,8 @@ public final class InkTeXEngine: ObservableObject {
                     encoded: encoded,
                     prevGuess: runtime.lastPrefixBodyIds,
                     tokenLimit: tokenLimit,
-                    specialSet: specialSet
+                    specialSet: specialSet,
+                    checkCancellation: checkCancellation
                 )
                 prefixVerifiedCount = verified
                 candidates = [CandidateSeq(bodyIds: bodyIds, decodedTokens: toks, avgLogProb: avgLP, rankingScore: avgLP, isFinished: finished)]
@@ -904,7 +926,8 @@ public final class InkTeXEngine: ObservableObject {
                     runtime: runtime,
                     encoded: encoded,
                     tokenLimit: tokenLimit,
-                    specialSet: specialSet
+                    specialSet: specialSet,
+                    checkCancellation: checkCancellation
                 )
                 candidates = [CandidateSeq(bodyIds: bodyIds, decodedTokens: toks, avgLogProb: avgLP, rankingScore: avgLP, isFinished: finished)]
             }
@@ -916,7 +939,8 @@ public final class InkTeXEngine: ObservableObject {
                     encoded: encoded,
                     beamWidth: effectiveBeam,
                     tokenLimit: tokenLimit,
-                    specialSet: specialSet
+                    specialSet: specialSet,
+                    checkCancellation: checkCancellation
                 )
                 candidates = beams.map {
                     CandidateSeq(bodyIds: $0.bodyIds, decodedTokens: $0.decodedTokens, avgLogProb: $0.avgLogProb, rankingScore: $0.rankingScore, isFinished: $0.isFinished)
@@ -927,7 +951,8 @@ public final class InkTeXEngine: ObservableObject {
                     encoded: encoded,
                     beamWidth: effectiveBeam,
                     tokenLimit: tokenLimit,
-                    specialSet: specialSet
+                    specialSet: specialSet,
+                    checkCancellation: checkCancellation
                 )
                 candidates = beams.map {
                     CandidateSeq(bodyIds: $0.bodyIds, decodedTokens: $0.decodedTokens, avgLogProb: $0.avgLogProb, rankingScore: $0.rankingScore, isFinished: $0.isFinished)
@@ -950,6 +975,7 @@ public final class InkTeXEngine: ObservableObject {
         }
         let decodeMs = (CFAbsoluteTimeGetCurrent() - decodeStart) * 1000.0
 
+        try checkCancellation()
         // 3. Optional R2L Bidirectional Reranking (1 batched parallel pass!)
         var r2lMs: Double = 0
         var r2lScores: [Double]? = nil
@@ -1012,6 +1038,7 @@ public final class InkTeXEngine: ObservableObject {
             }
         }
 
+        try checkCancellation()
         // 4. Rank & pick winner
         var indexedScores: [(index: Int, l2r: Double, r2l: Double?, combined: Double)] = uniqueCandidates.enumerated().map { idx, c in
             let l2r = c.avgLogProb
@@ -1569,7 +1596,8 @@ public final class InkTeXEngine: ObservableObject {
         encoded: EncodedMemoryCache,
         prevGuess: [Int],
         tokenLimit: Int,
-        specialSet: Set<Int>
+        specialSet: Set<Int>,
+        checkCancellation: () throws -> Void
     ) throws -> (bodyIds: [Int], tokens: [DecodedToken], avgLogProb: Double, isFinished: Bool, verifiedCount: Int) {
         let manifest = runtime.bundle.manifest
         let isV2 = runtime.isV2
@@ -1703,6 +1731,7 @@ public final class InkTeXEngine: ObservableObject {
             var nextPos = divI + 1
 
             while stepCount < tokenLimit {
+                try checkCancellation()
                 let stFeed = try makeDecoderInputs(
                     isV2: isV2,
                     token: try makeInt64Tensor([curTok], shape: [1, 1]),
@@ -1769,7 +1798,8 @@ public final class InkTeXEngine: ObservableObject {
         runtime: LoadedRuntime,
         encoded: EncodedMemoryCache,
         tokenLimit: Int,
-        specialSet: Set<Int>
+        specialSet: Set<Int>,
+        checkCancellation: () throws -> Void
     ) throws -> (bodyIds: [Int], tokens: [DecodedToken], avgLogProb: Double, isFinished: Bool) {
         let manifest = runtime.bundle.manifest
         let isV2 = runtime.isV2
@@ -1795,6 +1825,7 @@ public final class InkTeXEngine: ObservableObject {
         var hitEOS = false
 
         for stepIdx in 0..<tokenLimit {
+            try checkCancellation()
             let feed = try makeDecoderInputs(
                 isV2: isV2,
                 token: try makeInt64Tensor([curTok], shape: [1, 1]),
@@ -1859,7 +1890,8 @@ public final class InkTeXEngine: ObservableObject {
         encoded: EncodedMemoryCache,
         beamWidth: Int,
         tokenLimit: Int,
-        specialSet: Set<Int>
+        specialSet: Set<Int>,
+        checkCancellation: () throws -> Void
     ) throws -> [BatchedBeam] {
         let manifest = runtime.bundle.manifest
         let isV2 = runtime.isV2
@@ -1940,6 +1972,7 @@ public final class InkTeXEngine: ObservableObject {
 
         if tokenLimit > 1 {
             for stepIdx in 1..<tokenLimit {
+                try checkCancellation()
                 let active = beams.filter { !$0.isFinished }
                 if active.isEmpty { break }
 
@@ -2171,7 +2204,8 @@ public final class InkTeXEngine: ObservableObject {
         encoded: EncodedMemoryCache,
         beamWidth: Int,
         tokenLimit: Int,
-        specialSet: Set<Int>
+        specialSet: Set<Int>,
+        checkCancellation: () throws -> Void
     ) throws -> [LegacyBeam] {
         let manifest = runtime.bundle.manifest
         let L = manifest.decoderLayers
@@ -2181,6 +2215,7 @@ public final class InkTeXEngine: ObservableObject {
         let V = manifest.vocabSize
 
         func runStep(_ tokId: Int64, _ k: ORTValue, _ v: ORTValue, _ c: ORTValue, _ p: ORTValue) throws -> ([Float], ORTValue, ORTValue, ORTValue, ORTValue) {
+            try checkCancellation()
             let out = try runtime.decoderStepSession.run(
                 withInputs: [
                     "token": try makeInt64Tensor([tokId], shape: [1, 1]),

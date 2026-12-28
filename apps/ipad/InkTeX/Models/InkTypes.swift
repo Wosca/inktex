@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import UIKit
 
 public struct RawStrokePoint: Codable, Sendable, Equatable {
     public let x: Double
