@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import InkTeXCAS
 import UIKit
 
 /// Keeps the objects and readings of one page up to date while the user writes.
@@ -16,11 +17,15 @@ final class PageSession: ObservableObject {
         var settle = Duration.milliseconds(350)
         /// Before greedy readings are refined.
         var idle = Duration.milliseconds(1200)
+        /// Before the line under the pen may be called wrong: it could be half written.
+        var unfinished = Duration.milliseconds(2400)
     }
 
     @Published private(set) var status = Status.missingModel
     @Published private(set) var perf = PerfSnapshot()
     @Published private(set) var content = PageContent() { didSet { if content != oldValue { updateReview() } } }
+    /// Strokes that are newer than `content`, so that no reading stays on top of them.
+    @Published private(set) var freshInk: [CGRect] = []
     /// Mistakes found in the working and on graphs. Follows `content` once every equation is refined.
     @Published private(set) var review = PageReview()
     @Published private(set) var isWorking = false
@@ -29,7 +34,10 @@ final class PageSession: ObservableObject {
     /// Why the last pass stopped early, for display.
     @Published private(set) var problem: String?
 
-    /// The page model is in memory. After `unload()` the next change loads it again.
+    /// Everything on the page is read and judged.
+    var isSettled: Bool { isAnalysed && !isWorking && review.isFinal }
+
+    /// The page model is in memory. After `unload()` or a memory warning the next change loads it again.
     var isLoaded: Bool { coordinator != nil }
 
     private struct Record {
@@ -42,27 +50,27 @@ final class PageSession: ObservableObject {
     private let recognizer: @MainActor () -> (any EquationRecognizing)?
     private let makeCoordinator: @Sendable () throws -> (any PageAnalyzing)?
     private let pace: Pace
+    private let checker = StepChecker()
 
     private var coordinator: (any PageAnalyzing)?
+    /// Set by `unload()`: the page is not on screen, so nothing is read until it is loaded or changed.
+    private var isSuspended = false
     private var strokes: [RawStroke] = []
     /// `content` shows exactly `strokes`.
     private var isAnalysed = true
+    /// What `content` was made from.
+    private var analysed: [RawStroke] = []
     /// Readings and edits by stroke fingerprint. Also holds equations that left the page, so undo costs nothing.
     private var records: [UInt64: Record] = [:]
     private var lastChange = ContinuousClock.now
     private var generation = 0
     private var loadGeneration = 0
     private var pass: Task<Void, Never>?
+    private var sampler: FootprintSampler?
     private var checking: Task<Void, Never>?
     private var memoryWarning: AnyCancellable?
 
     /// `recognizer` is asked again for each equation, so swapping the model needs no new session.
-    convenience init(recognizer: @escaping @MainActor () -> (any EquationRecognizing)?) {
-        self.init(recognizer: recognizer, pace: Pace()) {
-            try CoordinatorBundle.locate().map { try PageCoordinatorEngine(folder: $0) }
-        }
-    }
-
     init(
         recognizer: @escaping @MainActor () -> (any EquationRecognizing)?, pace: Pace,
         makeCoordinator: @escaping @Sendable () throws -> (any PageAnalyzing)?
@@ -71,7 +79,7 @@ final class PageSession: ObservableObject {
         self.pace = pace
         self.makeCoordinator = makeCoordinator
         memoryWarning = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.dropUnusedReadings() } }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.releaseMemory() } }
     }
 
     deinit {
@@ -81,22 +89,37 @@ final class PageSession: ObservableObject {
 
     // MARK: Model
 
+    /// RAM of the parts of the page model that load with the first page.
+    var coreMLMegabytes: Double { (coordinator as? PageCoordinatorEngine)?.coreMLMegabytes ?? 0 }
+
+    /// What Core ML does for the page model. `nil` if that has no Core ML version.
+    var accelerator: AcceleratorInfo? { (coordinator as? PageCoordinatorEngine)?.accelerator }
+
     /// Loads the installed coordinator, or reloads it after an install or removal.
-    func load() async {
+    /// - Parameter ready: Awaited first, for example until another model is loaded, so that their peaks do not add up.
+    func load(after ready: @MainActor () async -> Void = {}) async {
         cancelPass()
         coordinator = nil
+        isSuspended = false
         loadGeneration += 1
         let current = loadGeneration
         status = .loading
+        await ready()
+        guard current == loadGeneration else { return }
+        recognizer()?.releaseGPU()
         let make = makeCoordinator
         let result = await Task.detached(priority: .userInitiated) { Result { try make() } }.value
         guard current == loadGeneration else { return }
         switch result {
         case .success(let loaded?):
+            // An edit may have started a pass on the old page in the meantime.
+            cancelPass()
             coordinator = loaded
             status = .ready
             problem = nil
             isAnalysed = strokes.isEmpty
+            // Without the recogniser, or with a page already read, the number would mean something else.
+            if recognizer() != nil, records.isEmpty { perf.memory.loadedMB = MemoryMonitor.trim() }
             startPass()
         case .success(nil):
             status = .missingModel
@@ -111,7 +134,15 @@ final class PageSession: ObservableObject {
         cancelPass()
         loadGeneration += 1
         coordinator = nil
+        isSuspended = true
         if status == .loading { status = .ready }
+        dropUnusedReadings()
+    }
+
+    /// Frees what can be loaded or read again. The page on screen stays as it is.
+    private func releaseMemory() {
+        // Between pages the page model is only kept to save half a second.
+        if isAnalysed { coordinator = nil }
         dropUnusedReadings()
     }
 
@@ -127,11 +158,34 @@ final class PageSession: ObservableObject {
         problem = nil
         isAnalysed = strokes.isEmpty
         if strokes.isEmpty { content = PageContent() }
+        let fresh = strokes.dropFirst(zip(strokes, analysed).prefix { $0 == $1 }.count).map { [$0].bounds }
+        if fresh != freshInk { freshInk = fresh }
         if coordinator == nil, status == .ready, !strokes.isEmpty {
             Task { await load() }
         } else {
             startPass(after: pace.settle)
         }
+    }
+
+    func shows(_ strokes: [RawStroke]) -> Bool { strokes == self.strokes }
+
+    /// Reads and judges the page now instead of waiting for the pen to rest.
+    func checkNow() {
+        guard !strokes.isEmpty, !isSettled else { return }
+        lastChange = .now - max(pace.idle, pace.unfinished)
+        cancelPass()
+        startPass()
+        // All equations may be read already, and only the judgement waits.
+        updateReview()
+    }
+
+    /// What to say about a line without a mark when someone asks. Maths stands between dollar signs.
+    func remark(on equation: PageObject) async -> String {
+        let line = equation.isReadWell ? equation.line : nil, mark = review.marks[equation.id]
+        // An exercise with its working below it.
+        if review.isFinal, line != nil, mark == nil, review.columns.contains(where: { $0.contains(equation.id) }),
+           !review.unjudged.contains(equation.id) { return "The line below is checked against this one." }
+        return await Task.detached(priority: .userInitiated) { [checker] in TutorRemark.note(line, mark, checker) }.value
     }
 
     /// Reads every equation again, for example after the recogniser changed.
@@ -157,17 +211,18 @@ final class PageSession: ObservableObject {
         generation += 1
         pass?.cancel()
         pass = nil
+        sampler = nil
         isWorking = false
     }
 
     private func startPass(after delay: Duration = .zero) {
-        guard let coordinator, !strokes.isEmpty else { return }
+        guard !isSuspended, !strokes.isEmpty, isAnalysed || coordinator != nil else { return }
         let current = generation
         isWorking = true
         pass = Task { [weak self] in
             do {
                 if delay > .zero { try await Task.sleep(for: delay) }
-                try await self?.analyse(with: coordinator, current)
+                try await self?.analyse(current)
                 try await self?.readEquations(current)
             } catch {
                 self?.report(error, current)
@@ -186,24 +241,33 @@ final class PageSession: ObservableObject {
     private func finish(_ current: Int) {
         guard current == generation else { return }
         isWorking = false
+        if let sampler { perf.memory.pagePeakMB = sampler.stop() }
+        sampler = nil
         measureMemory()
+        Task {
+            let trimmed = await Task.detached(priority: .utility) { MemoryMonitor.trim() }.value
+            if current == generation { perf.memory.trimmedMB = trimmed }
+        }
     }
 
     private func check(_ current: Int) throws {
         guard current == generation, !Task.isCancelled else { throw CancellationError() }
     }
 
-    private func analyse(with coordinator: any PageAnalyzing, _ current: Int) async throws {
+    private func analyse(_ current: Int) async throws {
         try check(current)
-        guard !isAnalysed else { return }
-        let analysed = strokes
-        let analysis = try await coordinator.analyze(analysed)
+        guard !isAnalysed, let coordinator else { return }
+        recognizer()?.releaseGPU()
+        startSampling()
+        let strokes = strokes
+        let analysis = try await StrayDots(strokes).analyze(with: coordinator)
         try check(current)
-        let new = await Task.detached(priority: .userInitiated) { PageContent(analysis, strokes: analysed) }.value
+        let new = await Task.detached(priority: .userInitiated) { PageContent(analysis, strokes: strokes) }.value
         try check(current)
-        content = new
+        // With what is known already, or every mark on the page would go and come back.
+        content = filled(new)
+        (analysed, freshInk) = (strokes, [])
         isAnalysed = true
-        showRecords()
         perf.coordinatorMs = analysis.timings.totalMs
     }
 
@@ -213,6 +277,7 @@ final class PageSession: ObservableObject {
         perf.cacheHits = equations.count - dirty.count
         perf.cacheMisses = dirty.count
         hasRecognizer = recognizer() != nil
+        if !dirty.isEmpty { startSampling() }
         try await read(dirty, .greedy, current)
 
         let unrefined = nearestToPenFirst(content.equations).filter { $0.edit == nil && $0.greedy != nil && $0.refined == nil }
@@ -221,6 +286,7 @@ final class PageSession: ObservableObject {
         try await Task.sleep(until: lastChange + pace.idle, clock: .continuous)
         try check(current)
         isWorking = true
+        startSampling()
         try await read(unrefined, .refined, current)
     }
 
@@ -236,7 +302,7 @@ final class PageSession: ObservableObject {
                 // One unreadable equation must not stop the others. The next pass tries it again.
                 try check(current)
                 if error is CancellationError { throw error }
-                if phase == .greedy { records[equation.id, default: Record()].failed = true }
+                records[equation.id, default: Record()].failed = true
             }
             showRecords()
         }
@@ -264,7 +330,12 @@ final class PageSession: ObservableObject {
     }
 
     private func showRecords() {
-        var next = content
+        let next = filled(content)
+        if next != content { content = next }
+    }
+
+    private func filled(_ page: PageContent) -> PageContent {
+        var next = page
         for i in next.objects.indices where next.objects[i].kind == .equation {
             let record = records[next.objects[i].id]
             next.objects[i].greedy = record?.greedy
@@ -272,7 +343,7 @@ final class PageSession: ObservableObject {
             next.objects[i].edit = record?.edit
             next.objects[i].readingFailed = record?.failed ?? false
         }
-        if next != content { content = next }
+        return next
     }
 
     private func updateReview() {
@@ -280,10 +351,25 @@ final class PageSession: ObservableObject {
         let page = content, kept = review.kept(on: page)
         if kept != review { review = kept }
         guard page.equations.allSatisfy({ $0.edit != nil || $0.refined != nil || $0.readingFailed }) else { return }
-        checking = Task { [weak self] in
-            let new = await Task.detached(priority: .userInitiated) { PageReview(page) }.value
-            guard !Task.isCancelled, let self, review != new else { return }
-            review = new
+        // A stray dot is part of nothing, and the pen may still be busy with the line before it.
+        let last = strokes.last { stroke in page.objects.contains { $0.strokes.contains(stroke) } }
+        let written = last.flatMap { last in page.equations.first { $0.strokes.contains(last) }?.id }
+        checking = Task { [weak self, checker] in
+            let work = Task.detached(priority: .userInitiated) {
+                let start = CFAbsoluteTimeGetCurrent(), review = PageReview(page, checker: checker)
+                return (review, (CFAbsoluteTimeGetCurrent() - start) * 1000)
+            }
+            let (new, ms) = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+            guard !Task.isCancelled, let self else { return }
+            (perf.checkMs, perf.checkedLines) = (ms, page.equations.count)
+            let early = new.sparing(written, shown: review)
+            // The pen may go on meanwhile, which moves the end of the wait.
+            while early != new, ContinuousClock.now < lastChange + pace.unfinished {
+                if review != early { review = early }
+                try? await Task.sleep(until: lastChange + pace.unfinished, clock: .continuous)
+                guard !Task.isCancelled else { return }
+            }
+            if review != new { review = new }
         }
     }
 
@@ -293,9 +379,14 @@ final class PageSession: ObservableObject {
         measureMemory()
     }
 
+    /// Only passes that run a model count, or correcting one equation would hide the page's peak.
+    private func startSampling() {
+        if sampler == nil { sampler = FootprintSampler() }
+    }
+
     private func measureMemory() {
         perf.footprintMB = MemoryMonitor.physicalFootprintMB()
-        perf.peakMB = max(perf.peakMB, perf.footprintMB)
+        perf.peakMB = max(perf.peakMB, perf.footprintMB, MemoryMonitor.peakFootprintMB())
     }
 }
 

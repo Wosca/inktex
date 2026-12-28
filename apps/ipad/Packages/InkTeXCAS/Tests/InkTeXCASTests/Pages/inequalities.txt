@@ -1,0 +1,1586 @@
+# Excluded values and domains next to an equation
+-- :: \frac{6}{x}=x-1 ;; x\neq 0
+-- :: \frac{4}{x-1}=x+2 ;; x\neq 1
+-- :: \frac{4}{x-1}=x+2 ;; x-1\neq 0
+-- :: \frac{x+3}{x-1}=\frac{4}{x-1} ;; x\neq 1
+-- :: \frac{x^{2}-1}{x-1}=0 ;; x\neq 1
+-- :: \sqrt{x+6}=x ;; x+6\geq 0
+--c :: \frac{2}{x-1}=\frac{3}{x+2} ;; x\neq 1,x\neq -2 ;; x=7
+--cc :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x\neq 3 ;; x^{2}=9 ;; x=-3
+-c-c :: (x-1)(x-2)=0 ;; x=1orx=2 ;; x\neq 1 ;; x=2
+-- :: e^{x}\neq -2 ;; x=\ln 3
+--w :: \frac{2}{x-1}=\frac{3}{x+2} ;; x\neq 1,x\neq -2 ;; 2(x-1)=3(x+2) ## Multiply crosswise
+# Values where the sign can change
+-ccc :: x^{2}-5x+6>0 ;; (x-2)(x-3)>0 ;; x=2,x=3 ;; x<2orx>3
+-cc :: x^{2}<9 ;; x=\pm 3 ;; -3<x<3
+-cc :: \frac{x-1}{x+2}>0 ;; x=1,x=-2 ;; x<-2orx>1
+-- :: \frac{x-1}{x+2}>0 ;; x-1=0,x+2=0
+-cc :: x^{2}-2x-1>0 ;; x=1\pm\sqrt{2} ;; x<1-\sqrt{2}orx>1+\sqrt{2}
+--cc :: x^{2}-5x+6>0 ;; x^{2}-5x+6=0 ;; x=2,x=3 ;; x<2orx>3
+# The domain below an inequality
+-- :: \sqrt{x-1}<3 ;; x\geq 1
+-- :: \ln(x-1)<3 ;; x>1
+-- :: \ln(x-1)<3 ;; x-1>0
+-- :: \frac{1}{x}>2 ;; x\neq 0
+-- :: \frac{x-1}{x+2}>0 ;; x\neq -2
+--cc :: \sqrt{x-1}>3 ;; x\geq 1 ;; x-1>9 ;; x>10
+# Conditions that are worked out
+-c :: x^{2}-4\neq 0 ;; x\neq\pm 2
+-cc :: f(x)=\frac{1}{x^{2}-4} ;; x^{2}-4\neq 0 ;; x\neq\pm 2
+--c :: \frac{1}{x^{2}-4}=\frac{1}{5} ;; x\neq\pm 2 ;; x^{2}=9
+# Ends in interval notation
+-ccw :: 3-2x>7 ;; -2x>4 ;; x<-2 ;; (-\infty,-2] ## $x=-2$ does not belong to the solution, so it needs a round bracket
+-w :: x>2 ;; [2,\infty) ## $x=2$ does not belong to the solution, so it needs a round bracket
+-w :: x\geq 2 ;; (2,\infty) ## $x=2$ belongs to the solution, so it needs a square bracket
+-w :: x\geq 2 ;; [2,\infty] ## Infinity is not a number that can be reached, so it always gets a round bracket
+-cw :: x^{2}>9 ;; x<-3orx>3 ;; (-\infty,-3]\cup[3,\infty) ## x\in(-\infty,-3)\cup(3,\infty)
+# The domain at the end
+-ccc :: \sqrt{x-1}<3 ;; x-1<9 ;; x<10 ;; 1\leq x<10
+-ccc :: \log_{2}(x-1)<3 ;; x-1<8 ;; x<9 ;; 1<x<9
+-cccc :: \sqrt{x-1}<3 ;; x-1<9 ;; x<10 ;; x\geq 1 ;; 1\leq x<10
+-c :: \ln(x-1)<0 ;; x-1<1 ## Keep in mind for the end
+# Rounded ends
+-cc :: 3x>10 ;; x>\frac{10}{3} ;; x>3.33
+-cc :: 2^{x}>5 ;; x>\frac{\ln 5}{\ln 2} ;; x>2.32
+-c :: -\sqrt{5}<x<\sqrt{5} ;; -2.24<x<2.24
+-c :: 2^{x}>5 ;; x>\log_{2}5\approx 2.32
+# Conditions one below the other
+--c :: x>1 ;; x<4 ;; 1<x<4
+--c :: x\geq 1 ;; x\geq 3 ;; x\geq 3
+# Strict or not
+-w :: 3-2x>7 ;; -2x\geq 4 ## $x=-2$ does not belong to the solution
+-w :: 3x-5<7 ;; 3x\leq 12 ## $x=4$ does not belong to the solution
+-w :: |x-3|<4 ;; -4\leq x-3\leq 4 ## -4<x-3<4
+-w :: |2x+1|>5 ;; 2x+1\geq 5or2x+1\leq -5 ## 2x+1>5\text{ or }2x+1<-5
+-w :: x^{2}-5x+6<0 ;; (x-2)(x-3)\leq 0 ## (x-2)(x-3)<0
+-w :: -2x>4 ;; x\leq -2 ## x<-2
+# Values that come in
+-c :: \frac{x^{2}}{x-3}=\frac{9}{x-3} ;; x^{2}=9 ## $x=3$ makes the denominator $x-3$ zero
+-c :: \ln(x-3)=\ln(2x-1) ;; x-3=2x-1 ## $\ln\left(x-3\right)$ has no value for $x=-2$
+-c :: |x-3|=2x ;; x-3=2xorx-3=-2x ## $x=-3$ solves this line, but not the line above
+-w :: |x+4|=-2 ;; x+4=\pm 2 ## An absolute value is never negative, so the line above has no solution
+-w :: (x-1)^{2}=-4 ;; x-1=\pm 2 ## The square of a real number is never negative
+# Swapped ends
+-cw :: -5\leq 3-2x<7 ;; -8\leq -2x<4 ;; -2\leq x<4 ## The ends are the wrong way round
+-w :: -2<x\leq 3 ;; [-2,3) ## The ends are the wrong way round
+# Absolute values with one half missing
+-w :: |x-3|\leq 4 ;; x-3\leq 4 ## $|a|\leq c$ means $-c\leq a\leq c$
+-w :: |x-3|\leq 4 ;; x\leq 7 ## $|a|\leq c$ means $-c\leq a\leq c$
+-w :: |x-3|\leq 4 ;; x-3\leq\pm 4 ## -4\leq x-3\leq4
+-w :: |2x+1|\leq 3 ;; 2x+1\leq 3 ## -3\leq2x+1\leq3
+-c :: |x-1|=x-1 ;; x-1\geq 0
+# Inside or outside
+-cw :: x^{2}-5x+6<0 ;; (x-2)(x-3)<0 ;; x<2orx>3 ## Try $x=0$ in the line above
+-w :: x^{2}-9<0 ;; x<-3orx>3 ## $a^{2}< c^{2}$ means $-c< a< c$
+-w :: |x|<3 ;; x<-3orx>3 ## $|a|< c$ means $-c< a< c$
+-w :: |x-3|\leq 4 ;; x\leq -1orx\geq 7 ## -1\leq x\leq 7
+-w :: |x-1|<-2 ;; -1<x<3 ## An absolute value is never negative, so nothing can fit the line above
+-w :: 2^{x}<8 ;; x>3 ## The sign stays as it is
+# Always or never
+-w :: x^{2}+1<0 ;; x\in\mathbb{R} ## No value of $x$ fits the line above
+-c :: x^{2}+1>0 ;; x\in\mathbb{R}
+-w :: x^{2}+1>0 ;; \text{no solution} ## The line above is true for every $x$
+-w :: |x-1|>-2 ;; \text{no solution} ## The line above is true for every $x$
+-w :: 2x+3=2x+5 ;; x\in\mathbb{R} ## The line above is never true, so no value of $x$ is a solution
+cw :: 2(x+1)=2x+2 ;; \text{no solution} ## x\in\mathbb{R}
+-cw :: 2x+3<2x+5 ;; 3<5 ;; \text{no solution} ## x\in\mathbb{R}
+-w :: (x-2)^{2}>0 ;; x\in\mathbb{R} ## Not every value fits the line above
+-cc :: 2x+3<2x+5 ;; 3<5 ;; x\in\mathbb{R}
+ccc :: 2(x+1)=2x+2 ;; 0=0 ;; x\in\mathbb{R} ## This is always true, so every $x$ is a solution
+-c :: (x-2)^{2}>0 ;; x\neq 2
+-c :: (x-2)^{2}\leq 0 ;; x=2
+-c :: |x|>0 ;; x\neq 0
+# Sets
+-c :: 2x+1>5 ;; \{x|x>2\}
+-w :: 2x+1>5 ;; \{x|x<2\} ## The inequality sign points the wrong way
+-c :: 2x+1>5 ;; \{x\mid x>2\}
+-c :: 2x+1>5 ;; \{x\in\mathbb{R}:x>2\}
+-c :: 2x+1>5 ;; S=\{x|x>2\}
+-cc :: x^{2}<9 ;; -3<x<3 ;; (-3,3)
+-cw :: x^{2}<9 ;; -3<x<3 ;; [-3,3] ## x\in(-3,3)
+-cw :: x^{2}<9 ;; -3<x<3 ;; (-3,2) ## The line above has $3$ here, not $2$
+-cw :: x^{2}<9 ;; -3<x<3 ;; (-2,3) ## The line above has $-3$ here, not $-2$
+-c :: -1\leq x\leq 7 ;; [-1,7]
+-c :: -2<x<3 ;; ]-2,3[
+-c :: -2<x\leq 3 ;; x\in]-2;3]
+-cc :: x^{2}-5x+6=0 ;; x_{1,2}=\frac{5\pm\sqrt{25-24}}{2} ;; x_{1}=3, x_{2}=2
+--c :: x=5orx=-5 ;; x\neq-5 ;; x=5
+--c :: \frac{x}{x-3}=\frac{3}{x-3}+2 ;; x\neq 3 ;; x=3+2(x-3)
+--cc :: \frac{x^{2}}{x-1}=\frac{1}{x-1} ;; x\neq 1 ;; x^{2}=1 ;; x=-1
+# Linear inequalities
+-ccc :: 4x-7\geq 2x+5 ;; 4x-2x\geq 5+7 ;; 2x\geq 12 ;; x\geq 6
+-ccc :: 5-3x<14 ;; -3x<9 ;; x>-3 ;; x\in(-3,\infty)
+-ccc :: 5-3x<14 ;; -3x<9 ;; x>-3 ;; x\in]-3;\infty[
+-cwc :: 5-3x<14 ;; -3x<9 ;; x<-3 ;; (-\infty,-3) ## Turn the sign around when you divide by $-3$
+-wc :: 5-3x<14 ;; -3x<19 ;; x>-\frac{19}{3} ## The sign of $5$ changes when it moves to the other side
+-cc :: 7>2x-1 ;; 8>2x ;; 4>x
+-ccc :: 7>2x-1 ;; 8>2x ;; 4>x ;; x<4
+-ccw :: 7>2x-1 ;; 8>2x ;; 4>x ;; x>4 ## The sides changed places, so the sign has to turn around as well
+-cc :: \frac{x}{3}-1\geq 2 ;; \frac{x}{3}\geq 3 ;; x\geq 9
+-w :: \frac{x}{3}-1\geq 2 ;; x-1\geq 6 ## Multiply every term by $3$, also $1$
+-cw :: \frac{x}{3}-1\geq 2 ;; \frac{x}{3}\geq 3 ;; x\geq 1 ## $x$ is divided by $3$, so multiply both sides by $3$
+-ccc :: \frac{x-2}{3}>\frac{x+1}{2} ;; 2(x-2)>3(x+1) ;; 2x-4>3x+3 ;; x<-7
+-ccw :: \frac{x-2}{3}>\frac{x+1}{2} ;; 2(x-2)>3(x+1) ;; 2x-4>3x+3 ;; x>-7 ## Turn the sign around when you divide by $-1$
+-c :: 0.5x-1.2>0.3 ;; x>3
+-cc :: 0.5x-1.2>0.3 ;; 0.5x>1.5 ;; x>3
+-cc :: 3x\leq 7 ;; x\leq\frac{7}{3} ;; x\leq 2.33
+-cc :: 3x\leq 7 ;; x\leq\frac{7}{3} ;; x\leq 2\frac{1}{3}
+-c :: -x>5 ;; x<-5
+-w :: -x>5 ;; x>-5 ## Turn the sign around when you multiply by $-1$
+-c :: -x>5 ;; -5>x
+-w :: 2(x-3)>8 ;; 2x-3>8 ## Multiply every term in the brackets by $2$, also $3$
+-w :: -2(x-3)\leq 8 ;; -2x-6\leq 8 ## $-2$ times $-3$ is $6$
+-w :: 3x+2<x-6 ;; 2x<-4 ## The sign of $2$ changes when it moves to the other side
+# Two ends at once
+-cc :: -3<2x+1\leq 7 ;; -4<2x\leq 6 ;; -2<x\leq 3
+-ccc :: -3<2x+1\leq 7 ;; -4<2x\leq 6 ;; -2<x\leq 3 ;; (-2,3]
+-ccw :: -3<2x+1\leq 7 ;; -4<2x\leq 6 ;; -2<x\leq 3 ;; [-2,3) ## x\in(-2,3]
+-ccw :: -3<2x+1\leq 7 ;; -4<2x\leq 6 ;; -2<x\leq 3 ;; [-2,3] ## x\in(-2,3]
+-w :: -3<2x+1\leq 7 ;; -3<2x\leq 6 ## $1$ is gone on one side only
+-w :: -3<2x+1\leq 7 ;; -4<2x\leq 8 ## The sign of $1$ changes when it moves to the other side
+-cc :: 1<3-x<5 ;; -2<-x<2 ;; -2<x<2
+-cc :: 1<3-x<6 ;; -2<-x<3 ;; -3<x<2
+-cw :: 1<3-x<6 ;; -2<-x<3 ;; -2<x<3 ## Dividing by $-1$ changes the sign of both ends as well
+-cw :: 1<3-x<6 ;; -2<-x<3 ;; 2<x<-3 ## Turn the signs around when you divide by $-1$
+-cc :: 1<3-x<6 ;; -2<-x<3 ;; 2>x>-3
+-cc :: 2x+1>-3\text{ and }2x+1\leq 7 ;; x>-2\text{ and }x\leq 3 ;; -2<x\leq 3
+-cc :: x+1>3\text{ or }x-1<-4 ;; x>2\text{ or }x<-3 ;; (-\infty,-3)\cup(2,\infty)
+-cw :: x+1>3\text{ or }x-1<-4 ;; x>2\text{ or }x<-3 ;; -3<x<2 ## Try $x=0$
+# Several conditions
+-cc :: 2x>6 ;; x<10 ;; 3<x<10
+-c-cc :: 2x>6 ;; x>3 ;; x+1<11 ;; x<10 ;; 3<x<10
+-c-c- :: 2x>6 ;; x>3 ;; x+1<11 ;; x<10 ;; x>10
+-c-c :: 2x>6 ;; x>3 ;; 5x\leq 20 ;; x\leq 4
+# Quadratic inequalities
+-cc :: x^2-x-6\leq 0 ;; (x-3)(x+2)\leq 0 ;; -2\leq x\leq 3
+-cc :: x^2-x-6\leq 0 ;; (x-3)(x+2)\leq 0 ;; [-2,3]
+-cw :: x^2-x-6\leq 0 ;; (x-3)(x+2)\leq 0 ;; (-2,3) ## $x=-2$ belongs to the solution, so it needs a square bracket
+-cw :: x^2-x-6\leq 0 ;; (x-3)(x+2)\leq 0 ;; -3\leq x\leq 2 ## The factor $x-3$ is zero for $x=3$, not for $x=-3$
+-w :: x^2-x-6\leq 0 ;; (x+3)(x-2)\leq 0 ## The two numbers multiply to $-6$, but they have to add up to $-1$, not $1$
+-ccc :: x^2-x-6=0 ;; (x-3)(x+2)=0 ;; x=3,x=-2 ;; x=-2,3
+-c :: x^2>16 ;; |x|>4
+-cc :: x^2>16 ;; |x|>4 ;; x>4\text{ or }x<-4
+-c :: x^2\geq 16 ;; x\in(-\infty,-4]\cup[4,\infty)
+-w :: x^2\geq 16 ;; x\geq\pm 4 ## $a^{2}\geq c^{2}$ means $a\geq c$ or $a\leq -c$
+-i :: x^2\geq 16 ;; x\geq 4 ## $a^{2}\geq c^{2}$ means $a\geq c$ or $a\leq -c$
+-w :: x^2\leq 16 ;; x\leq 4 ## -4\leq x\leq 4
+-c :: x^2+2x+1>0 ;; x\neq -1
+-c :: x^2+2x+1\geq 0 ;; x\in\mathbb{R}
+-c :: x^2+2x+1<0 ;; \text{no solution}
+-c :: x^2+2x+1\leq 0 ;; x=-1
+-i :: x^2+2x+1>0 ;; x>-1 ## A part is missing
+-w :: x^2+2x+1\leq 0 ;; \text{no solution} ## There are solutions
+-c :: x^2+x+1>0 ;; x\in\mathbb{R}
+-c :: x^2+x+1>0 ;; \mathbb{L}=\mathbb{R}
+-c :: x^2+x+1<0 ;; \mathbb{L}=\emptyset
+-c :: x^2+x+1<0 ;; \emptyset
+# Absolute values
+-ccc :: |2x-1|<5 ;; -5<2x-1<5 ;; -4<2x<6 ;; -2<x<3
+-cccc :: |2x-1|<5 ;; -5<2x-1<5 ;; -4<2x<6 ;; -2<x<3 ;; x\in(-2,3)
+-w :: |2x-1|<5 ;; 2x-1<5 ## -5<2x-1<5
+-w :: |2x-1|<5 ;; 2x-1<\pm 5 ## -5<2x-1<5
+-w :: |2x-1|<5 ;; 2x-1<5\text{ or }2x-1>-5 ## Both conditions have to hold at the same time
+-c :: |2x-1|<5 ;; 2x-1<5\text{ and }2x-1>-5
+-c :: |2x-1|<5 ;; 2x-1<5,2x-1>-5
+-cc :: |2x-1|\geq 5 ;; 2x-1\geq 5\text{ or }2x-1\leq -5 ;; x\geq 3\text{ or }x\leq -2
+-w :: |2x-1|\geq 5 ;; 2x-1\geq 5\text{ or }2x-1\geq -5 ## $|a|\geq c$ means $a\geq c$ or $a\leq -c$
+-w :: |2x-1|\geq 5 ;; 5\leq 2x-1\leq -5 ## No number fits both signs at once
+-w :: |2x-1|\geq 5 ;; -5\geq 2x-1\geq 5 ## No number fits both signs at once
+-w :: |2x-1|\geq 5 ;; -5\leq 2x-1\leq 5 ## $|a|\geq c$ means $a\geq c$ or $a\leq -c$
+-w :: |x+2|<4 ;; x<2 ## -6<x<2
+-c :: |x+2|<4 ;; -6<x<2
+-w :: |x+2|<4 ;; -2<x<6 ## The sign of $2$ changes when it moves to the other side
+-w :: |x+2|<4 ;; x<-6\text{ or }x>2 ## -6<x<2
+-w :: |x+2|>4 ;; -6<x<2 ## $|a|> c$ means $a> c$ or $a< -c$
+-cw :: |x+2|>4 ;; x+2>4\text{ or }x+2<-4 ;; x>2\text{ or }x<-2 ## x<-6\text{ or }x>2
+-w :: |x-1|<-3 ;; -2<x<4 ## An absolute value is never negative, so nothing can fit the line above
+-c :: |x-1|<-3 ;; \text{no solution}
+-w :: |x-1|<-3 ;; -3<x-1<3 ## An absolute value is never negative, so nothing can fit the line above
+-c :: |x-1|>-3 ;; x\in\mathbb{R}
+-w :: |x-1|>-3 ;; x-1>-3 ## An absolute value is never negative, so every $x$ fits the line above
+-w :: |x-1|>-3 ;; x>4\text{ or }x<-2 ## An absolute value is never negative, so every $x$ fits the line above
+-c :: |x-1|\leq 0 ;; x=1
+-c :: |x-1|>0 ;; x\neq 1
+-cc :: |x-1|<|x+3| ;; (x-1)^2<(x+3)^2 ;; x>-1
+-c :: |x-1|<2x ;; x>\frac{1}{3}
+-cc :: |x-4|+3>7 ;; |x-4|>4 ;; x<0\text{ or }x>8
+-cc :: 2|x-4|\leq 6 ;; |x-4|\leq 3 ;; 1\leq x\leq 7
+# Fractions
+-w :: \frac{3}{x-2}>1 ;; 3>x-2 ## Multiplying by $x-2$ is only allowed if you know its sign
+--cc-cc :: \frac{3}{x-2}>1 ;; x>2 ;; 3>x-2 ;; x<5 ;; x<2 ;; 3<x-2 ;; x>5
+--cc-ccc :: \frac{3}{x-2}>1 ;; x>2 ;; 3>x-2 ;; x<5 ;; x<2 ;; 3<x-2 ;; x>5 ;; 2<x<5
+-ccc :: \frac{3}{x-2}>1 ;; \frac{3}{x-2}-1>0 ;; \frac{5-x}{x-2}>0 ;; 2<x<5
+-ccw :: \frac{3}{x-2}>1 ;; \frac{3}{x-2}-1>0 ;; \frac{5-x}{x-2}>0 ;; x<2\text{ or }x>5 ## Try $x=0$ in the line above
+-cw :: \frac{3}{x-2}>1 ;; \frac{3}{x-2}-1>0 ;; \frac{3-x-2}{x-2}>0 ## The minus belongs to all of $x-2$
+-w :: \frac{3}{x-2}\geq 1 ;; 2\leq x\leq 5 ## $x=2$ makes the denominator $x-2$ zero, so it can never belong to the solution
+-c :: \frac{3}{x-2}\geq 1 ;; 2<x\leq 5
+-w :: \frac{3}{x-2}\geq 1 ;; 2<x<5 ## $x=5$ belongs to the solution
+-c :: \frac{3}{x-2}>1 ;; 3(x-2)>(x-2)^2
+-cc :: \frac{x+1}{x-3}\leq 0 ;; -1\leq x<3 ;; [-1,3)
+-w :: \frac{x+1}{x-3}\leq 0 ;; -1\leq x\leq 3 ## $x=3$ makes the denominator $x-3$ zero, so it can never belong to the solution
+-- :: \frac{x+1}{x-3}\leq 0 ;; x+1\leq 0
+-cc :: \frac{1}{x}\leq\frac{1}{2} ;; \frac{2-x}{2x}\leq 0 ;; x<0\text{ or }x\geq 2
+-w :: \frac{1}{x}\leq\frac{1}{2} ;; x\geq 2 ## x<0\text{ or }x\geq 2
+-w :: \frac{1}{x}<\frac{1}{2} ;; x<2 ## x<0\text{ or }x>2
+--c :: \frac{x-1}{x+2}>0 ;; x\neq -2 ;; x<-2\text{ or }x>1
+# Powers and logarithms
+-cc :: 3^x>27 ;; 3^x>3^3 ;; x>3
+-c :: 3^x>20 ;; x>\frac{\ln 20}{\ln 3}
+-cc :: 3^x>20 ;; x>\log_3 20 ;; x>2.73
+-w :: 3^x>20 ;; x<\log_3 20 ## The sign stays as it is
+-cc :: 2\cdot 3^x>40 ;; 3^x>20 ;; x>2.727
+-cc :: 0.8^x<0.1 ;; x\ln 0.8<\ln 0.1 ;; x>10.3
+-cw :: 0.8^x<0.1 ;; x\ln 0.8<\ln 0.1 ;; x<10.3 ## $\ln 0.8$ is negative, so turn the sign around when you divide by it
+-cw :: 0.8^x<0.1 ;; x\ln 0.8<\ln 0.1 ;; x<\frac{\ln 0.1}{\ln 0.8} ## $\ln 0.8$ is negative, so turn the sign around when you divide by it
+-cc :: 1-0.8^n>0.95 ;; 0.8^n<0.05 ;; n>\frac{\ln 0.05}{\ln 0.8}
+-cw :: 1-0.8^n>0.95 ;; 0.8^n<0.05 ;; n<\frac{\ln 0.05}{\ln 0.8} ## The base $0.8$ is smaller than $1$, so larger exponents give smaller values
+-w :: 1-0.8^n>0.95 ;; 0.8^n>0.05 ## 0.8^n<0.05
+-cii :: \log_2(x-1)<3 ;; x-1<8 ;; x<9 ;; (-\infty,9) ## This is not limited to the domain yet
+--cc :: \log_2(x-1)<3 ;; x>1 ;; x-1<8 ;; x<9
+--ccc :: \log_2(x-1)<3 ;; x-1>0 ;; x-1<8 ;; x<9 ;; 1<x<9
+-cc :: \ln(2x)\geq 1 ;; 2x\geq e ;; x\geq\frac{e}{2}
+-c :: \log x>2 ;; x>100
+-cc :: \log_{0.5}x>3 ;; 0<x<0.5^3 ;; 0<x<0.125
+-w :: \log_{0.5}x>3 ;; x>0.125 ## The base $0.5$ is smaller than $1$, so larger numbers have smaller logarithms
+# Roots
+-cc :: \sqrt{x-2}>3 ;; x-2>9 ;; x>11
+-ccc :: \sqrt{x-2}\leq 3 ;; x-2\leq 9 ;; x\leq 11 ;; 2\leq x\leq 11
+--ccc :: \sqrt{x-2}\leq 3 ;; x\geq 2 ;; x-2\leq 9 ;; x\leq 11 ;; 2\leq x\leq 11
+-ci :: \sqrt{x-2}\leq 3 ;; x-2\leq 9 ;; x\leq 11 ## This is not limited to the domain yet
+-c :: \sqrt{x+1}>-2 ;; x\geq -1
+-c :: \sqrt{x+1}<-2 ;; \text{no solution}
+-c :: \sqrt{2x}<x ;; x>2
+# Conditions next to equations
+--cc :: \frac{4}{x+1}=2 ;; x\neq -1 ;; 4=2(x+1) ;; x=1
+--ccc :: \frac{x+1}{x-2}=\frac{3}{x-2} ;; x\neq 2 ;; x+1=3 ;; x=2 ;; \text{no solution}
+-ccc :: \frac{x+1}{x-2}=\frac{3}{x-2} ;; x+1=3 ;; x=2 ;; \text{no solution}
+--cc :: \frac{1}{x}+\frac{1}{x-1}=0 ;; x\neq 0,x\neq 1 ;; x-1+x=0 ;; x=\frac{1}{2}
+--ccc :: \frac{x^2}{x+4}=\frac{16}{x+4} ;; x\neq -4 ;; x^2=16 ;; x=\pm 4 ;; x=4
+--cc :: \frac{x^2}{x+4}=\frac{16}{x+4} ;; x\neq -4 ;; x^2=16 ;; x=4
+--cw :: \frac{x^2}{x+4}=\frac{16}{x+4} ;; x\neq -4 ;; x^2=16 ;; x=-4 ## $x=-4$ makes the denominator $x+4$ zero, so it is not a solution
+--cc :: \frac{x^2}{x+4}=\frac{16}{x+4} ;; x+4\neq 0 ;; x^2=16 ;; x=4
+--ccc :: \frac{x^2}{x+4}=\frac{16}{x+4} ;; x+4\neq 0 ;; x\neq -4 ;; x^2=16 ;; x=4
+-w :: \frac{1}{x+4}=2 ;; x\neq 4 ## The denominator $x+4$ is zero for $x=-4$, not for $x=4$
+-c :: \frac{1}{x+4}=2,x\neq -4 ;; 1=2x+8
+-cc :: \frac{1}{x+4}=2\quad x\neq -4 ;; 1=2(x+4) ;; x=-\frac{7}{2}
+-cc :: x^2=9,x>0 ;; x=\pm 3 ;; x=3 ## $x=-3$ does not fit $x>0$, so leave it out in the end
+--cc :: x^2=9 ;; x>0 ;; x=\pm 3 ;; x=3 ## $x=-3$ does not fit $x>0$, so leave it out in the end
+--c :: x^2=9 ;; x>0 ;; x=3
+--cc :: \sqrt{x+2}=x ;; x\geq 0 ;; x+2=x^2 ;; x=2
+--ccc :: \sqrt{x+2}=x ;; x\geq 0 ;; x+2=x^2 ;; x^2-x-2=0 ;; x=2
+--cccc :: \sqrt{x+2}=x ;; x\geq 0 ;; x+2=x^2 ;; x^2-x-2=0 ;; x=2,x=-1 ;; x=2
+---cc :: \sqrt{x+2}=x ;; x+2\geq 0 ;; x\geq 0 ;; x+2=x^2 ;; x=2
+--cc :: \ln(x)+\ln(x-3)=\ln 4 ;; x>3 ;; x(x-3)=4 ;; x=4
+--cw :: \ln(x)+\ln(x-3)=\ln 4 ;; x>3 ;; x(x-3)=4 ;; x=-1 ## $x=-1$ is outside the domain of $\ln x$, so it is not a solution
+-ccc :: \ln(x)+\ln(x-3)=\ln 4 ;; x(x-3)=4 ;; x^2-3x-4=0 ;; x=4
+--cc :: \log_2(x+1)=3 ;; x>-1 ;; x+1=8 ;; x=7
+# Domains of functions
+-cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq\pm 3
+-cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3,x\neq -3
+-cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3\text{ and }x\neq -3
+-ci :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3 ## $x=-3$ has to be excluded as well
+-cw :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 9 ## Take the square root of both sides to undo the square
+--c :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3
+--cc :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3 ;; D=\mathbb{R}\setminus\{-3,3\}
+--cw :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3 ;; D=\mathbb{R}\setminus\{3\} ## $x=-3$ does not belong to the domain
+-cccc :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x^2\neq 9 ;; x\neq\pm 3 ;; D=\mathbb{R}\setminus\{-3;3\}
+-ccc :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2
+-ccw :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\geq 2 ## x\leq 2
+-cccc :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2 ;; D=(-\infty,2]
+-cccw :: f(x)=\sqrt{4-2x} ;; 4-2x\geq 0 ;; -2x\geq -4 ;; x\leq 2 ;; D=(-\infty,2) ## x\in(-\infty,2]
+-c :: f(x)=\sqrt{4-2x} ;; D=(-\infty,2]
+-w :: f(x)=\sqrt{4-2x} ;; D=(-\infty,2) ## $x=2$ belongs to the domain as well
+-w :: f(x)=\sqrt{4-2x} ;; D=[2,\infty) ## $x=3$ does not belong to the domain
+-c :: f(x)=\ln(x+3) ;; D=(-3,\infty)
+-w :: f(x)=\ln(x+3) ;; D=[-3,\infty) ## $x=-3$ does not belong to the domain
+-w :: f(x)=\ln(x+3) ;; D=(3,\infty) ## $x+3$ is zero for $x=-3$, not for $x=3$
+-c :: f(x)=\ln(x+3) ;; D_f=]-3;\infty[
+-cc :: f(x)=\ln(x+3) ;; x+3>0 ;; x>-3
+-c :: f(x)=\frac{\sqrt{x-1}}{x-5} ;; D=[1,5)\cup(5,\infty)
+-w :: f(x)=\frac{\sqrt{x-1}}{x-5} ;; D=[1,\infty) ## $x=5$ does not belong to the domain
+-w :: f(x)=\frac{\sqrt{x-1}}{x-5} ;; D=\mathbb{R}\setminus\{5\} ## x\in[1,5)\cup(5,\infty)
+-c :: f(x)=\frac{1}{x^2+1} ;; D=\mathbb{R}
+-c :: f(x)=x^2-4 ;; D=\mathbb{R}
+-- :: f(x)=x^2-4 ;; x\in\mathbb{R}
+-c :: g(t)=\frac{t}{t-2} ;; \text{Domain: }t\neq 2
+-w :: g(t)=\frac{t}{t-2} ;; \text{Domain: }t\neq 0 ## t\neq 2
+-c :: y=\frac{3}{2x-1} ;; D=\mathbb{R}\setminus\{\frac{1}{2}\}
+-c :: \frac{3}{2x-1} ;; D=\mathbb{R}\setminus\{\frac{1}{2}\}
+-c :: \frac{3}{2x-1} ;; x\neq\frac{1}{2}
+-c :: \sqrt{x-2} ;; x\geq 2
+-cc :: \sqrt{x-2} ;; x-2\geq 0 ;; x\geq 2
+-cw :: \sqrt{x-2} ;; x-2\geq 0 ;; x\geq -2 ## x\geq 2
+-c :: f(x)=\sqrt{x-2} ;; x\geq 2
+# Solution sets in many notations
+-c :: 3x-1<8 ;; \{x\mid x<3\}
+-c :: 3x-1<8 ;; \{x:x<3\}
+-c :: 3x-1<8 ;; \{x\in\mathbb{R}|x<3\}
+-c :: 3x-1<8 ;; L=\{x\in\mathbb{R}\mid x<3\}
+-c :: 3x-1<8 ;; S=\{x\mid x<3\}
+-c :: 3x-1<8 ;; \mathbb{L}=\{x|x<3\}
+-c :: 3x-1<8 ;; x\in\{y\mid y<3\}
+-w :: 3x-1<8 ;; \{x\mid x\leq 3\} ## \{x\mid x<3\}
+-w :: 3x-1<8 ;; \{x\mid x>3\} ## The inequality sign points the wrong way
+-c :: 3x-1<8 ;; (-\infty,3)
+-c :: 3x-1<8 ;; (-\infty;3)
+-c :: 3x-1<8 ;; ]-\infty;3[
+-c :: 3x-1<8 ;; x\in]-\infty,3[
+-c :: 3x-1<8 ;; S=(-\infty,3)
+-w :: 3x-1<8 ;; (3,-\infty) ## The smaller end of an interval comes first
+-w :: 3x-1<8 ;; (3,\infty) ## x\in(-\infty,3)
+-w :: 3x-1<8 ;; [-\infty,3) ## Infinity is not a number that can be reached, so it always gets a round bracket
+-w :: 3x-1<8 ;; ]-\infty;3] ## $x=3$ does not belong to the solution, so the bracket has to turn away from it
+-c :: 2\leq x+3<7.5 ;; [-1,4.5)
+-c :: 2\leq x+3<7.5 ;; [-1;4.5[
+-c :: 2\leq x+3<7.5 ;; [-1;4,5[
+-c :: 2\leq x+3<7.5 ;; -1\leq x\text{ and }x<4.5
+-c :: 2\leq x+3<7.5 ;; x\geq -1\wedge x<4.5
+-c :: 2\leq x+3<7.5 ;; x\in[-1,4.5)
+-w :: 2\leq x+3<7.5 ;; x\in(-1,4.5] ## x\in[-1,4.5)
+-w :: 2\leq x+3<7.5 ;; x\geq -1\vee x<4.5 ## Both conditions have to hold at the same time
+-c :: x^2\geq 25 ;; x\in(-\infty,-5]\cup[5,\infty)
+-c :: x^2\geq 25 ;; (-\infty;-5]\cup[5;\infty)
+-c :: x^2\geq 25 ;; x\leq -5\vee x\geq 5
+-c :: x^2\geq 25 ;; x\in\mathbb{R}\setminus(-5,5)
+-c :: x^2\geq 25 ;; x\in\mathbb{R}\setminus]-5;5[
+-c :: x^2\geq 25 ;; x\notin(-5,5)
+-w :: x^2\geq 25 ;; x\in(-\infty,-5)\cup(5,\infty) ## x\in(-\infty,-5]\cup[5,\infty)
+-w :: x^2\geq 25 ;; x\in(-\infty,5]\cup[5,\infty) ## x\in(-\infty,-5]\cup[5,\infty)
+-w :: x^2\geq 25 ;; x\in(-\infty,-5]\cap[5,\infty) ## Join the two parts with $\cup$
+-i :: x^2\geq 25 ;; x\in[5,\infty) ## $a^{2}\geq c^{2}$ means $a\geq c$ or $a\leq -c$
+-w :: x^2\geq 25 ;; x\in[-5,5] ## x\in(-\infty,-5]\cup[5,\infty)
+-c :: x^2=25 ;; x\in\{-5,5\}
+-c :: x^2=25 ;; L=\{-5;5\}
+-c :: x^2=25 ;; \mathbb{L}=\{-5;5\}
+-i :: x^2=25 ;; L=\{5\} ## $x=-5$ also works
+-c :: x^2+1=0 ;; L=\{\}
+-c :: x^2+1=0 ;; \mathbb{L}=\emptyset
+-c :: |x|\geq 0 ;; \mathbb{R}
+-c :: |x|\geq 0 ;; (-\infty,\infty)
+-c :: x>1\text{ and }x\leq 3 ;; (1,3]
+-c :: (1,5)\cap[3,8) ;; [3,5)
+# Words
+-c :: 2x^2>8 ;; x<-2orx>2
+-c :: 2x^2<8 ;; x>-2andx<2
+-c :: x^2+2>0 ;; allrealnumbers
+-c :: x^2+2<0 ;; nosolution
+--c :: x+3>5 ;; Case1:x>0 ;; x>2
+# Lists of exercises
+-c-c-c :: 2x>6 ;; x>3 ;; 4x<8 ;; x<2 ;; -x<1 ;; x>-1
+-c-c-w :: 2x>6 ;; x>3 ;; 4x<8 ;; x<2 ;; -x<1 ;; x<-1 ## Turn the sign around when you multiply by $-1$
+-c-c :: a)\ 2x+1>7 ;; x>3 ;; b)\ 3-x>5 ;; x<-2
+-c-w :: a)\ 2x+1>7 ;; x>3 ;; b)\ 3-x>5 ;; x>-2 ## x<-2
+-cc-cc :: x^2-4>0 ;; (x-2)(x+2)>0 ;; x<-2\text{ or }x>2 ;; x^2-4x\leq 0 ;; x(x-4)\leq 0 ;; 0\leq x\leq 4
+-c-c :: |x|<2 ;; -2<x<2 ;; |x-1|>3 ;; x<-2\text{ or }x>4
+-c-c :: 2x+1=7 ;; x=3 ;; 2x+1>7 ;; x>3
+-c-c :: 2x+1>7 ;; x>3 ;; 2x+1=7 ;; x=3
+-c-c :: \frac{1}{x}>1 ;; 0<x<1 ;; \frac{1}{x}<1 ;; x<0\text{ or }x>1
+# Other letters
+-cc :: 3-2t>9 ;; -2t>6 ;; t<-3
+-cw :: 3-2t>9 ;; -2t>6 ;; t>-3 ## t<-3
+-c :: 100-5n<20 ;; n>16
+-cc :: 0.5^n<0.01 ;; n\ln 0.5<\ln 0.01 ;; n>6.64
+-ccc :: 0.5^n<0.01 ;; n\ln 0.5<\ln 0.01 ;; n>6.64 ;; n\geq 7
+-ccc :: 0.5^n<0.01 ;; n\ln 0.5<\ln 0.01 ;; n>6.64 ;; n=7
+-c :: k^2-16>0 ;; k<-4\text{ or }k>4
+-cc :: 16-4k>0 ;; -4k>-16 ;; k<4
+-cw :: 16-4k>0 ;; -4k>-16 ;; k>4 ## k<4
+-cc :: m^2-4m<0 ;; m(m-4)<0 ;; 0<m<4
+# Whole numbers
+-ccc :: 0.7^n\leq 0.05 ;; n\geq\frac{\ln 0.05}{\ln 0.7} ;; n\geq 8.399 ;; n\geq 9
+-ccw :: 0.7^n\leq 0.05 ;; n\geq\frac{\ln 0.05}{\ln 0.7} ;; n\geq 8.399 ;; n\geq 8 ## $n=8$ does not fit the line above
+-cc :: 0.7^n\leq 0.05 ;; n\geq 8.399 ;; n=9
+-cc :: 12n<100 ;; n<8.33 ;; n\leq 8
+-cw :: 12n<100 ;; n<8.33 ;; n\leq 9 ## $n=9$ does not fit the line above
+-cc :: 12n<100 ;; n<8.33 ;; n=8
+-c- :: 12x<100 ;; x<8.33 ;; x\leq 8
+-cc :: 1.5<2k<7.1 ;; 0.75<k<3.55 ;; k\in\{1,2,3\}
+-cc :: 1.5<2k<7.1 ;; 0.75<k<3.55 ;; k=1,2,3
+-cc :: 1.5<2k<7.1 ;; 0.75<k<3.55 ;; 1\leq k\leq 3
+-c :: n>4 ;; n\geq 5
+-c :: [1,4]\cup(3,6) ;; [1,6)
+-w :: [1,4]\cap(3,6) ;; [3,4] ## (3,4]
+-i :: x^2=25 ;; \{5\} ## $x=-5$ also works
+# Squares and factors
+-ccccc :: x^2+6x+5<0 ;; (x+3)^2-4<0 ;; (x+3)^2<4 ;; |x+3|<2 ;; -2<x+3<2 ;; -5<x<-1
+-ccwc :: x^2+6x+5<0 ;; (x+3)^2-4<0 ;; (x+3)^2<4 ;; x+3<2 ;; x<-1 ## -2<x+3<2
+-w :: (x+3)^2<4 ;; x+3<\pm 2 ## -2<x+3<2
+-ccc :: -x^2+4x-3>0 ;; x^2-4x+3<0 ;; (x-1)(x-3)<0 ;; 1<x<3
+-wcc :: -x^2+4x-3>0 ;; x^2-4x+3>0 ;; (x-1)(x-3)>0 ;; x<1\text{ or }x>3 ## x^2-4x+3<0
+-ccw :: -x^2+4x-3>0 ;; x^2-4x+3<0 ;; (x-1)(x-3)<0 ;; x<1\text{ or }x>3 ## 1<x<3
+-cc :: x^3-4x>0 ;; x(x-2)(x+2)>0 ;; -2<x<0\text{ or }x>2
+-ci :: x^3-4x>0 ;; x(x-2)(x+2)>0 ;; x>2 ## A part is missing
+-w :: x^3-4x>0 ;; x^2-4>0 ## Dividing by $x$ is only allowed if you know its sign
+-cc :: x^4-5x^2+4\leq 0 ;; (x^2-1)(x^2-4)\leq 0 ;; -2\leq x\leq -1\text{ or }1\leq x\leq 2
+-cc :: x^4-5x^2+4\leq 0 ;; (x^2-1)(x^2-4)\leq 0 ;; x\in[-2,-1]\cup[1,2]
+-c :: (x-1)^2(x+2)\geq 0 ;; x\geq -2
+-w :: (x-1)^2(x+2)>0 ;; x>-2 ## $x=1$ has to be left out
+-c :: (x-1)^2(x+2)>0 ;; x>-2,x\neq 1
+-w :: x^2<x ;; x<1 ## Dividing by $x$ is only allowed if you know its sign
+-w :: x^2>x ;; x>1 ## x<0\text{ or }x>1
+-cc :: x^2<x ;; x^2-x<0 ;; 0<x<1
+-w :: x^2\geq 3x ;; x\geq 3 ## x\leq 0\text{ or }x\geq 3
+-cc :: \sqrt{x^2}<3 ;; |x|<3 ;; -3<x<3
+-c :: \frac{x^2-1}{x+3}>0 ;; -3<x<-1\text{ or }x>1
+-ccc :: \frac{2x+1}{x-1}\geq 1 ;; \frac{2x+1-(x-1)}{x-1}\geq 0 ;; \frac{x+2}{x-1}\geq 0 ;; x\leq -2\text{ or }x>1
+-wc :: \frac{2x+1}{x-1}\geq 1 ;; 2x+1\geq x-1 ;; x\geq -2 ## Multiplying by $x-1$ is only allowed if you know its sign
+-cc :: e^x(x-2)>0 ;; x-2>0 ;; x>2
+-cc :: (x^2+1)(x-2)<0 ;; x-2<0 ;; x<2
+-c :: x^2(x-2)>0 ;; x>2
+-c :: x^2(x-2)\geq 0 ;; x=0\text{ or }x\geq 2
+-i :: x^2(x-2)\geq 0 ;; x\geq 2 ## $x=0$ also fits the line above
+# Values that are tried
+-cc-cc :: x^2-5x+6>0 ;; (x-2)(x-3)>0 ;; x=0:6>0 ;; x=2.5:-0.25>0 ;; x=4:2>0 ;; x<2\text{ or }x>3
+-cc :: x^2<9 ;; x=0\Rightarrow 0<9 ;; -3<x<3
+-c-c :: x^2-5x+6=0 ;; x=2,x=3 ;; x^2-5x+6<0 ;; 2<x<3
+--cc :: x^2-5x+6<0 ;; x^2-5x+6=0 ;; x=2,x=3 ;; 2<x<3
+--ccc :: x^2-5x+6<0 ;; x^2-5x+6=0 ;; (x-2)(x-3)=0 ;; x=2,x=3 ;; 2<x<3
+--ccw :: x^2-5x+6<0 ;; x^2-5x+6=0 ;; (x-2)(x-3)=0 ;; x=2,x=3 ;; x<2\text{ or }x>3 ## 2<x<3
+--ccc :: x^2-2x-4\leq 0 ;; x^2-2x-4=0 ;; x=\frac{2\pm\sqrt{20}}{2} ;; x=1\pm\sqrt{5} ;; 1-\sqrt{5}\leq x\leq 1+\sqrt{5}
+--cwc :: x^2-2x-8<0 ;; x^2-2x-8=0 ;; (x-4)(x+2)=0 ;; x=4,x=2 ;; -2<x<4 ## Solve $x+2=0$: the sign turns around
+# Several letters and functions
+-c- :: 2\sin x>1 ;; \sin x>\frac{1}{2} ;; \frac{\pi}{6}<x<\frac{5\pi}{6}
+-w :: 2\sin x>1 ;; \sin x<\frac{1}{2} ## \sin x>\frac{1}{2}
+-w :: -2\sin x>1 ;; \sin x>-\frac{1}{2} ## Turn the sign around when you multiply or divide by a negative number
+-c :: 2a<4b ;; a<2b
+-w :: -2a<4b ;; a<-2b ## Turn the sign around when you multiply or divide by a negative number
+-c :: -2a<4b ;; a>-2b
+-cc :: 2x+3y\leq 6 ;; 3y\leq 6-2x ;; y\leq 2-\frac{2}{3}x
+-cw :: 2x-3y\leq 6 ;; -3y\leq 6-2x ;; y\leq -2+\frac{2}{3}x ## y\geq-2+\frac{2}{3}x
+-cc :: 2x-3y\leq 6 ;; -3y\leq 6-2x ;; y\geq -2+\frac{2}{3}x
+--- :: a>0 ;; b>0 ;; ab>0
+-c :: a>b ;; a+c>b+c
+# Inequalities from slopes, discriminants and texts
+-c-cc :: f(x)=x^3-12x ;; f'(x)=3x^2-12 ;; 3x^2-12>0 ;; x^2>4 ;; x<-2\text{ or }x>2
+-c-cc :: f(x)=x^3-12x ;; f'(x)=3x^2-12 ;; f'(x)>0 ;; 3x^2-12>0 ;; x<-2\text{ or }x>2
+--cc :: x^2-4x+k=0 ;; 16-4k>0 ;; -4k>-16 ;; k<4
+-cc :: |\frac{x-1}{3}|<1 ;; |x-1|<3 ;; -2<x<4
+-ccc :: |\frac{x}{2}|<1 ;; |x|<2 ;; -2<x<2 ;; (-2,2)
+-cc :: |x-3|<\frac{1}{2} ;; -\frac{1}{2}<x-3<\frac{1}{2} ;; \frac{5}{2}<x<\frac{7}{2}
+-cc :: |x-3|<\frac{1}{2} ;; -\frac{1}{2}<x-3<\frac{1}{2} ;; 2.5<x<3.5
+--c :: P=2x+2(x+3),P\leq 30 ;; 4x+6\leq 30 ;; x\leq 6
+# Several letters
+-- :: a>b ;; a<b
+-- :: a\geq b ;; a>b
+-- :: a>b ;; b>a
+-c :: a>b ;; b<a
+-- :: (a-b)^2\geq 0 ;; (a-b)^2>0
+-cc :: (a-b)^2\geq 0 ;; a^2-2ab+b^2\geq 0 ;; a^2+b^2\geq 2ab
+-cw :: (a-b)^2\geq 0 ;; a^2-2ab+b^2\geq 0 ;; a^2+b^2\leq 2ab ## a^2+b^2\geq2ab
+-- :: \frac{x}{y}>1 ;; x>y
+-w :: 3x-y<4 ;; y<3x-4 ## y>3x-4
+-c :: 3x-y<4 ;; y>3x-4
+-w :: 3x-2y\geq 4 ;; y<\frac{3}{2}x-2 ## The sign was $\geq$ before
+-c :: 3x-2y\geq 4 ;; y\leq \frac{3}{2}x-2
+-c :: v>\frac{s}{t} ;; \frac{s}{t}<v
+-- :: x+y>z ;; y+z>x
+-cc :: 5x+2y\leq 40 ;; 2y\leq 40-5x ;; y\leq 20-2.5x
+-cw :: 5x+2y\leq 40 ;; 2y\leq 40-5x ;; y\leq 20-5x ## Divide every term by $2$, also $5x$
+--- :: a+b>c ;; b+c>a ;; a+c>b
+# Parameters
+--cw :: x^2-4x+k=0 ;; 16-4k>0 ;; -4k>-16 ;; k>4 ## k<4
+--ccc :: x^2+kx+9=0 ;; k^2-36<0 ;; k^2<36 ;; |k|<6 ;; -6<k<6
+--ci :: x^2+kx+9=0 ;; k^2-36>0 ;; k^2>36 ;; k>6 ## k<-6\text{ or }k>6
+-c-cc :: x^2+2x+m=0 ;; D=4-4m ;; 4-4m\geq 0 ;; 4\geq 4m ;; m\leq 1
+---c :: x^2-4x+k=0 ;; b^2-4ac>0 ;; 16-4k>0 ;; k<4
+--cc :: x^2-6x+c=0 ;; \Delta=36-4c>0 ;; 36>4c ;; c<9
+---c :: x^2-6x+c=0 ;; D>0 ;; 36-4c>0 ;; c<9
+# What follows without being the same
+-cc :: 2x-6>0 ;; x>3 ;; \Rightarrow x>0
+-c :: x>3 ;; \Rightarrow -x<-3
+-w :: x>3 ;; \Rightarrow -x>-3 ## -x<-3
+-w :: x>3 ;; \Rightarrow x-1<2 ## x-1>2
+-c :: x<-3 ;; \Rightarrow x^2>9
+-w :: x<-3 ;; \Rightarrow x^2<9 ## Try $x=-4$ in the line above
+-w :: x<3 ;; \Rightarrow x^2<9 ## Try $x=-4$ in the line above
+-c :: x>0 ;; \Rightarrow \frac{1}{x}>0
+-c :: x>1 ;; \Rightarrow \ln x>0
+-w :: x>1 ;; \Rightarrow \ln x<0 ## Try $x=2$ in the line above
+-c :: x\geq 4 ;; \Rightarrow \sqrt{x}\geq 2
+-w :: x>\frac{8}{2} ;; \Rightarrow x>2
+-w :: x\geq 3 ;; \Rightarrow L=(3,\infty) ## x\in[3,\infty)
+-w :: x>3 ;; \Rightarrow L=[3,\infty) ## x\in(3,\infty)
+-c :: x>3 ;; \Rightarrow L=(3,\infty)
+-c :: -2<x<2 ;; \Rightarrow |x|<2
+-c :: -2<x<2 ;; \Rightarrow |x|<3
+-w :: -2<x<2 ;; \Rightarrow |x|>2 ## Try $x=-1$
+# Conditions for a region of the plane
+----- :: x\geq 0 ;; y\geq 0 ;; x+y\leq 10 ;; 2x+y\leq 16 ;; y\leq 2x
+--cc--c :: x+y\leq 10 ;; x+2y\leq 14 ;; 2y\leq 14-x ;; y\leq 7-\frac{x}{2} ;; 3x+y\leq 24 ;; y\geq x ;; x\leq y
+-- :: x+2y\leq 10 ;; y\leq 5-x
+# Conditions with a name
+-cc :: \Delta=36-4c>0 ;; 36>4c ;; c<9
+-cw :: \Delta=36-4c>0 ;; 36>4c ;; c>9 ## c<9
+-cc :: D=k^2-16\geq 0 ;; k^2\geq 16 ;; k\leq -4\text{ or }k\geq 4
+-ccc :: f(x)=x^2-4x ;; f'(x)=2x-4>0 ;; 2x>4 ;; x>2
+-ccw :: f(x)=x^2-4x ;; f'(x)=2x-4>0 ;; 2x>4 ;; x<2 ## x>2
+# More notations
+-c :: 3x\geqslant 6 ;; x\geqslant 2
+-c :: 3x\leqslant 6 ;; S=]-\infty;2]
+-w :: 3x\leqslant 6 ;; S=]-\infty;2[ ## $x=2$ belongs to the solution, so the bracket has to turn towards it
+-c :: 2x+1>5 ;; x\in ]2;+\infty[
+-c :: 2x+1>5 ;; x\in\{x|x>2\}
+-c :: 2x+1>5 ;; L=\{x\in\mathbb{R}|x>2\}
+-w :: 2x+1>5 ;; L=\{x\in\mathbb{R}|x<2\} ## \{x\mid x>2\}
+-c :: x^2+1>0 ;; \forall x\in\mathbb{R}
+-c :: x^2>0 ;; x\in\mathbb{R}\setminus\{0\}
+-c :: x^2>0 ;; x\in\mathbb{R}^{*}
+-c :: 5x>0 ;; x\in\mathbb{R}^{+}
+-c :: 5x>0 ;; x\in\mathbb{R}_{>0}
+-w :: 5x>0 ;; x\in\mathbb{R}^{-} ## x\in(0,\infty)
+-c :: (x-1)^2>0 ;; x\neq 1
+-w :: (x-1)^2>0 ;; x\in\mathbb{R} ## Not every value fits the line above
+-c :: (x-1)^2\leq 0 ;; x=1
+-w :: (x-1)^2\leq 0 ;; \text{no solution} ## There are solutions
+-c :: (x-1)^2\leq 0 ;; L=\{1\}
+-c :: (x-1)^2<0 ;; L=\{\}
+-c :: x^2-9\leq 0 ;; [-3;3]
+-c :: x^2-9\leq 0 ;; [-3,3]
+-w :: x^2-9\leq 0 ;; (-3,3) ## x\in[-3,3]
+-c :: x^2-9>0 ;; (-\infty,-3)\cup(3,+\infty)
+-c :: x^2-9>0 ;; \mathbb{R}\setminus[-3,3]
+-w :: x^2-9>0 ;; \mathbb{R}\setminus(-3,3) ## $x=-3$ has to be left out
+-c :: x^2-9\geq 0 ;; x\notin(-3,3)
+-c :: |x-2|<3 ;; x\in(-1,5)
+# Signs of a function
+-cc-c :: f(x)=x^2-4x+3 ;; f(0)=3>0 ;; f(2)=-1<0 ;; f(x)>0 ;; x<1\text{ or }x>3
+-cc :: x^2-4x+3>0 ;; x=1\text{ or }x=3 ;; x<1\text{ or }x>3
+--cc :: f(x)=(x-1)(x-3) ;; f(x)<0 ;; (x-1)(x-3)<0 ;; 1<x<3
+--cw :: f(x)=(x-1)(x-3) ;; f(x)<0 ;; (x-1)(x-3)<0 ;; x<1\text{ or }x>3 ## 1<x<3
+# Sine and cosine
+---- :: 0\leq x\leq 2\pi ;; \sin x>\frac{1}{2} ;; x=\frac{\pi}{6},x=\frac{5\pi}{6} ;; \frac{\pi}{6}<x<\frac{5\pi}{6}
+--- :: 0\leq x\leq 2\pi ;; \cos x\geq 0 ;; 0\leq x\leq\frac{\pi}{2}\text{ or }\frac{3\pi}{2}\leq x\leq 2\pi
+-- :: \sin x>0 ;; 0<x<\pi
+-c :: 2\cos x<1 ;; \cos x<\frac{1}{2}
+-w :: -2\cos x<1 ;; \cos x<-\frac{1}{2} ## \cos x>-\frac{1}{2}
+# Growth
+-ccc :: 1.05^n>2 ;; n\ln 1.05>\ln 2 ;; n>\frac{\ln 2}{\ln 1.05} ;; n>14.2
+-cccc :: 1.05^n>2 ;; n\ln 1.05>\ln 2 ;; n>\frac{\ln 2}{\ln 1.05} ;; n>14.2 ;; n=15
+-ccw :: 0.8^n<0.1 ;; n\ln 0.8<\ln 0.1 ;; n>\frac{\ln 0.1}{\ln 0.8} ;; n<10.3 ## n>10.3
+-cw :: 0.8^n<0.1 ;; n\ln 0.8<\ln 0.1 ;; n<\frac{\ln 0.1}{\ln 0.8} ## n>\frac{\ln 0.1}{\ln 0.8}
+-cccc :: 1-0.9^n\geq 0.95 ;; 0.9^n\leq 0.05 ;; n\ln 0.9\leq\ln 0.05 ;; n\geq\frac{\ln 0.05}{\ln 0.9} ;; n\geq 28.4
+-ccccc :: 1-0.9^n\geq 0.95 ;; 0.9^n\leq 0.05 ;; n\ln 0.9\leq\ln 0.05 ;; n\geq\frac{\ln 0.05}{\ln 0.9} ;; n\geq 28.4 ;; n\geq 29
+-w :: 1-0.9^n\geq 0.95 ;; 0.9^n\geq 0.05 ## 0.9^n\leq0.05
+-cc :: 200\cdot 1.03^t>300 ;; 1.03^t>1.5 ;; t>\frac{\ln 1.5}{\ln 1.03}
+-ccc :: 200\cdot 1.03^t>300 ;; 1.03^t>1.5 ;; t>\log_{1.03}1.5 ;; t>13.7
+-cc :: 2^{-x}<8 ;; -x<3 ;; x>-3
+-cw :: 2^{-x}<8 ;; -x<3 ;; x<-3 ## x>-3
+-cc :: (\frac{1}{2})^x<\frac{1}{8} ;; (\frac{1}{2})^x<(\frac{1}{2})^3 ;; x>3
+-cw :: (\frac{1}{2})^x<\frac{1}{8} ;; (\frac{1}{2})^x<(\frac{1}{2})^3 ;; x<3 ## The base $\frac{1}{2}$ is smaller than $1$, so larger exponents give smaller values
+-cc :: e^{2x}-1\geq 0 ;; e^{2x}\geq 1 ;; x\geq 0
+# Irrational ends
+-cc :: x^2-2x-2<0 ;; (x-1)^2<3 ;; 1-\sqrt{3}<x<1+\sqrt{3}
+-c :: x^2-2x-2<0 ;; -0.73<x<2.73
+-cc :: x^2-2x-2>0 ;; x=1\pm\sqrt{3} ;; x<1-\sqrt{3}\text{ or }x>1+\sqrt{3}
+-cw :: x^2-2x-2>0 ;; x=1\pm\sqrt{3} ;; 1-\sqrt{3}<x<1+\sqrt{3} ## x<1-\sqrt{3}\text{ or }x>1+\sqrt{3}
+-c :: x^2<5 ;; |x|<\sqrt{5}
+-cc :: x^2<5 ;; |x|<\sqrt{5} ;; -\sqrt{5}<x<\sqrt{5}
+-w :: x^2<5 ;; x<\pm\sqrt{5} ## -\sqrt{5}<x<\sqrt{5}
+-w :: x^2>5 ;; x>\pm\sqrt{5} ## x<-\sqrt{5}\text{ or }x>\sqrt{5}
+# Higher powers
+-c :: x^3<8 ;; x<2
+-w :: x^3<-8 ;; x>-2 ## x<-2
+-c :: x^4\geq 16 ;; x\leq -2\text{ or }x\geq 2
+-i :: x^4\geq 16 ;; x\geq 2 ## x\leq -2\text{ or }x\geq 2
+-cc :: x^4-5x^2+4<0 ;; (x^2-1)(x^2-4)<0 ;; -2<x<-1\text{ or }1<x<2
+-c :: x^2(x-3)>0 ;; x>3
+-c :: x^2(x-3)\geq 0 ;; x=0\text{ or }x\geq 3
+-i :: x^2(x-3)\geq 0 ;; x\geq 3 ## x=0\text{ or }x\geq 3
+-c :: x^2(x-3)<0 ;; x<3,x\neq 0
+-w :: x^2(x-3)<0 ;; x<3 ## x<0\text{ or }0<x<3
+# Words between the lines
+-cc :: 3x-5<10 ;; 3x<15 ;; \text{so }x<5
+-cc :: 3x-5<10 ;; 3x<15 ;; \text{therefore }x<5
+-cc :: \text{Solve }3x+2\geq 11 ;; 3x\geq 9 ;; x\geq 3
+# Brackets that turn away
+-w :: 2x+1>5 ;; ]-\infty;2[ ## x\in]2;\infty[
+-w :: 2x+1>5 ;; [2;+\infty[ ## $x=2$ does not belong to the solution, so the bracket has to turn away from it
+-w :: 2x+1\geq 5 ;; ]2;+\infty[ ## $x=2$ belongs to the solution, so the bracket has to turn towards it
+-w :: 2x+1\geq 5 ;; x\in[2,+\infty] ## x\in[2,\infty)
+-w :: 2x+1\geq 5 ;; x\in[2;+\infty] ## x\in[2;\infty)
+-c :: 2x+1\geq 5 ;; x\in[2;+\infty[
+-w :: x^2<9 ;; S=[-3;3] ## x\in(-3;3)
+-w :: x^2<9 ;; S=[-3;3[ ## x\in]-3;3[
+-c :: x^2<9 ;; S=]-3;3[
+-w :: x^2\leq 9 ;; S=]-3;3[ ## x\in[-3;3]
+-w :: x^2>9 ;; ]-\infty;-3]\cup[3;+\infty[ ## x\in]-\infty;-3[\cup]3;\infty[
+-c :: x^2>9 ;; ]-\infty;-3[\cup]3;+\infty[
+-w :: x^2>9 ;; ]-3;3[ ## x\in]-\infty;-3[\cup]3;\infty[
+-w :: \frac{x+1}{x-3}\leq 0 ;; [-1;3] ## x\in[-1;3)
+-c :: \frac{x+1}{x-3}\leq 0 ;; [-1;3[
+-w :: 5x>0 ;; x\in(-\infty,0) ## x\in(0,\infty)
+-cw :: f(x)=\ln(x+3) ;; x+3>0 ;; D=[-3;+\infty[ ## x\in]-3;\infty[
+-w :: f(x)=\ln(x+3) ;; D=[-3;+\infty[ ## x\in]-3;\infty[
+-w :: f(x)=\sqrt{x+3} ;; D=]-3;+\infty[ ## $x=-3$ belongs to the domain as well
+# Fractions put over one denominator
+-w :: \frac{3}{x-2}-1>0 ;; \frac{3-x-2}{x-2}>0 ## The minus belongs to all of $x-2$
+-cw :: \frac{3}{x-2}-1>0 ;; \frac{3-(x-2)}{x-2}>0 ;; \frac{1-x}{x-2}>0 ## The minus in front of the brackets changes every sign inside
+-cc :: \frac{3}{x-2}-1>0 ;; \frac{3-x+2}{x-2}>0 ;; \frac{5-x}{x-2}>0
+-cw :: \frac{x+1}{x-2}-2\leq 0 ;; \frac{x+1-2(x-2)}{x-2}\leq 0 ;; \frac{x+1-2x-4}{x-2}\leq 0 ## $-2$ times $-2$ is $4$
+-cc :: \frac{x+1}{x-2}-2\leq 0 ;; \frac{x+1-2(x-2)}{x-2}\leq 0 ;; \frac{-x+5}{x-2}\leq 0
+-w :: \frac{x+1}{x-2}-2\leq 0 ;; \frac{x+1-2}{x-2}\leq 0 ## Write $2$ with the denominator $x-2$ first, then subtract
+-w :: \frac{1}{x}+\frac{1}{x+1}>0 ;; \frac{2}{2x+1}>0 ## Fractions need a common denominator before you add them
+-cc :: \frac{1}{x}+\frac{1}{x+1}>0 ;; \frac{x+1+x}{x(x+1)}>0 ;; \frac{2x+1}{x(x+1)}>0
+-cc :: \frac{2}{x}-\frac{3}{x+1}\geq 0 ;; \frac{2(x+1)-3x}{x(x+1)}\geq 0 ;; \frac{2-x}{x(x+1)}\geq 0
+-w :: \frac{2}{x}-\frac{3}{x+1}\geq 0 ;; \frac{2x+1-3x}{x(x+1)}\geq 0 ## the numerator is $2x+2-3x=2-x$
+-cw :: \frac{x}{x+3}<2 ;; \frac{x}{x+3}-2<0 ;; \frac{x-2x+6}{x+3}<0 ## The minus belongs to all of $2x+6$
+-ccccc :: \frac{x}{x+3}<2 ;; \frac{x}{x+3}-2<0 ;; \frac{x-2x-6}{x+3}<0 ;; \frac{-x-6}{x+3}<0 ;; \frac{x+6}{x+3}>0 ;; x<-6\text{ or }x>-3
+-cccw :: \frac{x}{x+3}<2 ;; \frac{x}{x+3}-2<0 ;; \frac{x-2x-6}{x+3}<0 ;; \frac{-x-6}{x+3}<0 ;; \frac{x+6}{x+3}<0 ## \frac{x+6}{x+3}>0
+-w :: \frac{1}{x}-\frac{1}{2}<0 ;; \frac{1}{x-2}<0 ## Do not subtract the denominators
+# Statements that are implied
+ccc :: t>0 \Rightarrow (t-1)^{2}\geq 0 ;; t^{2}-2t+1\geq 0 ;; t^{2}+1\geq 2t
+-c :: x>3 ;; \Rightarrow x^2>9
+-c :: x>3 ;; \Rightarrow x>0
+-c :: 0<x<1 ;; \Rightarrow x^2<1
+-w :: 2x>6 ;; \Rightarrow x>2 ## Check $\frac{6}{2}$
+-cw :: x^2<9 ;; x=0:0<9 ;; x<3 ## -3<x<3
+-cc :: x^2<9 ;; x=0:0<9 ;; -3<x<3
+-c- :: w=i\frac{1+z}{1-z},\quad |z|<1 ;; w'(z)=\frac{2i}{(1-z)^{2}}\neq 0 ;; |z|=1,z\neq1\Rightarrow\Re w=0
+# Absolute values: whole pages
+-cccccc :: |x-3|=2x ;; x-3=-2x ;; 3x=3 ;; x=1 ;; x-3=2x ;; x=-3 ;; L=\{1\}
+-ccccccccc :: |x-2|+|x+1|=5 ;; x<-1: -(x-2)-(x+1)=5 ;; -2x+1=5 ;; x=-2 ;; -1\leq x<2: -(x-2)+x+1=5 ;; 3=5 ;; x\geq 2: x-2+x+1=5 ;; 2x-1=5 ;; x=3 ;; x=-2\text{ or }x=3
+-ccc-ccc :: |x-2|+|x+1|=5 ;; x<-1: -(x-2)-(x+1)=5 ;; -2x+1=5 ;; x=-2 ;; -1\leq x<2: 3=5 ;; x\geq 2: x-2+x+1=5 ;; 2x-1=5 ;; x=3
+-ccccccc :: |x-2|+|x+1|=5 ;; x\geq 2: x-2+x+1=5 ;; 2x-1=5 ;; x=3 ;; x<-1: -(x-2)-(x+1)=5 ;; -2x+1=5 ;; x=-2 ;; x=-2, x=3
+-ccc :: |x-2|+|x+1|=5 ;; -1\leq x<2: -(x-2)+x+1=5 ;; 3=5 ;; x\geq 2: x-2+x+1=5
+-cc :: |x-2|+|x+1|=5 ;; -1\leq x<2: -(x-2)+x+1=5 ;; x\geq 2: x-2+x+1=5
+-ccc :: |x-2|+|x+1|=5 ;; -1\leq x<2: -(x-2)+x+1=5 ;; 3=5 ;; x\geq 2: 2x-1=5
+--cc-cc-cc :: |x-2|+|x+1|=5 ;; x\geq 2 ;; x-2+x+1=5 ;; x=3 ;; -1\leq x<2 ;; -(x-2)+x+1=5 ;; 3=5 ;; x<-1 ;; -2x+1=5 ;; x=-2
+-cc :: |2x-1|>5 ;; 2x-1>5,2x-1<-5 ;; x>3,x<-2
+-wc :: |x-3|>2 ;; x-3>2,x-3<2 ;; x>5,x<5 ## $|a|> c$ means $a> c$ or $a< -c$
+-cc :: |x-3|>2 ;; x-3>2,x-3<-2 ;; x>5,x<1
+-w :: |x-3|>2 ;; x-3>2,x-3<2 ## $|a|> c$ means $a> c$ or $a< -c$
+-w :: |x-3|>2 ;; x-3>2\text{ or }x-3<2 ## x-3>2\text{ or }x-3<-2
+-wc :: |x-3|>2 ;; x-3>2\text{ or }x-3<2 ;; x>5\text{ or }x<5 ## x-3>2\text{ or }x-3<-2
+-i :: |x-3|>2 ;; x-3>2,x-3>-2 ## $|a|> c$ means $a> c$ or $a< -c$
+-ccc :: |2x-3|\geq 7 ;; 2x-3\geq 7\text{ or }-(2x-3)\geq 7 ;; 2x\geq 10\text{ or }-2x+3\geq 7 ;; x\geq 5\text{ or }x\leq -2
+-ccccc :: |2x-3|\geq 7 ;; 2x-3\geq 7 ;; x\geq 5 ;; 2x-3\leq -7 ;; x\leq -2 ;; x\leq -2\text{ or }x\geq 5
+-cccccc :: |x-2|+|x+1|<5 ;; x<-1: -2x+1<5 ;; x>-2 ;; -1\leq x<2: 3<5 ;; x\geq 2: 2x-1<5 ;; x<3 ;; -2<x<3
+-c :: |x|=x ;; x\geq 0
+-c :: |x|=-x ;; x\leq 0
+-ccccc :: x^2+3x>4 ;; (x+1.5)^2>4+2.25 ;; (x+1.5)^2>6.25 ;; |x+1.5|>2.5 ;; x+1.5>2.5\text{ or }x+1.5<-2.5 ;; x>1\text{ or }x<-4
+-cccc :: (x-2)^2\leq 9 ;; \sqrt{(x-2)^2}\leq\sqrt{9} ;; |x-2|\leq 3 ;; -3\leq x-2\leq 3 ;; -1\leq x\leq 5
+-cccc :: 4-x^2>0 ;; x^2<4 ;; |x|<2 ;; -2<x<2 ;; x\in(-2,2)
+--c :: |f(x)-3|<0.01 ;; |2x-4|<0.01 ;; |x-2|<0.005
+-cc :: |2x-4|<\varepsilon ;; 2|x-2|<\varepsilon ;; |x-2|<\frac{\varepsilon}{2}
+-ccc :: |2x+3|\leq 7 ;; 2x+3\leq 7\text{ and }2x+3\geq -7 ;; x\leq 2\text{ and }x\geq -5 ;; -5\leq x\leq 2
+-cccc :: |2x+3|\leq 7 ;; -7\leq 2x+3\leq 7 ;; -10\leq 2x\leq 4 ;; -5\leq x\leq 2 ;; [-5,2]
+-cc :: |2x+3|\leq 7 ;; |x+1.5|\leq 3.5 ;; -5\leq x\leq 2
+-ccc :: |x-4|>|x| ;; (x-4)^2>x^2 ;; -8x+16>0 ;; x<2
+-ccc :: |x|<|x-4| ;; x^2<x^2-8x+16 ;; 8x<16 ;; x<2
+-cc :: x>5 ;; x-3>2 ;; |x-3|>2
+-ccc :: |x-2|<3 ;; -3<x-2<3 ;; -1<x<5 ;; x\in(-1,5)
+-cc :: |\frac{x-2}{3}|<1 ;; |x-2|<3 ;; -1<x<5
+-ccc :: |3-2x|\leq 7 ;; -7\leq 3-2x\leq 7 ;; -10\leq -2x\leq 4 ;; 5\geq x\geq -2
+-c :: |x|>3 ;; x<-3\text{ or }x>3
+-ccc :: |x|>3 ;; x^2>9 ;; (x-3)(x+3)>0 ;; x\in(-\infty,-3)\cup(3,\infty)
+-cccc :: |x-1|<|x+3| ;; (x-1)^2<(x+3)^2 ;; x^2-2x+1<x^2+6x+9 ;; -8x<8 ;; x>-1
+--cc :: f(n)=\frac{n}{n+1} ;; |f(n)-1|<0.01 ;; \frac{1}{n+1}<0.01 ;; n>99
+--c :: |x|=3 ;; |x|<3 ;; -3<x<3
+-c :: |a+b|\leq|a|+|b| ;; =|b|+|a|
+-c :: P(|X-\mu|\geq 2\sigma)\leq\frac{\sigma^2}{4\sigma^2} ;; =\frac{1}{4}
+-cccccc :: |2x-1|<x+4 ;; x\geq\frac{1}{2}: 2x-1<x+4 ;; x<5 ;; x<\frac{1}{2}: 1-2x<x+4 ;; -3<3x ;; x>-1 ;; -1<x<5
+-cccc :: |2x-1|<x+4 ;; -(x+4)<2x-1<x+4 ;; -x-4<2x-1\text{ and }2x-1<x+4 ;; x>-1\text{ and }x<5 ;; -1<x<5
+-cc :: |2x-1|>x+4 ;; 2x-1>x+4\text{ or }2x-1<-x-4 ;; x>5\text{ or }x<-1
+-ccccc :: |x+2|\geq 2|x-1| ;; (x+2)^2\geq 4(x-1)^2 ;; x^2+4x+4\geq 4x^2-8x+4 ;; -3x^2+12x\geq 0 ;; x^2-4x\leq 0 ;; 0\leq x\leq 4
+-c-c-c :: 1.\ x^2<16 ;; -4<x<4 ;; 2.\ x^2\geq 25 ;; x\leq -5\text{ or }x\geq 5 ;; 3.\ |x-1|<2 ;; -1<x<3
+-w :: 2|x|-1>5 ;; 2|x|>4 ## The sign of $1$ changes when it moves to the other side
+-w :: -2|x|>-6 ;; |x|>3 ## Turn the sign around when you divide by $-2$
+-i :: |x|>3 ;; x>3\text{ and }x<-3 ## No number is in both parts at once
+-i :: |2x+3|>7 ;; 2x+3>7\land 2x+3<-7 ## No number is in both parts at once
+-wc :: x^2-6x+5\leq 0 ;; (x-3)^2\leq 14 ;; |x-3|\leq\sqrt{14} ## \left(x-3\right)^{2}\leq4
+-cci :: ||x|-3|<2 ;; -2<|x|-3<2 ;; 1<|x|<5 ;; x\in(1,5) ## A part is missing
+-cci :: |x^2-5|<4 ;; -4<x^2-5<4 ;; 1<x^2<9 ;; 1<x<3 ## A part is missing
+-cccc :: |x-2|+|x+1|<5 ;; x<-1:\ -(x-2)-(x+1)<5 ;; -2x+1<5 ;; x>-2 ;; -2<x<-1
+--cc-ccc :: |x-1|>2 ;; \text{Case I: }x\geq 1 ;; x-1>2 ;; x>3 ;; \text{Case II: }x<1 ;; -x+1>2 ;; x<-1 ;; x<-1\text{ or }x>3
+--cc-ccc :: |x-1|>2 ;; 1) x\geq 1 ;; x-1>2 ;; x>3 ;; 2) x<1 ;; -x+1>2 ;; x<-1 ;; x<-1\text{ or }x>3
+-ccw :: |x+3|\leq |x-6| ;; \Leftrightarrow (x+3)^2\leq (x-6)^2 ;; \Rightarrow x^2+6x+9\leq x^2-12x+36 ;; \Leftrightarrow 18x< 27 ## $x=\frac{3}{2}$ belongs to the solution
+-w :: |3x-1|\geq 10 ;; 3x-1\leq 10\vee 3x-1\geq -10 ## 3x-1\geq10\text{ or }3x-1\leq-10
+-ccw :: 2|2x+8|+8\geq 18 ;; \Leftrightarrow 2|2x+8|\geq 10 ;; \Leftrightarrow |2x+8|\geq 5 ;; \Rightarrow x\leq -\frac{13}{1}\text{ or }x\geq -\frac{3}{2} ## One case is $2x+8=-5$
+-ccccccc :: |x-1|=2x ;; x\geq 1: x-1=2x ;; x=-1 ;; L_1=\emptyset ;; x<1: 1-x=2x ;; x=\frac{1}{3} ;; L_2=\{\frac{1}{3}\} ;; L=\{\frac{1}{3}\}
+--ccc-cccc :: |x-1|=2x ;; x\geq 1 ;; x-1=2x ;; x=-1 ;; L_1=\{\} ;; x<1 ;; 1-x=2x ;; x=\frac{1}{3} ;; L_2=\{\frac{1}{3}\} ;; L=L_1\cup L_2=\{\frac{1}{3}\}
+--ccc-ccccc :: |x-1|<3 ;; \text{1. Fall: }x\geq 1 ;; x-1<3 ;; x<4 ;; L_1=[1;4[ ;; \text{2. Fall: }x<1 ;; -x+1<3 ;; -x<2 ;; x>-2 ;; L_2=]-2;1[ ;; L=]-2;4[
+--ccc-cccwc :: |2x-4|\geq 6 ;; \text{Case 1: }x\geq 2 ;; 2x-4\geq 6 ;; x\geq 5 ;; S_1=[5,\infty) ;; \text{Case 2: }x<2 ;; -2x+4\geq 6 ;; -2x\geq 2 ;; x\leq -1 ;; S_2=[-1,\infty) ;; S=(-\infty,-1]\cup[5,\infty) ## Both conditions have to hold
+--ccc-ccccw :: |2x-4|\geq 6 ;; \text{Case 1: }x\geq 2 ;; 2x-4\geq 6 ;; x\geq 5 ;; S_1=[5,\infty) ;; \text{Case 2: }x<2 ;; -2x+4\geq 6 ;; -2x\geq 2 ;; x\leq -1 ;; S_2=(-\infty,-1] ;; S=S_1\cap S_2=\emptyset ## x\leq -1\text{ or }x\geq 5
+--ccc-cc-w :: |x+2|=2x+1 ;; \text{I: }x\geq -2 ;; x+2=2x+1 ;; x=1 ;; \mathbb{L}_1=\{1\} ;; \text{II: }x<-2 ;; -x-2=2x+1 ;; x=-1 ;; \mathbb{L}_2=\{-1\} ;; \mathbb{L}=\{-1;1\} ## $x=-1$ does not solve $\left|x+2\right|=2x+1$
+--ccc-ccc-cccc :: |x|+|x-2|=4 ;; x<0 ;; -x-x+2=4 ;; x=-1 ;; L_1=\{-1\} ;; 0\leq x<2 ;; x-x+2=4 ;; 2=4 ;; L_2=\emptyset ;; x\geq 2 ;; x+x-2=4 ;; x=3 ;; L_3=\{3\} ;; L=\{-1;3\}
+--cccc-ccc-ccccc :: |x|+|x-2|<4 ;; x<0 ;; -x-x+2<4 ;; -2x<2 ;; x>-1 ;; L_1=(-1;0) ;; 0\leq x<2 ;; x-x+2<4 ;; 2<4 ;; L_2=[0;2) ;; x\geq 2 ;; x+x-2<4 ;; 2x<6 ;; x<3 ;; L_3=[2;3) ;; L=(-1;0)\cup[0;2)\cup[2;3)=(-1;3)
+-ccc :: |2x-3|=5 ;; \text{If }2x-3\geq 0\Rightarrow x\geq 1.5 ;; 2x-3=5 ;; x=4
+--ccc :: |2x-3|=5 ;; \text{Fall 1 }(x\geq \frac{3}{2}) ;; 2x-3=5 ;; x=4 ;; S_1=\{4\}
+--cc-cc :: |x+2|\geq 2x+2 ;; x\geq -2 ;; x+2\geq 2x+2 ;; x\leq 0 ;; x+2<0, x<-2 ;; -x-2\geq 2x+2 ;; x\leq -\frac43
+--cc-cccc :: |-2x-5|\leq -3 ;; x\leq -\frac{5}{2} ;; -2x-5\leq -3 ;; x\geq -1 ;; -2x-5<0, x>-\frac{5}{2} ;; 2x+5\leq -3 ;; x\leq -4 ;; \text{no solution} ;; S=\{\}
+--ccc-cccc :: |x+6|=-3 ;; x\geq -6 ;; x+6=-3 ;; x=-9 ;; \text{no solution} ;; \text{Fall 2: }x<-6 ;; -x-6=-3 ;; -x=3 ;; x=-3 ;; L=\{\}
+-w :: |-2x+2|=6 ;; \text{If }-2x-2\geq 0\Leftrightarrow x\leq 1 ## Divide every term by $-2$, also $2$
+--ccc-cccw :: |x-1|>2 ;; \text{Fall 1: }x\geq 1 ;; x-1>2 ;; x>3 ;; L_1=(3;\infty) ;; \text{Fall 2: }x<1 ;; -x+1>2 ;; x<-1 ;; L_2=(-\infty;-1) ;; L=L_1\cap L_2=\{\} ## x<-1\text{ or }x>3
+--cc :: |2x-3|=x ;; \text{Fall 1:}\quad x\geq 1.5 ;; 2x-3=x ;; x=3
+--cc :: |2x-3|=x ;; \text{Fall I: } x\geq 1.5 ;; 2x-3=x ;; x=3
+--cc :: |2x-3|=x ;; (1)\ x\geq 1.5 ;; 2x-3=x ;; x=3
+--cc-ccc :: |2x-3|=x ;; 1)\ x\geq 1.5 ;; 2x-3=x ;; x=3 ;; 2)\ x<1.5 ;; -2x+3=x ;; x=1 ;; L=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; 1.\ x\geq 1.5 ;; 2x-3=x ;; x=3 ;; 2.\ x<1.5 ;; -2x+3=x ;; x=1 ;; L=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; a)\ x\geq 1.5 ;; 2x-3=x ;; x=3 ;; b)\ x<1.5 ;; -2x+3=x ;; x=1 ;; L=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; I)\ x\geq 1.5 ;; 2x-3=x ;; x=3 ;; II)\ x<1.5 ;; -2x+3=x ;; x=1 ;; L=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; \text{1er cas : } x\geq 1.5 ;; 2x-3=x ;; x=3 ;; \text{2ème cas : } x<1.5 ;; -2x+3=x ;; x=1 ;; S=\{1;3\}
+--cc-ccc :: |2x-3|=x ;; \text{1. Fall }(x\geq 1.5): ;; 2x-3=x ;; x=3 ;; \text{2. Fall }(x<1.5): ;; -2x+3=x ;; x=1 ;; S=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; \text{Fall 1 }(x\geq 1.5) ;; 2x-3=x ;; x=3 ;; \text{Fall 2 }(x<1.5) ;; -2x+3=x ;; x=1 ;; S=\{1,3\}
+---cc--ccc :: |2x-3|=x ;; \text{Fall 1} ;; x\geq 1.5 ;; 2x-3=x ;; x=3 ;; \text{Fall 2} ;; x<1.5 ;; -2x+3=x ;; x=1 ;; S=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; \text{Für }x\geq 1.5: ;; 2x-3=x ;; x=3 ;; \text{Für }x<1.5: ;; -2x+3=x ;; x=1 ;; S=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; \text{When }x\geq 1.5, ;; 2x-3=x ;; x=3 ;; \text{When }x<1.5, ;; -2x+3=x ;; x=1 ;; S=\{1,3\}
+--cc-ccc :: |2x-3|=x ;; \text{Case 1 }(2x-3\geq 0) ;; 2x-3=x ;; x=3 ;; \text{Case 2 }(2x-3<0) ;; -2x+3=x ;; x=1 ;; S=\{1,3\}
+--ccccc-ccccc :: |5-2x|\geq 3 ;; \text{1. Fall: }5-2x\geq 0 ;; -2x\geq -5 ;; x\leq 2.5 ;; 5-2x\geq 3 ;; -2x\geq -2 ;; x\leq 1 ;; \text{2. Fall: }5-2x<0 ;; x>2.5 ;; -5+2x\geq 3 ;; 2x\geq 8 ;; x\geq 4 ;; L=(-\infty;1]\cup[4;\infty)
+--cwccc :: |5-2x|\geq 3 ;; \text{1. Fall: }5-2x\geq 0 ;; -2x\geq -5 ;; x\geq 2.5 ;; 5-2x\geq 3 ;; -2x\geq -2 ;; x\leq 1 ## x\leq 2.5
+--cc-cccc :: |x+2|=2x+1 ;; x\geq -2 ;; x+2=2x+1 ;; x=1 ;; x<-2 ;; -x-2=2x+1 ;; -2=3x+1 ;; x=-1 ;; L=\{1\}
+-cw :: |2x-3|=x ;; 2x-3=x\text{ or }-2x+3=x ;; L=\{-1;3\} ## Check the sign of $3$
+-w :: |x|>3 ;; 3<x<-3 ## No number fits both signs at once
+--cc-cc :: |x-1|>3 ;; x\geq 1 ;; x-1>3 ;; x>4 ;; x\leq 1 ;; -x+1>3 ;; x<-2
+-ccccc :: (x-1)(x+3)>0 ;; x-1>0\text{ and }x+3>0 ;; x>1 ;; x-1<0\text{ and }x+3<0 ;; x<-3 ;; L=\{x|x<-3\text{ or }x>1\}
+--ccc :: |x-1|>2 ;; x\geq 1 ;; x-1>2 ;; x>3 ;; L=(3;\infty)
+--ccc :: |x-1|>2 ;; \text{Case 1: }x\geq 1 ;; x-1>2 ;; x>3 ;; L=(3;\infty)
+--ccc-ccc :: |x-1|>2 ;; \text{Case 1: }x\geq 1 ;; x-1>2 ;; x>3 ;; L=(3;\infty) ;; \text{Case 2: }x<1 ;; -x+1>2 ;; x<-1 ;; L=(-\infty;-1)
+-wcw :: |x-3|\leq 4 ;; x-3\leq 4 ;; x\leq 7 ;; -1\leq x\leq 8 ## One case is $x-3=4$
+-ccccw :: |x-3|\leq 4 ;; x-3\leq 4 ;; x\leq 7 ;; x-3\geq -4 ;; x\geq -1 ;; -1\leq x\leq 8 ## One case is $x-3=4$
+-ccccw :: |x-3|\leq 4 ;; x-3\leq 4 ;; x\leq 7 ;; x-3\geq -4 ;; x\geq -1 ;; L=[-1,8] ## x\in[-1,7]
+-ccccw :: |x-3|>4 ;; x-3>4 ;; x>7 ;; x-3<-4 ;; x<-1 ;; x<-1\text{ or }x>8 ## x<-1\text{ or }x>7
+# Whole numbers: basic sets, lists with dots, rounding up
+-cc :: x^2+4x+7>0 ;; D=16-28=-12<0 ;; x\in\mathbb{R}
+-cw :: x^2+4x+7<0 ;; D=16-28=-12<0 ;; x\in\mathbb{R} ## No value of $x$ fits $x^2+4x+7<0$
+-cccc :: x^2+4x+7>0 ;; D=16-28 ;; D=-12 ;; \text{no real roots} ;; x\in\mathbb{R}
+-cccc :: x^2-3x-10\geq 0 ;; x_{1,2}=\frac{3}{2}\pm\sqrt{\frac{9}{4}+10} ;; x_{1,2}=1.5\pm 3.5 ;; x_1=5,x_2=-2 ;; L=\{x\in\mathbb{R}|x\leq -2\vee x\geq 5\}
+-cc :: x^2+4x+7>0 ;; (x+2)^2+3>0 ;; x\in\mathbb{R}
+--ccc :: 2x+3<11 ;; x\in\mathbb{N} ;; 2x<8 ;; x<4 ;; L=\{0,1,2,3\}
+--cccc :: P(X\geq 1)\geq 0.99 ;; 1-0.7^n\geq 0.99 ;; 0.7^n\leq 0.01 ;; n\geq\frac{\ln 0.01}{\ln 0.7} ;; n\geq 12.9 ;; n=13
+-c :: \frac{3}{(x-2)^2}>0 ;; x\in\mathbb{R}\setminus\{2\}
+-c :: n\geq 1 ;; \frac{1}{n^2}\leq\frac{1}{n}
+-cccc :: 100\cdot 1.05^n>200 ;; 1.05^n>2 ;; n>\frac{\ln 2}{\ln 1.05} ;; n>14.2 ;; n=15
+-c :: \begin{cases} x>2 \\ x<-1 \end{cases} ;; x\in\emptyset
+-cc :: x^2+x+1>0 ;; \Delta=1-4=-3<0 ;; x\in\mathbb{R}
+--w :: x\in\mathbb{N} ;; x^2=4 ;; x=-2 ## $x=-2$ does not fit $x\in\mathbb{N}$
+-w :: x^2=4, x\in\mathbb{N} ;; x=-2 ## $x=-2$ does not fit $x\in\mathbb{N}$
+-cw :: x^2-x-6=0, x\in\mathbb{N} ;; (x-3)(x+2)=0 ;; x=-2 ## $x=-2$ does not fit $x\in\mathbb{N}$
+--w :: x\in\mathbb{Z} ;; 2x+1<8 ;; x\in\{...,1,2,3,4\} ## $x=4$ does not fit the line above
+--cci :: D=\mathbb{N} ;; 3x-2\leq 10 ;; 3x\leq 12 ;; x\leq 4 ;; L=\{1,2,3\} ## $x=4$ fits the line above as well
+--ccc :: G=\mathbb{Z} ;; 2x+3>-4 ;; 2x>-7 ;; x>-3.5 ;; L=\{-3;-2;-1;\dots\}
+--ccw :: G=\mathbb{Z} ;; 2x+3>-4 ;; 2x>-7 ;; x>-3.5 ;; L=\{-4,-3,-2,...\} ## $x=-4$ does not fit the line above
+--cc :: G=\mathbb{Z} ;; x+5<9 ;; x<4 ;; L=\{3,2,1,...\}
+--cw :: G=\mathbb{N} ;; x+5<104 ;; x<99 ;; L=\{1,2,...,99\} ## $x=99$ does not fit the line above
+--c :: G=\mathbb{Q} ;; 3x=4 ;; x=\frac{4}{3}
+--c :: G=\mathbb{Z} ;; x^2<10 ;; L=\{-3,...,3\}
+-w :: n\in\mathbb{N}, 2n+3<20 ;; n\leq 9 ## n\leq 8
+-cccc :: |\frac{n}{n+1}-1|<0.01 ;; |\frac{-1}{n+1}|<0.01 ;; \frac{1}{n+1}<0.01 ;; n+1>100 ;; n>99
+-cccc :: n(n+1)>200 ;; n^2+n-200>0 ;; n>\frac{-1+\sqrt{801}}{2} ;; n>13.65 ;; n\geq 14
+--cccc :: a_n=\frac{n}{n+1} ;; |a_n-1|<0.01 ;; |\frac{n}{n+1}-1|<0.01 ;; \frac{1}{n+1}<0.01 ;; n+1>100 ;; n>99
+--ccc :: a_n=3n-2 ;; a_n>50 ;; 3n-2>50 ;; 3n>52 ;; n\geq 18
+--w :: a_n=\frac{n}{n+1} ;; a_n>0.9 ;; n>8 ## n\geq 10
+-w :: \frac{1}{n^2}<\frac{1}{n(n-1)} ;; =\frac{1}{n-1}+\frac{1}{n} ## Put the parts over one denominator to check
+c :: \sqrt{n+1}-\sqrt{n}=\frac{1}{\sqrt{n+1}+\sqrt{n}}<\frac{1}{2\sqrt{n}}
+-cc :: \sum_{n=1}^{\infty}\frac{x^n}{n} ;; |x|<1 ;; -1<x<1
+-cccc :: \sum_{n=0}^{\infty}\frac{(x-2)^n}{3^n} ;; |\frac{x-2}{3}|<1 ;; |x-2|<3 ;; -3<x-2<3 ;; -1<x<5
+--ccc :: P(X\geq 1)=1-0.8^n ;; 1-0.8^n>0.9 ;; 0.8^n<0.1 ;; n>\frac{\ln 0.1}{\ln 0.8}=10.32 ;; n=11
+--ccccc :: T(t)=20+60e^{-0.1t} ;; T(t)<30 ;; 60e^{-0.1t}<10 ;; e^{-0.1t}<\frac{1}{6} ;; -0.1t<\ln\frac{1}{6} ;; t>10\ln 6 ;; t>17.9
+-c--cc :: a_n=\frac{2n+1}{n+3} ;; a_{n+1}-a_n=\frac{5}{(n+4)(n+3)}>0 ;; |a_n-2|=\frac{5}{n+3} ;; \frac{5}{n+3}<0.01 ;; n+3>500 ;; n>497
+-c-cccc :: 2^n>n^2 ;; 2^{n+1}=2\cdot 2^n>2n^2 ;; 2n^2\geq(n+1)^2 ;; 2n^2\geq n^2+2n+1 ;; n^2-2n-1\geq 0 ;; (n-1)^2\geq 2 ;; n\geq 3
+-ccc :: 1.96\cdot\sqrt{\frac{0.25}{n}}\leq 0.03 ;; \sqrt{\frac{0.25}{n}}\leq 0.0153 ;; \frac{0.25}{n}\leq 0.000234 ;; n\geq 1068
+-cccc :: f(x)=\ln\frac{x+1}{3-x} ;; \frac{x+1}{3-x}>0 ;; (x+1)(3-x)>0 ;; -1<x<3 ;; D=(-1,3)
+-c :: -2<x\leq 3, x\in\mathbb{Z} ;; L=\{-1;0;1;2;3\}
+-cc :: 2x+3<11 ;; x<4 ;; x\in\mathbb{N}\Rightarrow x\in\{1,2,3\}
+-cc :: 2x+3<11 ;; x<4 ;; L=\{x\in\mathbb{N}\mid x<4\}
+-ccc :: 2n+3>12 ;; 2n>9 ;; n>4.5 ;; n\in\{5,6,7,\ldots\}
+-cw :: 2x+3<11 ;; x<4 ;; L=\{x\in\mathbb{Z}\mid x\leq 4\} ## $x=4$ does not fit the line above
+-cc :: 2x+3<11, x\in\mathbb{R} ;; 2x<8 ;; x<4
+-cc :: |x|\leq 2, x\in\mathbb{Z} ;; -2\leq x\leq 2 ;; x\in\{-2,-1,0,1,2\}
+-i :: |x|\leq 2, x\in\mathbb{Z} ;; x\in\{0,1,2\} ## $x=-2$ fits the line above as well
+-c :: x^2<10, x\in\mathbb{N} ;; x\in\{1,2,3\}
+-c :: 2x=3, x\in\mathbb{Z} ;; \text{no solution}
+-cc :: x^2-5x+6\leq 0, x\in\mathbb{N} ;; 2\leq x\leq 3 ;; x=2, x=3
+-ccw :: 3n-2>10, n\in\mathbb{N} ;; 3n>12 ;; n>4 ;; n\geq 4 ## $n=4$ does not fit the line above
+-c :: x\geq 0, x\in\mathbb{R} ;; x+1\geq 1
+-c :: \frac{x}{2}=3, x\in\mathbb{Z} ;; x=6
+-c :: 2x=3\quad(x\in\mathbb{Z}) ;; x=1.5
+-c :: x^2=2, x\in\mathbb{Q} ;; \text{no solution}
+-cc :: x^2=2, x\in\mathbb{Q} ;; x=\pm\sqrt{2} ;; \text{no solution}
+-c :: x^2+1=0, x\in\mathbb{R} ;; \text{no solution}
+-cw :: x^2-x-6<0, x\in\mathbb{Z} ;; (x-3)(x+2)<0 ;; L=\{-2,-1,0,1,2,3\} ## $x=-2$ does not fit the line above
+-cw :: 1-0.9^n>0.99 ;; -0.9^n>-0.01 ;; 0.9^n>0.01 ## Turn the sign around when you divide by $-1$
+-w :: f(x)=\sqrt{x-3} ;; D=\{x\in\mathbb{R}\mid x\geq -3\} ## \{x\mid x\geq 3\}
+-w :: f(x)=\sqrt{x-3} ;; D_f=\{x\in\mathbb{R}; x\geq -3\} ## \{x\mid x\geq 3\}
+-ccc :: -5x+2<-5x+6 ;; 2<6 ;; x\in\mathbb{R} ;; L=\mathbb{R}
+-c :: x^3+3x^2+2x=0 ;; x\in\{-2,-1,0\}
+-c :: x^2+x=0 ;; x\in\{-1,0\}
+-w :: x^2-2x-15<0 ;; x\in\{-3,5\} ## These are only the places where both sides are equal
+-cc :: x^2-2x-15<0 ;; x\in\{-3,5\} ;; -3<x<5
+-ww :: x^2-2x-15<0 ;; x\in\{-3,5\} ;; x<-3\text{ or }x>5 ## Try $x=-4$ in $x^2-2x-15<0$
+-ccc :: x^2-2x-15<0 ;; x\in\{-3,5\} ;; x=0: -15<0 ;; L=(-3,5)
+-cc :: n^3-3n^2-10n> 0 ;; n\in ]-2;0[\cup]5;\infty[ ;; L=\{n\mid -2<n<0\text{ or }5<n\}
+-ccc :: n^3-3n^2-10n> 0 ;; n\in\{5;0;-2\} ;; n\in ]-2;0[\cup]5;\infty[ ;; L=\{n\mid -2<n<0\text{ or }5<n\}
+-c :: n^2-3n-10> 0 ;; n<-2\text{ or }n>5
+-c :: n^2-3n-10> 0 ;; n>5
+-cc :: n^2-3n-10> 0 ;; n=5, n=-2 ;; n>5
+-cc :: n^2-3n-10> 0 ;; n\in\{5,-2\} ;; n>5
+-cc :: 2(n+6)(n+4)< 0 ;; n\in\{-4;-6\} ;; -6<n<-4
+-w :: 2(n+6)(n+4)< 0 ;; n\in\{-4;-6\} ## -6<n<-4
+-w :: 2n<9, n\in\mathbb{N} ;; n\in\{1,2,3,4,5\} ## $n=5$ does not fit the line above
+--ccc :: n^2-3n-10> 0 ;; n^2-3n-10=0 ;; n=\frac{3\pm 7}{2} ;; n=5 ;; n\geq 6
+--ccc :: n^2-3n-10> 0 ;; n^2-3n-10=0 ;; n_{1,2}=\frac{3\pm 7}{2} ;; n_1=5, n_2=-2 ;; n\geq 6
+--cw :: n^2-3n-10> 0 ;; n^2-3n-10=0 ;; n_1=5, n_2=-2 ;; n\geq 5 ## n\geq 6
+--cc :: n^2-3n-10> 0, n\in\mathbb{N} ;; n^2-3n-10=0 ;; n_1=5, n_2=-2 ;; n>5
+--cc :: x^2-3x-10> 0, x\in\mathbb{N} ;; x^2-3x-10=0 ;; x_1=5, x_2=-2 ;; x\geq 6
+--cc :: n^2+n>200 ;; n^2+n-200=0 ;; n\approx 13.65 ;; n\geq 14
+--cc :: n^2+n>200 ;; n^2+n-200=0 ;; n\approx 13.65 ;; n=14
+-cc :: n^2+n-6\leq 0 ;; n=2, n=-3 ;; -3\leq n\leq 2
+-cc :: n^2+n-6\leq 0 ;; n=2\text{ or }n=-3 ;; -3\leq n\leq 2
+-cc :: n^2-5n+6\leq 0 ;; n=2, n=3 ;; 2\leq n\leq 3
+-w :: n^2>50 ;; n\geq 7 ## n\geq 8
+-cw :: 2^n>100 ;; n>6.64 ;; n=6 ## $n=6$ does not fit the line above
+# Quadratic and higher: whole pages
+-cc :: x^2+4x+7<0 ;; D=16-28=-12<0 ;; \text{no solution}
+-ccc :: x^2+4x+7<0 ;; D=16-28 ;; D=-12 ;; \text{no solution}
+--c :: x^2+4x+7<0 ;; D<0 ;; \text{no solution}
+-ccc :: x^2-3x-10\geq 0 ;; D=9+40=49 ;; x_{1}=5,x_{2}=-2 ;; x\leq -2\text{ or }x\geq 5
+-cccc :: x^2-3x-10\geq 0 ;; \sqrt{D}=7 ;; x=\frac{3\pm 7}{2} ;; x=5,x=-2 ;; x\leq -2\text{ or }x\geq 5
+--ccc :: x^2-3x-10\geq 0 ;; a=1,b=-3,c=-10 ;; D=b^2-4ac=49 ;; x=\frac{3\pm 7}{2} ;; x\leq -2\text{ or }x\geq 5
+-c--c :: x^2-3x-10\geq 0 ;; \Delta=49 ;; x_{1}=5 ;; x_{2}=-2 ;; x\leq -2\text{ or }x\geq 5
+-cccc :: x^2-3x-10\geq 0 ;; x_{1,2}=\frac{3\pm\sqrt{9+40}}{2} ;; x_{1}=5 ;; x_{2}=-2 ;; x\leq -2\text{ or }x\geq 5
+-cccccc :: (x-1)(x+3)<0 ;; x-1>0\text{ and }x+3<0 ;; x>1\text{ and }x<-3 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 ;; x<1\text{ and }x>-3 ;; -3<x<1
+-ccccc :: (x-1)(x+3)<0 ;; x-1<0\text{ and }x+3>0 ;; -3<x<1 ;; x-1>0\text{ and }x+3<0 ;; \text{no solution} ;; -3<x<1
+-ccccc :: (x-1)(x+3)<0 ;; x-1>0,x+3<0 ;; x>1,x<-3 ;; x-1<0,x+3>0 ;; x<1,x>-3 ;; -3<x<1
+-ccccc :: (x-1)(x+3)<0 ;; x-1>0\text{ and }x+3<0 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 ;; -3<x<1 ;; L=(-3,1)
+-wc :: (x-1)(x+3)<0 ;; x-1<0\text{ and }x+3<0 ;; x<-3 ## If both factors are negative, the product $\left(x-1\right)\left(x+3\right)$ is positive
+-cc :: (x-1)(x+3)>0 ;; x-1>0\text{ and }x+3>0 ;; x>1
+-w :: (x-1)(x+3)<0 ;; x-1<0\text{ or }x+3<0 ## The product $\left(x-1\right)\left(x+3\right)$ is negative only if both factors have
+-cw :: (x-1)(x+3)>0 ;; x-1>0,x+3<0 ;; \text{no solution} ## There are solutions
+-cccc :: -2(x-1)(x+3)>0 ;; x-1>0,x+3<0 ;; \text{no solution} ;; x-1<0,x+3>0 ;; -3<x<1
+-cccc :: x(x-4)\leq 0 ;; x\geq 0,x-4\leq 0 ;; 0\leq x\leq 4 ;; x\leq 0,x-4\geq 0 ;; \text{no solution}
+-cccccc :: (x-1)(x+3)<0 ;; \begin{cases}x-1>0\\x+3<0\end{cases} ;; \begin{cases}x>1\\x<-3\end{cases} ;; \emptyset ;; \begin{cases}x-1<0\\x+3>0\end{cases} ;; \begin{cases}x<1\\x>-3\end{cases} ;; -3<x<1
+-ccc :: x^2+4x+7<0 ;; D=-12 ;; \text{no roots} ;; \text{no solution}
+-ccc :: x^2+4x+7<0 ;; x^2+4x+7=0 ;; \text{no zeros} ;; \text{no solution}
+-ccccc :: (x-1)(x+3)>0 ;; x-1>0,x+3>0 ;; x>1 ;; x-1<0,x+3<0 ;; x<-3 ;; x<-3\text{ or }x>1
+-cccc :: x^2-3x-10\geq 0 ;; x_{1,2}=\frac{3\pm\sqrt{9+40}}{2} ;; x_{1}=5 ;; x_{2}=-2 ;; x\in(-\infty;-2]\cup[5;\infty)
+-ccc :: -x^2+3x+10>0 ;; x^2-3x-10<0 ;; (x-5)(x+2)<0 ;; -2<x<5
+-ccc :: -x^2+3x+10>0 ;; -(x^2-3x-10)>0 ;; x^2-3x-10<0 ;; -2<x<5
+-cccc :: 2x^2-8<0 ;; 2(x^2-4)<0 ;; x^2-4<0 ;; (x-2)(x+2)<0 ;; -2<x<2
+-cccc :: x(x-2)<3 ;; x^2-2x<3 ;; x^2-2x-3<0 ;; (x-3)(x+1)<0 ;; -1<x<3
+-ccc :: x^2\leq 2x ;; x^2-2x\leq 0 ;; x(x-2)\leq 0 ;; 0\leq x\leq 2
+-cc :: x^2+4x+7=0 ;; D=16-28=-12<0 ;; \text{no solution}
+-ccc :: x^2+3x-4<0 ;; (x+4)(x-1)<0 ;; x=-4,1 ;; -4<x<1
+--ccc :: x^2+3x-4<0 ;; (x+4)(x-1)=0 ;; x=-4\text{ or }x=1 ;; \text{Test }x=0: -4<0 ;; -4<x<1
+-ccc :: x^2+3x-4<0 ;; x_1=-4,x_2=1 ;; x=0: 0+0-4=-4<0 ;; -4<x<1
+-c---c :: x^2+3x-4>0 ;; \text{Critical points: }x=-4,1 ;; x<-4: + ;; -4<x<1: - ;; x>1: + ;; (-\infty,-4)\cup(1,\infty)
+-ccc :: x^2+3x-4>0 ;; (x+4)(x-1)>0 ;; x<-4\text{ or }x>1 ;; x\in(-\infty,-4)\cup(1,\infty)
+-ccccc :: x^2+3x>4 ;; x^2+3x-4>0 ;; x^2+4x-x-4>0 ;; x(x+4)-(x+4)>0 ;; (x+4)(x-1)>0 ;; x<-4,x>1
+-cc :: (x-2)^2\geq 9 ;; x-2\geq 3\text{ or }x-2\leq -3 ;; x\geq 5\text{ or }x\leq -1
+-cc :: (x-2)^2\leq 9 ;; -3\leq x-2\leq 3 ;; -1\leq x\leq 5
+-cc :: 4-x^2>0 ;; (2-x)(2+x)>0 ;; -2<x<2
+-ccc :: 4-x^2\geq 0 ;; -x^2\geq -4 ;; x^2\leq 4 ;; -2\leq x\leq 2
+-ccc :: x^3-x^2-6x\leq 0 ;; x(x^2-x-6)\leq 0 ;; x(x-3)(x+2)\leq 0 ;; x\leq -2\text{ or }0\leq x\leq 3
+-cccc :: x^3>x ;; x^3-x>0 ;; x(x^2-1)>0 ;; x(x-1)(x+1)>0 ;; (-1,0)\cup(1,\infty)
+-cc :: x^2-6x+9\leq 0 ;; (x-3)^2\leq 0 ;; x=3
+-ccc-cccc :: x^2-2x-15\geq 0 ;; x=5\text{ or }x=-3 ;; x<-3 ;; x=-4: 9>0 ;; -3<x<5 ;; x=0: -15<0 ;; x>5 ;; x=6: 9>0 ;; x\leq -3\text{ or }x\geq 5
+-c---c :: x^2-2x-15\geq 0 ;; x=5\text{ or }x=-3 ;; x<-3: + ;; -3<x<5: - ;; x>5: + ;; x\leq -3\text{ or }x\geq 5
+-c---c :: x^2-2x-15\geq 0 ;; x=5\text{ or }x=-3 ;; (-\infty,-3): + ;; (-3,5): - ;; (5,\infty): + ;; (-\infty,-3]\cup[5,\infty)
+-c-c :: x^2-2x-15\geq 0 ;; x_1=5, x_2=-3 ;; f(0)=-15<0 ;; x\leq -3\text{ or }x\geq 5
+-c-c :: x^2-2x-15\geq 0 ;; x=5\text{ or }x=-3 ;; x=0: -15\geq 0 ;; x\leq -3\text{ or }x\geq 5
+-cw :: x^2-2x-15\geq 0 ;; x=5\text{ or }x=-3 ;; x\leq 2 ## Check the end $x=2$
+-ccc :: x^2-4>0 ;; x=2, x=-2 ;; x>2 ;; x<-2
+-ccc :: x^2-4>0 ;; x=\pm 2 ;; x<-2 ;; x>2
+-cccc :: x^2-4<0 ;; x=\pm 2 ;; x>-2 ;; x<2 ;; -2<x<2
+-cc :: x^2-4<0 ;; x=2\text{ or }x=-2 ;; x\in(-2,2)
+--c :: x>3 ;; x^2>9 ;; x^2-9>0
+-c :: 0<x<1 ;; x^2<x
+-cc :: x^2-2x+5\leq 0 ;; (x-1)^2+4\leq 0 ;; \text{no solution}
+-ccc :: x^2>x ;; x^2-x>0 ;; x(x-1)>0 ;; x<0\text{ or }x>1
+-ccc :: x^3-4x<0 ;; x(x^2-4)<0 ;; x(x-2)(x+2)<0 ;; x<-2\text{ or }0<x<2
+-ccc :: x^4-5x^2+4\leq 0 ;; (x^2-1)(x^2-4)\leq 0 ;; 1\leq x^2\leq 4 ;; -2\leq x\leq -1\text{ or }1\leq x\leq 2
+-cc :: 2x^2-5x-3\geq 0 ;; (2x+1)(x-3)\geq 0 ;; x\leq -\frac{1}{2}\vee x\geq 3
+-w :: x^2-4\leq 0 ;; [-2,2]\setminus\{1\} ## Try $x=1$ in the line above
+-cc :: (x-1)(x-4)\geq 0 ;; x\leq 1\text{ or }x\geq 4 ;; \mathbb{R}\setminus(1,4)
+-c :: x^2+1>x^2 ;; =x\cdot x
+--c-cc :: V(x)=x(10-2x)^2 ;; 0<x<5 ;; V'(x)=(10-2x)^2-4x(10-2x) ;; (10-2x)(10-6x)=0 ;; x=5\text{ or }x=\frac{5}{3} ;; x=\frac{5}{3}
+-cccc :: x^2-6x+8\leq 0 ;; x_{1/2}=3\pm 1 ;; x_1=4 ;; x_2=2 ;; 2\leq x\leq 4
+-c--c :: x^2-6x+8>0 ;; (x-2)(x-4)>0 ;; (x-2>0\wedge x-4>0)\vee(x-2<0\wedge x-4<0) ;; (x>2\wedge x>4)\vee(x<2\wedge x<4) ;; x>4\vee x<2
+-ccc :: x^2-6x+8>0 ;; (x-2)(x-4)>0 ;; x>2, x>4 \text{ or } x<2, x<4 ;; x>4\text{ or }x<2
+---cccc :: x+y=10 ;; xy>21 ;; x(10-x)>21 ;; -x^2+10x-21>0 ;; x^2-10x+21<0 ;; (x-3)(x-7)<0 ;; 3<x<7
+-ccc :: p(1-p)\leq\frac{1}{4} ;; p-p^2\leq\frac{1}{4} ;; 0\leq p^2-p+\frac{1}{4} ;; 0\leq(p-\frac{1}{2})^2
+-cccccc :: x^2<x+6 ;; x^2-x-6<0 ;; (x+2)(x-3)<0 ;; x+2<0\text{ and }x-3>0 ;; \text{impossible} ;; x+2>0\text{ and }x-3<0 ;; -2<x<3
+-cc :: x(x+1)(x-2)\geq 0 ;; x=0,-1,2 ;; -1\leq x\leq 0\text{ or }x\geq 2
+----c :: x(x+1)(x-2)\geq 0 ;; x_1=-1 ;; x_2=0 ;; x_3=2 ;; [-1;0]\cup[2;\infty[
+-i :: x^2-2x-15\geq 0 ;; \{x\mid x\leq -3\text{ and }x\geq 5\} ## No number is in both parts at once
+-w :: x^2-2x-15\geq 0 ;; \{x\mid -3\leq x\leq 5\} ## Try $x=0$ in the line above
+-w :: x^2-2x-15<0 ;; ]-\infty;-3[\cup]5;\infty[ ## Try $x=-4$ in the line above
+-w :: x(x+6)<-5 ;; x<-5\text{ or }x+6<-5 ## Looking at each factor on its own only works if the other side is $0$
+-w :: x(x+2)+5>0 ;; x^2+2+5>0 ## Multiply every term in the brackets by $x$, also $2$
+-w :: \frac{x^2}{2}+3>0 ;; x^2+3>0 ## Multiply every term by $2$, also $3$
+-ccw :: -x^2+2x-5<0 ;; -(x^2-2x+5)<0 ;; -((x-1)^2+4)<0 ;; -(x-1)^2+4<0 ## $-\left(x-1\right)^{2}$ subtracts $1$
+-w :: (x-1)(x+1)<x^2 ;; x^2+1<x^2 ## Check the sign of $-1$ times $1$
+-ccw :: x^2+9x+14>0 ;; \Rightarrow x=\frac{-9\pm\sqrt{25}}{2} ;; \Rightarrow x=-7, x=-2 ;; \Rightarrow x<7\vee x>-2 ## Try $x=-7$ in $x^2+9x+14>0$
+-cw :: x^3+4x^2-5x\leq 0 ;; \Rightarrow (x-1)x(x+5)\leq 0 ;; \Rightarrow x=5, x=0, x=1 ## $x=5$ does not make $x+5$ zero
+-cw :: 2x^2-4x-30<0 ;; x^2-2x-15<0 ;; x=\frac{2\pm\sqrt{64}}{1} ## The denominator of $x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}$ is $2a$, here $2$
+-cc-cc-c :: (x-1)(x+3)>0 ;; x-1>0\wedge x+3>0 ;; x>1\wedge x>-3 ;; L_1=(1;\infty) ;; x-1<0\wedge x+3<0 ;; x<1\wedge x<-3 ;; L_2=(-\infty;-3) ;; L=(-\infty;-3)\cup(1;\infty)
+-cccwcccwcc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>1 ;; L_1=(1;\infty) ;; \text{2. Fall: }x-1<0\text{ und }x-4<0 ;; x<1\text{ und }x<4 ;; x<4 ;; L_2=(-\infty;4) ;; L=\mathbb{R} ## x<1
+-cwc :: x^2>4 ;; (-\infty,-2)\cup(2,\infty) ;; [0,5] ;; ((-\infty,-2)\cup(2,\infty))\cap[0,5]=(2,5] ## Try $x=0$
+--c :: \text{Solve }x^2-9<0 ;; x^2=9 ;; -3<x<3
+-cccw :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>1 ## x>4
+-cccw :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>1 ## x>4
+-ccccccw :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>4 ;; x-1<0\text{ und }x-4<0 ;; x<1\text{ und }x<4 ;; x<4 ## x<1
+-ccccccwc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>4 ;; \text{2. Fall: }x-1<0\text{ und }x-4<0 ;; x<1\text{ und }x<4 ;; x<4 ;; L_2=(-\infty,4) ## x<1
+--wc :: x^2-3x-10\geq 0 ;; x_{1}=5 ;; x_{2}=-5 ;; x\leq -5\text{ or }x\geq 5 ## Put $x=-5$ into $x^{2}-3x-10=0$ to check
+-wc :: x^2-3x-10\geq 0 ;; x_{1}=5, x_2=-5 ;; x\leq -5\text{ or }x\geq 5 ## Put $x=-5$ into $x^{2}-3x-10=0$ to check
+-ccwc :: x^2-3x-10\geq 0 ;; x=\frac{3\pm 7}{2} ;; x_{1}=5 ;; x_{2}=-5 ;; x\leq -5\text{ or }x\geq 5 ## Minus sign
+-ccww :: x^2-3x-10\geq 0 ;; x=\frac{3\pm 7}{2} ;; x_{1}=5 ;; x_{2}=-5 ;; -5\leq x\leq 5 ## Check the end $x=-5$
+-c-wc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x>1\text{ und }x>4 ;; x>1 ;; L_1=(1,\infty) ## x>4
+-c-wc-ccc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x>1\text{ und }x>4 ;; x>1 ;; L_1=(1,\infty) ;; \text{2. Fall: }x<1\text{ und }x<4 ;; x<1 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup(4,\infty) ## x>4
+-c-wc-ccc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x>1\text{ und }x>4 ;; x>1 ;; L_1=(1,\infty) ;; \text{2. Fall: }x<1\text{ und }x<4 ;; x<1 ;; L_2=(-\infty,1) ;; L=\mathbb{R}\setminus\{1\} ## x>4
+-c-w-cc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x>1\text{ und }x>4 ;; x>1 ;; \text{2. Fall: }x<1\text{ und }x<4 ;; x<1 ;; x<1\text{ oder }x>1 ## x>4
+-w :: x^2<9 ;; 3<x<-3 ## No number is above $3$ and below $-3$ at once
+-cw :: x^2<9 ;; x=\pm 3 ;; 3<x<-3 ## No number is above $3$ and below $-3$ at once
+-cw :: x^2>9 ;; x>3\text{ or }x<-3 ;; 3<x<-3 ## No number fits both signs at once
+-wc :: x^2-3x-10\geq 0 ;; x=5, x=-5 ;; x\leq -5\text{ or }x\geq 5 ## x=-2\text{ or }x=5
+---w :: x^2-3x-10\geq 0 ;; x=5 ;; x=-5 ;; x\leq -5\text{ or }x\geq 5 ## x\leq -2\text{ or }x\geq 5
+--cwc :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_{1}=5 ;; x_{2}=-5 ;; x\leq -5\text{ or }x\geq 5 ## $x=-5$ does not solve $x^{2}-3x-10=0$
+--ww :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_{1}=5, x_{2}=-5 ;; x\leq -5\text{ or }x\geq 5 ## x\leq -2\text{ or }x\geq 5
+--cwc :: x^2-3x-10\geq 0 ;; (x-5)(x+2)=0 ;; x_{1}=5 ;; x_{2}=-5 ;; x\leq -5\text{ or }x\geq 5 ## $x=-5$ does not make $x-5$ zero
+-ccwc :: x^2-3x-10\geq 0 ;; x_{1,2}=\frac{3\pm 7}{2} ;; x_{1}=5 ;; x_{2}=-5 ;; x\leq -5\text{ or }x\geq 5 ## Minus sign
+-cwc :: x^2-3x-10\geq 0 ;; x_{1,2}=\frac{3\pm 7}{2} ;; x_{1}=4, x_{2}=-2 ;; x\leq -2\text{ or }x\geq 4 ## Plus sign
+-cww :: x^2-3x-10\geq 0 ;; x_{1,2}=\frac{3\pm 7}{2} ;; x_{1}=5, x_{2}=2 ;; 2\leq x\leq 5 ## Check the signs
+-w :: x^2-3x-10\geq 0 ;; x=1, x=2 ## The two solutions add up to $3$, but they also have to multiply to $-10$
+--c--c :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_1=5, x_2=-2 ;; x=0 ;; x=6 ;; x\leq -2\text{ or }x\geq 5
+--cc :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_1=5 ;; x_2=-2
+--cccc :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; (x-5)(x+2)=0 ;; x=5 ;; x=-2 ;; x\leq -2\text{ or }x\geq 5
+--ccccc :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_{1,2}=\frac{3\pm 7}{2} ;; x_1=5 ;; x_2=-2 ;; x=0: -10<0 ;; x\leq -2\text{ or }x\geq 5
+-c :: x^3+3x^2+2x=0 ;; L=\{-2,-1,0\}
+-c :: x^2+4x=0 ;; L=\{-4,0\}
+--c-c :: -x^3-7x^2-10x\leq 0 ;; -x^3-7x^2-10x=0 ;; x_1=-5 ;; x_2=-2 ;; x_3=0
+-w :: x^2-2x-15<0 ;; L=\{-3,5\} ## These are only the places where both sides are equal
+-w :: x^2-1<0 ;; (x+1)(x+1)<0 ## Multiply out to check
+---cw :: x^2+5x+6>0 ;; x_1=-2 ;; x_2=-3 ;; x<-3\text{ or }x>-2 ;; L=(-\infty,-3)\cup(-2,-5) ## The part from $-2$ to $-5$ holds no number
+-w :: (x-3)(x+2)(x-1)<0 ;; x<-2\text{ or }3<x<1 ## The part from $3$ to $1$ holds no number
+-w :: (x-3)(x+2)(x-1)<0 ;; L=(-\infty;-2)\cup(3;1) ## x\in(-\infty;-2)\cup(1;3)
+-w :: x^2>9 ;; x\in(-\infty,-3)\cup(3,3) ## No number lies between $3$ and $3$
+-w :: x^2>9 ;; x\in(-\infty,-3)\cup(\infty,3) ## x\in(-\infty,-3)\cup(3,\infty)
+-c :: x^2>9 ;; x\in(-\infty,-3)\cup(3,\infty)
+-c :: x^2<9 ;; 3>x>-3
+-c :: x^2<5\text{ and }x+1>2 ;; -2.2<x<2.2\text{ and }x>1
+-cc :: x^2-4\geq 0\text{ and }x-3>0 ;; x\geq 2\text{ and }x>3 ;; x>3
+--cc-ccc :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>1 ;; x-1<0 ;; x+3<0 ;; x<-3 ;; x<-3\text{ or }x>1
+--cccc :: (x-1)(x+3)>0 ;; x-1>0 ;; x>1 ;; x+3>0 ;; x>-3 ;; x>1
+--cc-cc :: (x-1)(x+3)\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq 1 ;; x-1\leq 0 ;; x+3\leq 0 ;; x\leq -3
+-c-cccc-ccccc :: x^2+2x-3>0 ;; (x-1)(x+3)>0 ;; x-1>0 ;; x>1 ;; x+3>0 ;; x>-3 ;; x>1 ;; x-1<0 ;; x<1 ;; x+3<0 ;; x<-3 ;; x<-3 ;; L=(-\infty;-3)\cup(1;\infty)
+-c-cccc-cccc :: x^2+2x-3<0 ;; (x-1)(x+3)<0 ;; x-1>0 ;; x>1 ;; x+3<0 ;; x<-3 ;; \text{no solution} ;; x-1<0 ;; x<1 ;; x+3>0 ;; x>-3 ;; -3<x<1
+-c-c-cc :: x^2+2x-3<0 ;; (x-1)(x+3)<0 ;; x-1>0 ;; x>1 ;; x+3>0 ;; x>-3 ;; -3<x<1
+-c-c-cw :: x^2+2x-3<0 ;; (x-1)(x+3)<0 ;; x-1>0 ;; x>1 ;; x+3>0 ;; x>-3 ;; x>1 ## Dividing by $x+3$ is only allowed if you know its sign
+-c--ccw :: x^2+2x-3<0 ;; (x-1)(x+3)<0 ;; x-1<0 ;; x+3<0 ;; x<1 ;; x<-3 ;; x<-3 ## If both factors are negative, the product $\left(x-1\right)\left(x+3\right)$ is positive
+--cccc :: (3-x)(x+2)\geq 0 ;; 3-x\geq 0 ;; x\leq 3 ;; x+2\geq 0 ;; x\geq -2 ;; -2\leq x\leq 3
+--ccccc :: (3-x)(x+2)\geq 0 ;; 3-x\geq 0 ;; -x\geq -3 ;; x\leq 3 ;; x+2\geq 0 ;; x\geq -2 ;; -2\leq x\leq 3
+--wccc :: (3-x)(x+2)\geq 0 ;; 3-x\geq 0 ;; x\geq 3 ;; x+2\geq 0 ;; x\geq -2 ;; x\geq 3 ## x\leq 3
+--c-cccc :: (x-1)(x+3)(x-5)>0 ;; x-1>0 ;; x>1 ;; x+3>0 ;; x>-3 ;; x-5>0 ;; x>5 ;; -3<x<1\text{ or }x>5
+--c :: (x-1)(x+3)>0 ;; x-1>0 ;; x>1
+--ci :: (x-1)(x+3)>0 ;; x-1>0 ;; x>1 ;; L=(1;\infty) ## This is only the case where both factors are positive
+-wc :: x(x-4)>0 ;; x-4>0 ;; x>4 ## Dividing by $x$ is only allowed if you know its sign
+--cc-ccc :: x(x-4)>0 ;; x>0 ;; x-4>0 ;; x>4 ;; x<0 ;; x-4<0 ;; x<4 ;; x<0\text{ or }x>4
+--ccc :: x(x-4)<0 ;; x>0 ;; x-4<0 ;; x<4 ;; 0<x<4
+--ccc-ccc :: x(x-4)<0 ;; x<0 ;; x-4>0 ;; x>4 ;; \text{impossible} ;; x>0 ;; x-4<0 ;; x<4 ;; 0<x<4
+--w :: (x-1)(x+3)>0 ;; x-1>0 ;; x>-1 ## x>1
+---w :: (x-1)(x+3)>0 ;; x-1>0 ;; x-3>0 ;; x>3 ## x<-3\text{ or }x>1
+--cccc :: (x^2-4)(x-3)>0 ;; x^2-4>0 ;; x<-2\text{ or }x>2 ;; x-3>0 ;; x>3 ;; -2<x<2\text{ or }x>3
+-ccc :: x(x-4)>0 ;; x-4>0 ;; x>0 ;; x>4
+--cccc :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>1 ;; x>-3 ;; x>1
+--ccc :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>1, x>-3 ;; x>1
+--cc-ccc :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>1\text{ and }x>-3 ;; x-1<0 ;; x+3<0 ;; x<1\text{ and }x<-3 ;; x<-3\text{ or }x>1
+--ccw :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>1\text{ and }x>-3 ;; x>-3 ## x>1
+--cwc :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>-1 ;; x>-3 ## x>1
+--ccw :: (x-1)(x+3)>0 ;; x-1>0 ;; x+3>0 ;; x>1 ;; x>3 ## x<-3\text{ or }x>1
+-cccci :: (x-9)(x+3)>0 ;; x-9>0\text{ and }x+3>0 ;; x>9 ;; x-9<0\text{ and }x+3<0 ;; x<-3 ;; x<-3\text{ and }x>9 ## x<-3\text{ or }x>9
+-ccccw :: (x-9)(x+3)>0 ;; x-9>0\text{ and }x+3>0 ;; x>9 ;; x-9<0\text{ and }x+3<0 ;; x<-3 ;; L=(-\infty;-3)\cap(9;\infty) ## Join the two parts with $\cup$
+--cc-cci :: (x-9)(x+3)>0 ;; x-9>0 ;; x+3>0 ;; x>9 ;; x-9<0 ;; x+3<0 ;; x<-3 ;; x<-3\text{ and }x>9 ## x<-3\text{ or }x>9
+--cc-ccw :: (x-9)(x+3)>0 ;; x-9>0 ;; x+3>0 ;; x>9 ;; x-9<0 ;; x+3<0 ;; x<-3 ;; L=\mathbb{R} ## Not every value fits $(x-9)(x+3)>0$
+--cc-ccw :: (x-9)(x+3)>0 ;; x-9>0 ;; x+3>0 ;; x>9 ;; x-9<0 ;; x+3<0 ;; x<-3 ;; L=\{\} ## x<-3\text{ or }x>9
+--cc-ccw :: (x-9)(x+3)>0 ;; x-9>0 ;; x+3>0 ;; x>9 ;; x-9<0 ;; x+3<0 ;; x<-3 ;; -3<x<9 ## x<-3\text{ or }x>9
+--cc--cc-c :: (x-9)(x+3)>0 ;; x-9>0 ;; x+3>0 ;; x>9 ;; L=(9;\infty) ;; x-9<0 ;; x+3<0 ;; x<-3 ;; L=(-\infty;-3) ;; L=(-\infty;-3)\cup(9;\infty)
+--ccc :: (x-9)(x+3)>0 ;; x-9>0 ;; x+3>0 ;; x>9 ;; x<-3
+-cc :: (x-9)(x+3)>0 ;; x>9 ;; x<-3
+-i :: (x-9)(x+3)>0 ;; x>9 ## This is only the case where both factors are positive
+--c-w :: (x-2)(x+8)>0 ;; x-2=0 ;; x=2 ;; x+8=0 ;; x=8 ## x=-8
+-w :: (x-2)(x+8)>0 ;; x+8=0 \Rightarrow x=8 ## x=-8
+--w :: (x-2)(x+8)>0 ;; x+8=0 ;; x=8 ## x=-8
+--c-w :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x=5 ;; x=-5 ;; x\leq -5\text{ or }x\geq 5 ## x\leq -2\text{ or }x\geq 5
+--i :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_{1}=5 ## $x=-2$ also works
+--ii :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_{1}=5 ;; x\geq 5 ## x\leq -2\text{ or }x\geq 5
+--ici :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x=5 ;; x=0: -10<0 ;; x\geq 5 ## x\leq -2\text{ or }x\geq 5
+--c-i :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x=5 ;; x=6 ;; x\geq 5 ## x\leq -2\text{ or }x\geq 5
+--wwc :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_1=-5 ;; x_2=2 ;; x\leq -5\text{ or }x\geq 2 ## Check the signs
+--w-w :: x^2-3x-10\geq 0 ;; (x-5)(x+2)=0 ;; x_1=-5 ;; x_2=-2 ;; -5\leq x\leq -2 ## x\leq -2\text{ or }x\geq 5
+--w-c :: x^2-3x-10\geq 0 ;; (x-5)(x+2)=0 ;; x_1=-5 ;; x_2=-2 ;; x\leq -5\text{ or }x\geq -2 ## x=-2\text{ or }x=5
+--w-w :: x^2-3x-10\geq 0 ;; (x-5)(x+2)=0 ;; x_1=-5 ;; x_2=-2 ;; L=(-\infty;-5)\cup(-2;\infty) ## x\in(-\infty;-2]\cup[5;\infty)
+--w-c :: x^2-3x-10\geq 0 ;; x^2-3x-10=0 ;; x_1=-5 ;; x_2=-2 ;; x\leq -5\text{ or }x\geq -2 ## x=-2\text{ or }x=5
+--wwc :: x^2-3x-10\geq 0 ;; (x-5)(x+2)=0 ;; x_1=-5 ;; x_2=2 ;; x\leq -5\text{ or }x\geq 2 ## x=-2\text{ or }x=5
+--wc :: x^2-5x+6>0 ;; x^2-5x-6>0 ;; x=2, x=3 ;; x<2\text{ or }x>3 ## Check $b^{2}-4ac$ with $a=1$, $b=-5$, $c=-6$
+--c-c :: x^2-5x+6>0 ;; x^2-5x-6>0 ;; x=6, x=-1 ;; x=0 ;; x<-1\text{ or }x>6
+----c :: x^2-5x+6>0 ;; x^2-5x-6>0 ;; x_1=6 ;; x_2=-1 ;; x<-1\text{ or }x>6
+-cc--cc :: -2x^2+16x-30\geq 0 ;; x_{1,2}=\frac{-16\pm \sqrt{16}}{-4} ;; x_{1}=5 ;; x_{2}=3 ;; x=4 ;; 2>0 ;; x\in [3;5]
+--cccc-cc :: x^2-2x-8< 0 ;; x^2-2x-8=0 ;; \Delta=4+32=36 ;; x=\frac{2\pm \sqrt{36}}{2} ;; x_{1}=4 ;; x_{2}=-2 ;; x=-1 ;; -5<0 ;; -2<x<4
+--cc :: x^2-3x-18> 0 ;; x^2-3x+18=0 ;; x=6, x=-3 ;; x\in (-\infty;-3)\cup(6;\infty)
+-wccc-c :: 4x^2-26x+40< 0 ;; \Delta=676-641=36 ;; x_{1/2}=\frac{26\pm 6}{8} ;; x_{1}=4 ;; x_{2}=\frac{5}{2} ;; x=3 ;; -2<0 ## The square is right
+-w-c-cc :: x^3+4x^2-5x\geq 0 ;; (x+7)x(x-1)\geq 0 ;; (x+5)x(x-1)=0 ;; x=-5,0,1 ;; x=0.5 ;; -\frac{11}{8}<0 ;; -5\leq x\leq 0\vee x\geq 1 ## Multiply out to check
+-w-cc :: x^2-3x-10>0 ;; (x-5)(x-2)>0 ;; (x-5)(x+2)=0 ;; x=5, x=-2 ;; x<-2\text{ or }x>5 ## \left(x-5\right)\left(x+2\right)>0
+-wcc :: x^2-3x-10>0 ;; (x-5)(x-2)>0 ;; x=5, x=-2 ;; x<-2\text{ or }x>5 ## \left(x-5\right)\left(x+2\right)>0
+-wcc :: -2x^3+20x^{2}-54x+36> 0 ;; -2(x-1)(x-4)(x-6)> 0 ;; x=6, x=3, x=1 ;; x<1\text{ or }3<x<6 ## -2\left(x-1\right)\left(x-3\right)\left(x-6\right)>0
+-w :: -2x^3+20x^{2}-54x+36> 0 ;; -2(x-1)(x-4)(x-6)> 0 ## -2\left(x-1\right)\left(x-3\right)\left(x-6\right)>0
+-w :: x^3-10x^{2}+27x-18> 0 ;; (x-1)(x-4)(x-6)> 0 ## \left(x-1\right)\left(x-3\right)\left(x-6\right)>0
+--wcc :: -2x^2-2x+40\geq 0 ;; -2x^2-2x+40=0 ;; -2(x+5)(x+4)=0 ;; x=-5, x=4 ;; -5\leq x\leq 4 ## -2\left(x+5\right)\left(x-4\right)=0
+-w :: -2x^2-2x+40\geq 0 ;; -2(x+5)(x+4)\geq 0 ## -2\left(x+5\right)\left(x-4\right)\geq0
+-w :: -x^2-x+20\leq 0 ;; -(x-5)(x+4)\leq 0 ## -\left(x+5\right)\left(x-4\right)\leq0
+-w :: -x^2-x+20\leq 0 ;; (5+x)(4+x)\leq 0 ## \left(5+x\right)\left(4-x\right)\leq0
+-w :: x^2-3x-4>0 ;; (x-4)(x+5)>0 ## \left(x+1\right)\left(x-4\right)>0
+-w :: -x^2+3x+4>0 ;; -(x-4)(x+5)>0 ## -\left(x+1\right)\left(x-4\right)>0
+-w :: -x^2+3x+4>0 ;; (4-x)(x+5)>0 ## Multiply out to check
+-w :: x^3-2x^2-3x>0 ;; x(x-3)(x+2)>0 ## Multiply out to check
+-ciw :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; x<1\text{ und }x<4 ;; x<4 ## x<1\text{ or }x>4
+-ccc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; x-1<0\text{ und }x-4<0 ;; x<4
+-ccw :: (x-1)(x+3)<0 ;; x-1<0\text{ und }x+3>0 ;; x<1\text{ und }x>-3 ;; x<1 ## -3<x<1
+-i :: (x-1)(x-4)>0 ;; x<1\text{ und }x<4 ## This is only the case where both factors are negative
+-ic :: (x-1)(x-4)>0 ;; x>1\text{ und }x>4 ;; x>4 ## x<1\text{ or }x>4
+-cccc :: (x-1)(x-4)>0 ;; x<1\text{ und }x<4 ;; x<1 ;; x>1\text{ und }x>4 ;; x>4
+-ccccc :: (x-1)(x-4)>0 ;; x<1, x<4 ;; x<1 ;; x>1, x>4 ;; x>4 ;; x<1\text{ or }x>4
+-ccccc :: (x-1)(x-4)>0 ;; x>1\wedge x>4 ;; x>4 ;; x<1\wedge x<4 ;; x<1 ;; x<1\text{ or }x>4
+--c-cc :: (x-1)(x-4)>0 ;; \text{1. Fall: }x>1\text{ und }x>4 ;; x>4 ;; \text{2. Fall: }x<1\text{ und }x<4 ;; x<1 ;; x<1\text{ or }x>4
+-cc :: (x-1)(x-4)>0 ;; x>1\text{ und }x>4\text{ oder }x<1\text{ und }x<4 ;; x<1\text{ or }x>4
+-cc :: (x-1)(x+4)<0 ;; x<1\wedge x>-4 ;; -4<x<1
+-cc :: (x-1)(x+4)<0 ;; x>1\wedge x<-4 ;; \text{no solution}
+-cccc :: (x-1)(x+4)<0 ;; x>1\wedge x<-4 ;; \text{impossible} ;; x<1\wedge x>-4 ;; -4<x<1
+-cccccc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; x<1\wedge x<4 ;; x<1 ;; x>1\wedge x>4 ;; x>4 ;; x<1\text{ or }x>4
+-wc :: (x+2)(x-5)<0 ;; x<-2, x>5 ;; -2<x<5 ## -2<x<5
+-w :: (x+2)(x-5)<0 ;; x<-2, x>5 ## -2<x<5
+-cc :: (x+2)(x-5)<0 ;; x<-2, x>5 ;; \emptyset
+-cc :: (x+2)(x-5)<0 ;; x<-2, x>5 ;; \text{no solution}
+-cw :: (x+2)(x-5)>0 ;; x<-2, x>5 ;; \text{no solution} ## x<-2\text{ or }x>5
+-cccwcccc-c :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; \text{1. Fall: }x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>1 ;; L_1=(1;\infty) ;; \text{2. Fall: }x-1<0\text{ und }x-4<0 ;; x<1\text{ und }x<4 ;; x<1 ;; L_2=(-\infty;1) ;; L=(-\infty;1)\cup(1;\infty) ## x>4
+-cccwcccc :: x^2-5x+4>0 ;; (x-1)(x-4)>0 ;; x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>1 ;; x-1<0\text{ und }x-4<0 ;; x<1\text{ und }x<4 ;; x<1 ;; x<1\text{ or }x>1 ## x>4
+-wcccc :: (x-1)(x+3)<0 ;; x-1>0\text{ and }x+5<0 \Leftrightarrow x>1\text{ and }x<-3 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 \Rightarrow x<1\text{ and }x>-3 ;; -3<x<1 ;; L=(-3;1) ## The other factor above is $x+3$, not $x+5$
+-wccccc :: (x-1)(x+3)<0 ;; x-1>0\text{ and }x+5<0 ;; x>1\text{ and }x<-3 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 \Rightarrow x<1\text{ and }x>-3 ;; -3<x<1 ;; L=(-3;1) ## The other factor above is $x+3$, not $x+5$
+-wcccccc :: (x-1)(x+3)<0 ;; x-1>0\text{ and }x+5<0 ;; x>1\text{ and }x<-3 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 ;; x<1\text{ and }x>-3 ;; -3<x<1 ;; L=(-3;1) ## x+3<0
+-wccccc :: (x-1)(x+3)<0 ;; x-1>0\text{ and }x+5<0 \Leftrightarrow x>1\text{ and }x<-3 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 ;; x<1\text{ and }x>-3 ;; -3<x<1 ;; L=(-3;1) ## x+3<0
+-ccc :: (x-1)(x-4)>0 ;; x>1\text{ und }x>4 ;; x>4 ;; x<1\text{ or }x>4
+-i--cc :: (x+5)(x-1)>0 ;; x>-5\wedge x>1 ;; x<1 ;; x<-5\wedge x<1 ;; x<-5 ;; x<-5\text{ or }x>1 ## x<-5\text{ or }x>1
+-ic-cc :: (x+5)(x-1)>0 ;; x>-5\wedge x>1 ;; x>1 ;; x<-5\wedge x<2 ;; x<-5 ;; x<-5\text{ or }x>1 ## x<-5\text{ or }x>1
+-wcccccc :: (x-1)(x+3)<0 ;; x-1<0\text{ and }x+5>0 ;; x<1\text{ and }x>-5 ;; -5<x<1 ;; x-1>0\text{ and }x+3<0 ;; x>1\text{ and }x<-3 ;; \text{no solution} ;; L=(-5;1) ## x+3>0
+-wccc :: (x-1)(x+3)<0 ;; x-1<0\text{ and }x+5>0 ;; x<1\text{ and }x>-5 ;; -5<x<1 ;; L=(-5;1) ## x+3>0
+-wcccccc :: (x-1)(x+3)>0 ;; x-1>0\text{ and }x+5>0 ;; x>1\text{ and }x>-5 ;; x>1 ;; x-1<0\text{ and }x+5<0 ;; x<1\text{ and }x<-5 ;; x<-5 ;; x<-5\text{ or }x>1 ## x+3>0
+-wcccc :: (x-1)(x+3)>0 ;; x-1>0\text{ and }x+5>0 ;; x>1 ;; x-1<0\text{ and }x+3<0 ;; x<-3 ;; x<-3\text{ or }x>1 ## x+3>0
+-c :: x(x-1)(2x-5)<0 ;; x=\frac{5}{2},1,0
+-c :: x(x-1)(x-5)<0 ;; x=5,1,0
+-c-c :: 2x^3-7x^2+5x<0 ;; x(x-1)(2x-5)<0 ;; x(x-1)(2x-5)=0 ;; x=\frac{5}{2},1,0
+# Fractions with the unknown below: whole pages
+-cccc :: \frac{x-1}{x+3}<0 ;; x-1>0\text{ and }x+3<0 ;; \text{no solution} ;; x-1<0\text{ and }x+3>0 ;; -3<x<1
+-ccccc :: \frac{x-1}{x+3}>0 ;; x-1>0\text{ and }x+3>0 ;; x>1 ;; x-1<0\text{ and }x+3<0 ;; x<-3 ;; x<-3\text{ or }x>1
+--cccc :: \frac{x}{x-1}>2 ;; x>1 ;; x>2(x-1) ;; x>2x-2 ;; x<2 ;; 1<x<2
+--ccc-cccc :: \frac{x}{x-1}>2 ;; \text{Case 1: }x>1 ;; x>2x-2 ;; x<2 ;; 1<x<2 ;; \text{Case 2: }x<1 ;; x<2x-2 ;; x>2 ;; \text{no solution} ;; 1<x<2
+--cc-cc :: \frac{x}{x-1}>2 ;; x-1>0 ;; x>2x-2 ;; 2>x ;; x-1<0 ;; x<2x-2 ;; 2<x
+-cccc :: x>0 ;; x+\frac{1}{x}\geq 2 ;; x^2+1\geq 2x ;; x^2-2x+1\geq 0 ;; (x-1)^2\geq 0
+-ccc :: x>0 ;; x+\frac{4}{x}\geq 4 ;; x^2+4\geq 4x ;; (x-2)^2\geq 0
+-c :: \frac{x^2-4}{x-1}\geq 0 ;; [-2,1)\cup[2,\infty)
+-cccc :: \frac{2}{x}<4 ;; 2x<4x^2 ;; 4x^2-2x>0 ;; 2x(2x-1)>0 ;; x<0\text{ or }x>\frac{1}{2}
+-ccccc :: \frac{2}{x}<4 ;; x>0: 2<4x ;; x>\frac{1}{2} ;; x<0: 2>4x ;; x<\frac{1}{2} ;; x<0\text{ or }x>\frac{1}{2}
+-cc :: \frac{x-1}{x+2}<0 ;; x=1, x=-2 ;; -2<x<1
+---c :: \frac{x-1}{x+2}\leq 0 ;; x=1 ;; x\neq -2 ;; -2<x\leq 1
+--c-cc :: \frac{x-1}{x+2}\leq 0 ;; x-1=0 ;; x=1 ;; x+2=0 ;; x=-2 ;; -2<x\leq 1
+-cc :: \frac{3}{x-2}>0 ;; x-2>0 ;; x>2
+-ccccc :: \frac{3}{x-2}>1 ;; x>2: 3>x-2 ;; x<5 ;; x<2: 3<x-2 ;; x>5 ;; 2<x<5
+-c :: \frac{3}{x-2}<0 ;; x<2
+-c :: \frac{3}{x-2}>0, x\neq 2 ;; x>2
+-c :: \frac{3}{(x-2)^2}>0 ;; x\neq 2
+-c :: \frac{x+1}{x-2}\leq 0 ;; -1\leq x<2
+--cc :: \frac{x+1}{x-2}\leq 0 ;; x\neq 2 ;; (x+1)(x-2)\leq 0 ;; -1\leq x<2
+-ccc :: \frac{x+1}{x-2}\leq 0 ;; (x+1)(x-2)\leq 0, x\neq 2 ;; -1\leq x\leq 2, x\neq 2 ;; [-1,2)
+-cccccc :: \frac{1}{x}<2 ;; x>0: 1<2x ;; x>\frac{1}{2} ;; x<0: 1>2x ;; x<\frac{1}{2} ;; x<0 ;; x<0\text{ or }x>\frac{1}{2}
+-cccc :: \frac{3}{x+1}\geq 1 ;; 3(x+1)\geq (x+1)^2 ;; (x+1)(3-x-1)\geq 0 ;; (x+1)(2-x)\geq 0 ;; -1<x\leq 2
+--ccc-ccc :: \frac{x-1}{x+2}\geq 2 ;; \text{Case 1: }x>-2 ;; x-1\geq 2x+4 ;; -5\geq x ;; \text{no solution} ;; \text{Case 2: }x<-2 ;; x-1\leq 2x+4 ;; -5\leq x ;; -5\leq x<-2
+-ccccc :: \frac{x-1}{x+2}\geq 2 ;; 1.\ x>-2: x-1\geq 2(x+2) ;; x\leq -5 ;; 2.\ x<-2: x-1\leq 2(x+2) ;; x\geq -5 ;; L=[-5;-2)
+-ccccc :: \frac{2}{x-1}+\frac{1}{x+1}=1 ;; D=\mathbb{R}\setminus\{-1,1\} ;; 2(x+1)+(x-1)=x^2-1 ;; 3x+1=x^2-1 ;; x^2-3x-2=0 ;; x=\frac{3\pm\sqrt{17}}{2}
+-c :: \frac{x^2}{x}>3 ;; x>3
+--ci :: x\neq 1 ;; \frac{x-2}{x-1}\geq 0 ;; (x-2)(x-1)\geq 0 ;; L=(-\infty,1]\cup[2,\infty) ## This is not limited to the domain yet
+--w :: \frac{x-2}{x-1}\geq 0 ;; x\neq 1 ;; L=(-\infty,1]\cup[2,\infty) ## $x=1$ makes the denominator $x-1$ zero, so it can never belong to the solution
+--cci :: \frac{x-2}{x-1}\geq 0 ;; x\neq 1 ;; (x-2)(x-1)\geq 0 ;; x\leq 1\text{ or }x\geq 2 ;; x\in (-\infty,1]\cup[2,\infty), x\neq 1 ## $x=1$ still has to be left out
+-ci :: \frac{(x-2)^2}{x-1}\geq 0 ;; (x-2)^2(x-1)\geq 0 ;; x\geq 1 ## x>1
+ccccc :: \frac{1}{x-2}=3 \quad D=\mathbb{R}\setminus\{2\} ;; 1=3(x-2) ;; 1=3x-6 ;; x=\frac{7}{3} ;; L=\{\frac{7}{3}\}
+--ccc-c :: \frac{x}{x-1}>2 ;; x>1: ;; x>2x-2 ;; x<2 ;; 1<x<2 ;; x<1: ;; x<2x-2
+-cw :: \frac{3x-10}{x-2}<2 ;; \Rightarrow \frac{3x-10}{x-2}-2<0 ;; \Rightarrow \frac{x-5}{x-2}<0 ## With the denominator $x-2$, the numerator is $3x-10-\left(2x-4\right)=x-6$, not $x-5$
+--ccc-cccc :: \frac{x}{x-1}>2 ;; \text{1. Fall: }x>1 ;; x>2x-2 ;; x<2 ;; L_1=(1;2) ;; \text{2. Fall: }x<1 ;; x<2x-2 ;; x>2 ;; L_2=\emptyset ;; L=(1;2)
+--ccc-cccc :: \frac{x}{x-1}>2 ;; \text{Case 1: }x>1 ;; x>2x-2 ;; x<2 ;; S_1=(1,2) ;; \text{Case 2: }x<1 ;; x<2x-2 ;; x>2 ;; S_2=\emptyset ;; S=S_1\cup S_2=(1,2)
+--ccc-cccc :: \frac{x}{x-1}>2 ;; \text{1. Fall: }x>1 ;; x>2x-2 ;; x<2 ;; \mathbb{L}_1=(1;2) ;; \text{2. Fall: }x<1 ;; x<2x-2 ;; x>2 ;; \mathbb{L}_2=\{\} ;; \mathbb{L}=(1;2)
+-c-cc--cccw :: \frac{2x+1}{x-3}\leq 1 ;; D=\mathbb{R}\setminus\{3\} ;; \text{1. Fall: }x>3 ;; 2x+1\leq x-3 ;; x\leq -4 ;; L_1=(-\infty;-4] ;; \text{2. Fall: }x<3 ;; 2x+1\geq x-3 ;; x\geq -4 ;; L_2=[-4;3) ;; L=(-\infty;3) ## x\in[-4;3)
+-c-ccc-ccwc :: \frac{2x+1}{x-3}\leq 1 ;; D=\mathbb{R}\setminus\{3\} ;; \text{1. Fall: }x>3 ;; 2x+1\leq x-3 ;; x\leq -4 ;; L_1=\emptyset ;; \text{2. Fall: }x<3 ;; 2x+1\geq x-3 ;; x\geq -4 ;; L_2=[-4;3] ;; L=[-4;3] ## $x=3$ does not belong to the solution, so it needs a round bracket
+-c-ccc-cccc :: \frac{3}{x-2}\geq 1 ;; D=\mathbb{R}\setminus\{2\} ;; \text{Fall 1: }x>2 ;; 3\geq x-2 ;; x\leq 5 ;; L_1=]2;5] ;; \text{Fall 2: }x<2 ;; 3\leq x-2 ;; x\geq 5 ;; L_2=\emptyset ;; L=]2;5]
+-c-ccw-cccc :: \frac{3}{x-2}\geq 1 ;; D=\mathbb{R}\setminus\{2\} ;; \text{Fall 1: }x>2 ;; 3\geq x-2 ;; x\leq 5 ;; L_1=[2;5] ;; \text{Fall 2: }x<2 ;; 3\leq x-2 ;; x\geq 5 ;; L_2=\{\} ;; L=[2;5] ## $x=2$ does not belong to the solution, so it needs a round bracket
+--ccc-ccccc :: \frac{-x-6}{x}\geq 1 ;; x<0 ;; -x-6\leq x ;; -2x\leq 6 ;; x\geq -3 ;; x>0 ;; -x-6\geq x ;; -2x\geq 6 ;; x\leq -3 ;; \text{no solution} ;; -3\leq x<0
+--cccc-cccc :: \frac{-x-6}{x}\geq 1 ;; x>0 ;; -x-6\geq x ;; -2x\geq 6 ;; x\leq -3 ;; \text{no solution} ;; x<0 ;; -x-6\leq x ;; -2x\leq 6 ;; x\geq -3 ;; -3\leq x<0
+--ccc-ccci :: \frac{x-1}{x+5}<2 ;; x>-5 ;; x-1<2x+10 ;; x>-11 ;; S_1=(-5;\infty) ;; x<-5 ;; x-1>2(x+5) ;; x<-11 ;; S_2=(-\infty;-11) ;; S=(-\infty;-11) ## This is only the solution of the last case
+---cc-cci :: \frac{1}{x}\leq 2 ;; x\neq 0 ;; x>0: ;; 1\leq 2x ;; x\geq\frac12 ;; x<0: ;; 1\geq 2x ;; x\leq\frac12 ;; L=(-\infty;\frac12] ## Here only the case $x<0$ counts, and $x=0.1$ does not belong to it
+---cc-ccc :: \frac{1}{x}\leq 2 ;; x\neq 0 ;; x>0: ;; 1\leq 2x ;; x\geq\frac12 ;; x<0: ;; 1\geq 2x ;; x\leq\frac12 ;; L=(-\infty;0)\cup[\frac12;\infty)
+---cc-ccc :: \frac{1}{x}\leq 2 ;; x\neq 0 ;; x>0: ;; 1\leq 2x ;; x\geq\frac12 ;; x<0: ;; 1\geq 2x ;; x\leq\frac12 ;; L=(-\infty;\frac12]\cup[\frac12;\infty)=\mathbb{R}
+-w :: \frac{x-1}{x-2}<0 ;; 2<x<1 ## 1<x<2
+-ccw :: x+4<\frac{5}{x} ;; x+4-\frac{5}{x}<0 ;; \frac{x^2+4x-5}{x}<0 ;; \frac{(x-5)(x+1)}{x}<0 ## \frac{\left(x+5\right)\left(x-1\right)}{x}<0
+-w :: \frac{x-1}{x+1}\geq 0 ;; L=(-1;-\infty)\cup[1;\infty) ## x\in(-\infty;-1)\cup[1;\infty)
+-w :: \frac{x-1}{x+1}\geq 0 ;; L=(-\infty;-1)\cup[1;1) ## No number lies between $1$ and $1$
+-wccc :: \frac{-x-5}{3x-4}<-1 ;; x\geq \frac{4}{3} ;; -x-5<-(3x-4) ;; 2x<9 ;; x<4.5 ## For $x=\frac{4}{3}$ the denominator $3x-4$ is $0$, so this value has to be left out
+-wccwccc :: \frac{x+3}{x-1}\leq 2 ;; \text{Case 1: }x\geq 1 ;; x+3\leq 2x-2 ;; x\geq 5 ;; \text{Case 2: }x\leq 1 ;; x+3\geq 2x-2 ;; x\leq 5 ;; x<1\text{ or }x\geq 5 ## x<1
+-wcc :: \frac{x+3}{x-1}\leq 2 ;; x\geq 1 ;; x+3\leq 2x-2 ;; x\geq 5 ## x>1
+---cc-ccc :: \frac{x+3}{x-1}\leq 2 ;; x\neq 1 ;; x\geq 1 ;; x+3\leq 2x-2 ;; x\geq 5 ;; x\leq 1 ;; x+3\geq 2x-2 ;; x\leq 5 ;; L=(-\infty;1)\cup[5;\infty)
+-c-cc-ccw :: \frac{x+3}{x-1}\leq 2 ;; D=\mathbb{R}\setminus\{1\} ;; x\geq 1 ;; x+3\leq 2x-2 ;; x\geq 5 ;; x\leq 1 ;; x+3\geq 2x-2 ;; x\leq 5 ;; L=(-\infty;1]\cup[5;\infty) ## $x=1$ makes the denominator $x-1$ zero, so it can never belong to the solution
+-w :: \frac{x+3}{x-1}>0 ;; x\geq 1 ## x>1
+-w :: \frac{x+3}{x-1}>0 ;; x<-3\text{ or }x\geq 1 ## x<-3\text{ or }x>1
+-w :: \frac{3}{x-1}>0 ;; x\geq 1 ## x>1
+--cw :: \frac{x+3}{x-1}\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq 1 ## x>1
+-wccc :: \frac{x+3}{x-1}>2 ;; \text{Case 1: }x\geq 1 ;; x+3>2x-2 ;; x<5 ;; 1<x<5 ## x>1
+---ccc :: \frac{x+3}{x-1}>2 ;; x\neq 1 ;; \text{Case 1: }x\geq 1 ;; x+3>2x-2 ;; x<5 ;; 1<x<5
+--ccwccc :: \frac{x+3}{x-1}>2 ;; \text{Case 1: }x>1 ;; x+3>2x-2 ;; x<5 ;; \text{Case 2: }x\leq 1 ;; x+3<2x-2 ;; x>5 ;; 1<x<5 ## x<1
+--ccwccc :: \frac{x+3}{x-1}>2 ;; \text{Case 1: }x>1 ;; x+3>2x-2 ;; x<5 ;; x\leq 1 ;; x+3<2x-2 ;; x>5 ;; 1<x<5 ## x<1
+---c--cc :: \frac{x+3}{x-1}>2 ;; x-1\geq 0 ;; x+3>2x-2 ;; x<5 ;; x\leq 1 ;; x+3<2x-2 ;; x>5 ;; 1<x<5
+--cccwccc :: \frac{x+3}{x-1}>2 ;; \text{Case 1: }x-1\geq 0 ;; x\geq 1 ;; x+3>2x-2 ;; x<5 ;; x\leq 1 ;; x+3<2x-2 ;; x>5 ;; 1<x<5 ## x<1
+--cc :: \frac{x+3}{x-1}\geq 0 ;; x-1>0 ;; x+3\geq 0 ;; x>1
+--cccc :: \frac{x+3}{x-1}\geq 0 ;; x+3\geq 0 ;; x\geq -3 ;; x-1>0 ;; x>1 ;; x\leq -3\text{ or }x>1
+--cc-ccc :: \frac{x-1}{x+3}>0 ;; x-1>0 ;; x+3>0 ;; x>1 ;; x-1<0 ;; x+3<0 ;; x<-3 ;; x<-3\text{ or }x>1
+--cc :: \frac{x-1}{x+3}\leq 0 ;; x-1\leq 0 ;; x+3>0 ;; -3<x\leq 1
+--c-cc :: \frac{x-1}{x+3}\leq 0 ;; x-1\geq 0 ;; x+3<0 ;; x-1\leq 0 ;; x+3>0 ;; -3<x\leq 1
+--cccc :: \frac{x-1}{x+3}\geq 0 ;; x-1\geq 0 ;; x\geq 1 ;; x+3\geq 0 ;; x\geq -3 ;; x\geq 1
+-ccc :: \frac{x-1}{x+3}\geq 0 ;; x-1\geq 0 \Rightarrow x\geq 1 ;; x+3>0\Rightarrow x>-3 ;; L=(-\infty;-3)\cup[1;\infty)
+-ccc :: \frac{x+3}{x-1}\geq 0 ;; x-1>0 \Rightarrow x>1 ;; x+3\geq 0\Rightarrow x\geq -3 ;; L=(-\infty;-3]\cup(1;\infty)
+--c-cccc :: \frac{(x-1)(x+3)}{x-5}\geq 0 ;; x-1\geq 0 ;; x\geq 1 ;; x+3\geq 0 ;; x\geq -3 ;; x-5>0 ;; x>5 ;; -3\leq x\leq 1\text{ or }x>5
+--ccccc :: \frac{2x+1}{x-4}<0 ;; 2x+1>0 ;; 2x>-1 ;; x>-\frac{1}{2} ;; x-4<0 ;; x<4 ;; -\frac{1}{2}<x<4
+--ccccc-cccc :: \frac{2x+1}{x-4}<0 ;; 2x+1<0 ;; 2x<-1 ;; x<-\frac{1}{2} ;; x-4>0 ;; x>4 ;; \text{impossible} ;; 2x+1>0 ;; x>-\frac{1}{2} ;; x-4<0 ;; x<4 ;; -\frac{1}{2}<x<4
+--cw :: \frac{2x+1}{x-4}<0 ;; 2x+1<0 ;; x<-\frac{1}{2} ;; L=(-\infty;-\frac{1}{2}) ## If the numerator and the denominator are negative, the fraction is positive
+--cccc :: \frac{x^2-4}{x-3}>0 ;; x^2-4>0 ;; x<-2\text{ or }x>2 ;; x-3>0 ;; x>3 ;; -2<x<2\text{ or }x>3
+--c-c-cccc :: \frac{x^2-4}{x-3}>0 ;; x^2-4=0 ;; x=\pm 2 ;; x-3=0 ;; x=3 ;; x^2-4>0 ;; x<-2\text{ or }x>2 ;; x-3>0 ;; x>3 ;; -2<x<2\text{ or }x>3
+--ccc :: \frac{x+3}{x-1}\leq 2 ;; x>1 ;; x+3\leq 2x-2 ;; x\geq 5 ;; L=[5;\infty)
+-cccccc :: \frac{x+5}{x-8}\leq 0 ;; x+5\geq 0\wedge x-8<0 ;; x\geq -5\wedge x<8 ;; -5\leq x<8 ;; \text{Case 2: }x+5\leq 0, x-8>0 ;; x\leq -5, x>8 ;; \emptyset
+-cccccc :: \frac{x+5}{x-8}\leq 0 ;; x+5\geq 0\wedge x-8<0 ;; x\geq -5\wedge x<8 ;; -5\leq x<8 ;; \text{Case 2: }x+5\leq 0\wedge x-8>0 ;; x\leq -5, x>8 ;; \emptyset
+-ccccc :: \frac{x+5}{x-8}\leq 0 ;; x+5\geq 0\wedge x-8<0 ;; x\geq -5\wedge x<8 ;; \text{Case 2: }x+5\leq 0, x-8>0 ;; x\leq -5, x>8 ;; \emptyset
+-ccc :: \frac{x+5}{x-8}\leq 0 ;; \text{Case 2: }x+5\leq 0, x-8>0 ;; x\leq -5, x>8 ;; \emptyset
+-w :: \frac{-x+6}{x+1}\geq 0 ;; -x-6\geq 0 \implies x\leq 6 ## x\leq -6
+--w :: \frac{-x+6}{x+1}\geq 0 ;; -x-6\geq 0 ;; x\leq 6 ## x\leq -6
+-w :: \frac{-x+7}{3x-5}\leq 0 ;; x<\frac{5}{3}\text{ or }x\leq 7 ## Multiplying by $3x-5$ is only allowed if you know its sign
+--w :: \frac{-x+7}{3x-5}\leq 0 ;; -x+7\geq 0 ;; x<\frac{5}{3}\text{ or }x\leq 7 ## x<\frac{5}{3}\text{ or }x\geq 7
+---cw :: \frac{-x+7}{3x-5}\leq 0 ;; -x+7\geq 0 ;; 3x-5>0 ;; x>\frac{5}{3} ;; x<\frac{5}{3}\text{ or }x\leq 7 ## x<\frac{5}{3}\text{ or }x\geq 7
+-w :: \frac{x-2}{x+8}>0 ;; x+8=0 \Rightarrow x=8 ## x=-8
+-ccw :: \frac{x+1}{x-6}>0 ;; x+1>0 \implies x>-1 ;; x-6>0 ;; x<-1\text{ or }x<6 ## x<-1\text{ or }x>6
+-ccccwcccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x-1>0\Leftrightarrow x>1 ;; 2x-3>x-1 ;; x>2 ;; L_1=(2,\infty) ;; \text{2. Fall: }x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+--cccwcccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x>1 ;; 2x-3>x-1 ;; x>2 ;; L_1=(2,\infty) ;; \text{2. Fall: }x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+--cccwcccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x>1 ;; 2x-3>x-1 ;; x>2 ;; L_1=(2,\infty) ;; \text{2. Fall: }x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; x<1 ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+--ccc-cccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x>1 ;; 2x-3>x-1 ;; x>2 ;; L_1=(2,\infty) ;; \text{2. Fall: }x<1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty)
+--cccwcccc :: \frac{3x}{2x+1}<3 ;; \text{I: }x<-\frac{1}{2} ;; 3x>3(2x+1) ;; x<-1 ;; L_1=(-\infty;-1) ;; \text{II: }x\geq -\frac{1}{2} ;; 3x<3(2x+1) ;; x>-1 ;; L_2=(-\frac{1}{2};\infty) ;; L=L_1\cup L_2=(-\infty;-1)\cup (-\frac{1}{2};\infty) ## x>-\frac{1}{2}
+--ccccwcccc :: \frac{3x+5}{3x-3}\leq 2 ;; x>1 ;; 3x+5\leq 6x-6 ;; -3x\leq -11 ;; x\geq \frac{11}{3} ;; S_1=[\frac{11}{3};\infty[ ;; x\leq 1 ;; 3x+5\geq 6x-6 ;; x\leq \frac{11}{3} ;; S_2=]-\infty;1[ ;; x<1\text{ or }x\geq \frac{11}{3} ## x<1
+--cccwcccc :: \frac{2x-3}{x-1}>1 ;; x>1 ;; 2x-3>x-1 ;; x>2 ;; L_1=(2,\infty) ;; x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+--cccwcccc :: \frac{2x-3}{x-1}>1 ;; x>1 ;; 2x-3>x-1 ;; x>2 ;; L_1=(2,\infty) ;; x\leq 1 ;; 2x-3<x-1 ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+--cccwcccc :: \frac{2x-3}{x-1}\geq 1 ;; x>1 ;; 2x-3\geq x-1 ;; x\geq 2 ;; L_1=[2,\infty) ;; x\leq 1 ;; 2x-3\leq x-1 ;; x\leq 2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup [2,\infty) ## x<1
+--ccwcccc :: \frac{2x-3}{x-1}>1 ;; x>1 ;; 2x-3>x-1 ;; x>2 ;; x\leq 1 ;; 2x-3<x-1 ;; x<2 ;; x<1 ;; x<1\text{ or }x>2 ## x<1
+-wcccc :: \frac{2x-3}{x-1}>1 ;; \text{2. Fall: }x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+-wcccc :: \frac{2x-3}{x-1}>1 ;; x\leq 1 ;; 2x-3<(x-1) ;; x<2 ;; L_2=(-\infty,1) ;; L=(-\infty,1)\cup (2,\infty) ## x<1
+--cc-cccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x>1 ;; 2x-3>x-1 ;; x>2 ;; \text{2. Fall: }x<1 ;; 2x-3<x-1 ;; x<2 ;; x<1 ;; L=(-\infty,1)\cup (2,\infty)
+-wcc-cccc :: \frac{2x-3}{x-1}>1 ;; \text{1. Fall: }x\geq 1 ;; 2x-3>x-1 ;; x>2 ;; \text{2. Fall: }x<1 ;; 2x-3<x-1 ;; x<2 ;; x<1 ;; L=(-\infty,1)\cup (2,\infty) ## x>1
+-cccc :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4}+\frac{1}{x-5} ;; x+4\neq 0, x^2-4\neq 0, x-5\neq 0 ;; x\neq -4 ;; x\neq\pm 2 ;; x\neq 5
+-ccc :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4} ;; x+4\neq 0, x^2-4\neq 0 ;; x\neq -4 ;; x\neq\pm 2
+-ci :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4} ;; x+4\neq 0, x^2-4\neq 0 ;; x\neq\pm 2 ## x\neq -4,\ x\neq -2,\ x\neq 2
+-cic :: g(x)=\frac{2}{x+4}+\frac{1}{x^2-4}+\frac{1}{x-5} ;; x+4\neq 0, x^2-4\neq 0, x-5\neq 0 ;; x\neq -4 ;; x\neq\pm 2 ## x\neq -4,\ x\neq -2,\ x\neq 2,\ x\neq 5
+---cc :: \frac{x+3}{x-1}\geq 0 ;; x\neq 1 ;; x+3\geq 0 ;; x-1\geq 0 ;; x\geq 1
+-cw :: \frac{x+3}{x-1}\geq 0 ;; x+3\geq 0, x-1\geq 0 ;; x\geq 1 ## x>1
+--ccw :: \frac{x+3}{x-1}\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq -3 ;; x\geq 1 ## x>1
+--w :: \frac{x+3}{x-1}\geq 0 ;; x\neq 1 ;; x\leq -3\text{ or }x\geq 1 ## x\leq -3\text{ or }x>1
+-ccccc :: \frac{x-1}{x-4}>0 ;; x>1\wedge x>4 ;; x>4 ;; x<1\wedge x<4 ;; x<1 ;; x<1\text{ or }x>4
+# Several conditions: whole pages
+-c :: \begin{cases}x-1>0\\x+3<0\end{cases} ;; \text{no solution}
+-cc :: \begin{cases}x-1>0\\x+3<0\end{cases} ;; \begin{cases}x>1\\x<-3\end{cases} ;; \text{no solution}
+-cc :: \begin{cases}x-1>0\\x+3<0\end{cases} ;; x>1,x<-3 ;; \text{no solution}
+-cc :: x-1>0\text{ and }x+3<0 ;; x>1\text{ and }x<-3 ;; \text{no solution}
+-c :: x-1>0\text{ or }x+3<0 ;; x>1\text{ or }x<-3
+-cw :: x-1>0\text{ or }x+3<0 ;; x>1\text{ or }x<-3 ;; \text{no solution} ## There are solutions
+-ccc :: \begin{cases}2x-1>3\\x+4<10\end{cases} ;; \begin{cases}2x>4\\x<6\end{cases} ;; \begin{cases}x>2\\x<6\end{cases} ;; 2<x<6
+-cc :: \begin{cases}x+1>0\\3-x\geq 0\end{cases} ;; \begin{cases}x>-1\\x\leq 3\end{cases} ;; x\in(-1,3]
+-cc :: \begin{cases}2x+1>5\\3x-1<11\end{cases} ;; \begin{cases}x>2\\x<4\end{cases} ;; x\in(2,4)
+-c :: \begin{cases} x>2 \\ x<5 \end{cases} ;; 2<x<5
+-cc :: \begin{cases} 2x-1>3 \\ x+4\leq 9 \end{cases} ;; \begin{cases} x>2 \\ x\leq 5 \end{cases} ;; x\in(2;5]
+-c :: \begin{cases} x>2 \\ x>5 \end{cases} ;; x>5
+-c :: x>2 \wedge x<5 ;; x\in(2,5)
+-w :: \begin{cases} x>2 \\ x>5 \end{cases} ;; 2<x<5 ## Both conditions have to hold
+-w :: (-\infty,5)\cap(2,\infty) ;; [2,5] ## $\cap$ keeps only the numbers that are in both sets
+-w :: (-\infty,5)\cup(2,\infty) ;; (2,5) ## $\cup$ takes the numbers of all the sets together, also $0$
+-c :: (-\infty,5)\cup(2,\infty) ;; \mathbb{R}
+-w :: \begin{cases} 2x-1>3 \\ x+4\leq 9 \end{cases} ;; \begin{cases} x>1 \\ x\leq 5 \end{cases} ## The sign of $1$ changes when it moves to the other side
+-w :: \begin{cases}2x-1<-5\\-x-9<-8\\-3x-8<-1\end{cases} ;; \begin{cases}x>-2\\x>-1\\x>-\frac{7}{3}\end{cases} ## The inequality sign points the wrong way
+-c :: \begin{cases}x\geq 3\\x<1\end{cases} ;; \emptyset
+-ccccccc :: \begin{cases}2x>4\\3x<15\\x+1>0\end{cases} ;; 2x>4 ;; x>2 ;; 3x<15 ;; x<5 ;; x+1>0 ;; x>-1 ;; 2<x<5
+-w :: \begin{cases}x-1>0\\x-4<0\end{cases} ;; \begin{cases}x>1\\x<-4\end{cases} ## 1<x<4
+-ccccccc :: x-6\geq 5\text{ and }4x+9>4\text{ and }5x-4>4 ;; \Rightarrow x-6\geq 5 ;; \Rightarrow x\geq 11 ;; \Leftrightarrow 4x+9>4 ;; \Leftrightarrow x>-\frac{5}{4} ;; \Leftrightarrow x>\frac{8}{5} ;; \Rightarrow x\geq 11 ;; \Rightarrow S=[11;\infty)
+-w :: -5x+7\geq -5\text{ and }-4x+2>-7 ;; -5x+7> -5 ## $x=\frac{12}{5}$ belongs to the solution
+-ccccccc :: x-9>8\text{ and }4x+4<9\text{ and }3x+8<-3 ;; x-9>8 ;; x>17 ;; 4x+4<9 ;; x<\frac{5}{4} ;; x<-\frac{11}{3} ;; \text{no solution} ;; L=\emptyset
+ccc :: \{1,2,3\}\cap\{2,5\}=\{2\} ;; \{1,2,3\}\cup\{2,5\}=\{1,2,3,5\} ;; \{1,2,3\}\setminus\{2,5\}=\{1,3\}
+cw :: \{1,2,3\}\cap\{2,5\}=\{2\} ;; \{1,2,3\}\cup\{2,5\}=\{1,2,5\} ## $3$ is missing
+cc :: (-2;5)\cap[0;8]=[0;5) ;; (-2;5)\cup[0;8]=(-2;8]
+-w :: [1,4]\cap[3,7] ;; [1,7] ## $\cap$ keeps only the numbers that are in both sets
+-w :: x\in[1,4]\cap[3,7] ;; x\in[3,7] ## [3,4]
+-w :: x>1, x>4 ;; x>1 ## x>4
+-w :: x\geq -4, x<-3 ;; -4\geq x>-3 ## No number is below $-4$ and above $-3$ at once
+-w :: x+4>0, x+3<0 ;; -4>x>-3 ## -4<x<-3
+-w :: 2x+3<7, x>-5 ;; -5>x>2 ## -5<x<2
+-w :: -4x+5\geq -3, x+1<2 ;; x\leq 3, x<1 ## x<1
+-wc :: -4x+5\geq -3, x+1<2 ;; x\leq 3, x<1 ;; x<1 ## x<1
+-w :: -4x+5\geq -3, x+1<2 ;; -4x\geq -7, x<1 ## Check $-3-5$
+-c :: 3x+5\geq 1\text{ and }x+1>2 ;; x\geq -1.3\text{ and }x>1
+-w :: 2x>6, x<10 ;; 3<x<20 ## 3<x<10
+# Fractions over one denominator: whole pages
+-cccc :: \frac{x}{x-1}>2 ;; \frac{x}{x-1}-2>0 ;; \frac{x-2(x-1)}{x-1}>0 ;; \frac{2-x}{x-1}>0 ;; 1<x<2
+-ccccc :: \frac{1}{x+1}<\frac{1}{x-1} ;; \frac{1}{x+1}-\frac{1}{x-1}<0 ;; \frac{x-1-(x+1)}{(x+1)(x-1)}<0 ;; \frac{-2}{(x+1)(x-1)}<0 ;; (x+1)(x-1)>0 ;; x<-1\text{ or }x>1
+-c-c :: \frac{x^2-4}{x-1}\geq 0 ;; \frac{(x-2)(x+2)}{x-1}\geq 0 ;; x=-2,x=2,x\neq 1 ;; -2\leq x<1\text{ or }x\geq 2
+-ccccc :: \frac{x+2}{x-3}<1 ;; \frac{x+2}{x-3}-1<0 ;; \frac{x+2-x+3}{x-3}<0 ;; \frac{5}{x-3}<0 ;; x-3<0 ;; x<3
+-cccc :: \frac{x+1}{x-2}>3 ;; \frac{x+1}{x-2}-3>0 ;; \frac{x+1-3(x-2)}{x-2}>0 ;; \frac{-2x+7}{x-2}>0 ;; 2<x<3.5
+-ccccc :: \frac{x+1}{x-2}>3 ;; \frac{x+1}{x-2}-3>0 ;; \frac{x+1-3x+6}{x-2}>0 ;; \frac{7-2x}{x-2}>0 ;; \frac{2x-7}{x-2}<0 ;; 2<x<\frac{7}{2}
+-cc :: \frac{1}{x}<2 ;; \frac{1-2x}{x}<0 ;; x<0\text{ or }x>\frac{1}{2}
+-ccc :: \frac{3}{x+1}\geq 1 ;; \frac{3}{x+1}-1\geq 0 ;; \frac{2-x}{x+1}\geq 0 ;; -1<x\leq 2
+-ccc :: \frac{1}{x-2}\leq\frac{1}{3} ;; \frac{3-(x-2)}{3(x-2)}\leq 0 ;; \frac{5-x}{3(x-2)}\leq 0 ;; x<2\text{ or }x\geq 5
+-ccc :: \frac{1}{x-2}\leq\frac{1}{3} ;; \frac{1}{x-2}-\frac{1}{3}\leq 0 ;; \frac{3-x+2}{3(x-2)}\leq 0 ;; x<2\vee x\geq 5
+-ccc :: \frac{x}{x+1}<\frac{2}{x} ;; \frac{x^2-2(x+1)}{x(x+1)}<0 ;; \frac{x^2-2x-2}{x(x+1)}<0 ;; -1<x<1-\sqrt{3}\text{ or }0<x<1+\sqrt{3}
+-wc :: \frac{1}{x}<5 ;; 1<5x ;; \frac{1}{5}<x ## Multiplying by $x$ is only allowed if you know its sign
+w :: [1,4)\cap(4,7]=\{4\} ## The two sets have nothing in common, so the intersection is $\emptyset$
+w :: [1,4]\cap[4,7]=\emptyset ## Look at the end $4$
+w :: \mathbb{R}\setminus(-\infty,2)=(2,\infty) ## Look at the end $2$
+-w :: \frac{3}{x}<2 ;; \frac{3-2}{x}<0 ## With the denominator $x$, $2$ becomes $\frac{2x}{x}$
+-cw :: \frac{3}{x}<2 ;; \frac{3-2x}{x}<0 ;; \frac{x}{x}<0 ## $x$ has to divide every term of the numerator before it cancels
+-cw :: \frac{5}{x-1}>\frac{2}{x+1} ;; \frac{5(x+1)-2(x-1)}{(x-1)(x+1)}>0 ;; \frac{3x+3}{(x-1)(x+1)}>0 ## Multiply every term in the brackets by $5$, also $1$
+-cw :: \frac{x^2-16}{x+7}<0 ;; \frac{(x-4)(x+4)}{x+7}<0 ;; x<-7\text{ or }-5<x<4 ## Check the end $x=-5$
+-ccc :: \frac{x^2-25}{x+1}\leq 0 ;; \frac{(x-5)(x+5)}{x+1}\leq 0 ;; x\leq -5\text{ or }-1<x\leq 5 ;; x\in (-\infty,-5]\cup(-1,5]
+-w :: \frac{x^2-9}{x}\geq 0 ;; \frac{(x-3)(x+3)}{x}\geq 2 ## Try $x=-3$ in the line above
+c :: L=[-2;0)\cup[0;2)=[-2;2)
+w :: D=[1,4]\cap[3,7]=[3,7] ## Try $6$
+c :: L=(-\infty,2)\cup(1,\infty)=\mathbb{R}
+w :: L=]1;4[\cap]2;6[=]1;4[ ## ]2;4[
+-w :: \frac{x^2-1}{x+3}<0 ;; \frac{(x+1)(x+1)}{x+3}<0 ## $x=0$ fits the line above, but not this one
+-w :: \frac{x^2-5x+6}{x}>0 ;; \frac{(x-2)(x+3)}{x}>0 ## Multiply out to check
+-w :: \frac{x^2-5x}{x+1}>0 ;; \frac{x(x+5)}{x+1}>0 ## Multiply out to check
+-w :: \frac{x^2+4x}{x-2}\geq 0 ;; \frac{x^2+4x}{x-2}\geq x ## $x^{2}$ and $4x$ are not like terms, so they cannot be put together
+-wccc-ccc :: \frac{-x-5}{3x-4}<-1 ;; \text{Case 1 }(x\geq \frac{4}{3}) ;; -x-5<-(3x-4) ;; 2x<9 ;; x<4.5 ;; \text{Case 2: }x<\frac{4}{3} ;; -x-5>-(3x-4) ;; x>4.5 ;; \frac{4}{3}<x<4.5 ## For $x=\frac{4}{3}$ the denominator $3x-4$ is $0$, so this value has to be left out
+# Roots, powers and logarithms: whole pages
+---ccc :: \log_3(2x-1)\leq 2 ;; 2x-1>0 ;; x>\frac{1}{2} ;; 2x-1\leq 9 ;; x\leq 5 ;; \frac{1}{2}<x\leq 5
+-cc :: \ln(x+2)>0 ;; x+2>1 ;; x>-1
+-c :: \ln x<2 ;; 0<x<e^2
+-ccc :: \ln x\leq 1 ;; x\leq e ;; x>0 ;; 0<x\leq e
+-ccc :: \log_{\frac{1}{2}}(x)>2 ;; x<\frac{1}{4} ;; x>0 ;; 0<x<\frac{1}{4}
+-----cccccc :: \sqrt{x+3}<x+1 ;; x+3\geq 0 ;; x\geq -3 ;; x+1>0 ;; x>-1 ;; x+3<(x+1)^2 ;; x+3<x^2+2x+1 ;; 0<x^2+x-2 ;; 0<(x+2)(x-1) ;; x<-2\text{ or }x>1 ;; x>1
+-ccc :: \sqrt{2x+1}\geq 3 ;; 2x+1\geq 9 ;; 2x\geq 8 ;; x\geq 4
+-cc :: \sqrt{5-x}>1 ;; 5-x>1 ;; x<4
+---ccc :: \sqrt{5-x}<1 ;; 5-x\geq 0 ;; x\leq 5 ;; 5-x<1 ;; x>4 ;; 4<x\leq 5
+-ccc :: \sqrt{5-x}<1 ;; 0\leq 5-x<1 ;; -5\leq -x<-4 ;; 4<x\leq 5
+-cc :: e^{x}>5 ;; x>\ln 5 ;; x>1.609
+-ccc :: e^{-x}<0.1 ;; -x<\ln 0.1 ;; x>-\ln 0.1 ;; x>2.303
+-ccc :: e^{-x}<0.1 ;; -x<\ln 0.1 ;; x>-\ln 0.1 ;; x>\ln 10
+-ccc :: 2^{x+1}>16 ;; 2^{x+1}>2^4 ;; x+1>4 ;; x>3
+-ccc :: 2^{x^2-1}\leq 8 ;; x^2-1\leq 3 ;; x^2\leq 4 ;; -2\leq x\leq 2
+-ccc :: 9^x<3^{x+4} ;; 3^{2x}<3^{x+4} ;; 2x<x+4 ;; x<4
+--cccccc :: \log_2 x+\log_2(x-2)<3 ;; x>2 ;; \log_2(x(x-2))<3 ;; x(x-2)<8 ;; x^2-2x-8<0 ;; (x-4)(x+2)<0 ;; -2<x<4 ;; 2<x<4
+-cc :: \log_2(x-1)>\log_2 3 ;; x-1>3 ;; x>4
+-cccc :: \ln(x-1)<\ln(5-x) ;; x-1<5-x ;; 2x<6 ;; x<3 ;; 1<x<3
+-cc :: \sqrt{x+4}>-1 ;; x+4\geq 0 ;; x\geq -4
+-c :: \sqrt{x+4}<-1 ;; \text{no solution}
+-c :: \sqrt{x-3}>0 ;; x>3
+-cc :: \sqrt{x-3}\leq 2 ;; 0\leq x-3\leq 4 ;; 3\leq x\leq 7
+-ccci :: \sqrt{2x-1}<x ;; 2x-1<x^2 ;; x^2-2x+1>0 ;; (x-1)^2>0 ;; x\neq 1 ## This is not limited to the domain yet
+-ccc :: 4^x>8 ;; 2^{2x}>2^3 ;; 2x>3 ;; x>1.5
+-cc :: \log_{0.5}x>2 ;; x<0.25 ;; 0<x<0.25
+-cc :: \log_2(x-1)<3 ;; 0<x-1<8 ;; 1<x<9
+-cc :: 2^{x}<8 ;; 2^x<2^3 ;; x<3
+-ccc :: (\frac{1}{2})^x<8 ;; 2^{-x}<2^3 ;; -x<3 ;; x>-3
+-ccc :: \log_2(x-1)<3 ;; x-1>0, x-1<8 ;; x>1, x<9 ;; 1<x<9
+-ccccc :: \log_2(x-1)<3 ;; x-1<8 ;; x<9 ;; x-1>0 ;; x>1 ;; 1<x<9
+-ccc :: \log_2(x-1)<3 ;; 0<x-1<2^3 ;; 1<x<9 ;; S=(1,9)
+-c :: \ln x\geq 2 ;; x\geq e^2
+-ccc :: \ln(2-x)>0 ;; 2-x>1 ;; -x>-1 ;; x<1
+---ccc :: \sqrt{x-1}<3 ;; x-1\geq 0 ;; x\geq 1 ;; x-1<9 ;; x<10 ;; 1\leq x<10
+-ccc :: e^{2x}-3e^x+2<0 ;; (e^x-1)(e^x-2)<0 ;; 1<e^x<2 ;; 0<x<\ln 2
+-w :: \ln x\geq 2 ;; x\geq 2e ## $\ln a=c$ means $a=e^{c}$, here $x\geq e^{2}$
+--c-cccc :: \sqrt{x+2}>x ;; \text{Case 1: }x<0 ;; -2\leq x<0 ;; \text{Case 2: }x\geq 0 ;; x+2>x^2 ;; (x-2)(x+1)<0 ;; 0\leq x<2 ;; -2\leq x<2
+-cccccc :: \ln(x)+\ln(x+1)<\ln 2 ;; \ln(x^2+x)<\ln 2 ;; x^2+x<2 ;; x^2+x-2<0 ;; -2<x<1 ;; x>0 ;; 0<x<1
+--cccc :: 2\ln x\leq\ln(x+6) ;; x>0 ;; x^2\leq x+6 ;; x^2-x-6\leq 0 ;; -2\leq x\leq 3 ;; 0<x\leq 3
+-cccc :: 3^{x+1}-3^x>18 ;; 3^x(3-1)>18 ;; 2\cdot 3^x>18 ;; 3^x>9 ;; x>2
+-ccc :: \frac{a+b}{2}\geq\sqrt{ab} ;; a+b\geq 2\sqrt{ab} ;; a-2\sqrt{ab}+b\geq 0 ;; (\sqrt{a}-\sqrt{b})^2\geq 0
+---ccc :: \log_3 x>\log_3(2x-5) ;; x>0, 2x-5>0 ;; x>2.5 ;; x>2x-5 ;; x<5 ;; 2.5<x<5
+-w :: \ln x>-1 ;; x>-e ## $\ln a=c$ means $a=e^{c}$, here $x>e^{-1}$
+-cw :: 0.5^x>8 ;; 0.5^x>0.5^{-3} ;; x>-3 ## The base $0.5$ is smaller than $1$, so larger exponents give smaller values
+-w :: \ln(x+2)<3 ;; \ln x+\ln 2<3 ## The logarithm of a sum cannot be split
+-ccccc :: \ln(x+1)+\ln(x-1)\leq\ln 3 ;; \ln(x^2-1)\leq\ln 3 ;; x^2-1\leq 3 ;; x^2\leq 4 ;; x\leq 2 ;; 1<x\leq 2
+-ccw :: 2^{2x}-5\cdot 2^x+4>0 ;; (2^x-1)(2^x-4)>0 ;; 2^x<1\text{ or }2^x>4 ;; x<1\text{ or }x>2 ## The unknown is in the exponent
+-i :: \sqrt{x}<3 ;; x<9 ## 0\leq x<9
+-w :: \sqrt{x}>-1 ;; x>1 ## A root is never negative, so every $x$ for which the root exists fits the line above
+--ci :: x-1<\sqrt{x+5} ;; (x-1)^2<x+5 ;; x^2-3x-4<0 ;; -1<x<4 ## Squaring can change the solutions
+-cw :: e^{2x}-3e^x+2<0 ;; 1<e^x<2 ;; 1<x<\ln 2 ## The unknown is in the exponent
+--cccc :: \sqrt{2x+3}>x ;; \sqrt{2x+3}=x ;; 2x+3=x^2 ;; x=3, x=-1 ;; x=3 ;; -\frac{3}{2}\leq x<3
+-cccc-cc :: \sqrt{x+2}>x ;; x\geq 0:\ x+2>x^2 ;; x^2-x-2<0 ;; -1<x<2 ;; 0\leq x<2 ;; x<0:\ x\geq -2 ;; -2\leq x<0 ;; -2\leq x<2
+-ccc :: 2\sqrt{x}>x ;; 4x>x^2 ;; x^2-4x<0 ;; 0<x<4
+--cci :: \sqrt{x}<6-x ;; x<(6-x)^2 ;; x^2-13x+36>0 ;; (x-4)(x-9)>0 ;; x<4 ## 0\leq x<4
+-i :: \sqrt{x+7}<\sqrt{3-x} ;; x<-2 ## -7\leq x<-2
+-cci :: \sqrt{x}<\sqrt{8-x} ;; x<8-x ;; 2x<8 ;; x<4 ## 0\leq x<4
+--cccc-c :: \sqrt{2x+1}<x-1 ;; 2x+1<(x-1)^2 ;; 2x+1<x^2-2x+1 ;; 0<x^2-4x ;; 0<x(x-4) ;; x<0\text{ or }x>4 ;; x<0\text{ does not fit} ;; x>4
+--ccc :: \sqrt{4-x^2}<x ;; 4-x^2<x^2 ;; x^2>2 ;; x>\sqrt{2}\text{ or }x<-\sqrt{2} ;; \sqrt{2}<x\leq 2
+--cc :: x>\sqrt{4-x^2} ;; x^2>4-x^2 ;; x^2>2 ;; \sqrt{2}<x\leq 2
+--ccccc :: \sqrt{x}>x-2 ;; x>(x-2)^2 ;; x>x^2-4x+4 ;; x^2-5x+4<0 ;; 1<x<4 ;; \text{test }x=0:\ 0>-2 ;; 0\leq x<4
+-ccccccc :: \sqrt{x+2}+\sqrt{x-3}<5 ;; x+2+2\sqrt{(x+2)(x-3)}+x-3<25 ;; 2\sqrt{x^2-x-6}<26-2x ;; \sqrt{x^2-x-6}<13-x ;; x^2-x-6<169-26x+x^2 ;; 25x<175 ;; x<7 ;; 3\leq x<7
+-ccccccc :: \sqrt{x+2}-\sqrt{x-3}>1 ;; \sqrt{x+2}>1+\sqrt{x-3} ;; x+2>1+2\sqrt{x-3}+x-3 ;; 4>2\sqrt{x-3} ;; 2>\sqrt{x-3} ;; 4>x-3 ;; x<7 ;; 3\leq x<7
+--c-cci :: g(x)=\sqrt{x-1}\cdot \frac{1}{x^2-25} ;; x-1\geq 0 ;; x\geq 1 ;; x^2-25\neq 0 ;; x\neq\pm 5 ;; 1\leq x<5\text{ or }x>5 ;; x\in [1;\infty) ## $x=5$ still has to be left out
+--ic :: \sqrt{x}\cdot(x-3)\geq 0 ;; x\geq 0 ;; x-3\geq 0 ;; x\geq 3 ## $x=0$ also fits $\sqrt{x}\cdot(x-3)\geq0$
+cc :: \ln(x)=2, D=\mathbb{R}^+ ;; x=e^2
+---cccc :: g(x)=\sqrt{16-x^2}+\frac{1}{x^2-1} ;; -4\leq x\leq 4 ;; x^2-1\neq 0 ;; x^2\neq 1 ;; x\neq\pm 1 ;; -4\leq x<-1\vee -1<x<1\vee 1<x\leq 4 ;; D=[-4,-1)\cup(-1,1)\cup(1,4]
+---ccc :: g(x)=\sqrt{-2x+1}+\frac{1}{x^2-16} ;; x\leq \frac{1}{2} ;; x^2-16\neq 0 ;; x^2\neq 16 ;; x\neq\pm 4 ;; D=]-\infty;-4[\cup]-4;\frac{1}{2}]
+-ccccc :: \left(\frac{1}{2}\right)^{-x+3}\geq \frac{1}{4} ;; \left(\frac{1}{2}\right)^{-x+3}\geq \left(\frac{1}{2}\right)^{2} ;; -x+3\leq 2 ;; -x\leq -1 ;; x\geq 1 ;; x\in [1;\infty)
+-ccc :: \log_{10}(-x+9)\geq 0 ;; \Rightarrow -x+9\geq 1 ;; \Leftrightarrow x\leq 8 ;; \Rightarrow S=(-\infty,8]
+--cc-c-cc :: h(x)=\log_{2}(3x-3)+\frac{1}{\sqrt{x+4}}+\sqrt{-2x+3} ;; 3x-3>0 ;; 3x>3 ;; x>1 ;; x+4>0 ;; x>-4 ;; -2x+3\geq 0 ;; x\leq \frac{3}{2} ;; \text{Domain: }(1,\frac{3}{2}]
+---ccc :: h(x)=\ln(5-x)\cdot \sqrt{1-x^2} ;; x<5 ;; 1-x^2\geq 0 ;; x^2\leq 1 ;; -1\leq x\leq 1 ;; \mathbb{D}=[-1;1]
+--c-c-ccc :: h(x)=\ln(x+3)+\log_{2}(-x-2)+\ln(x^2-9) ;; x+3>0 ;; x>-3 ;; -x-2>0 ;; x<-2 ;; x^2-9>0 ;; x^2>9 ;; x<-3\vee x>3 ;; x\in \{\}
+--cc-cc :: g(x)=\sqrt{4-x}+\log_{2}(x-3) ;; 4-x\geq 0 ;; -x\geq -4 ;; x\leq 4 ;; x-3>0 ;; x>3 ;; D_f=(3,4]
+--cc-c-c :: h(x)=\sqrt{4-x^2}+\sqrt{2x+3}+\log_{2}(-x+1) ;; 4-x^2\geq 0 ;; x^2\leq 4 ;; -2\leq x\leq 2 ;; 2x+3\geq 0 ;; x\geq -\frac{3}{2} ;; -x+1>0 ;; x<1
+-cc-ccw :: g(x)=\ln(-x+4)+\sqrt{-x+6} ;; -x+4>0 ;; x<4 ;; -x+6\geq 0 ;; -x\geq -6 ;; x\leq 6 ;; \text{Domain: }x\leq 4 ## x<4
+---cw :: h(x)=\frac{x}{2x-2}\cdot \log_{2}(x+5) ;; x\neq 1 ;; x+5>0 ;; x>-5 ;; D_{f}=(-5,1)\cup[1,\infty) ## x\in(-5,1)\cup(1,\infty)
+---ci :: g(x)=\frac{1}{\sqrt{x+5}}\cdot \frac{1}{x^2-16} ;; x>-5 ;; x^2-16\neq 0 ;; x^2\neq 16 ;; x\neq -4, x\neq -4 ## $x=4$ has to be excluded as well
+--w :: h(x)=\frac{1}{\sqrt{2x-2}}+\frac{1}{\sqrt{x+1}}+\frac{x}{-x+2} ;; -x+2\neq 0 ;; x\neq 4 ## For $x=4$ the left side is $-2$ and not $0$, so this value is allowed
+-ccw :: g(x)=\sqrt{2x+1} ;; 2x+1\geq 0 ;; x\geq -\frac{1}{2} ;; \text{Domain: }[-\frac{1}{4};\infty) ## From $\frac{1}{2}$ to $\frac{1}{4}$, the denominator is multiplied by $2$, so the
+-cccccci :: g(x)=\sqrt{25-x^2}\cdot \ln(x^2-16) ;; 25-x^2\geq 0, x^2-16>0 ;; 25-x^2\geq 0 ;; -5\leq x\leq 5 ;; x^2-16>0 ;; x^2>16 ;; x<-4\vee x>4 ;; ]4;5] ## x\in[-5;-4[\cup]4;5]
+--cccw :: \log_{2}(2x-1)<0 ;; \Rightarrow 2x-1>0 ;; \Rightarrow 2x-1<1 ;; \Rightarrow x<1 ;; \Rightarrow \frac{1}{2}<x<1 ;; \Leftrightarrow L=(\frac{2}{2},1) ## Try $x=0.6$
+-cccccw :: h(x)=\log_{2}(-x+6)\cdot \sqrt{2x+2} ;; -x+6>0, 2x+2\geq 0 ;; x<6 ;; 2x+2\geq 0 ;; x\geq -1 ;; -1\leq x<6 ;; \mathbb{D}=(-1;6) ## $x=-1$ belongs to the solution, so it needs a square bracket
+-cccw :: 3^{-x-1}<27 ;; 3^{-x-1}<3^{3} ;; -x-1<3 ;; -x<4 ;; x>4 ## The line above has $-x$ here, not $x$
+-w :: \sqrt{-2x+6}\leq 2 ;; \Rightarrow -2x+6> 0 ## For $x=3$ the root is $\sqrt{0}=0$
+-ccccccc :: \sqrt{x+2}>x ;; D=[-2;\infty) ;; x<0:\ L_1=[-2;0) ;; x\geq 0:\ x+2>x^2 ;; x^2-x-2<0 ;; -1<x<2 ;; L_2=[0;2) ;; L=L_1\cup L_2=[-2;2)
+-cccc :: \ln(x-2)<1 ;; D=(2;\infty) ;; x-2<e ;; x<e+2 ;; L=(2;e+2)
+-cii :: \ln(x-2)<1 ;; x-2<e ;; x<e+2 ;; L=(-\infty;e+2) ## x\in(2;e+2)
+-cccc :: \sqrt{x-1}<3 ;; D=[1;\infty) ;; x-1<9 ;; x<10 ;; L=D\cap(-\infty;10)=[1;10)
+-cccc :: \sqrt{x-1}<3 ;; D=[1;\infty) ;; x-1<9 ;; x<10 ;; L=(-\infty;10)\cap[1;\infty)=[1;10)
+-w :: \sqrt{-2x+6}\leq 2 ;; -2x+6> 0 ## For $x=3$ the root is $\sqrt{0}=0$
+-wc :: \sqrt{-2x+6}\leq 2 ;; -2x+6> 0 ;; x<3 ## -2x+6\geq0
+-cccc :: \ln x+\ln x\leq\ln 9 ;; \ln x^2\leq\ln 9 ;; x^2\leq 9 ;; x\leq 3 ;; 0<x\leq 3
+-ci :: \ln x+\ln x\leq\ln 9 ;; x^2\leq 9 ;; x\leq 3 ## 0<x\leq 3
+-ci :: 2\ln x\leq\ln 9 ;; x^2\leq 9 ;; x\leq 3 ## 0<x\leq 3
+--ci :: \sqrt{x}>x-2 ;; x>(x-2)^2 ;; x^2-5x+4<0 ;; x<4 ## 0\leq x<4
+-ccc :: 2\ln x\leq\ln 9 ;; x^2\leq 9 ;; x\leq 3 ;; 0<x\leq 3
+-ccc :: 2\ln x\leq\ln 9 ;; x^2\leq 9 ;; x\leq 3 ;; L=(0,3]
+-ccc :: 2\ln x\leq\ln 9 ;; x^2\leq 9 ;; -3\leq x\leq 3 ;; L=(0,3]
+--ccc :: 2\ln x\leq\ln 9 ;; x>0 ;; x^2\leq 9 ;; x\leq 3 ;; L=(0,3]
+-cc :: 2\ln x\geq\ln 9 ;; x^2\geq 9 ;; x\geq 3
+-ci :: \ln x^2\geq\ln 9 ;; x^2\geq 9 ;; x\geq 3 ## $a^{2}\geq c^{2}$ means $a\geq c$ or $a\leq -c$
+--cc :: \sqrt{x+5}<x-1 ;; x+5<(x-1)^2 ;; x^2-3x-4>0 ;; x>4
+-cccc :: \log_2 x+\log_2(x-2)>3 ;; x(x-2)>8 ;; x^2-2x-8>0 ;; (x-4)(x+2)>0 ;; x>4
+-ccccc :: \log_2 x+\log_2(x-2)<3 ;; x(x-2)<8 ;; x^2-2x-8<0 ;; (x-4)(x+2)<0 ;; x<4 ;; 2<x<4
+-ciw :: \ln(x-2)<1 ;; x-2<e ;; x<e+2 ;; 2>x>e+2 ## 2<x<e+2
+-c :: e^x>5\text{ and }x+1>7 ;; x>1.6\text{ and }x>6
+-w :: e^x>5\text{ and }x+1>7 ;; x>5\text{ and }x>6 ## x>6
+-c-cc :: \sqrt{(x-1)(x+3)} ;; (x-1)(x+3)\geq 0 ;; x-1\geq 0 ;; x+3\geq 0 ;; x\geq 1
+# Substitution
+--ccccc :: 4^x-3\cdot 2^x-4>0 ;; u=2^x ;; u^2-3u-4>0 ;; (u-4)(u+1)>0 ;; u<-1\text{ or }u>4 ;; 2^x>4 ;; x>2
+--cccc :: x^4-5x^2+4\leq 0 ;; u=x^2 ;; u^2-5u+4\leq 0 ;; 1\leq u\leq 4 ;; 1\leq x^2\leq 4 ;; x\in[-2,-1]\cup[1,2]
+--cccc :: x-3\sqrt{x}+2<0 ;; t=\sqrt{x} ;; t^2-3t+2<0 ;; 1<t<2 ;; 1<\sqrt{x}<2 ;; 1<x<4
+---ccc :: x^4-5x^2+4\leq 0 ;; u=x^2 ;; u^2-5u+4=0 ;; u=1, u=4 ;; x=\pm 1, x=\pm 2 ;; -2\leq x\leq -1\text{ or }1\leq x\leq 2
+--ccc :: (\ln x)^2-\ln x-2\leq 0 ;; u=\ln x ;; u^2-u-2\leq 0 ;; -1\leq u\leq 2 ;; e^{-1}\leq x\leq e^2
+--cci :: x-\sqrt{x}-6<0 ;; t=\sqrt{x} ;; t^2-t-6<0 ;; -2<t<3 ;; -4<x<9 ## This is not limited to the domain yet
+--cccc :: |x|^2-|x|-6<0 ;; t=|x| ;; t^2-t-6<0 ;; -2<t<3 ;; |x|<3 ;; -3<x<3
+--ccw :: e^{2x}-3e^x+2<0 ;; u=e^x ;; u^2-3u+2<0 ;; 1<u<2 ;; 2<x<3 ## Check $\ln 1$
+--ccc :: y=\sqrt{2x+5} ;; 2x+5\geq 0 ;; 2x\geq -5 ;; x\geq -\frac{5}{2} ;; D_f=[-\frac{5}{2};\infty)
+--c-cccw :: y=\log_{2}(x+4)+\ln(x^2-1) ;; x+4>0 ;; x>-4 ;; x^2-1>0 ;; x^2>1 ;; x<-1\text{ or }x>1 ;; -4<x<-1\text{ or }x>1 ;; x\in (-4;-1) ## $x=2$ belongs to the domain as well
+--w :: y=\ln(x^2-16)+\frac{1}{\sqrt{-x+3}} ;; x^2-16>0 ;; x\leq -4\text{ or }x\geq 4 ## $x=-4$ does not belong to the solution
+-c-ccccc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1 ;; y=0 ;; x=-1 ;; \frac{d^2y}{dx^2}=6x ;; \text{at } x=1: 6>0
+-c-ccccc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1, x=-1 ;; y=0, y=4 ;; \frac{d^2y}{dx^2}=6x ;; x=1: 6>0 ;; x=-1: -6<0
+-ccc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; \frac{d^2y}{dx^2}=6x ;; \text{at } x=1: 6>0
+-c-cc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; x=1 ;; \frac{d^2y}{dx^2}=6x ;; \text{at } x=1: 6>0
+-c-icc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1 ;; \frac{d^2y}{dx^2}=6x ;; \text{at } x=1: 6>0 ## $x=-1$ also works
+-c-cccc :: y=x^3-3x+2 ;; \frac{dy}{dx}=3x^2-3 ;; 3x^2-3=0 ;; x=1 ;; x=-1 ;; \frac{d^2y}{dx^2}=6x ;; \text{at } x=1: 6>0
+--c-cc :: 2t^{2}+2t-12\leq 0 ;; 2t^{2}+2t-11=0 ;; t=2\vee t=-3 ;; t=-2 ;; -8<0 ;; L=[-3;2]
+-c-cc :: -y^2< -6y ;; -y^2+6y< 0 ;; -y^2-6y=0 ;; y=0, y=6 ;; y<0\text{ or }y>6
+# Domains: whole pages
+-cccc :: f(x)=\sqrt{x^2-4} ;; x^2-4\geq 0 ;; x^2\geq 4 ;; x\leq -2\text{ or }x\geq 2 ;; D=(-\infty,-2]\cup[2,\infty)
+-cccc :: f(x)=\ln(9-x^2) ;; 9-x^2>0 ;; x^2<9 ;; -3<x<3 ;; D=(-3,3)
+-ccc :: f(x)=\frac{1}{\sqrt{x-3}} ;; x-3>0 ;; x>3 ;; D=(3,\infty)
+--ccc :: f(x)=\frac{x+1}{x^2-x-6} ;; x^2-x-6=0 ;; (x-3)(x+2)=0 ;; x=3,x=-2 ;; D=\mathbb{R}\setminus\{-2,3\}
+-cccc :: f(x)=\sqrt{9-x^2} ;; 9-x^2\geq 0 ;; x^2\leq 9 ;; -3\leq x\leq 3 ;; D=[-3,3]
+-cccc :: f(x)=\ln(x^2-4) ;; x^2-4>0 ;; x^2>4 ;; x<-2\text{ or }x>2 ;; D=(-\infty,-2)\cup(2,\infty)
+-ccc :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0, x\neq 3 ;; x\geq -1, x\neq 3 ;; D=[-1,3)\cup(3,\infty)
+---cc :: f(x)=\sqrt{x}+\sqrt{4-x} ;; x\geq 0 ;; 4-x\geq 0 ;; x\leq 4 ;; D=[0,4]
+cc :: f(x)=\frac{x^2-1}{(x-1)(x+2)}=\frac{x+1}{x+2} ;; D=\mathbb{R}\setminus\{1,-2\}
+-cc :: f(x)=\frac{x}{x-2}, g(x)=\frac{1}{x} ;; f(g(x))=\frac{\frac{1}{x}}{\frac{1}{x}-2} ;; D=\mathbb{R}\setminus\{0,\frac{1}{2}\}
+-c :: f(x)=\frac{1}{\frac{x}{x-2}} ;; D=\mathbb{R}\setminus\{0,2\}
+--cc :: f(x)=\frac{1}{x-1} ;; g(x)=\sqrt{x} ;; D_f=\mathbb{R}\setminus\{1\} ;; D_g=[0,\infty)
+-cc :: f(x)=\frac{1}{x-1} ;; f^{-1}(x)=1+\frac{1}{x} ;; D=\mathbb{R}\setminus\{0\}
+-cc :: f(x)=x^2-4 ;; \sqrt{f(x)}=\sqrt{x^2-4} ;; D=(-\infty,-2]\cup[2,\infty)
+-cc :: f(x)=\sqrt{x+1}, g(x)=\frac{1}{x} ;; f(x)+g(x)=\sqrt{x+1}+\frac{1}{x} ;; D=[-1,0)\cup(0,\infty)
+-ccc--c-cc :: f(x)=xe^{-x} ;; D=\mathbb{R} ;; f'(x)=e^{-x}-xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; e^{-x}>0 ;; 1-x=0 ;; x=1 ;; f'(x)>0 ;; 1-x>0 ;; x<1
+-cc-cc-cc :: f(x)=x\ln x ;; D=(0,\infty) ;; f'(x)=\ln x+1 ;; \ln x+1=0 ;; \ln x=-1 ;; x=e^{-1} ;; f'(x)>0 ;; \ln x>-1 ;; x>\frac{1}{e}
+--cccc-c-c :: f(x)=\frac{1}{x^2-9} ;; x^2-9=0 ;; x=\pm 3 ;; D=\mathbb{R}\setminus\{-3,3\} ;; f(-x)=f(x) ;; f'(x)=\frac{-2x}{(x^2-9)^2} ;; f'(x)=0 ;; x=0 ;; f'(x)>0 ;; x<0, x\neq -3
+--cc-cc :: f(x)=\frac{1}{x^2-1} ;; x^2-1=0 ;; x=\pm 1 ;; D=\mathbb{R}\setminus\{\pm 1\} ;; g(x)=\sqrt{x+2} ;; x\geq -2 ;; D=[-2,\infty)
+---c-c :: f(x)=\frac{1}{\sqrt{x}-2} ;; x\geq 0 ;; \sqrt{x}-2\neq 0 ;; \sqrt{x}\neq 2 ;; x\neq 4 ;; D=[0,4)\cup(4,\infty)
+-cccc :: f(x)=\frac{1}{e^x-1} ;; e^x-1\neq 0 ;; e^x\neq 1 ;; x\neq 0 ;; D=\mathbb{R}\setminus\{0\}
+-ci :: f(x)=\frac{x}{x^2-4x} ;; x^2-4x\neq 0 ;; x\neq 4 ## $x=0$ has to be excluded as well
+-w :: f(x)=\frac{x+1}{x^2-9} ;; D=\mathbb{R}\setminus\{3\} ## $x=-3$ does not belong to the domain
+-w :: f(x)=\sqrt{16-x^2} ;; D=(-\infty,-4]\cup[4,\infty) ## $x=-5$ does not belong to the domain
+---c :: f(x)=\frac{\ln x}{x-3} ;; x>0 ;; x\neq 3 ;; D=(0,3)\cup(3,\infty)
+---c :: f(x)=\frac{\ln x}{x-3} ;; x>0 ;; x\neq 3 ;; D=\mathbb{R}^+\setminus\{3\}
+--c-c :: f(x)=\sqrt{x^2-9}+\frac{1}{x-5} ;; x^2-9\geq 0 ;; |x|\geq 3 ;; x\neq 5 ;; D=(-\infty,-3]\cup[3,5)\cup(5,\infty)
+-c :: f(x)=\sqrt[3]{x-1} ;; D=\mathbb{R}
+-cc :: f(x)=\arcsin(2x) ;; -1\leq 2x\leq 1 ;; D=[-\frac{1}{2},\frac{1}{2}]
+--c-c :: f(x)=\log(5-x)+\sqrt{x} ;; 5-x>0 ;; x<5 ;; x\geq 0 ;; D=[0,5)
+--c-cc :: f(x)=\log_2(5-x)+\sqrt{x+1} ;; 5-x>0 ;; x<5 ;; x+1\geq 0 ;; x\geq -1 ;; D=[-1,5)
+--c-c :: f(x)=\ln(5-x)\cdot\sqrt{x} ;; 5-x>0 ;; x<5 ;; x\geq 0 ;; D=[0,5)
+---w :: f(x)=\sqrt{x}+\ln(5-x) ;; x\geq 0 ;; x<5 ;; D=[0,5] ## $x=5$ does not belong to the domain
+--c-ccw :: f(x)=\frac{1}{\sqrt{6-x}}\cdot \sqrt{-x+4} ;; 6-x>0 ;; x<6 ;; -x+4\geq 0 ;; x\leq 4 ;; x\leq 4 ;; D=(-\infty,6] ## The line above has $4$ here, not $6$
+--c-ccw :: f(x)=\sqrt{-x-1}\cdot \sqrt{4-x^2} ;; -x-1\geq 0 ;; x\leq -1 ;; 4-x^2\geq 0 ;; -2\leq x\leq 2 ;; -2\leq x\leq -1 ;; D_f=[-2,0] ## x\in[-2,-1]
+--w :: f(x)=\frac{1}{x+3}+\log_{2}(x-2) ;; x+3\neq 0 ;; x\neq 0 ## $3$ is gone on one side only
+----w :: f(x)=\frac{1}{\ln x} ;; x>0 ;; \ln x\neq 0 ;; x\neq 1 ;; D=(0,\infty) ## $x=1$ does not belong to the domain
+-ccwc :: f(x)=\sqrt{|x|-2} ;; |x|-2\geq 0 ;; |x|\geq 2 ;; -2\leq x\leq 2 ;; D=[-2,2] ## $|a|\geq c$ means $a\geq c$ or $a\leq -c$
+-ccc :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0 \text{ and } x-3\neq 0 ;; x\geq -1 \text{ and } x\neq 3 ;; D=[-1,3)\cup(3,\infty)
+-c-w :: f(x)=\frac{\sqrt{x+1}}{x-3} ;; x+1\geq 0 \text{ and } x-3\neq 0 ;; x\geq -1 \text{ and } x\neq -3 ;; D=[-1,\infty)\setminus\{-3\} ## x\in[-1,3)\cup(3,\infty)
+-c :: f(x)=\frac{1}{x} ;; D=\mathbb{R}\backslash\{0\}
+-c :: f(x)=\frac{1}{x-2} ;; D=\mathbb{R}-\{2\}
+-w :: f(x)=\frac{1}{x-2} ;; D=\mathbb{R}-\{-2\} ## x\in\mathbb{R}\setminus\{2\}
+-c :: f(x)=\frac{1}{x-2} ;; D=\{x\neq 2\}
+-c :: f(x)=\frac{1}{x-2} ;; D=x\neq 2
+-c :: f(x)=\frac{1}{x-2} ;; \text{Definitionsmenge: }D=\mathbb{R}\setminus\{2\}
+-c :: f(x)=\frac{1}{x-2} ;; \text{defined for }x\neq 2
+-c-c :: f(x)=\sqrt{x-3} ;; \text{not defined for }x-3<0 ;; x<3 ;; D=[3,\infty)
+-w :: f(x)=\frac{1}{x-2} ;; \text{defined for }x\neq -2 ## x\neq 2
+-w :: f(x)=\frac{1}{x-2} ;; D=\{x\neq -2\} ## \{x\mid x\neq 2\}
+w :: f(x)=\frac{1}{x-2}; D=\mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
+w :: f(x)=\frac{1}{x-2}\quad D=\mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
+-w :: f(x)=\frac{1}{x-2} ;; \text{D: }D=\mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
+cc :: f(x)=\ln x, D=(0,\infty) ;; f'(x)=\frac{1}{x}, D=\mathbb{R}\setminus\{0\}
+-cccc :: f(x)=\sqrt{x}, g(x)=x-3 ;; D_f=[0,\infty) ;; D_g=\mathbb{R} ;; f(g(x))=\sqrt{x-3} ;; D_{f\circ g}=[3,\infty)
+--c-cccc :: f(x)=\ln(x-5)\cdot \ln(6-x) ;; x-5>0 ;; x>5 ;; 6-x>0 ;; -x>-6 ;; x<6 ;; 5<x<6 ;; D_{f}=]5;6[
+-ccccc :: f(x)=\frac{1}{\sqrt{2x-3}} ;; 2x-3>0 ;; 2x-3>0 ;; 2x>3 ;; x>\frac{3}{2} ;; D_{f}=(\frac{3}{2};\infty)
+-ccccc :: f(x)=\frac{1}{\sqrt{-x+6}}\cdot \ln(x+4) ;; -x+6>0, x+4>0 ;; -x+6>0 ;; x<6 ;; x>-4 ;; D_{f}=(-4,6)
+-cccccc :: f(x)=\sqrt{1-x^2}+\frac{1}{\sqrt{2x-5}} ;; 1-x^2\geq 0, 2x-5>0 ;; 1-x^2\geq 0 ;; x^2\leq 1 ;; -1\leq x\leq 1 ;; x>\frac{5}{2} ;; D=\{\}
+-ccc-c :: f(x)=\frac{1}{\sqrt{x-4}}+\frac{2}{-x-1} ;; x-4>0, -x-1\neq 0 ;; x-4>0 ;; x>4 ;; x\neq -1 ;; D_f=(4;\infty)
+-ccccccw :: f(x)=\log_{2}(-x-4)+\sqrt{25-x^2} ;; -x-4>0, 25-x^2\geq 0 ;; -x-4>0 ;; x<-4 ;; 25-x^2\geq 0 ;; x^2\leq 25 ;; -5\leq x\leq 5 ;; D_{f}=(-5,-4) ## $x=-5$ belongs to the domain as well
+-w :: f(x)=\frac{\sqrt{x}}{x-3} ;; D=\mathbb{R}\setminus\{3\} ## x\in[0,3)\cup(3,\infty)
+---w :: f(x)=\sqrt{x-1}+\sqrt{5-x} ;; D_1=[1,\infty) ;; D_2=(-\infty,5] ;; D=D_1\cap D_2=[1,6] ## x\in[1,5]
+-c :: f(x)=\frac{\sqrt{x-2}}{x-5} ;; D=[2;\infty)\cap\mathbb{R}\setminus\{5\}=[2;5)\cup(5;\infty)
+---w :: f(x)=\frac{\sqrt{x-2}}{x-5} ;; D_1=[2;\infty) ;; D_2=\mathbb{R}\setminus\{5\} ;; D=D_1\cup D_2=\mathbb{R} ## x\in[2,5)\cup(5,\infty)
+-c-cccc :: f(x)=\sqrt{\frac{x-1}{x+3}} ;; \frac{x-1}{x+3}\geq 0 ;; x-1\geq 0 ;; x\geq 1 ;; x+3>0 ;; x>-3 ;; D=(-\infty;-3)\cup[1;\infty)
+# Slopes, functions and parameters: whole pages
+-c-cc-c :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)=0 ;; 3x^2-3=0 ;; x=\pm 1 ;; f'(x)>0 ;; x<-1\text{ or }x>1
+-c-c :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)<0 ;; -1<x<1
+-cc-c :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f''(x)=6x ;; f''(x)>0 ;; x>0
+-c-cc :: f(x)=xe^{-x} ;; f'(x)=(1-x)e^{-x} ;; f'(x)>0 ;; 1-x>0 ;; x<1
+--ccc :: f'(x)=3x^2-12 ;; f'(x)>0 ;; 3x^2-12>0 ;; x^2>4 ;; x<-2\text{ or }x>2
+-cc :: k^2-16<0 ;; (k-4)(k+4)<0 ;; -4<k<4
+--cc :: kx^2+4x+1=0 ;; 16-4k>0 ;; -4k>-16 ;; k<4, k\neq 0
+-c-cc :: x^2+kx+9=0 ;; \Delta=k^2-36 ;; k^2-36<0 ;; k^2<36 ;; -6<k<6
+---cc :: x^2+kx+9=0 ;; \Delta\geq 0 ;; k^2-36\geq 0 ;; |k|\geq 6 ;; k\leq -6\text{ or }k\geq 6
+-c-ccc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)>0 ;; 3x^2-3>0 ;; x^2>1 ;; x<-1\text{ or }x>1
+-c-cc :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)<0 ;; x^2<1 ;; -1<x<1
+--cc :: kx^2+4x+1=0 ;; 16-4k>0 ;; -4k>-16 ;; k<4\text{ and }k\neq 0
+--c :: f(x)=x^2, g(x)=2x+3 ;; f(x)\geq g(x) ;; x\leq -1\text{ or }x\geq 3
+c-c :: (k+1)!=(k+1)k!>(k+1)2^k ;; >2\cdot 2^k ;; =2^{k+1}
+-c-cccc-c-cc :: f(x)=x^4-2x^2 ;; f'(x)=4x^3-4x ;; 4x(x^2-1)=0 ;; x=0, x=1, x=-1 ;; f''(x)=12x^2-4 ;; f''(0)=-4<0 ;; f''(\pm 1)=8>0 ;; 12x^2-4=0 ;; x^2=\frac{1}{3} ;; f''(x)>0 ;; x^2>\frac{1}{3} ;; x<-\frac{1}{\sqrt{3}}\text{ or }x>\frac{1}{\sqrt{3}}
+--cc-c :: f(x)=ax^2+4x+a ;; 16-4a^2<0 ;; a^2>4 ;; a<-2\text{ or }a>2 ;; a>0 ;; a>2
+---cc :: f(x)=x^2+bx+4 ;; \Delta=b^2-16 ;; b^2-16<0 ;; |b|<4 ;; -4<b<4
+-ccc :: f(x)=x^3-3x^2 ;; f''(x)=6x-6 ;; f''(x)>0\Rightarrow x>1 ;; f''(x)<0\Rightarrow x<1
+-ccccc :: f(x)=x^3-3x^2 ;; f'(x)=3x^2-6x=0 ;; x=0, x=2 ;; f'(-1)=9>0 ;; f'(1)=-3<0 ;; f'(3)=9>0
+-cc :: f(x)=\sqrt{\ln x} ;; \ln x\geq 0 ;; x\geq 1
+--c :: f(x)=\sqrt{x}\ln x ;; x\geq 0 ;; x>0
+-c-ccw :: f(x)=x^2e^{-x} ;; f'(x)=(2x-x^2)e^{-x} ;; f'(x)>0 ;; 2x-x^2>0 ;; x(2-x)>0 ;; x<0\text{ or }x>2 ## 0<x<2
+-ci :: f(x)=\sqrt{\frac{x-1}{x+2}} ;; \frac{x-1}{x+2}\geq 0 ;; x\geq 1 ## This is only the case where the numerator and the denominator are positive
+--w :: f(x)=\log_2(5-x)+\sqrt{x} ;; 5-x>0 ;; x>5 ## x<5
+-cc :: f(x)=\ln(x-1)+\sqrt{-x} ;; x-1>0, -x\geq 0 ;; x-1>0
+-cc :: f(x)=\ln(x-1)+\sqrt{-x} ;; x-1>0\text{ and }-x\geq 0 ;; x-1>0
+--c-cc :: f(x)=\frac{1}{x^2-1}+\ln(x+5) ;; x^2-1\neq 0 ;; x\in \mathbb{R}\setminus\{-1,1\} ;; x+5>0 ;; x\in(-5,\infty) ;; x\in(-5,-1)\cup(-1,1)\cup(1,\infty)
+--c-cw :: f(x)=\sqrt{x-1}+\sqrt{5-x} ;; x-1\geq 0 ;; x\in[1,\infty) ;; 5-x\geq 0 ;; x\in(-\infty,5] ;; x\in[1,6] ## x\in[1,5]
+-c :: f(x)=\sqrt{x-3} ;; \text{Domain: } \{x\mid x\geq 3\}
+-ccw :: f(x)=\arcsin(2x-1) ;; -1\leq 2x-1\leq 1 ;; 0\leq 2x\leq 2 ;; 0\leq x\leq 2 ## Only one side was divided by $2$
+-cwc :: f(x)=\sqrt{4-x}+\sqrt{x} ;; 4-x\geq 0\wedge x\geq 0 ;; x\geq 4\wedge x\geq 0 ;; x\geq 4 ## 0\leq x\leq 4
+-w :: f(x)=\sqrt{x-3} ;; D_f: x\geq -3 ## x\geq 3
+-w :: f(x)=\frac{1}{x-2} ;; \text{Domain}=\mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
+-c :: f(x)=\sqrt{x-3} ;; \text{undefined for }x<3
+-c :: f(x)=\sqrt{x-3} ;; x<3\text{ undefined}
+-w :: f(x)=\frac{1}{x-2} ;; D: \mathbb{R}\setminus\{-2\} ## x\in\mathbb{R}\setminus\{2\}
+-c :: f(x)=\frac{1}{x-2} ;; \text{D}=\mathbb{R}\setminus\{2\}
+-cccccc :: f(x)=\sqrt{9-x^2}+\ln(x^2-1) ;; 9-x^2\geq 0, x^2-1>0 ;; -3\leq x\leq 3 ;; x^2-1>0 ;; x^2>1 ;; x<-1\text{ or }x>1 ;; \mathbb{D}=[-3,-1)\cup(1,3]
+-c-c :: f(x)=\sqrt{1-x^2}+\sqrt{16-x^2} ;; -1\leq x\leq 1 ;; -4\leq x\leq 4 ;; \text{Domain: }-1\leq x\leq 1
+---c :: f'(x)=3x^2-12 ;; 3x^2-12=0 ;; 3x^2-12<0 ;; -2<x<2
+-cw :: f(x)=x^3-3x ;; f'(x)=3x^2-3 ;; f'(x)>0\Leftrightarrow -1<x<1 ## $a^{2}> c^{2}$ means $a> c$ or $a< -c$
+-ccc :: f(x)=\sqrt{x^2-4}+\ln(x-3) ;; x^2-4\geq 0\text{ and }x-3>0 ;; x\geq 2\text{ and }x>3 ;; x>3
+-ccc :: f(x)=\sqrt{x-1}+\ln(x-3) ;; x-1\geq 0\text{ and }x-3>0 ;; x\geq 1\text{ and }x>3 ;; x>3
+--w :: f'(x)=3x^2-3 ;; f'(x)>0 ;; -1<x<1 ## x<-1\text{ or }x>1
+--c :: f'(x)=3x^2-3 ;; f'(x)>0 ;; x<-1\text{ or }x>1
+--w :: f'(x)=3x^2-3 ;; 3x^2-3>0 ;; -1<x<1 ## x<-1\text{ or }x>1
+# Linear: whole pages
+-cccc :: \frac{2x-1}{3}-\frac{x}{2}\leq 1 ;; 2(2x-1)-3x\leq 6 ;; 4x-2-3x\leq 6 ;; x-2\leq 6 ;; x\leq 8
+-cccc :: 2(x-3)+4<3x-1 ;; 2x-6+4<3x-1 ;; 2x-2<3x-1 ;; -1<x ;; x>-1
+-cccc :: 2(x-3)+4<3x-1 ;; 2x-2<3x-1 ;; 2x-3x<-1+2 ;; -x<1 ;; x>-1
+-cc :: 0<x<4 ;; 0<2x<8 ;; 1<2x+1<9
+-cc :: 0<x<4 ;; -4<-x<0 ;; -3<1-x<1
+-cc :: x\geq 2 ;; 3x\geq 6 ;; 3x-1\geq 5
+-c :: \lg x<2 ;; 0<x<100
+-c-c :: 3x+2<3x-1 ;; 2<-1 ;; \text{false} ;; \text{no solution}
+-cc :: 3x+2<3x-1 ;; 0<-3 ;; L=\emptyset
+-cc :: x+3>2x-1 ;; -x>-4 ;; x<4
+-cc :: x+3>2x-1 ;; 3+1>2x-x ;; 4>x
+-cc :: 0.2x-1.5\leq 0.7 ;; 0.2x\leq 2.2 ;; x\leq 11
+-ccc :: \frac{3-x}{2}<4 ;; 3-x<8 ;; -x<5 ;; x>-5
+-ccc :: \frac{3-x}{-2}<4 ;; 3-x>-8 ;; -x>-11 ;; x<11
+-cc :: -\frac{2}{3}x\leq 6 ;; x\geq 6\cdot(-\frac{3}{2}) ;; x\geq -9
+-c :: -\frac{x}{4}>2 ;; x<-8
+--cc :: C(x)=5x+200 ;; 5x+200\leq 1000 ;; 5x\leq 800 ;; x\leq 160
+--ccccc :: h(t)=20t-5t^2 ;; h(t)>15 ;; 20t-5t^2>15 ;; -5t^2+20t-15>0 ;; t^2-4t+3<0 ;; (t-1)(t-3)<0 ;; 1<t<3
+-cc :: 50+0.2x<80 ;; 0.2x<30 ;; x<150
+-cc :: x<-2 ;; -x>2 ;; 3-x>5
+-c-cc :: 2x+1>5 ;; x>2 ;; 3x-1<11 ;; x<4 ;; 2<x<4
+-cc :: 2x+1>5, 3x-1<11 ;; x>2, x<4 ;; 2<x<4
+-c :: x>2 \land x<5 ;; 2<x<5
+-cccc :: \frac{2x-1}{3}>\frac{x+2}{4} ;; 4(2x-1)>3(x+2) ;; 8x-4>3x+6 ;; 5x>10 ;; x>2
+-cccc :: \frac{2x-1}{3}-\frac{x+2}{4}>0 ;; 4(2x-1)-3(x+2)>0 ;; 8x-4-3x-6>0 ;; 5x-10>0 ;; x>2
+-ccc :: 3-2x>x+9 ;; -3x>6 ;; x<-2 ;; (-\infty,-2)
+-ccc :: 3-2x>x+9 ;; -6>3x ;; -2>x ;; x<-2
+-ccc :: 5\leq 2x+1<11 ;; 4\leq 2x<10 ;; 2\leq x<5 ;; [2,5)
+-cc :: x+2<2x-1<x+7 ;; 2<x-1<7 ;; 3<x<8
+--cc :: C(x)=50+3x ;; 50+3x\leq 200 ;; 3x\leq 150 ;; x\leq 50
+--ccc :: P=2(l+w) ;; 2(x+3+x)\leq 30 ;; 2x+3\leq 15 ;; 2x\leq 12 ;; x\leq 6
+--ccc :: K(x)=2x+500, E(x)=12x ;; E(x)>K(x) ;; 12x>2x+500 ;; 10x>500 ;; x>50
+-c :: a^2+b^2\geq 2ab ;; =2ba
+---ccc-cc :: A(x)=x(20-2x) ;; x>0 ;; 20-2x>0 ;; x<10 ;; 0<x<10 ;; A'(x)=20-4x ;; 20-4x=0 ;; x=5 ;; A(5)=50
+c-c :: P(X>2)=1-P(X\leq 2) ;; P(X\leq 2)=0.3 ;; P(X>2)=0.7
+---c :: \mu=100,\sigma=15 ;; P(X<x)=0.95 ;; \frac{x-100}{15}=1.645 ;; x=124.7
+--cccc :: h(t)=-5t^2+20t+1 ;; h(t)\geq 16 ;; -5t^2+20t-15\geq 0 ;; t^2-4t+3\leq 0 ;; (t-1)(t-3)\leq 0 ;; 1\leq t\leq 3
+---c :: x+y\leq 10 ;; 2x+y\leq 16 ;; x+y=10, 2x+y=16 ;; x=6, y=4
+----c :: P=20x+30y ;; x+y\leq 40 ;; x\geq 10 ;; y\leq 20 ;; P(20,20)=400+600=1000
+-cc :: \frac{3x-1}{4}\geq\frac{x}{2}+1 ;; 3x-1\geq 2x+4 ;; x\geq 5
+-ccc :: 1-\frac{x}{3}>\frac{x}{2} ;; 6-2x>3x ;; 6>5x ;; x<\frac{6}{5}
+-ccc :: 0.05x+0.1(20-x)\leq 1.5 ;; 0.05x+2-0.1x\leq 1.5 ;; -0.05x\leq -0.5 ;; x\geq 10
+-cc-cc :: (a)\ 2x+1<7 ;; 2x<6 ;; x<3 ;; (b)\ 3-x\geq 5 ;; -x\geq 2 ;; x\leq -2
+-cccc :: \frac{3-2x}{5}\leq -1 ;; 3-2x\leq -5 ;; -2x\leq -8 ;; x\geq 4 ;; S=\{x\mid x\geq 4\}
+-w :: \frac{x}{-2}>3 ;; x<6 ## Check the sign of $3\cdot \left(-2\right)$
+-w :: \frac{x+1}{2}<\frac{x}{3} ;; 2(x+1)<3x ## Multiply crosswise
+-wc :: -1\leq\frac{4-x}{3}<2 ;; -3\leq 4-x<2 ;; -7\leq -x<-2 ## The denominator $3$ is gone on one side only
+-ccw :: 2x+3<11 ;; 2x<8 ;; x<4 ;; x\in(4,\infty) ## x\in(-\infty,4)
+-w :: -\frac{x}{3}\leq 4 ;; x\geq 12 ## Only the sign is wrong here
+-w :: 2(x+1)>2x ;; 2x+1>2x ## 2x+2>2x
+-c-w :: A: 2x>4 ;; x>2 ;; D: 3x>9 ;; x>4 ## Check $\frac{9}{3}$
+-w :: 3x<8-(-7) ;; 3x<1 ## Check $8-\left(-7\right)$
+-w :: x<\frac{-8}{4} ;; x<2 ## Check the sign of $\frac{-8}{4}$
+-ccc :: \frac{-3x}{5}-1\geq \frac{-x}{3} ;; -9x-15\geq -5x ;; -4x\geq 15 ;; x\leq -\frac{15}{4}
+-c :: 6\leq x+2\leq 12 ;; \Leftrightarrow 4\leq x\leq 10
+-ccc :: -8\leq 2x-6<-5 ;; -2\leq 2x<1 ;; -1\leq x<\frac{1}{2} ;; S=[-1,\frac{1}{2})
+-ciw :: \lg(-x-3)\leq 0 ;; -x-3\leq 1 ;; x\geq -4 ;; -4\geq x>-3 ## No number is below $-4$ and above $-3$ at once
+-cw :: \left(\frac{1}{2}\right)^{2x+1}\leq \frac{1}{2} ;; \Leftrightarrow \left(\frac{1}{2}\right)^{2x+1}\leq \left(\frac{1}{2}\right)^{1} ;; \Leftrightarrow 2x+1\leq 1 ## The base $\frac{1}{2}$ is smaller than $1$, so larger exponents give smaller values
+-ccccw :: \frac{3x}{5}+5<\frac{-2x}{6} ;; 18x+150<-10x ;; 28x+150<0 ;; 28x<-150 ;; x<-\frac{75}{14} ;; L=]-\infty;-\frac{74}{14}[ ## Check $-\frac{75}{14}$
+-cccw :: 4x-5<x-7 ;; 3x-5<-7 ;; 3x<-2 ;; x<-\frac{2}{3} ;; x\in (-\infty,-\frac{2}{5}) ## Check $-\frac{2}{3}$
+-cccw :: \frac{x}{5}+5<\frac{4x}{4} ;; 4x+100<20x ;; -16x+100<0 ;; -16x<-100 ;; x>\frac{26}{4} ## x>\frac{25}{4}
+---c :: L_1=0.5 ;; L_2=0.3 ;; L=L_1+L_2 ;; L=0.8
+-cc-ccw :: 2x-1>3 ;; x>2 ;; S_1=(2,\infty) ;; x+3\leq 8 ;; x\leq 5 ;; S_2=(-\infty,5] ;; S=(2,\infty)\cap(-\infty,5]=(2,5) ## Look at the end $5$
+-w :: -(2x-3)>x+7 ;; -3x>3 ## Check $7-3$
+-cw :: x-1>0\text{ und }x-4>0 ;; x>1\text{ und }x>4 ;; x>1 ## x>4
+-w :: x>1\text{ und }x>4 ;; x>1 ## x>4
+-w :: \frac{x}{4}>3 ;; x>7 ## $x$ is divided by $4$, so multiply both sides by $4$
+-w :: -\frac{2x}{3}>4 ;; x<6 ## Check the sign of $4\cdot \left(-\frac{3}{2}\right)$
+-c-cc :: 2x+1>5 ;; x>2 ;; 3x<3 ;; x<1 ;; 2<x<1
+-ccc :: 2x+1>5, 3x<3 ;; x>2, x<1 ;; 2<x<1 ;; \text{no solution}
+-w :: -4x+5\geq -3 ;; x\leq 3 ## x\leq 2
+-w :: (t-2)(t-3)\geq 0 ;; t\leq 3\text{ or }t\geq 3 ## t\leq 2\text{ or }t\geq 3
+--cccw :: (t-2)(t-3)\geq 0 ;; t-2\geq 0 ;; t\geq 2 ;; t-3\geq 0 ;; t\geq 3 ;; t\leq 3\text{ or }t\geq 3 ## t\leq 2\text{ or }t\geq 3
+-w :: (-t-3)(t-3)>0 ;; t\in (3;3) ## No number lies between $3$ and $3$
+-w :: -3x>7 ;; x<\frac{7}{3} ## x<-\frac{7}{3}
+-w :: \frac{2x}{3}>4 ;; x>5 ## x>6
+-ww :: 2x>6 ;; x<10 ;; 4<x<10 ## $x$ is multiplied by $2$, so divide both sides by $2$
+-ccccw :: -3<2x+1\leq 7 ;; -3<2x+1 ;; -2<x ;; 2x+1\leq 7 ;; x\leq 3 ;; -2<x\leq 4 ## -2<x\leq 3
+-wcccc :: (x-4)(2x+10)<0 ;; x-4<0\text{ und }1x+10>0 \Rightarrow x<4\text{ und }x>-5 ;; -5<x<4 ;; x-4>0\text{ und }2x+10<0 \Rightarrow x>4\text{ und }x<-5 ;; L_2=\emptyset ;; L=(-5;4) ## 2x+10>0
+-wcccccc :: (x-4)(2x+10)<0 ;; x-4<0\text{ und }1x+10>0 ;; x<4\text{ und }x>-5 ;; -5<x<4 ;; x-4>0\text{ und }2x+10<0 ;; x>4\text{ und }x<-5 ;; L_2=\emptyset ;; L=(-5;4) ## 2x+10>0
+# Values that are left out
+-ccc :: x^2-6x+9>0 ;; (x-3)^2>0 ;; x\neq 3 ;; \mathbb{R}\setminus\{3\}
+-wc :: x^2-5x+6\neq 0 ;; (x-1)(x-6)\neq 0 ;; x\neq 1, x\neq 6 ## The two numbers multiply to $6$, but they have to add up to $-5$, not $-7$
+-w :: x^2-5x+6\neq 0 ;; (x-1)(x-6)\neq 0 ## The two numbers multiply to $6$, but they have to add up to $-5$, not $-7$
+--cccc :: x-6\neq 0, -x-5>0, x-6\geq 0 ;; x-6\neq 0 ;; x\neq 6 ;; -x-5>0 ;; -x>5 ;; x<-5

@@ -2,31 +2,23 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
-    private enum Mode: String, CaseIterable, Identifiable {
-        case equation = "Single equation"
-        case page = "Full page"
-        var id: String { rawValue }
-    }
-
-    @StateObject private var engine: InkTeXEngine
-    @StateObject private var pageSession: PageSession
-    @StateObject private var personalization = PersonalizationStore()
-    @StateObject private var store = ModelStore()
+    // Owned by AppRootView and shared with the Notebook page, so the models load once.
+    @ObservedObject private var desk: ModelDesk
+    @ObservedObject private var engine: InkTeXEngine
+    @ObservedObject private var personalization: PersonalizationStore
+    @ObservedObject private var tutor: TutorCoordinator
+    @ObservedObject private var pageSession: PageSession
+    @Binding private var page: AppPage
     @StateObject private var reader = EquationReader()
     @StateObject private var player = DemoPlayer()
-    /// Not observed here: each new value would rebuild the toolbar and close an open submenu.
-    @State private var meter = RAMMeter()
     // One canvas per mode, so switching keeps the ink of both.
     @StateObject private var equationCanvas = PencilCanvasController()
     @StateObject private var pageCanvas = PencilCanvasController()
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var mode = Mode.equation
-    @State private var isPageLoaded = false
+    @AppStorage(WritingMode.key) private var mode: WritingMode = .page
     /// The model changed while page mode was open.
     @State private var isEquationStale = false
-    /// RAM growth while the coordinator loaded.
-    @State private var coordinatorRAM: Double?
 
     @State private var modality: ModalityMode = .bimodal
     @State private var decodingMode: DecodingMode = .beamR2L
@@ -35,11 +27,9 @@ struct ContentView: View {
     @State private var expandPreview: Bool = false
     @State private var stripColorMode: StripColorMode = .confidence
     @State private var showInspectorSheet: Bool = false
-    @State private var showModelSheet: Bool = false
     @State private var showPersonalizationSheet: Bool = false
     @State private var showOnboardingCover: Bool = false
     @AppStorage("inktex.dismissedOnboardingBanner") private var dismissedOnboardingBanner: Bool = false
-    @State private var dismissedWelcome = false
     @State private var showCorrectionSheet: Bool = false
     @State private var savedCorrectionFeedback: Bool = false
     @State private var copiedFeedback: Bool = false
@@ -49,28 +39,45 @@ struct ContentView: View {
     @State private var chosenDemo: InkDemo?
     @State private var asksToReplaceInk = false
 
-    init() {
-        let engine = InkTeXEngine()
-        _engine = StateObject(wrappedValue: engine)
-        _pageSession = StateObject(wrappedValue: PageSession(recognizer: { engine.equationRecognizer }))
+    // The tutor checks the single equation canvas. Full page mode has its own live marks.
+    @AppStorage(TutorPreferences.autoCheckKey) private var tutorAutoCheck = false
+    @State private var showTutorSheet = false
+    @State private var explainsMistake = false
+    @State private var tutorPenIsDown = false
+    @State private var tutorDrawingChangedDuringStroke = false
+    @State private var tutorPenLiftedAt: ContinuousClock.Instant?
+    @State private var canvasSize = CGSize.zero
+    @State private var width = BarWidth.medium
+
+    init(desk: ModelDesk, personalization: PersonalizationStore, tutor: TutorCoordinator, page: Binding<AppPage>) {
+        self.desk = desk
+        engine = desk.engine
+        pageSession = desk.fullPage
+        self.personalization = personalization
+        self.tutor = tutor
+        _page = page
     }
 
     var body: some View {
         NavigationStack {
             Group {
-                if showsWelcome {
-                    WelcomeView(store: store, onUse: use, onSkip: { dismissedWelcome = true })
+                if desk.showsWelcome {
+                    WelcomeView(desk: desk)
                 } else {
                     workspace
                 }
             }
+            // VoiceOver looks into a navigation stack even if that is hidden.
+            .accessibilityHidden(page != .inktex)
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .sheet(isPresented: $showModelSheet) {
-                ModelSetupSheet(
-                    engine: engine, store: store, coordinatorRAM: coordinatorRAM, onUse: use, onRemove: remove)
-                    .pageSizedSheet()
+            .sheet(isPresented: $showTutorSheet) { TutorSettingsSheet(tutor: tutor) }
+            .onChange(of: tutorAutoCheck) { _, isOn in
+                if !isOn { tutor.cancelAutoCheck() }
+            }
+            .onChange(of: tutor.isShowingFeedback) { _, isShowing in
+                if !isShowing { explainsMistake = false }
             }
             .sheet(isPresented: $showPersonalizationSheet) {
                 PersonalizationSheet(store: personalization, engine: engine)
@@ -85,7 +92,7 @@ struct ContentView: View {
                 Button("Replace", role: .destructive) { play(demo) }
                 Button("Cancel", role: .cancel) { chosenDemo = nil }
             } message: { demo in
-                Text("\u{201C}\(demo.title)\u{201D} clears what you wrote in \(Self.mode(of: demo).rawValue.lowercased()) mode.")
+                Text("\u{201C}\(demo.title)\u{201D} clears what you wrote in \(Self.mode(of: demo).title) mode.")
             }
             .sheet(isPresented: $showCorrectionSheet) { correctionSheet }
             .sheet(isPresented: $showInspectorSheet) {
@@ -100,31 +107,26 @@ struct ContentView: View {
                 }
             }
             .onAppear(perform: connect)
+            .onGeometryChange(for: BarWidth.self) { BarWidth($0.size.width) } action: { width = $0 }
             .onChange(of: mode) { _, mode in
                 if let demo = player.demo, Self.mode(of: demo) != mode { player.stop() }
-                if mode == .page { openPage() } else if isEquationStale { rereadEquation() }
+                if mode == .equation && isEquationStale { rereadEquation() }
             }
             .onChange(of: engine.status) { _, status in
                 // Another model reads differently, so everything on screen is read again.
                 guard status == .ready else { return }
-                pageSession.invalidateReadings()
                 rereadEquation()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
-                if mode == .equation { unloadPage() }
             }
         }
     }
 
     // MARK: - Layout
 
-    private var showsWelcome: Bool { engine.status == .missingModel && !dismissedWelcome }
-
     private var workspace: some View {
         VStack(spacing: 0) {
             if mode == .equation { banner }
             if isPerfOpen && engine.showLiveRamInBar {
-                PerfDrawer(snapshot: perf, meter: meter)
+                PerfDrawer(snapshot: perf, meter: desk.meter)
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
             }
@@ -149,9 +151,9 @@ struct ContentView: View {
                     .padding(.vertical, 10)
             case .page:
                 PageWorkspaceView(
-                    session: pageSession, canvas: pageCanvas, pencilOnly: pencilOnly,
+                    session: pageSession, canvas: pageCanvas, pencilOnly: pencilOnly, isActive: page == .inktex,
                     onClear: { if let demo = player.demo, Self.mode(of: demo) == .page { player.stop() } },
-                    onOpenModels: { showModelSheet = true })
+                    onOpenModels: { desk.showsManager = true })
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 playbackBar
             }
@@ -170,53 +172,34 @@ struct ContentView: View {
         }
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarLeading) {
-            Button {
-                showModelSheet = true
-            } label: {
-                Label("Models and settings", systemImage: settingsIconName)
-                    .foregroundStyle(settingsIconColor)
-            }
-
-            Button {
-                showPersonalizationSheet = true
-            } label: {
-                Label(
-                    "Handwriting personalization",
-                    systemImage: personalization.isAnyPersonalizationActive
-                        ? "person.crop.circle.badge.checkmark"
-                        : "person.crop.circle"
-                )
-                .foregroundStyle(personalization.isAnyPersonalizationActive ? Color.accentColor : Color.primary)
-            }
-        }
-
-        if !showsWelcome {
-            ToolbarItem(placement: .principal) {
+    private var toolbar: some ToolbarContent {
+        AppToolbar(
+            page: $page, desk: desk, perf: perf, showsPerf: engine.showLiveRamInBar && !desk.showsWelcome, isPerfOpen: $isPerfOpen, width: width
+        ) {
+            if !desk.showsWelcome {
                 Picker("Mode", selection: $mode) {
-                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(WritingMode.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 260)
+                .frame(width: width == .wide ? 270 : 256)
             }
-        }
-
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            if engine.showLiveRamInBar {
-                PerfPill(snapshot: perf, meter: meter, isOpen: $isPerfOpen)
-            }
-            Button {
-                showShowcase = true
-            } label: {
-                Label("Examples", systemImage: "play.rectangle")
-            }
+        } actions: {
+            if width == .wide { examplesButton }
             optionsMenu
         }
     }
 
+    private var examplesButton: some View {
+        Button("Examples", systemImage: "play.rectangle") { showShowcase = true }
+    }
+
     private var optionsMenu: some View {
         Menu {
+            if width != .wide { examplesButton }
+            Button(
+                "Handwriting personalization",
+                systemImage: personalization.isAnyPersonalizationActive ? "person.crop.circle.badge.checkmark" : "person.crop.circle"
+            ) { showPersonalizationSheet = true }
             Toggle("Apple Pencil only", systemImage: "applepencil.tip", isOn: $pencilOnly)
             if mode == .equation {
                 Toggle("Recognize automatically", systemImage: "bolt", isOn: $autoRecognize)
@@ -240,24 +223,10 @@ struct ContentView: View {
         .onChange(of: decodingMode) { readEquation(immediate: true) }
     }
 
-    private var settingsIconName: String {
-        switch engine.status {
-        case .missingModel, .failed: return "exclamationmark.circle"
-        default: return "gearshape"
-        }
-    }
-
-    private var settingsIconColor: Color {
-        switch engine.status {
-        case .missingModel: return .orange
-        case .failed: return .red
-        default: return .primary
-        }
-    }
-
     @ViewBuilder private var banner: some View {
         if case .missingModel = engine.status {
-            modelBanner("No model installed yet, so handwriting is not read.")
+            modelBanner(engine.hasOnlyOlderModels
+                ? "Only an older model is installed. Get InkTeX v4-Mini to read your handwriting." : "No model installed yet, so handwriting is not read.")
         } else if case .failed(let message) = engine.status {
             errorBanner("Model load failed: \(message)")
         } else if engine.isV2Model && personalization.needsOnboardingSuggestion && !dismissedOnboardingBanner {
@@ -274,13 +243,21 @@ struct ContentView: View {
                             .strokeBorder(Color.secondary.opacity(0.22), lineWidth: 1)
                     )
 
-                PencilCanvasView(
-                    controller: equationCanvas,
-                    pencilOnly: pencilOnly,
-                    isDark: colorScheme == .dark,
-                    onDrawingChanged: handleDrawingChanged
-                )
+                // Turning the iPad must not cut off the ink.
+                FittedPaper(canvas: equationCanvas, size: $canvasSize) {
+                    PencilCanvasView(
+                        controller: equationCanvas,
+                        pencilOnly: pencilOnly,
+                        isDark: colorScheme == .dark,
+                        onDrawingChanged: handleDrawingChanged,
+                        onBeginStroke: handleBeginStroke,
+                        onEndStroke: handleEndStroke
+                    )
+                    TutorOverlayView(ink: tutor.canvasInk)
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+                tutorNote
 
                 if equationCanvas.strokeCount == 0 && player.state == .idle {
                     VStack(spacing: 8) {
@@ -355,6 +332,27 @@ struct ContentView: View {
 
             Spacer()
 
+            tutorStatusChip
+
+            Button {
+                runTutorCheck(strokes: equationCanvas.extractRawStrokes())
+            } label: {
+                Label("Check", systemImage: "checkmark.bubble")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(Self.tutorTint)
+            .disabled(equationCanvas.strokeCount == 0 || engine.status != .ready)
+
+            Button {
+                showTutorSheet = true
+            } label: {
+                Image(systemName: "graduationcap")
+                    .font(.body.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+            .accessibilityLabel("Tutor settings")
+
             if !autoRecognize {
                 Button {
                     readEquation(immediate: true)
@@ -367,6 +365,7 @@ struct ContentView: View {
             }
 
             Button {
+                tutorPenLiftedAt = nil
                 equationCanvas.undo()
             } label: {
                 Image(systemName: "arrow.uturn.backward")
@@ -376,6 +375,7 @@ struct ContentView: View {
             .disabled(!equationCanvas.canUndo)
 
             Button {
+                tutorPenLiftedAt = nil
                 equationCanvas.redo()
             } label: {
                 Image(systemName: "arrow.uturn.forward")
@@ -534,7 +534,7 @@ struct ContentView: View {
             Text(message)
                 .font(.subheadline)
             Spacer()
-            Button("Open models") { showModelSheet = true }
+            Button("Open models") { desk.showsManager = true }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
         }
@@ -575,73 +575,18 @@ struct ContentView: View {
             rereadEquation()
         }
         engine.applyPersonalization(personalization.currentState())
-        store.onInstalled = { installed, wasImported in
-            switch installed.kind {
-            case .recognizer:
-                // A finished download must not swap the model someone is working with.
-                let loaded = engine.loadedBundle?.directory.standardizedFileURL
-                if wasImported || loaded == nil || loaded == installed.directory.standardizedFileURL {
-                    use(installed.directory)
-                }
-            case .coordinator:
-                unloadPage()
-                if mode == .page { openPage() }
-            }
-        }
-    }
-
-    private func use(_ folder: URL) {
-        let source = "Imported (\(folder.lastPathComponent))"
-        if let bundle = ModelBundleLocator.validateBundle(at: folder, sourceDescription: source) {
-            engine.selectBundle(bundle)
-        } else {
-            store.message = "This model could not be opened. Remove it and install it again."
-        }
-    }
-
-    private func remove(_ folder: URL) {
-        let isLoaded = engine.loadedBundle?.directory.standardizedFileURL == folder.standardizedFileURL
-        let isCoordinator = CoordinatorBundle.locate()?.standardizedFileURL == folder.standardizedFileURL
-        if isLoaded { engine.unloadModel() }
-        if isCoordinator { unloadPage() }
-        store.remove(folder)
-        if isLoaded { engine.reloadModel() }
-        if isCoordinator && mode == .page { openPage() }
-    }
-
-    private func openPage() {
-        guard !isPageLoaded else { return }
-        isPageLoaded = true
-        Task {
-            // Meaningless while the recogniser loads at the same time.
-            let before = engine.status == .loading ? nil : MemoryMonitor.physicalFootprintMB()
-            await pageSession.load()
-            if let before, pageSession.status == .ready, engine.status != .loading {
-                coordinatorRAM = max(0, MemoryMonitor.physicalFootprintMB() - before)
-            }
-        }
-    }
-
-    /// The next switch to page mode loads it again.
-    private func unloadPage() {
-        pageSession.unload()
-        isPageLoaded = false
-        coordinatorRAM = nil
     }
 
     private var perf: PerfSnapshot {
         switch mode {
-        case .equation: return PerfSnapshot(result: reader.result, change: reader.change, recognizer: engine.recognizerInfo)
-        case .page:
-            var perf = pageSession.perf
-            perf.recognizer = engine.recognizerInfo
-            return perf
+        case .equation: desk.complete(PerfSnapshot(result: reader.result, change: reader.change, recognizer: engine.recognizerInfo))
+        case .page: desk.perf(pageSession)
         }
     }
 
     // MARK: - Demos
 
-    private static func mode(of demo: InkDemo) -> Mode { demo.mode == .page ? .page : .equation }
+    private static func mode(of demo: InkDemo) -> WritingMode { demo.mode == .page ? .page : .equation }
 
     private func startChosenDemo() {
         guard let demo = chosenDemo else { return }
@@ -654,7 +599,7 @@ struct ContentView: View {
 
     private func play(_ demo: InkDemo) {
         chosenDemo = nil
-        dismissedWelcome = true
+        desk.dismissedWelcome = true
         mode = Self.mode(of: demo)
         // The page view may not be on screen to notice that its canvas is cleared.
         if mode == .equation { clearEquation() } else { pageSession.strokesChanged([]) }
@@ -668,16 +613,22 @@ struct ContentView: View {
         equationCanvas.clear()
         engine.clearCaches()
         reader.clear()
+        tutorPenLiftedAt = nil
+        tutor.clearPage()
     }
 
     private func handleDrawingChanged(_ strokes: [RawStroke]) {
         if strokes.isEmpty {
             engine.clearCaches()
             reader.clear()
-        } else if autoRecognize {
-            readEquation(strokes)
+            tutor.clearPage()
+            return
+        }
+        if autoRecognize { readEquation(strokes) } else { reader.stop() }
+        if tutorPenIsDown {
+            tutorDrawingChangedDuringStroke = true
         } else {
-            reader.stop()
+            scheduleTutorAutoCheck(strokes, liftedAt: tutorPenLiftedAt ?? .now)
         }
     }
 
@@ -746,12 +697,111 @@ struct ContentView: View {
             strokes: strokes, modality: modality, decoding: decodingMode, timing: isV3 ? .v3 : .legacy,
             twoPhase: engine.liveTwoPhase && decodingMode != .greedy && (isV3 || !immediate), immediate: immediate))
     }
-}
 
-private extension View {
-    /// The usual sheet leaves half of a large iPad's screen unused.
-    @ViewBuilder func pageSizedSheet() -> some View {
-        if #available(iOS 18, *) { presentationSizing(.page) } else { self }
+    // MARK: - Tutor
+
+    private static let tutorTint = Color(red: 0.722, green: 0.353, blue: 0.204)
+
+    @ViewBuilder private var tutorStatusChip: some View {
+        switch tutor.phase {
+        case .reading, .asking, .writing:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.mini)
+                Text(tutor.phase.label).font(.caption).foregroundStyle(.secondary)
+            }
+        case .failed(let message):
+            Button { showTutorSheet = true } label: {
+                Text(message)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: 260)
+            }
+            .buttonStyle(.plain)
+            if tutor.verdict?.status == .error { explainButton }
+        case .showing, .undecided:
+            HStack(spacing: 6) {
+                switch tutor.verdict?.status {
+                case .correct: Text("Looks right").foregroundStyle(Color(red: 0.369, green: 0.604, blue: 0.471))
+                case .incomplete:
+                    Text("Keep going").foregroundStyle(Color(red: 0.369, green: 0.604, blue: 0.471))
+                    explainButton
+                case .error: explainButton
+                case nil: Text(tutor.phase.label).foregroundStyle(.secondary)
+                }
+                if let source = tutor.verdictSource {
+                    Text(source).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .lineLimit(1)
+        case .idle:
+            EmptyView()
+        }
+    }
+
+    private var explainButton: some View {
+        Button(explainsMistake ? "Hide" : "Explain", systemImage: explainsMistake ? "eye.slash" : "lightbulb") {
+            withAnimation { explainsMistake.toggle() }
+        }
+        .font(.caption.weight(.semibold))
+        .tint(Self.tutorTint)
+    }
+
+    /// What the tutor has to say, and how it read each line. Stands on the paper below the ink.
+    @ViewBuilder private var tutorNote: some View {
+        if tutor.isShowingFeedback {
+            let note = tutor.note(explains: explainsMistake)
+            // One line that was read well enough to be judged stands in the preview already.
+            let readout = tutor.lineLatex.count > 1 || note != nil && tutor.remark == nil ? tutor.readout : nil
+            if note != nil || readout != nil {
+                VStack {
+                    Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let note { TutorNote(text: note) }
+                        if let readout { MathText(text: readout, look: .reading) }
+                    }
+                    .frame(maxWidth: 620)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(14)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity)
+            }
+        }
+    }
+
+    private func handleBeginStroke() {
+        tutorPenIsDown = true
+        tutorDrawingChangedDuringStroke = false
+        tutorPenLiftedAt = nil
+        tutor.dismiss()
+    }
+
+    private func handleEndStroke(at liftedAt: ContinuousClock.Instant) {
+        tutorPenIsDown = false
+        tutorPenLiftedAt = liftedAt
+        // If the stroke has yet to be committed, handleDrawingChanged will schedule it.
+        if tutorDrawingChangedDuringStroke {
+            scheduleTutorAutoCheck(equationCanvas.extractRawStrokes(), liftedAt: liftedAt)
+        }
+    }
+
+    private func runTutorCheck(strokes: [RawStroke], automatic: TutorAutoCheckSchedule? = nil) {
+        guard !strokes.isEmpty, engine.status == .ready else { return }
+        let modality = modality
+        let decoding = decodingMode == .greedy ? DecodingMode.beam : decodingMode
+        tutor.check(page: strokes, canvasSize: canvasSize, apiKey: TutorKeychain.read, automatic: automatic) { [engine] line in
+            try await TutorReading(engine.recognize(
+                strokes: line, modality: modality, decodingMode: decoding, reportsProgress: automatic == nil))
+        }
+    }
+
+    private func scheduleTutorAutoCheck(_ strokes: [RawStroke], liftedAt: ContinuousClock.Instant) {
+        guard tutorAutoCheck else { return }
+        runTutorCheck(strokes: strokes, automatic: TutorAutoCheckSchedule(liftedAt: liftedAt, pace: TutorPreferences.autoCheckPace()))
     }
 }
 

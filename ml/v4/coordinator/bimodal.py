@@ -10,6 +10,7 @@ which keeps a stroke-only fast path usable from the same weights.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from typing import Callable
 
 import timm
 import torch
@@ -23,6 +24,13 @@ from v4.coordinator.schema import CLASSES
 
 N_REL = len(RELATIONS)
 N_ENDS = 20
+
+
+def in_blocks(f: Callable[[int, int], Tensor], n: int, blocks: int, dim: int = 0) -> Tensor:
+    """`f(start, stop)` for `blocks` even parts of `range(n)`, joined along `dim`. Wide intermediate results then never exist for all `n` at
+    once. Parts are empty when `n` is small."""
+    at = [n * i // blocks for i in range(blocks + 1)]
+    return torch.cat([f(a, b) for a, b in zip(at, at[1:])], dim)
 
 
 def arrow_ends(ink: Tensor, groups: Tensor, n_groups: int, radius: float = 1.2) -> tuple[Tensor, Tensor, Tensor]:
@@ -59,7 +67,7 @@ def end_features(ink: Tensor, groups: Tensor, n_groups: int, pairs: Tensor) -> T
         gap = torch.maximum(q[..., :2] - p, p - q[..., 2:]).clamp_min(0).norm(dim=-1)  # (R, 2)
         nearest = gap.new_full((n_groups, 2), 1e9).scatter_reduce(0, a[:, None].expand(-1, 2), gap, "amin")
         out += [torch.log1p(gap), torch.log1p(gap - nearest[a]), (gap < 0.05).float(), cue[a]]
-        beside = (path[a][:, ::4] - centre[b][:, None]).norm(dim=-1).amin(1)  # a label sits beside its arrow
+        beside = (path[:, ::4][a] - centre[b][:, None]).norm(dim=-1).amin(1)  # a label sits beside its arrow
         closest = beside.new_full((n_groups,), 1e9).scatter_reduce(0, b, beside, "amin")
         out += [torch.log1p(beside)[:, None], torch.log1p(beside - closest[b])[:, None]]
     return torch.cat(out, 1)
@@ -168,9 +176,9 @@ class BimodalCoordinator(nn.Module):
         lp = pair_features(box[p, i], box[p, j], order[p, i], order[p, j])
         return self.cls_head(x), self.link_head(torch.cat([hi * hj, (hi - hj).abs(), lp], -1)).squeeze(-1), x
 
-    def relate(self, x: Tensor, box: Tensor, groups: Tensor, n_groups: int, pairs: Tensor, ink: Tensor) -> Tensor:
+    def relate(self, x: Tensor, box: Tensor, groups: Tensor, n_groups: int, pairs: Tensor, ink: Tensor, blocks: int = 1) -> Tensor:
         """x (N, d), box (N, 4) and ink (N, P, 2) for all strokes in the batch, groups (N,) in [0, n_groups), pairs (R, 2) of group ids:
-        all ordered pairs of each page. Read the result with `related`."""
+        all ordered pairs of each page. More `blocks` need less memory. Read the result with `related`."""
         ones = x.new_ones(len(x))
         count = x.new_zeros(n_groups).index_add_(0, groups, ones).clamp_min(1)
         g = x.new_zeros(n_groups, x.shape[1]).index_add_(0, groups, x) / count[:, None]
@@ -181,11 +189,17 @@ class BimodalCoordinator(nn.Module):
         gb, rank = torch.cat([lo, hi], 1), torch.arange(n_groups, device=box.device, dtype=box.dtype)
         a, b = pairs.unbind(1)
         pf = pair_features(gb[a], gb[b], rank[a], rank[b])
-        f = [g[a], g[b], g[a] * g[b], pf.to(g.dtype)]
+        f = [pf.to(g.dtype)]
         if self.cfg.relations == "many":
             with torch.autocast(x.device.type, enabled=False):
                 f.append(end_features(ink.float(), groups, n_groups, pairs).to(g.dtype))
-        return self.rel_head(torch.cat(f, -1))
+        extra = torch.cat(f, -1)
+
+        def score(start: int, stop: int) -> Tensor:
+            x, y = g[a[start:stop]], g[b[start:stop]]
+            return self.rel_head(torch.cat([x, y, x * y, extra[start:stop]], -1))
+
+        return in_blocks(score, a.shape[0], blocks)
 
     def related(self, logits: Tensor, threshold: float = 0.5) -> Tensor:
         """(R, relations) bool."""

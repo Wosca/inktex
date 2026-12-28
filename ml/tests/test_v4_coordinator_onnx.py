@@ -18,6 +18,8 @@ ML_ROOT = Path(__file__).resolve().parents[1]
 if str(ML_ROOT) not in sys.path:
     sys.path.insert(0, str(ML_ROOT))
 
+from v3.export_coreml_v3 import add_to_bundle  # noqa: E402
+from v3.export_onnx_v3 import FP16_HEADROOM, FP16_MAX, fp16_problems  # noqa: E402
 from v4.coordinator import eval_diagrams, eval_end_to_end  # noqa: E402
 from v4.coordinator import export_onnx_coordinator as ex  # noqa: E402
 from v4.coordinator.bimodal import BimodalConfig, BimodalCoordinator, draw  # noqa: E402
@@ -251,6 +253,15 @@ def test_no_graph_sums_with_scatternd(exported, tmp_path, monkeypatch):
         ex.export_graph(model, "relations", tmp_path / "r.onnx")
 
 
+def test_fp16_graphs_hold_only_values_that_fp16_hardware_can(exported):
+    _, out, _ = exported
+    for graph in ("vision", "strokes", "relations"):
+        assert fp16_problems(out / f"coordinator_{graph}_fp16.onnx") == []
+    peaks = ex.largest_fp16_value(out, [p["strokes"] for p in PAGES[:4]])
+    assert set(peaks) == {"vision", "strokes"}  # the relations graph stays FP32
+    assert max(peaks.values()) < FP16_MAX / FP16_HEADROOM
+
+
 def test_manifest_follows_the_contract(exported):
     model, out, ckpt = exported
     m = json.loads((out / ex.MANIFEST_NAME).read_text(encoding="utf-8"))
@@ -310,6 +321,13 @@ def test_command_line_and_release_zip(exported, tmp_path):
         assert sorted(z.namelist()) == sorted(f"{stem}/{n}" for n in (ex.MANIFEST_NAME, *(f"coordinator_{g}_int8.onnx" for g in ex.GRAPHS)))
         z.extractall(tmp_path)
     assert set(json.loads((tmp_path / stem / ex.MANIFEST_NAME).read_text(encoding="utf-8"))["files"]) == {"int8"}
+    package = tmp_path / "p.mlpackage"
+    package.mkdir()
+    (package / "Manifest.json").write_text("{}", encoding="utf-8")
+    added = add_to_bundle(out, ex.MANIFEST_NAME, "vision", package, {})
+    with zipfile.ZipFile(ex.make_zip(out, "int8")) as z:
+        assert f"{stem}/{added.name}" in z.namelist() and len(z.namelist()) == 5
+        assert set(json.loads(z.read(f"{stem}/{ex.MANIFEST_NAME}"))["files"]) == {"int8", "coreml"}
     a, b = ex.OnnxCoordinator(tmp_path / stem, "int8"), ex.OnnxCoordinator(out, "int8")
     assert np.array_equal(a.segment(PAGES[0]["strokes"])[0], b.segment(PAGES[0]["strokes"])[0])
 

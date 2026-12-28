@@ -13,7 +13,8 @@ struct CatalogModel: Identifiable, Equatable {
     let detail: String
     let kind: InstalledModel.Kind
     let precision: ModelPrecision
-    /// Rough RAM use in MB while reading: about 3 times the download for FP16, 1.5 times for INT8.
+    /// Most RAM in MB that this model needs, which is on its first launch: about 2.3 times the download for FP16 and 1.5
+    /// times for INT8, measured for v4-Mini. Later launches need about half.
     let estimatedRAM: Int
     /// The folder inside the zip, and so the folder under `ModelBundleLocator.importedModelsDirectory`.
     let folderName: String
@@ -25,7 +26,7 @@ enum ModelCatalog {
 
     static let miniFP16 = CatalogModel(
         id: "v4-mini-fp16", title: "InkTeX v4-Mini", detail: "The best choice for most iPads.",
-        kind: .recognizer, precision: .fp16, estimatedRAM: 500, folderName: "inktex-v4-mini-onnx-fp16",
+        kind: .recognizer, precision: .fp16, estimatedRAM: 400, folderName: "inktex-v4-mini-onnx-fp16",
         download: release(
             "v0.8.0-inktex-v4-mini/inktex-v4-mini-onnx-fp16.zip", bytes: 170_304_565,
             sha256: "275dd25e93d16a8fa573d0849a86d366824f3903f2bf30fed096ae2bdfac6a04"))
@@ -39,7 +40,7 @@ enum ModelCatalog {
 
     static let baseFP16 = CatalogModel(
         id: "v4-base-fp16", title: "InkTeX v4 Base", detail: "The full-size model. Slower, and needs more memory.",
-        kind: .recognizer, precision: .fp16, estimatedRAM: 1200, folderName: "inktex-v4-onnx-fp16",
+        kind: .recognizer, precision: .fp16, estimatedRAM: 900, folderName: "inktex-v4-onnx-fp16",
         download: release(
             "v0.7.0-inktex-v4/inktex-v4-onnx-fp16.zip", bytes: 401_484_157,
             sha256: "6fbcbe5afdb1db1ef882b103c9883901e6af2e9980a99f5ee20e3af46f34589c"))

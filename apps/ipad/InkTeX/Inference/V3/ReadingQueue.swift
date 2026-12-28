@@ -47,7 +47,8 @@ final class ReadingQueue: Sendable {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Output, Error>) in
                 let cancel: @Sendable () -> Void = { continuation.resume(throwing: CancellationError()) }
                 let run: @Sendable () -> Void = {
-                    let result = Result { try work(options) }
+                    // The queue may not drain its own pool between two jobs.
+                    let result = Result { try autoreleasepool { try work(options) } }
                     // A result that arrives after cancellation is stale, even if the run got through.
                     if options.isTerminated { cancel() } else { continuation.resume(with: result) }
                 }

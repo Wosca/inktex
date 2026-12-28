@@ -1,6 +1,6 @@
-"""Showcase demos for the iPad app: eight recorded inputs the app can play back, stroke by stroke.
+"""Showcase demos for the iPad app: eleven recorded inputs the app can play back, stroke by stroke.
 
-Mistakes    three pages with wrong algebra steps and wrongly labelled graphs, for the app's checker. The equations are written by InkForge v3 (our own
+Mistakes    six pages with wrong steps and wrongly labelled graphs, for the app's checker. The equations are written by InkForge v3 (our own
             model, trained on MathWriting; CC BY-NC-SA 4.0), one writer style per page. The strokes were picked by hand from many samples and are kept in
             `ipad_demo_ink.json`, so no GPU is needed here. The graphs are drawn by the code below.
 Equations   human ink from the locked validation split of MathWriting (CC BY-NC-SA 4.0), with its recorded pen timing.
@@ -62,6 +62,16 @@ DEMOS = [
      "items": [{"graph": "parabola", "origin": (210, 320), "x": (-140, 150), "y": (-55, 225), "span": (-108, 112), "seed": 1}, {"ink": "y=x^{2}", "at": (345, 165), "unit": 28},
                {"graph": "falling-line", "origin": (655, 560), "x": (-130, 160), "y": (-90, 200), "span": (-95, 140), "seed": 2}, {"ink": "y=2x+1", "at": (715, 395), "unit": 28},
                {"graph": "sine", "origin": (190, 910), "x": (-45, 310), "y": (-130, 150), "span": (0, 275), "seed": 3}, {"ink": r"y=\cos x", "at": (520, 815), "unit": 28}]},
+    {"id": "derivative-rules", "title": "Derivative rules", "subtitle": "Chain rule, product rule, and an integral", "mode": "page", "size": (960, 1060),
+     "items": [{"ink": "y=(3x+1)^{5}", "at": (110, 130), "unit": 46}, {"ink": r"y^{\prime}=5(3x+1)^{4}", "at": (106, 270), "unit": 46},
+               {"ink": "f(x)=x^{2}e^{x}", "at": (112, 500), "unit": 46}, {"ink": r"f^{\prime}(x)=2xe^{x}", "at": (108, 645), "unit": 46},
+               {"ink": r"\int(2x+3)dx=x^{2}+3x", "at": (104, 890), "unit": 44}]},
+    {"id": "carried-slip", "title": "One slip, carried on", "subtitle": "Right steps after a wrong one, and a lost solution", "mode": "page", "size": (820, 1090),
+     "items": [{"ink": "3(x-2)=2x+5", "at": (108, 120), "unit": 46}, {"ink": "3x-2=2x+5", "at": (112, 250), "unit": 46}, {"ink": "x-2=5", "at": (110, 380), "unit": 46},
+               {"ink": "x=7", "at": (114, 510), "unit": 46}, {"ink": "x^{2}=4x", "at": (108, 790), "unit": 46}, {"ink": "x=4", "at": (112, 930), "unit": 46}]},
+    {"id": "fractions-logs", "title": "Rules that do not exist", "subtitle": "Fractions, logarithms, powers, an inequality", "mode": "page", "size": (900, 1100),
+     "items": [{"ink": r"\frac{1}{2}+\frac{1}{3}=\frac{2}{5}", "at": (110, 150), "unit": 42}, {"ink": r"\ln(xy)=\ln x\cdot\ln y", "at": (106, 375), "unit": 46},
+               {"ink": r"x^{2}\cdot x^{3}=x^{6}", "at": (112, 580), "unit": 46}, {"ink": "-2x>6", "at": (110, 830), "unit": 46}, {"ink": "x>-3", "at": (114, 970), "unit": 46}]},
     {"id": "nested-fractions", "title": "Nested fractions", "subtitle": "Fractions inside fractions, simplified", "mode": "equation", "size": (900, 420),
      "items": [{"mw": "5ab163930ace66a7", "box": (450, 210, 780, 310)}]},
     {"id": "fourier-integral", "title": "Integral with limits", "subtitle": "Orthogonality of complex exponentials", "mode": "equation", "size": (900, 340),

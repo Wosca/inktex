@@ -29,12 +29,17 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     private let readings: ReadingQueue
     private let lockedFacts: OSAllocatedUnfairLock<Facts>
     private var memoryWarnings: NSObjectProtocol?
+    /// Thread-safe, unlike `model`, which owns it.
+    private weak var gpuEncoder: CoreMLGraph?
     // Only touched on `queue`.
     private var model: RecognizerV3?
     /// Most recently used last.
     private var cache: [CacheEntry] = []
 
     var facts: Facts { lockedFacts.withLock { $0 } }
+
+    /// What the GPU does for the encoder. `nil` if this model has no Core ML version.
+    var accelerator: AcceleratorInfo? { gpuEncoder?.accelerator }
 
     /// Loads and warms up the model. Call on `queue`, which must be serial.
     init(bundle: LocatedModelBundle, v3: BundleV3, queue: DispatchQueue) throws {
@@ -44,9 +49,10 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
         try model.warmUp()
         self.queue = queue
         self.model = model
+        gpuEncoder = model.coreMLEncoder
         readings = ReadingQueue(queue: queue)
         lockedFacts = OSAllocatedUnfairLock(initialState: Facts(
-            info: RecognizerInfo(name: v3.manifest.modelName, precision: v3.precision, provider: .cpu),
+            info: RecognizerInfo(name: v3.manifest.modelName, precision: v3.precision, provider: model.provider),
             baselineMB: baseline, components: model.memoryComponents))
         memoryWarnings = NotificationCenter.default.addObserver(
             forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
@@ -69,7 +75,10 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
 
     /// RAM for loading the model and reading a wide equation.
     static func estimatedMB(for bundle: BundleV3) -> Double {
-        1.5 * ModelManifestV3.Graph.allCases.reduce(0) { $0 + bundle.sizeMB($1) } + 200
+        let files = ModelManifestV3.Graph.allCases.reduce(0) { $0 + bundle.sizeMB($1) }
+        // Preparing the encoder takes most of this. Afterwards its weights stay on disk.
+        guard let encoder = bundle.url(.encoder), InkOrtModelCache.shared.isPrepared(encoder) else { return 1.5 * files + 200 }
+        return 0.5 * files + 150
     }
 
     // MARK: Lifecycle
@@ -83,6 +92,9 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
         }
     }
 
+    /// Frees the Core ML encoder, which pages do not use.
+    func releaseGPU() { queue.async { self.model?.coreMLEncoder?.releaseMemory() } }
+
     func clearCache() { queue.async { self.cache = [] } }
 
     func releaseMemory() {
@@ -94,8 +106,12 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     }
 
     private func updateFacts() {
-        guard let components = model?.memoryComponents else { return }
-        lockedFacts.withLock { $0.components = components }
+        guard let model else { return }
+        let components = model.memoryComponents, provider = model.provider
+        lockedFacts.withLock {
+            $0.components = components
+            $0.info.provider = provider
+        }
     }
 
     // MARK: Reading
@@ -105,7 +121,8 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     }
 
     func readRefined(_ strokes: [RawStroke]) async throws -> EquationReading {
-        try await read(strokes, mode: .beamR2L, urgency: pageUrgency(.refinement)).reading
+        // The page keeps the final reading, so nobody asks for this encoder output again.
+        try await read(strokes, mode: .beamR2L, urgency: pageUrgency(.refinement), isLast: true).reading
     }
 
     /// For the single-equation screen; goes ahead of page readings.
@@ -118,24 +135,33 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     }
 
     private func read(
-        _ strokes: [RawStroke], modality: ModalityMode = .bimodal, mode: DecodingMode, urgency: ReadingQueue.Urgency
+        _ strokes: [RawStroke], modality: ModalityMode = .bimodal, mode: DecodingMode, urgency: ReadingQueue.Urgency,
+        isLast: Bool = false
     ) async throws -> RecognitionResult {
         try await readings.run(urgency) { options in
             guard let model = self.model else { throw CancellationError() }
-            defer { self.updateFacts() }
-            return try self.read(strokes, modality: modality, mode: mode, model: model, options: options)
+            defer {
+                model.trim()
+                self.updateFacts()
+            }
+            let result = try self.read(
+                strokes, modality: modality, mode: mode, onGPU: urgency == .live, model: model, options: options)
+            if isLast { self.cache.removeAll { $0.key == CacheKey(strokes: Self.fingerprint(strokes), modality: modality) } }
+            return result
         }
     }
 
     private func read(
-        _ strokes: [RawStroke], modality: ModalityMode, mode: DecodingMode, model: RecognizerV3, options: InkOrtRunOptions
+        _ strokes: [RawStroke], modality: ModalityMode, mode: DecodingMode, onGPU: Bool, model: RecognizerV3,
+        options: InkOrtRunOptions
     ) throws -> RecognitionResult {
         let start = CFAbsoluteTimeGetCurrent()
         var timings = RecognitionTimings()
         let key = CacheKey(strokes: Self.fingerprint(strokes), modality: modality)
         let cached = cache.firstIndex { $0.key == key }.map { cache.remove(at: $0) }
         var entry = try cached ?? CacheEntry(
-            key: key, encoded: model.encode(strokes, modality: modality, options: options, timings: &timings))
+            key: key, encoded: model.encode(
+                strokes, modality: modality, onGPU: onGPU, options: options, timings: &timings))
         store(entry)
 
         // The refined reading reports whether it changed the greedy one, so it needs both.
@@ -229,10 +255,18 @@ final class EquationReaderV3: EquationRecognizing, @unchecked Sendable {
     }
 }
 
-private extension RecognitionResult {
+extension RecognitionResult {
     var reading: EquationReading {
         EquationReading(
             latex: latex, confidence: overallConfidence, phase: phase, timings: timings ?? RecognitionTimings(),
-            changedFromGreedy: greedyLatex != nil && greedyLatex != latex)
+            changedFromGreedy: greedyLatex != nil && greedyLatex != latex, alternatives: Self.alternatives(beams))
+    }
+
+    /// Candidates that the recogniser finds nearly as likely as the winner.
+    static func alternatives(_ beams: [BeamCandidate]) -> [String] {
+        func score(_ beam: BeamCandidate) -> Double { beam.r2lScore.map { (1 - AppRerank.r2lAlpha) * beam.l2rScore + AppRerank.r2lAlpha * $0 } ?? beam.l2rScore }
+        guard let winner = beams.first(where: \.isWinner) else { return [] }
+        var seen: Set<String> = [winner.latex]
+        return beams.filter { score($0) > score(winner) - AppRerank.alternativeGap }.sorted { score($0) > score($1) }.map(\.latex).filter { seen.insert($0).inserted }
     }
 }

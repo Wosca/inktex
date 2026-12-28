@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import InkTeX
 
@@ -39,6 +40,10 @@ private final class FakeRecognizer: EquationRecognizing, @unchecked Sendable {
     var cancelled: Int { lock.withLock { _cancelled } }
     var refineDelay = Duration.zero
     var failingColumn: Int?
+    /// Fails only when it is read for the second time.
+    var unrefinableColumn: Int?
+    /// What the refined reading of a column says.
+    var texts: [Int: String] = [:]
 
     func readGreedy(_ strokes: [RawStroke]) async throws -> EquationReading {
         let column = Int(strokes[0].points[0].x / 100)
@@ -54,7 +59,8 @@ private final class FakeRecognizer: EquationRecognizing, @unchecked Sendable {
         }
         let column = Int(strokes[0].points[0].x / 100)
         lock.withLock { _refined.append(column) }
-        return reading("r\(column).\(strokes.count)", .refined)
+        if column == unrefinableColumn { throw InkOrtError.invalidArgument("test") }
+        return reading(texts[column] ?? "r\(column).\(strokes.count)", .refined)
     }
 }
 
@@ -83,11 +89,11 @@ final class PageSessionTests: XCTestCase {
         recognizer = FakeRecognizer()
     }
 
-    private func makeSession(settle: Int = 5, idle: Int = 20, hasRecognizer: Bool = true) async -> PageSession {
+    private func makeSession(settle: Int = 5, idle: Int = 20, unfinished: Int = 1, hasRecognizer: Bool = true) async -> PageSession {
         let coordinator = coordinator!, recognizer = recognizer!
         let session = PageSession(
             recognizer: { hasRecognizer ? recognizer : nil },
-            pace: .init(settle: .milliseconds(settle), idle: .milliseconds(idle))) { coordinator }
+            pace: .init(settle: .milliseconds(settle), idle: .milliseconds(idle), unfinished: .milliseconds(unfinished))) { coordinator }
         await session.load()
         return session
     }
@@ -220,6 +226,75 @@ final class PageSessionTests: XCTestCase {
         XCTAssertNil(session.problem)
     }
 
+    /// Two lines of working below each other, the second one wrong.
+    private func writeASlip() -> [RawStroke] {
+        recognizer.texts = [0: "2x=6", 1: "x=4"]
+        return [boxStroke(60, 0), boxStroke(100, 60)]
+    }
+
+    func testTheRestIsCheckedWhenOneEquationCannotBeRefined() async {
+        recognizer.unrefinableColumn = 5
+        let strokes = writeASlip(), session = await makeSession()
+        session.strokesChanged(strokes + [boxStroke(500, 0)])
+        await wait("review") { session.review.mistakes == 1 }
+        XCTAssertEqual(latex(session), ["2x=6", "x=4", "g5.1"])
+    }
+
+    /// The line under the pen may be half written, however long the check has been done.
+    func testNothingIsCalledWrongWhileThePenMoves() async {
+        let session = await makeSession(settle: 200, unfinished: 1500)
+        var strokes = writeASlip()
+        session.strokesChanged(strokes)
+        await wait("check") { session.perf.checkedLines == 2 }
+        XCTAssertFalse(session.review.isFinal)
+        for i in 0..<40 {
+            strokes.append(boxStroke(100 + Double(i), 62))
+            session.strokesChanged(strokes)
+            try? await Task.sleep(for: .milliseconds(50))
+            XCTAssertEqual(session.review.mistakes, 0)
+        }
+        await wait("review") { session.review.mistakes == 1 }
+        XCTAssertTrue(session.review.isFinal)
+    }
+
+    func testMarksStayWhileANewLineIsRead() async {
+        let session = await makeSession(idle: 150)
+        let slip = writeASlip()
+        session.strokesChanged(slip)
+        await wait("review") { session.review.mistakes == 1 }
+        var seen = Set<Int>()
+        let watching = session.$review.sink { seen.insert($0.mistakes) }
+        session.strokesChanged(slip + [boxStroke(900, 0)])
+        await wait("new line") { session.content.equations.count == 3 && session.review.isFinal }
+        XCTAssertEqual(seen, [1])
+        watching.cancel()
+    }
+
+    func testAnExerciseWithWorkingBelowIsNotAskedForTheNextStep() async {
+        let session = await makeSession()
+        session.strokesChanged(writeASlip())
+        await wait("review") { session.review.isFinal && session.review.mistakes == 1 }
+        let withStep = await session.remark(on: session.content.equations[0])
+        XCTAssertEqual(withStep, "The line below is checked against this one.")
+        session.strokesChanged([writeASlip()[0]])
+        await wait("one line") { session.review.isFinal && session.content.equations.count == 1 }
+        let alone = await session.remark(on: session.content.equations[0])
+        XCTAssertEqual(alone, "This is an equation for $x$. Write the next step below it.")
+    }
+
+    func testNewInkIsKnownUntilThePageIsAnalysed() async {
+        let session = await makeSession(settle: 60)
+        session.strokesChanged([a])
+        await wait("first line") { session.content.equations.count == 1 }
+        XCTAssertEqual(session.freshInk, [])
+        session.strokesChanged([a, b])
+        XCTAssertEqual(session.freshInk, [[b].bounds])
+        XCTAssertTrue(ChipLayout.covers([1: [b].bounds.offsetBy(dx: 5, dy: 0)], session.freshInk))
+        XCTAssertFalse(ChipLayout.covers([1: [a].bounds], session.freshInk))
+        await wait("second line") { session.content.equations.count == 2 }
+        XCTAssertEqual(session.freshInk, [])
+    }
+
     func testWithoutRecognizerThePageIsStillGrouped() async {
         let session = await makeSession(hasRecognizer: false)
         session.strokesChanged([a, b])
@@ -254,6 +329,24 @@ final class PageSessionTests: XCTestCase {
         await wait("freed") { made.coordinator == nil }
         session.strokesChanged([a, b])
         await wait("loaded again") { session.content.objects.count == 2 }
+    }
+
+    func testAMemoryWarningFreesTheModelButKeepsThePage() async {
+        let session = await makeSession()
+        session.strokesChanged([a, b])
+        await wait("first pass") { self.recognizer.refined.count == 2 && !session.isWorking }
+        await wait("measured") { session.perf.memory.trimmedMB != nil }
+        XCTAssertGreaterThan(session.perf.memory.pagePeakMB ?? 0, 0)
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        XCTAssertFalse(session.isLoaded)
+        XCTAssertEqual(session.status, .ready)
+        XCTAssertEqual(latex(session), ["r0.1", "r1.1"])
+        session.invalidateReadings()
+        await wait("read again without the page model") { self.latex(session) == ["r0.1", "r1.1"] && !session.isWorking }
+        XCTAssertEqual(coordinator.calls, 1)
+        session.strokesChanged([a, b, c])
+        await wait("loaded again") { self.latex(session).compactMap { $0 }.count == 3 }
+        XCTAssertTrue(session.isLoaded)
     }
 
     func testMissingAndBrokenModel() async {

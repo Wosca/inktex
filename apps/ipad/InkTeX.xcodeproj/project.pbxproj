@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		B10000140000000000000014 /* onnxruntime in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* onnxruntime */; };
+		B10000150000000000000015 /* InkTeXCAS in Frameworks */ = {isa = PBXBuildFile; productRef = E10000020000000000000002 /* InkTeXCAS */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -22,6 +23,7 @@
 
 /* Begin PBXFileReference section */
 		A10000010000000000000001 /* InkTeX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InkTeX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000010000000000000001 /* InkTeX.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = InkTeX.xcconfig; sourceTree = "<group>"; };
 		A10000020000000000000002 /* InkTeXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InkTeXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -64,6 +66,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B10000140000000000000014 /* onnxruntime in Frameworks */,
+				B10000150000000000000015 /* InkTeXCAS in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -82,8 +85,17 @@
 			children = (
 				010000020000000000000002 /* InkTeX */,
 				010000040000000000000004 /* InkTeXTests */,
+				010000050000000000000005 /* Config */,
 				010000030000000000000003 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		010000050000000000000005 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* InkTeX.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		010000030000000000000003 /* Products */ = {
@@ -105,6 +117,7 @@
 				310000010000000000000001 /* Sources */,
 				D10000010000000000000001 /* Frameworks */,
 				410000010000000000000001 /* Resources */,
+				420000010000000000000001 /* Stamp the build */,
 			);
 			buildRules = (
 			);
@@ -116,6 +129,7 @@
 			name = InkTeX;
 			packageProductDependencies = (
 				E10000010000000000000001 /* onnxruntime */,
+				E10000020000000000000002 /* InkTeXCAS */,
 			);
 			productName = InkTeX;
 			productReference = A10000010000000000000001 /* InkTeX.app */;
@@ -171,6 +185,7 @@
 			mainGroup = 010000010000000000000001;
 			packageReferences = (
 				E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */,
+				E20000020000000000000002 /* XCLocalSwiftPackageReference "Packages/InkTeXCAS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 010000030000000000000003 /* Products */;
@@ -200,6 +215,26 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		420000010000000000000001 /* Stamp the build */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+				"$(SRCROOT)/tools/stamp_build.sh",
+			);
+			name = "Stamp the build";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/tools/stamp_build.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		310000010000000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -228,6 +263,7 @@
 /* Begin XCBuildConfiguration section */
 		BC0000010000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10000010000000000000001 /* InkTeX.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
@@ -249,6 +285,7 @@
 		};
 		BC0000020000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F10000010000000000000001 /* InkTeX.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
@@ -279,7 +316,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -307,7 +344,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -330,7 +367,7 @@
 				EXCLUDED_SOURCE_FILE_NAMES = "*.py";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wosca.inktex.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -348,7 +385,7 @@
 				EXCLUDED_SOURCE_FILE_NAMES = "*.py";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.wosca.inktex.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -389,6 +426,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		E20000020000000000000002 /* XCLocalSwiftPackageReference "Packages/InkTeXCAS" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/InkTeXCAS;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -405,6 +449,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E20000010000000000000001 /* XCRemoteSwiftPackageReference "onnxruntime-swift-package-manager" */;
 			productName = onnxruntime;
+		};
+		E10000020000000000000002 /* InkTeXCAS */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InkTeXCAS;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

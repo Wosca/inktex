@@ -43,15 +43,19 @@ public struct EquationReading: Sendable, Equatable {
     public var timings: RecognitionTimings
     /// The refined text differs from the greedy text.
     public var changedFromGreedy: Bool
+    /// Other readings that are nearly as likely, best first. The checker tries them before it calls a step wrong.
+    public var alternatives: [String]
 
     public init(
-        latex: String, confidence: Float, phase: RecognitionPhase, timings: RecognitionTimings, changedFromGreedy: Bool
+        latex: String, confidence: Float, phase: RecognitionPhase, timings: RecognitionTimings, changedFromGreedy: Bool,
+        alternatives: [String] = []
     ) {
         self.latex = latex
         self.confidence = confidence
         self.phase = phase
         self.timings = timings
         self.changedFromGreedy = changedFromGreedy
+        self.alternatives = alternatives
     }
 }
 
@@ -61,6 +65,12 @@ public protocol EquationRecognizing: AnyObject, Sendable {
     func readGreedy(_ strokes: [RawStroke]) async throws -> EquationReading
     /// Reuses the encoder output of an earlier `readGreedy` on the same strokes while that is still cached.
     func readRefined(_ strokes: [RawStroke]) async throws -> EquationReading
+    /// Frees what only `live` readings use. Called before a page is analysed.
+    func releaseGPU()
+}
+
+public extension EquationRecognizing {
+    func releaseGPU() {}
 }
 
 /// The loaded recogniser, for display.
@@ -76,6 +86,57 @@ public struct RecognizerInfo: Sendable, Equatable {
     }
 }
 
+/// What Core ML does for one model, as its graph itself knows it.
+public struct AcceleratorInfo: Sendable, Equatable {
+    public enum Unit: String, Sendable { case gpu = "GPU", neuralEngine = "Neural Engine" }
+
+    public enum State: Sendable {
+        /// Not asked for since the model was loaded or its memory was freed.
+        case idle
+        case preparing
+        /// It did the last run.
+        case active
+        /// It failed, or its values were wrong. The CPU does the work.
+        case refused
+    }
+
+    public var unit: Unit
+    public var state: State
+
+    /// Which processors did the last run, for the performance display.
+    public var runsOn: String { state == .active ? "\(unit.rawValue) + CPU" : "CPU" }
+
+    public var summary: String {
+        switch state {
+        case .idle: return "\(unit.rawValue), not used yet"
+        case .preparing: return "CPU, until the \(unit.rawValue) is ready"
+        case .active: return unit.rawValue
+        case .refused: return "CPU, the \(unit.rawValue) does not run it"
+        }
+    }
+
+    public init(unit: Unit, state: State) { (self.unit, self.state) = (unit, state) }
+}
+
+/// The app's RAM at the points that matter for a full page. `nil` if not measured.
+public struct MemoryStages: Sendable, Equatable {
+    public struct Component: Sendable, Equatable {
+        public let name: String
+        public let megabytes: Double
+    }
+
+    /// Before any model was loaded.
+    public var baselineMB: Double?
+    /// With the page model loaded, before the first page.
+    public var loadedMB: Double?
+    /// Highest footprint while the last page was analysed and read.
+    public var pagePeakMB: Double?
+    /// After that, with freed memory given back.
+    public var trimmedMB: Double?
+    /// What each loaded model holds between runs.
+    public var components: [Component] = []
+}
+
 /// Everything the performance HUD shows. `nil` means not measured.
 public struct PerfSnapshot: Sendable, Equatable {
     public var coordinatorMs: Double?
@@ -83,12 +144,20 @@ public struct PerfSnapshot: Sendable, Equatable {
     public var cacheHits: Int?
     public var cacheMisses: Int?
     public var footprintMB = 0.0
+    /// Highest footprint since launch.
     public var peakMB = 0.0
+    public var memory = MemoryStages()
     public var recognizer: RecognizerInfo?
+    /// Core ML for the equation model and for the page model. `nil` if that model has no Core ML version.
+    public var accelerator: AcceleratorInfo?
+    public var pageAccelerator: AcceleratorInfo?
     public var phase = RecognitionPhase.greedy
     public var greedyConfidence: Float?
     public var refinedConfidence: Float?
     public var changedFromGreedy = false
+    /// The last check of the whole page, and how many lines it looked at.
+    public var checkMs: Double?
+    public var checkedLines: Int?
 
     public init() {}
 }

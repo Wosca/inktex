@@ -158,6 +158,7 @@ final class ModelStore: ObservableObject {
     }
 
     func remove(_ folder: URL) {
+        InkOrtModelCache.shared.remove(modelsIn: folder)
         do {
             try FileManager.default.removeItem(at: folder)
         } catch {

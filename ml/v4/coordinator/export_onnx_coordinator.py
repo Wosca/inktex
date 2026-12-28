@@ -41,8 +41,8 @@ ML_ROOT = Path(__file__).resolve().parents[2]
 if str(ML_ROOT) not in sys.path:
     sys.path.insert(0, str(ML_ROOT))
 
-from v3.export_onnx_v3 import _export, convert_fp16, convert_int8  # noqa: E402
-from v4.coordinator.bimodal import BimodalConfig, BimodalCoordinator, draw, pair_features  # noqa: E402
+from v3.export_onnx_v3 import ExportAttention, _export, convert_fp16, convert_int8, fp16_peak  # noqa: E402
+from v4.coordinator.bimodal import BimodalConfig, BimodalCoordinator, draw, in_blocks, pair_features  # noqa: E402
 from v4.coordinator.eval_diagrams import numbered  # noqa: E402
 from v4.coordinator.eval_end_to_end import PHASE6, ROOT, Coordinator, ValBank, composed_pages, real_pages  # noqa: E402
 from v4.coordinator.grouping import average_linkage, smooth_classes  # noqa: E402
@@ -58,6 +58,7 @@ REAL_SETS = ("iamondo/val.npz", "diagrams/fa_val.npz", "diagrams/fc_val.npz", "d
 DIFFS = ("class_logits", "link_logits", "states", "relation_logits")
 # Largest allowed difference of any logit or state, and the smallest allowed share of identical results. Rounding to FP16 can flip a score that
 # lies on its threshold, so a few pages in a hundred may differ there.
+BLOCKS = 16  # parts in which the strokes and relations graphs work through all pairs
 LIMITS = {"fp32": {"diff": 5e-4, "pages": 1.0, "items": 1.0}, "fp16": {"diff": 0.05, "pages": 0.95, "items": 0.995}}
 
 
@@ -111,9 +112,11 @@ class StrokesExport(nn.Module):
         h = m.conv(shape[0].transpose(1, 2))
         x = m.embed(torch.cat([h.amax(-1), h.mean(-1), geom[0]], -1))[None] + torch.where(use_vision, seen, m.no_vision)
         order = torch.arange(x.shape[1], dtype=box.dtype)[None]
-        bias = m.pair_bias(pair_features(box[:, :, None], box[:, None], order[:, :, None], order[:, None])).permute(0, 3, 1, 2)
-        for blk in m.blocks:
-            x = blk(x, bias)
+        pf = pair_features(box[:, :, None], box[:, None], order[:, :, None], order[:, None])
+        bias = in_blocks(lambda a, b: m.pair_bias(pf[:, a:b]), x.shape[1], BLOCKS, dim=1).permute(0, 3, 1, 2)
+        with ExportAttention():  # PyTorch's own attention refuses to trace a bias joined from parts
+            for blk in m.blocks:
+                x = blk(x, bias)
         x = m.norm(x)
         i, j = torch.cat([links, links.new_zeros(1, 2)]).unbind(1)
         s, b, o = x[0], box[0], order[0]
@@ -149,7 +152,7 @@ class RelationsExport(nn.Module):
         box = torch.cat([box, box.new_tensor([[0.0, 0.0, 1.0, 1.0]])])
         groups, pairs = torch.cat([groups, groups.new_full((1,), s)]), torch.cat([pairs, pairs.new_full((1, 2), s)])
         with ScatterSums():
-            return self.model.relate(states, box, groups, s + 1, pairs, ink)[:-1]
+            return self.model.relate(states, box, groups, s + 1, pairs, ink, blocks=BLOCKS)[:-1]
 
 
 def example_inputs(cfg: BimodalConfig) -> dict[str, tuple]:
@@ -265,15 +268,16 @@ def export_bundle(model: BimodalCoordinator, output: Path, *, fp16: bool = False
 
 
 def make_zip(bundle: Path, precision: str) -> Path:
-    """`<stem>-<precision>.zip` with one folder of the same name: three graphs and a manifest that lists only them."""
+    """`<stem>-<precision>.zip` with one folder of the same name: three graphs, the Core ML package if the bundle has one, and a manifest
+    that lists only them."""
     manifest = json.loads((bundle / MANIFEST_NAME).read_text(encoding="utf-8"))
-    manifest["files"] = {precision: manifest["files"][precision]}
+    manifest["files"] = {p: manifest["files"][p] for p in (precision, "coreml") if p == precision or p in manifest["files"]}
     if manifest["verification"]:
         manifest["verification"]["onnx_cpu"] = {precision: manifest["verification"]["onnx_cpu"][precision]}
     path = bundle / f"{ZIP_STEM}-{precision}.zip"
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr(f"{path.stem}/{MANIFEST_NAME}", json.dumps(manifest, indent=2))
-        for meta in manifest["files"][precision].values():
+        for meta in (m for graphs in manifest["files"].values() for m in graphs.values()):
             z.write(bundle / meta["file"], f"{path.stem}/{meta['file']}")
     return path
 
@@ -407,26 +411,13 @@ def compare_page(ref: dict[str, Any], got: dict[str, Any]) -> dict[str, Any]:
 
 
 def largest_fp16_value(bundle: Path, pages: Sequence[Sequence[np.ndarray]]) -> dict[str, float]:
-    """Per converted graph, the largest magnitude of any tensor that is FP16 in the FP16 bundle (its limit is 65504), read from the FP32 graphs."""
-    import onnx
-    import onnxruntime as ort
-
-    c, top = OnnxCoordinator(bundle), {}
-    maps: dict[int, dict[str, np.ndarray]] = {}
-    for graph in ("vision", "strokes"):
-        proto, spec = onnx.load(str(bundle / c.manifest["files"]["fp32"][graph]["file"])), c.manifest["graphs"][graph]
-        for i, node in enumerate(proto.graph.node):
-            node.name = f"n{i}"
-        keep, have = set(precise_nodes(proto.graph)), {o["name"] for o in spec["outputs"]}
-        extra = [o for n in proto.graph.node if n.name not in keep for o in n.output if o and o not in have]
-        proto.graph.output.extend(onnx.helper.make_empty_tensor_value_info(o) for o in extra)
-        sess, top[graph] = ort.InferenceSession(proto.SerializeToString(), providers=["CPUExecutionProvider"]), 0.0
-        for n, strokes in enumerate(pages):
-            x = c.features(strokes)
-            out = sess.run(None, {"image": x["image"]} if graph == "vision" else strokes_feed(x, maps[n], True))
-            maps[n] = dict(zip((o["name"] for o in spec["outputs"]), out))
-            top[graph] = max(top[graph], *(float(np.abs(v).max()) for v in out if v.dtype == np.float32 and v.size))
-    return {k: round(v, 1) for k, v in top.items()}
+    """The largest magnitude any FP16 tensor of the two converted graphs reaches on `pages` (the limit is 65504)."""
+    c, feeds = OnnxCoordinator(bundle, "fp16"), {"vision": [], "strokes": []}
+    for strokes in pages:
+        x = c.features(strokes)
+        feeds["vision"].append({"image": x["image"]})
+        feeds["strokes"].append(strokes_feed(x, c.run("vision", feeds["vision"][-1]), True))
+    return {g: round(fp16_peak(bundle / c.manifest["files"]["fp16"][g]["file"], fed)["value"], 1) for g, fed in feeds.items()}
 
 
 def verify_bundle(model: BimodalCoordinator, bundle: Path, pages: Sequence[dict[str, Any]], *, threads: int = 0) -> dict[str, Any]:

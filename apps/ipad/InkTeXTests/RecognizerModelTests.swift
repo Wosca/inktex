@@ -1,3 +1,4 @@
+import os
 import XCTest
 @testable import InkTeX
 
@@ -94,8 +95,39 @@ final class RecognizerModelTests: XCTestCase {
         }
     }
 
+    /// The Core ML encoder must lead to the same text. Skipped if the bundle has none or no size runs here.
+    func testTheGPUReadsTheSame() async throws {
+        // On its own line, because XCTUnwrap turns the skip without models into a failure.
+        let bundles = try DevModels.bundles(), options = try InkOrtRunOptions()
+        let model = try DevModels.recognizer(XCTUnwrap(bundles.first))
+        guard let graph = model.coreMLEncoder else { throw XCTSkip("no Core ML encoder") }
+        var compared = 0
+        for item in try Fixture.load(Fixture.Recognizer.self, "recognizer_fixtures").expressions {
+            var timings = RecognitionTimings()
+            let reference = try model.encode(item.rawStrokes, modality: .bimodal, options: options, timings: &timings)
+            let size = "w\(reference.strip.width)_c\(reference.chunkBucket)", deadline = Date.now + 30
+            var encoded = reference
+            repeat {
+                timings = RecognitionTimings()
+                encoded = try model.encode(item.rawStrokes, modality: .bimodal, onGPU: true, options: options, timings: &timings)
+                if model.provider == .cpu { try await Task.sleep(for: .milliseconds(100)) }
+            } while model.provider == .cpu && graph.isFast(size) != false && .now < deadline
+            guard model.provider == .mixed else { continue }
+            compared += 1
+            let encodeMs = timings.encodeMs
+            let expected = try model.greedy(reference, options: options, timings: &timings)
+            let greedy = try model.greedy(encoded, options: options, timings: &timings)
+            XCTAssertEqual(greedy.body, expected.body, item.id)
+            let difference = zip(greedy.logProbs, expected.logProbs).map { abs($0 - $1) }.max() ?? 0
+            XCTAssertLessThan(difference, 0.05, item.id)
+            print("COREML encoder \(size): \(String(format: "%.1f", encodeMs)) ms, largest log-prob difference \(difference)")
+        }
+        if compared == 0 { throw XCTSkip("no size runs on this GPU") }
+    }
+
     func testModalitiesAndEmptyInk() async throws {
-        let bundle = try XCTUnwrap(DevModels.bundles().first)
+        let bundles = try DevModels.bundles() // Outside of XCTUnwrap, which reports a skip as a failure.
+        let bundle = try XCTUnwrap(bundles.first)
         let reader = try reader(bundle)
         defer { reader.close() }
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
@@ -112,28 +144,41 @@ final class RecognizerModelTests: XCTestCase {
     }
 
     func testCancellationStopsTheModel() async throws {
-        let reader = try reader(XCTUnwrap(DevModels.bundles().first))
+        let bundles = try DevModels.bundles()
+        let reader = try reader(XCTUnwrap(bundles.first))
         defer { reader.close() }
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
         // Different ink each time, so nothing comes from the cache.
         func ink(_ i: Int) -> [RawStroke] { demo.rawStrokes + [RawStroke(points: [RawStrokePoint(x: Double(i), y: 0, timeMs: nil)])] }
-        _ = try await reader.readRefined(ink(-1)) // Loads the language model.
-        let full = try await reader.readRefined(ink(0)).timings.totalMs
-        var slowest = 0.0
+        _ = try await reader.readRefined(ink(-3)) // Loads the language model.
+        // The fastest of three: one slow reading would move the last cancels past the end of the others.
+        var full = Double.infinity
+        for i in -2...0 { full = min(full, try await reader.readRefined(ink(i)).timings.totalMs) }
+        var slowest = 0.0, stopped = 0
         for i in 1...12 {
-            let task = Task { try await reader.readRefined(ink(i)) }
+            let finished = OSAllocatedUnfairLock(initialState: false)
+            let task = Task {
+                _ = try await reader.readRefined(ink(i))
+                finished.withLock { $0 = true }
+            }
             try await Task.sleep(nanoseconds: UInt64(Double(i) / 14 * full * 1e6))
+            let wasFinished = finished.withLock { $0 }
             let start = CFAbsoluteTimeGetCurrent()
             task.cancel()
             do {
-                _ = try await task.value
-                XCTFail("reading \(i) was not cancelled")
-            } catch { XCTAssertTrue(error is CancellationError, "\(error)") }
+                try await task.value
+                XCTAssertTrue(wasFinished, "reading \(i) was not cancelled")
+            } catch {
+                XCTAssertTrue(error is CancellationError, "\(error)")
+                stopped += 1
+            }
             // The queue is free again once a new block gets its turn.
             await withCheckedContinuation { done in Self.queue.async { done.resume() } }
             slowest = max(slowest, (CFAbsoluteTimeGetCurrent() - start) * 1000)
         }
-        print(String(format: "V3 cancellation | full reading %.0f ms | slowest stop %.0f ms", full, slowest))
+        print(String(
+            format: "V3 cancellation | full reading %.0f ms | %d of 12 stopped | slowest stop %.0f ms", full, stopped, slowest))
+        XCTAssertGreaterThanOrEqual(stopped, 8, "too few readings were still running when they were cancelled")
         // The reader still works afterwards.
         let reading = try await reader.readRefined(demo.rawStrokes)
         XCTAssertEqual(try normalized(reading.latex), try normalized(demo.expected[0]))
@@ -193,7 +238,8 @@ final class RecognizerModelTests: XCTestCase {
     }
 
     func testMemoryReleaseAndClose() async throws {
-        let reader = try reader(XCTUnwrap(DevModels.bundles().first))
+        let bundles = try DevModels.bundles()
+        let reader = try reader(XCTUnwrap(bundles.first))
         let demo = try XCTUnwrap(DevModels.demos(.equation).first)
         let before = try await reader.readRefined(demo.rawStrokes)
         XCTAssertEqual(reader.facts.components.map(\.id), ["encoder", "decoder_step", "lm"])

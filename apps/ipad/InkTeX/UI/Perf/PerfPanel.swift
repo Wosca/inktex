@@ -14,7 +14,7 @@ struct PerfText {
         return String(format: value < 10 ? "%.1f ms" : "%.0f ms", value)
     }
 
-    private static func mb(_ value: Double) -> String { value > 0 ? String(format: "%.0f MB", value) : none }
+    private static func mb(_ value: Double?) -> String { (value ?? 0) > 0 ? String(format: "%.0f MB", value ?? 0) : none }
 
     private static func percent(_ value: Float?) -> String { value.map { String(format: "%.0f%%", $0 * 100) } ?? none }
 
@@ -28,6 +28,12 @@ struct PerfText {
     var confidence: String {
         guard snapshot.refinedConfidence != nil else { return Self.percent(snapshot.greedyConfidence) }
         return "\(Self.percent(snapshot.greedyConfidence)) → \(Self.percent(snapshot.refinedConfidence))"
+    }
+
+    /// The checker, for the whole page. It runs on the CPU after each refined reading.
+    var check: String {
+        guard let ms = snapshot.checkMs, let lines = snapshot.checkedLines, lines > 0 else { return Self.none }
+        return (ms < 0.95 ? String(format: "%.2f ms", ms) : Self.ms(ms)) + ", \(lines) line\(lines == 1 ? "" : "s")"
     }
 
     var cache: String {
@@ -50,15 +56,21 @@ struct PerfText {
             ("Per token", Self.ms(timings?.msPerToken)),
             ("R2L", Self.ms(timings?.r2lMs)),
             ("Language model", Self.ms(timings?.lmMs)),
+            ("Page check", check),
             ("Cache hits", cache),
             ("RAM now", ram),
             ("RAM peak", Self.mb(snapshot.peakMB)),
+            ("RAM before models", Self.mb(snapshot.memory.baselineMB)),
+            ("RAM models loaded", Self.mb(snapshot.memory.loadedMB)),
+            ("RAM page peak", Self.mb(snapshot.memory.pagePeakMB)),
+            ("RAM after trim", Self.mb(snapshot.memory.trimmedMB)),
             ("Model", snapshot.recognizer?.name ?? Self.none),
             ("Precision", snapshot.recognizer?.precision?.title ?? Self.none),
-            ("Runs on", snapshot.recognizer?.provider.rawValue ?? Self.none),
+            ("Runs on", snapshot.accelerator?.runsOn ?? snapshot.recognizer?.provider.rawValue ?? Self.none),
+            ("Page model on", snapshot.pageAccelerator?.runsOn ?? (snapshot.coordinatorMs == nil ? Self.none : "CPU")),
             ("Greedy → refined", confidence),
             ("Text after refining", textDifference),
-        ]
+        ] + snapshot.memory.components.map { ("RAM " + $0.name, String(format: "%.0f MB", $0.megabytes)) }
     }
 }
 
@@ -100,7 +112,7 @@ final class RAMMeter: ObservableObject {
     func run() async {
         while !Task.isCancelled {
             footprintMB = MemoryMonitor.physicalFootprintMB()
-            peakMB = max(peakMB, footprintMB)
+            peakMB = max(peakMB, footprintMB, MemoryMonitor.peakFootprintMB())
             try? await Task.sleep(for: .seconds(2))
         }
     }

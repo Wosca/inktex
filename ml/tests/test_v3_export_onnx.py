@@ -154,6 +154,24 @@ def test_fp16_keeps_positions_in_fp32_and_caches_in_fp16(exported):
     assert (out / "encoder_fp16.onnx").stat().st_size < 0.62 * (out / "encoder.onnx").stat().st_size
 
 
+def test_fp16_graphs_hold_only_values_that_fp16_hardware_can(exported):
+    model, lm, out, _ = exported
+    for graph in ("encoder", "decoder_step", "lm"):
+        assert ex.fp16_problems(out / f"{graph}_fp16.onnx") == []
+    ids = pack_l2r_r2l_batch([[7, 8, 9], [5] * 40], max_seq_len=64)[0]
+    peaks = ex.fp16_peaks(out, [make_batch(model.config), make_batch(model.config, 1, 128, 256)], max_tokens=10, lm_ids=ids)
+    assert set(peaks) == {"encoder", "decoder_step", "lm"}
+    assert all(abs(ex.MASKED) <= p["value"] < ex.FP16_MAX / ex.FP16_HEADROOM for p in peaks.values()), peaks
+
+
+def test_every_encoder_input_is_checked_for_large_values(exported):
+    model, _, out, _ = exported
+    calm, loud = make_batch(model.config), make_batch(model.config)
+    loud["chunk_meta"] = loud["chunk_meta"] * 5000
+    alone, both = (ex.fp16_peaks(out, b, max_tokens=3)["encoder"]["value"] for b in ([loud], [calm, loud]))
+    assert both == alone > ex.fp16_peaks(out, [calm], max_tokens=3)["encoder"]["value"]
+
+
 def test_manifest_and_verification(exported, tmp_path):
     import hashlib
 

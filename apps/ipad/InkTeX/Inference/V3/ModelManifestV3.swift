@@ -110,6 +110,12 @@ public struct BundleV3: Sendable {
         return installedFiles.first { $0.lastPathComponent == file.file }
     }
 
+    /// The Core ML version of the encoder, a zip that newer bundles have besides the ONNX graphs.
+    var coreMLEncoder: URL? {
+        guard let file = manifest.files["coreml"]?[ModelManifestV3.Graph.encoder.rawValue] else { return nil }
+        return installedFiles.first { $0.lastPathComponent == file.file }
+    }
+
     func sizeMB(_ graph: ModelManifestV3.Graph) -> Double { url(graph).map(MemoryMonitor.fileSizeMB) ?? 0 }
 
     /// The parts that the shared UI reads, in the older manifest's terms.

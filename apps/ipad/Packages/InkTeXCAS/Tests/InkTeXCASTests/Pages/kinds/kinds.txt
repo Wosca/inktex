@@ -1,0 +1,302 @@
+# Every kind of mistake: the page, the words next to the first mistake and the corrected step
+absoluteValue :: |2x-1|<5 ;; 2x-1<5 ## $|a|< c$ means $-c< a< c$. The lower bound is missing here. => -5<2x-1<5
+absoluteValue :: |3x-1|=5 ;; 3x-1=\pm 4 ## The absolute value is $5$, so what stands between the bars is $\pm 5$. => 3x-1=\pm 5
+absoluteValue :: |x+4|=3 ;; x+4=3 or x+4=-4 ## What stands between the bars stays as it is. Only the other side gets both signs: $x+4=3$ or $x+4=-3$. => x+4=3\text{ or }x+4=-3
+addedExponents :: e^{x+1}=5 ;; e^{x}+e=5 ## A sum in the exponent is a product: $a^{m+n}=a^{m}\cdot a^{n}$.
+addedExponents :: 4^{x}=8 ;; 2^{x}=2^{3} ## $4$ is $2^{2}$, so the exponent of $2$ is $2x$. => 2^{2x}=2^{3}
+addedExponents :: 2^{x+1}=16 ;; 2^{x}+2=16 ## A sum in the exponent is a product: $a^{m+n}=a^{m}\cdot a^{n}$. => 2\cdot 2^{x}=16
+addedFractions :: \frac{2}{x}+\frac{3}{x} ;; =\frac{5}{x^2} ## The denominator $x$ stays. Only the numerators are added. => \frac{5}{x}
+addedFractions :: \frac{1}{x}-\frac{1}{2}<0 ;; \frac{1}{x-2}<0 ## Fractions need a common denominator before you subtract them: $\frac{1}{x}-\frac{1}{2}$. Do not subtract the denominators. => \frac{2-x}{2x}<0
+addedFractions :: 2\cdot(a+3\text{ cm})=16\text{ cm} ;; a=6.5\text{ cm} ## $3$ is subtracted from the whole fraction $\frac{16}{2}$, not only from its numerator. => a=5\text{ cm}
+arithmetic :: P(x)=x^{2}-3x+2 ;; P(1)=1-3+2=1 ## Check $1-3+2$: it is $0$, not $1$. => 0
+arithmetic :: 100\pi=341 ## Check $100\pi$: it is about $314$, not $341$. => \approx 314
+arithmetic :: 2^{40}=1099511627767 ## Check $2^{40}$: it is $1099511627776$, not $1099511627767$. => 1099511627776
+boundsNotChanged :: u=x^2+1 ;; du=2xdx ;; \int_0^1x(x^2+1)^3dx ;; =\frac12\int_0^1u^3du ## These bounds are still values of $x$. Put them into $u=x^{2}+1$ to get the bounds for $u$. => \frac{1}{2}\int_{1}^{2} u^{3}\,du
+boundsSwapped :: \int_{a}^{b}f(x)dx=F(a)-F(b) ## The upper bound comes first: $F\left(b\right)-F\left(a\right)$. => \int_{a}^{b} f\left(x\right)\,dx=F\left(b\right)-F\left(a\right)
+boundsSwapped :: \int_{a}^{b}f'(x)dx=f(a)-f(b) ## The upper bound comes first: $f\left(b\right)-f\left(a\right)$. => \int_{a}^{b} f^{\prime}\left(x\right)\,dx=f\left(b\right)-f\left(a\right)
+boundsSwapped :: \int_{1}^{3}2x\,dx=1^{2}-3^{2} ## The upper bound comes first: $F(b)-F(a)$. => 9-1
+byParts :: \int uv'dx=uv-\int uv'dx ## Integration by parts: the new integral has the derivative of the other factor, $u^{\prime}v$. => \int uv^{\prime}\,dx=uv-\int u^{\prime}v\,dx
+byParts :: \int u\,dv=uv+\int v\,du ## Integration by parts has a minus in front of the new integral. => \int u\,dv=uv-\int v\,du
+byParts :: \int u\,dv=uv-\int u\,dv ## Integration by parts: the two letters change places in the new integral, $\int v\,du$. => \int u\,dv=uv-\int v\,du
+chainRule :: y=\ln(\ln x) ;; y'=\frac{1}{\ln x} ## Chain rule: multiply by the derivative of the inside $\ln x$. => \frac{1}{x\ln x}
+chainRule :: y=\arctan(2x) ;; y'=\frac{1}{1+4x^{2}} ## Chain rule: multiply by the derivative of the inside $2x$. => \frac{2}{1+4x^{2}}
+chainRule :: y=\sqrt{x^{2}+1} ;; y'=\frac{1}{2\sqrt{x^{2}+1}} ## Chain rule: multiply by the derivative of the inside $x^{2}+1$. => \frac{x}{\sqrt{x^{2}+1}}
+clearedOneTerm :: 0.2x+1.5=3 ;; 2x+1.5=30 ## Multiply every term by $10$, also $1.5$. => 2x+15=30
+clearedOneTerm :: \frac{4}{x}+x=5 ;; 4+x=5x ## Multiply every term by $x$, also $x$. => 4+x^{2}=5x
+clearedOneTerm :: \frac{x}{3}-1\geq 2 ;; x-1\geq 6 ## Multiply every term by $3$, also $1$. => x-3\geq6
+coefficient :: (x+2)^{3}=x^{3}+6x^{2}+12x+9 ## The number $9$ should be $8$. => x^{3}+6x^{2}+12x+8
+coefficient :: f(x)=\frac{x}{7}+\frac{x}{11}=0.32x ## The factor of $x$ is about $0.234$, not $0.32$. => \approx 0.23x
+completingSquare :: x^{2}-8x=9 ;; (x+4)^{2}=25 ## Check the sign in the bracket: multiplied out, $\left(x+4\right)^{2}$ has the middle term $8x$, not $-8x$. => \left(x-4\right)^{2}=25
+completingSquare :: x^{2}+6x+5=0 ;; (x+3)^{2}+5=0 ## $\left(x+3\right)^{2}$ adds $9$ that was not there before. Subtract it again to keep the balance. => \left(x+3\right)^{2}-4=0
+completingSquare :: x^{2}+10x+9=0 ;; (x+5)^{2}=16+9 ## The bracket is right, but the numbers do not balance. $\left(x+5\right)^{2}$ adds $25$. => \left(x+5\right)^{2}=16
+complexNumber :: z=2-3i ;; \operatorname{Im}(z)=-3i ## The imaginary part is the real number in front of $i$, without the $i$ itself. => \Im(z)=-3
+complexNumber :: e^{i\pi}=1 ## $e^{i\varphi}=\cos\varphi+i\sin\varphi$. Here $\cos\pi=-1$ and $\sin\pi=0$. => -1
+complexNumber :: (\sqrt3+i)^6=2e^{i\pi} ## For the power $6$, the length is raised to that power as well. => 64e^{\pi i}
+constantRule :: f(x)=\pi^{2}x ;; f'(x)=2\pi x ## $\pi^{2}$ does not change with $x$, so it stays in front as a factor. => \pi^{2}
+constantRule :: f_{a}(x)=x^{2}-ax ;; f_{a}'(x)=2x-1 ## The factor $a$ stays in front when you differentiate. => 2x-a
+constantRule :: f(x,y)=x^{3}y^{2}+\sin y ;; f_{y}=2y+\cos y ## The factor $x^{3}$ stays in front when you differentiate. => 2x^{3}y+\cos y
+contradiction :: 7x-x=12 ;; 7=12 ## This can never be true, but the line above does have a solution. Look where the $x$ went.
+contradiction :: \frac{x+4}{x}=5 ;; 4=5 ## This can never be true, but the line above does have a solution. Look where the $x$ went.
+contradiction :: \frac{x+1}{x-1}=2 ;; -1=2 ## This can never be true, but the line above does have a solution. Look where the $x$ went.
+coordinates :: \binom{1}{2}+\binom{3}{4}=\binom{4}{8} ## Look at the second coordinate. Check $2+4$: it is $6$, not $8$. => \binom{4}{6}
+coordinates :: A(1|2) ;; B(4|6) ;; M=\frac{A+B}{2}=(2.5|3) ## Check the second coordinate: it is $4$, not $3$. => \left(2.5,4\right)
+coordinates :: u=(1,2,3) ;; v=(4,5,6) ;; u\times v=(-3,6,-3) ;; u+v=(5,7,9) ;; 2u=(2,4,5) ;; u-v=(3,3,3) ## Look at the third coordinate. Check $2\cdot 3$: it is $6$, not $5$. => 2u=\left(2,4,6\right)
+counting :: \frac{10!}{8!} ;; =80 ## $10!$ is $10\cdot 9\cdot 8!$, so $10\cdot 9$ is left above when $8!$ cancels. => 90
+counting :: \frac{n!}{(n+1)!} ;; =n+1 ## $\left(n+1\right)!$ is $\left(n+1\right)\cdot n!$, so $n+1$ is left below when $n!$ cancels. => \frac{1}{n+1}
+counting :: \binom{n}{2} ;; =\frac{n!}{(n-2)!} ## $\binom{n}{k}$ is $\frac{n!}{k!\,(n-k)!}$: divide by $2!$ as well. => \frac{n^{2}-n}{2}
+crossMultiplication :: \frac{2}{x+1}=\frac{3}{x} ;; 6=x(x+1) ## Multiply crosswise: $\frac{a}{b}=\frac{c}{d}$ gives $ad=bc$, here $2x=3x+3$. => 2x=3\left(x+1\right)
+crossMultiplication :: \frac{2}{x+1}=\frac{3}{x} ;; 2(x+1)=3x ## Multiply crosswise: $\frac{a}{b}=\frac{c}{d}$ gives $ad=bc$, here $2x=3x+3$. => 2x=3\left(x+1\right)
+crossMultiplication :: \frac{x-1}{2}=\frac{x+3}{4} ;; 2(x-1)=4(x+3) ## Multiply crosswise: $\frac{a}{b}=\frac{c}{d}$ gives $ad=bc$, here $4x-4=2x+6$. => 4\left(x-1\right)=2\left(x+3\right)
+crossProduct :: \hat j\times\hat i=\hat k ## All signs are turned around: $a\times b=-b\times a$. => -\hat{k}
+crossProduct :: \vec{a}\times\vec{a}=|\vec{a}|^{2} ## A vector is parallel to itself, so its cross product with itself is $\vec{0}$. => \vec{a}\times \vec{a}=\vec{0}
+crossProduct :: \vec{a}\times\vec{b}=\vec{b}\times\vec{a} ## Changing the order turns the sign around: $\vec{a}\times\vec{b}=-\vec{b}\times\vec{a}$. => \vec{a}\times \vec{b}=-\vec{b}\times \vec{a}
+crossTerm :: z=3+4i ;; z^2=-7+12i ## $(a+bi)^{2}=a^{2}+2abi-b^{2}$: the factor $2$ in the middle term is missing. => z^2=-7+24i
+crossTerm :: (x+5)(x+2) ;; =x^{2}+10x+7 ## The number in front of $x$ is the sum of the two numbers, and the last number is their product. => x^{2}+7x+10
+crossTerm :: (x+5)(x+2)=x^{2}+10x+7 ## The number in front of $x$ is the sum of the two numbers, and the last number is their product. => x^{2}+7x+10
+degreesOrRadians :: \frac{x}{\sin50}=\frac{9}{\sin70} ;; x=7.34 ## Without a degree sign the angle $50$ is in radians. Write $50^{\circ}$ if you mean degrees. => \frac{x}{\sin 50^{\circ}}=\frac{9}{\sin 70^{\circ}}
+degreesOrRadians :: \frac{\sin\beta}{5}=\frac{\sin 40^{\circ}}{4} ;; \sin\beta=0.93 ## $40^{\circ}$ is an angle in degrees. This result belongs to $40$ radians. => \sin\beta \approx 0.80
+degreesOrRadians :: \tan 45=1 ## Without a degree sign the angle $45$ is in radians. Write $45^{\circ}$ if you mean degrees.
+derivative :: f_{a}(x)=x^{2}-ax ;; f_{a}'(x)=2x-ax ## The term $ax$ still has to be differentiated. => 2x-a
+derivative :: f(x)=x^{2}+\frac{3}{x} ;; f'(x)=2x+\frac{5}{x^{2}} ## Check the derivative of $\frac{3}{x}$: it is not $\frac{5}{x^{2}}$. => 2x-\frac{3}{x^{2}}
+derivative :: f(x)=x^{2} ;; f'(x)=3x ;; f''(x)=3 ## Differentiate $x^{2}$ again. => 2x
+determinant :: \begin{vmatrix}2-\lambda&1\\1&2-\lambda\end{vmatrix}=0 ;; (2-\lambda)^{2}+1=0 ## The determinant is $ad-bc$, with a minus. => \left(2-\lambda\right)^{2}-1=0
+determinant :: \det(2A)=2\det A ## $\det(cA)=c^{n}\det A$: each of the $n$ rows brings the factor with it. => \det\left(2A\right)=2^{n}\det A
+determinant :: \begin{vmatrix}3&-1\\2&4\end{vmatrix}=12-2 ## The determinant is $ad-bc$. Here $bc$ is negative, so taking it away makes the result larger. => 14
+differentSolution :: 10^{x}=10^{500} ;; x=50 ## This does not have the same solutions as the line above. Check what changed on each side. => x=500
+differentSolution :: y=x^{2}-5x+6 ;; y=0: x=1, 6 ## Put $x=1$ into the line above to check: the left side is $0$ and the right side $2$. => x=2\text{ or }x=3
+differentSolution :: \begin{cases}x+y=5\\x-y=1\end{cases} ;; x=2, y=3 ## The values are swapped. => x=3,\ y=2
+differentialEquation :: y''-y=0 ;; y=ABe^x ## $A$ and $B$ stand in front of the same function, so together they are only one constant.
+differentialEquation :: y''-3y'+2y=0 ;; r^2-3r-2=0 ## For $y=e^{rx}$ every derivative brings a factor $r$: $y^{\prime\prime}$ becomes $r^{2}$, $y^{\prime}$ becomes $r$ and $y$ becomes $1$. => r^{2}-3r+2=0
+differentialEquation :: \ddot{x}+3\dot{x}+2x=0 ;; \chi(s)=s^2+3s-2 ## For $x=e^{st}$ every derivative brings a factor $s$: $x^{\prime\prime}$ becomes $s^{2}$, $x^{\prime}$ becomes $s$ and $x$ becomes $1$. => \chi(s)=s^{2}+3s+2
+differentiatedInstead :: \int x^{2}dx=2x+C ## This is the derivative of $x^{2}$. Go the other way: which function has $x^{2}$ as its derivative? => \frac{x^{3}}{3}+C
+differentiatedInstead :: \int\frac{1}{x}dx=-\frac{1}{x^{2}}+C ## $\int\frac{1}{x}\,dx=\ln|x|+C$. This is the derivative. => \ln\left|x\right|+C
+differentiatedInstead :: \int_{0}^{2}3x^{2}dx ;; =[6x]_{0}^{2} ;; =8 ## This is the derivative of $3x^{2}$. Go the other way: which function has $3x^{2}$ as its derivative? => \left[x^{3}\right]_{0}^{2}
+divisionByZero :: \tan\frac{\pi}{2}=0 ## $\tan\frac{\pi}{2}$ is undefined: it would divide by $0$.
+divisionByZero :: \frac{0}{5}=\text{undefined} ## The $0$ is on top here. Only dividing by $0$ is undefined. => 0
+divisionByZero :: \tan 60^{\circ}=\text{undefined} ## $\tan 60^{\circ}$ has a value. => \sqrt{3}
+domain :: f(x)=\ln(x+3) ;; D=[-3,\infty) ## $x=-3$ does not belong to the domain: $\ln\left(x+3\right)$ needs $x+3>0$. => x\in(-3,\infty)
+domain :: f(x)=\sqrt{4-2x} ;; D=[2,\infty) ## $x=3$ does not belong to the domain: $\sqrt{4-2x}$ needs $4-2x\geq0$. => x\in(-\infty,2]
+domain :: f(x)=\sqrt{x+3} ;; D=]-3;+\infty[ ## $x=-3$ belongs to the domain as well: $\sqrt{x+3}$ is $0$ there. => x\in[-3;\infty[
+dotProduct :: \vec a=\begin{pmatrix}3\\4\end{pmatrix} ;; \vec a^2=\begin{pmatrix}9\\16\end{pmatrix} ## The dot product is a number, not a vector: multiply matching entries and add up the results. => \vec{a}^2=25
+dotProduct :: \vec{a}\cdot\vec{b}=-\vec{b}\cdot\vec{a} ## The order makes no difference in a dot product, so the sign stays. Only the cross product changes its sign. => \vec{a}\cdot \vec{b}=\vec{b}\cdot \vec{a}
+dotProduct :: (2\hat i+3\hat j)\cdot(\hat i-\hat j)=2+3=5 ## Check the sign of $3\cdot \left(-1\right)$ in the dot product. => -1
+excludedValue :: \frac{1}{x+4}=2 ;; x\neq 4 ## The denominator $x+4$ is zero for $x=-4$, not for $x=4$. => x\neq -4
+excludedValue :: f(x)=\frac{1}{x^2-9} ;; x^2-9\neq 0 ;; x\neq 3 ## $x=-3$ has to be excluded as well. => x\neq -3,\ x\neq 3
+exponentialDerivative :: f(x)=2^{x} ;; f'(x)=x2^{x-1} ## The power rule needs the variable in the base. The derivative of $a^{x}$ is $a^{x}\ln a$. => 2^{x}\ln 2
+exponentialDerivative :: y=x^{x} ;; y'=x\cdot x^{x-1} ## The exponent of $x^{x}$ is not constant, so the power rule does not apply. Write it as $e^{x\ln x}$ first. => x^{x}\left(\ln x+1\right)
+exponentialDerivative :: y=e^{\sin x} ;; y'=e^{\cos x} ## The exponent $\sin x$ stays as it is. => e^{\sin x}\cos x
+extraTerm :: 2(x+3) ;; =2x+6+5x^2 ## The term $5x^{2}$ should not be there. => 2x+6
+extraTerm :: x^2+3x ;; =x^2+3x+x^3 ## The term $x^{3}$ should not be there.
+extraneousSolution :: \sqrt{x-1}=2 ;; x-1=\pm4 ## There is no $\pm$ here. It only comes from taking the root of a square. => x-1=4
+extraneousSolution :: x^{2}-4x+4=0 ;; (x-2)^{2}=0 ;; x=\pm2 ## There is only one solution. A $\pm$ comes from taking the root of a square. => x=2
+extraneousSolution :: \ln x+\ln(x+2)=\ln8 ;; x(x+2)=8 ;; x=2, x=-4 ## $x=-4$ is outside the domain of $\ln x$, so it is not a solution. => x=2
+factoring :: x^{2}-5x=0 ;; x(x-5x)=0 ## When you take $x$ out, divide every term by it, also $5x$. => x\left(x-5\right)=0
+factoring :: ax-ay-bx+by ;; =(a+b)(x-y) ## Multiply out to check: $\left(a+b\right)\left(x-y\right)$ is $ax-ay+bx-by$. => \left(a-b\right)\left(x-y\right)
+factoring :: x^{2}-7x+10=0 ;; (x-1)(x-10)=0 ## The two numbers multiply to $10$, but they have to add up to $-7$, not $-11$. => \left(x-2\right)\left(x-5\right)=0
+fractionScaling :: 1-\frac{x-1}{x+1} ;; =\frac{1-x-1}{x+1} ## With the denominator $x+1$, the numerator is $x+1-\left(x-1\right)=2$, not $1-x-1$. => \frac{2}{x+1}
+fractionScaling :: \frac{2}{x}-\frac{3}{x+1}\geq 0 ;; \frac{2x+1-3x}{x(x+1)}\geq 0 ## With the denominator $x\left(x+1\right)$, the numerator is $2x+2-3x=2-x$, not $2x+1-3x$. => \frac{2-x}{x^{2}+x}\geq0
+fractionScaling :: \frac{1}{2+\sqrt{3}} ;; =\frac{2-\sqrt{3}}{4+3} ## The numerator is multiplied by $2-\sqrt{3}$, so the denominator becomes $\left(2+\sqrt{3}\right)\left(2-\sqrt{3}\right)=1$, not $7$. => 2-\sqrt{3}
+fractionScaling :: \frac{2}{5}=\frac{8}{10} ## From $\frac{2}{5}$ to $\frac{8}{10}$, the numerator is multiplied by $4$ and the denominator by $2$. Both need the same number. => \frac{4}{10}
+fractionalExponent :: 16^{\frac34} ;; =4 ## The denominator of the exponent is a root: $\sqrt[4]{16}$ is $2$, and $2^{3}$ is $8$. => 8
+fractionalExponent :: 27^{\frac{2}{3}} ;; =3 ## The denominator $3$ is the root, and the numerator $2$ is still a power: $\left(\sqrt[3]{27}\right)^{2}$. => 9
+fractionalExponent :: \sqrt[3]{x^2} ;; =x^{\frac32} ## The index of the root goes below in the exponent: $\sqrt[3]{x^{2}}$ is $x^{\frac{2}{3}}$. => x^{\frac{2}{3}}
+functionIsNotFactor :: 2\sin x=1 ;; \sin 2x=1 ## The factor $2$ in front of $\sin x$ cannot move inside.
+functionIsNotFactor :: \sin 2x=\cos x ;; 2\sin x=\cos x ## The $2$ is inside $\sin 2x$ and cannot come out in front. $\sin 2x=2\sin x\cos x$. => 2\sin x\cos x=\cos x
+functionIsNotFactor :: \sin\frac{x}{2} ;; =\frac{\sin x}{2} ## The division by $2$ belongs to what is inside $\sin\frac{x}{2}$, so it cannot be done outside.
+functionOfSum :: \tan(a+b) ;; =\tan a+\tan b ## $\tan$ is a function, not a factor, so it does not spread over a sum. $\tan(a+b)=\frac{\tan a+\tan b}{1-\tan a\tan b}$. => \frac{\tan a+\tan b}{1-\tan a\tan b}
+functionOfSum :: \sin(a+b)=\sin a+\sin b ## $\sin$ is a function, not a factor, so it does not spread over a sum. $\sin(a+b)=\sin a\cos b+\cos a\sin b$. => \sin a\cos b+\cos a\sin b
+functionOfSum :: \lim_{h\to 0}\frac{\sin(x+h)-\sin x}{h}=\lim_{h\to 0}\frac{\sin x+\sin h-\sin x}{h}=1 ## $\sin$ is a function, not a factor, so it does not spread over a sum. $\sin(a+b)=\sin a\cos b+\cos a\sin b$. => \lim_{h\to 0}\frac{\sin x\cos h+\cos x\sin h-\sin x}{h}
+handwriting :: 5\cdot 5 ;; =2s | =25 ## Possible misreading: with $=25$ this step is right.
+handwriting :: 2x-S=9 | 2x-5=9 ;; 2x=14 ## Possible misreading: with $2x-5=9$ the next step is right.
+handwriting :: 2x+3=11 ;; 2x=5 | 2x=S | 2x=8 ## Possible misreading: with $2x=8$ this step is right.
+illegalCancel :: (4x^{2}-8x):4x ;; =x-8x ## Dividing by $4x$ changes every term in the brackets: $8x$ has to be divided as well. => x-2
+illegalCancel :: \frac{a^2b+ab^2}{ab} ;; =a+ab^2 ## Dividing by $ab$ changes every term of the numerator: $ab^{2}$ has to be divided as well. => a+b
+illegalCancel :: y=\sqrt{\frac{x}{a}} ;; y'=\frac{1}{\sqrt{ax}} ## After cancelling, this is $\frac{\sqrt{x}\sqrt{a}}{2ax}$. The division by $2$ is missing. => \frac{1}{2\sqrt{ax}}
+imaginarySquare :: z=3+4i ;; z^2=9+24i+16=25+24i ## $i^{2}=-1$, so $(4i)^{2}$ is $-16$, not $16$. => z^2=-7+24i
+imaginarySquare :: (a+bi)^2=a^2+b^2 ## $(a+bi)^{2}=a^{2}+2abi-b^{2}$: the middle term is missing, and $i^{2}=-1$. => a^{2}+2abi-b^{2}
+imaginarySquare :: (a+bi)(c+di)=ac+bd+(ad+bc)i ## Check the sign of $bi$ times $di$: $i^{2}$ is $-1$. => ac-bd+\left(ad+bc\right)i
+implicitDerivative :: z=x^{2}y ;; dz=2xdx+x^{2}dy ## Check the part with $dx$: differentiate $x^{2}y$ by $x$ and keep the other letters as they are. => dz=2xydx+x^{2}dy
+implicitDerivative :: x^{2}+y^{2}=100 ;; 2x+2y\frac{dy}{dt}=0 ## $x$ depends on $t$, so the chain rule brings a factor $\frac{dx}{dt}$ when you differentiate it. => 2x\frac{dx}{dt}+2y\frac{dy}{dt}=0
+implicitDerivative :: A=\pi r^{2} ;; \frac{dA}{dt}=2\pi\frac{dr}{dt} ## $r$ depends on $t$, so the chain rule brings a factor $\frac{dr}{dt}$ when you differentiate it. => \frac{dA}{dt}=2\pi r\frac{dr}{dt}
+inequalityFlip :: \log_{0.5}x>3 ;; x>0.125 ## The base $0.5$ is smaller than $1$, so larger numbers have smaller logarithms: the sign has to turn around. => 0<x<0.125
+inequalityFlip :: 2x+1>5 ;; L=\{x\in\mathbb{R}|x<2\} ## The inequality sign points the wrong way. Nothing negative was multiplied or divided here. => \{x\mid x>2\}
+inequalityFlip :: |-3|<2 ## Work out both sides first: $\left|-3\right|$ is $3$. => |-3|>2
+inequalityRegion :: 2x+1>5 ;; ]-\infty;2[ ## Try $x=0$ in the line above: $1> 5$ is not true, but this line allows it. => x\in]2;\infty[
+inequalityRegion :: x<-3 ;; \Rightarrow x^2<9 ## Try $x=-4$ in the line above: $-4< -3$ is true, but this line leaves it out.
+inequalityRegion :: |2x-1|\geq 5 ;; 5\leq 2x-1\leq -5 ## No number fits both signs at once. These are two separate parts: write them with "or" between them. => 5\leq2x-1\text{ or }2x-1\leq-5
+inequalityStrictness :: x\geq 2 ;; (2,\infty) ## $x=2$ belongs to the solution, so it needs a square bracket. => x\in[2,\infty)
+inequalityStrictness :: (x-1)^2(x+2)>0 ;; x>-2 ## $x=1$ has to be left out: it does not fit the line above. => -2<x<1\text{ or }x>1
+inequalityStrictness :: 2x+1\geq 5 ;; x\in[2,+\infty] ## Infinity is not a number that can be reached, so it always gets a round bracket. => x\in[2,\infty)
+integral :: \int f(x)dx=f'(x)+C ## This differentiates $f\left(x\right)$. The integral goes the other way: its derivative has to be $f\left(x\right)$. => \int f\left(x\right)\,dx=F\left(x\right)+C
+integral :: \int f'(x)dx=f'(x)+C ## The integral undoes a derivative: $f\left(x\right)$ is the function with the derivative $f^{\prime}\left(x\right)$. => \int f^{\prime}\left(x\right)\,dx=f\left(x\right)+C
+integral :: \int_{0}^{1}e^{-x^{2}}dx\approx 0.474 ## Work out $\int_{0}^{1} e^{-x^{2}}\,dx$ again: it is about $0.747$, not $0.474$.
+integralFactor :: \int e^{3x}dx ;; =3e^{3x}+C ## Divide by the inner derivative $3$ when you integrate. Multiplying is for the derivative. => \frac{e^{3x}}{3}+C
+integralFactor :: \int\cos(2x)dx ;; =2\sin(2x)+C ## Divide by the inner derivative $2$ when you integrate. Multiplying is for the derivative. => \frac{\sin 2x}{2}+C
+integralFactor :: \int e^{3x}dx=e^{3x}+C ## The inside has the derivative $3$, so divide by $3$. => \frac{e^{3x}}{3}+C
+integralPowerRule :: \int x^{3}dx=x^{4}+C ## $\int x^{n}\,dx=\frac{x^{n+1}}{n+1}+C$. Divide by the new exponent $4$. => \frac{x^{4}}{4}+C
+integralPowerRule :: \int x^{3}dx=\frac{x^{3}}{3}+C ## $\int x^{n}\,dx=\frac{x^{n+1}}{n+1}+C$. The exponent goes up by one. => \frac{x^{4}}{4}+C
+integralPowerRule :: \frac{dy}{dx}=2xy ;; \frac{1}{y}dy=2xdx ;; \ln y=2x^{2}+C ;; y=Ae^{2x^{2}} ## $\int x^{n}\,dx=\frac{x^{n+1}}{n+1}+C$. Divide by the new exponent $2$. => \ln y=x^{2}+C
+integralSign :: \int\cos x\,dx=-\sin x+C ## Check the sign: the integral of $\cos x$ is $\sin x$. => \sin x+C
+invertedWrongFraction :: S=\frac{a}{1-r} ;; 1-r=\frac{S}{a} ## Multiplying both sides by $1-r$ gives $S\left(1-r\right)=a$. So divide $a$ by $S$, not the other way round. => 1-r=\frac{a}{S}
+invertedWrongFraction :: \frac{a}{\frac{b}{c}} ;; =\frac{a}{bc} ## Dividing by a fraction multiplies by its reciprocal: $\frac{a}{\frac{b}{c}}$ is $a\cdot \frac{c}{b}$. => \frac{ac}{b}
+invertedWrongFraction :: \frac{1}{\frac{1}{a}+\frac{1}{b}} ;; =\frac{a+b}{ab} ## This is only the denominator $\frac{1}{a}+\frac{1}{b}$. The $1$ above still has to be divided by it. => \frac{ab}{a+b}
+limit :: \lim_{x\to\infty}\cos x=1 ## $\cos x$ keeps going up and down, so it does not settle on one value. => \text{does not exist}
+limit :: \lim_{x\to 0}\frac{5}{x^2}=0 ## $x^{2}$ goes to $0$ here while the numerator is $5$, so the quotient grows without bound. => \infty
+limit :: \lim_{x\to 0}(x^{2}+3)=x^{2}+3 ## $x$ goes to $0$, so it cannot be left in the result. Put $x=0$ in. => 3
+limitAtInfinity :: \lim_{x\to-\infty}e^{x}=-\infty ## This limit is a number. What does each part of $e^{x}$ do for $x\to -\infty$? => 0
+limitAtInfinity :: \lim_{x\to\infty}\frac{2^x+3^x}{3^x}=2 ## Putting the value in gives $\frac{\infty}{\infty}$, which says nothing yet. Compare how fast the two parts grow, or use l'Hôpital's rule. => 1
+limitAtInfinity :: \lim_{x\to-\infty}\arctan x=\frac{\pi}{2} ## This is the limit for the other direction. Here $x$ goes to $-\infty$. => -\frac{\pi}{2}
+limitIndeterminate :: \lim_{x\to\infty}x\sin\frac1x=0 ## Putting the value in gives $0\cdot\infty$, which says nothing yet. Write the product as a fraction and use l'Hôpital's rule. => 1
+limitIndeterminate :: \lim_{x\to 0}\frac{e^{2x}-1}{x}=1 ## $\frac{e^{u}-1}{u}$ only goes to $1$ with the same $u$ above and below. Here $u=2x$. => 2
+limitIndeterminate :: \lim_{x\to 0}\frac{1-\cos x}{x^{2}}=0 ## Putting the value in gives $\frac{0}{0}$, which says nothing yet. Cancel a common factor or use l'Hôpital's rule. => \frac{1}{2}
+logBase :: \log 0.01 ;; =2 ## $\log 0.01$ asks for the exponent. But $10^{2}$ is $100$, not $0.01$. => -2
+logBase :: \log_4 8 ;; =\frac23 ## $\log_{4} 8$ asks: $4$ to which power is $8$? The base is $4$. => \frac{3}{2}
+logBase :: \log_{2}(x+3)=4 ;; x+3=8 ## $\log_{b}a=c$ means $a=b^{c}$, here $x+3=2^{4}$. It is a power, not a product. => x+3=16
+logCancel :: \ln(e^3) ;; =e^3 ## $\ln e^{n}=n$: logarithm and power undo each other. => 3
+logCancel :: \ln(e^x+1) ;; =x+1 ## The logarithm only undoes a power that stands alone: $\ln e^{x}$ is $x$, but here there is a sum inside.
+logCancel :: e^{\ln x+2} ;; =x+e^2 ## $e^{a+\ln b}=b\,e^{a}$: a sum in the exponent is a product. => e^{2}x
+logDerivative :: y=\log_{2}x ;; y'=\frac{\ln 2}{x} ## The derivative of $\log_{b}x$ is $\frac{1}{x\ln b}$: $\ln 2$ goes below. => \frac{1}{x\ln 2}
+logDerivative :: f(x)=3x^2\ln x ;; f'(x)=6x\ln x+3 ## The derivative of $\ln x$ is $\frac{1}{x}$. => 6x\ln x+3x
+logDerivative :: f(x)=\log_{2}x ;; f'(x)=\frac{1}{x} ## The derivative of $\log_{b}x$ is $\frac{1}{x\ln b}$, so $\ln 2$ is missing below. => \frac{1}{x\ln 2}
+logOfPower :: 2\ln x-\ln y ;; =\ln\frac{2x}{y} ## A factor in front becomes an exponent, not a factor inside: $2\ln x$ is $\ln x^{2}$. => \ln\frac{x^{2}}{y}
+logOfPower :: \log y=\log a+x\log b ;; \log y=x\log(ab) ## The factor $x$ only stands in front of $\log b$, not in front of $\log a$. => \log y=\log\left(ab^{x}\right)
+logOfPower :: 2\ln x-\frac12\ln y+\ln 3 ;; =\ln\frac{3x^2}{y^2} ## The factor in front becomes the exponent: $\frac{1}{2}\ln y$ is $\ln\sqrt{y}$. => \ln\frac{3x^{2}}{\sqrt{y}}
+logOfProduct :: e^{2x}=5e^{x} ;; 2x=5+x ## The logarithm of a product is a sum: $\ln(ab)=\ln a+\ln b$. So $5$ needs its logarithm as well. => 2x=\ln 5+x
+logOfProduct :: \ln a-\ln b-\ln c ;; =\ln\frac{ac}{b} ## $\ln c$ is subtracted, so it belongs below the fraction line. => \ln\frac{a}{bc}
+logOfProduct :: 2\ln x-\frac12\ln y+\ln 3 ;; =\ln\frac{x^2}{3\sqrt{y}} ## $\ln 3$ is added, so it belongs above the fraction line. => \ln\frac{3x^{2}}{\sqrt{y}}
+logOfSum :: \ln(x^2)+\ln x ;; =\ln(x^2+x) ## Adding logarithms multiplies what is inside: $\ln a+\ln b=\ln(ab)$. => \ln x^{3}
+logOfSum :: \log x+\log 5=2 ;; \log(x+5)=2 ## Adding logarithms multiplies what is inside: $\log a+\log b=\log(ab)$. => \log 5x=2
+logOfSum :: \ln x+\ln(x+1)=\ln 6 ;; x+x+1=6 ## Adding logarithms multiplies what is inside: $\ln a+\ln b=\ln(ab)$. => x^{2}+x=6
+logQuotient :: \frac{\ln 8}{\ln 2} ;; =\ln 4 ## A quotient of logarithms is not the logarithm of a quotient: $\ln\frac{a}{b}=\ln a-\ln b$. => 3
+logQuotient :: \log_3 54-\log_3 2 ;; =\log_3 108 ## Subtracting logarithms divides what is inside: $\log a-\log b=\log\frac{a}{b}$. => 3
+logQuotient :: \ln\frac{1}{x} ;; =\frac{1}{\ln x} ## The logarithm of a quotient is a difference: $\ln\frac{a}{b}=\ln a-\ln b$. Here $\ln 1=0$. => -\ln x
+lostSolution :: \tan x=x ;; x=0 ## There are more solutions: the two sides are equal again and again.
+lostSolution :: x^2+x-110=0 ;; x=10 ## $x=-11$ also works. => x=-11\text{ or }x=10
+lostSolution :: x^2(x-3)\geq 0 ;; x\geq 3 ## $x=0$ also fits the line above. => x=0\text{ or }x\geq 3
+matrixEntry :: A=\begin{pmatrix}4&1\\2&3\end{pmatrix} ;; \text{tr}(A)=6 ## The trace is the sum of the entries on the main diagonal. => \operatorname{tr}(A)=7
+matrixEntry :: A=\begin{pmatrix}4&2\\2&1\end{pmatrix} ;; \text{rg}(A)=2 ## The rank is the number of rows that are not zero after row reduction. => \operatorname{rank}(A)=1
+matrixEntry :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; A-2I=\begin{pmatrix}0&-1\\-1&0\end{pmatrix} ## The identity matrix has zeros off the diagonal, so only the entries on the diagonal change. => A-2I=\begin{pmatrix}0&1\\1&0\end{pmatrix}
+matrixProduct :: A^{-1}XA=B ;; X=A^{-1}BA ## The order matters with matrices: $A^{-1}$ comes from the right on both sides. => X=ABA^{-1}
+matrixProduct :: X=(B-C)A^{-1} ;; X=BA^{-1}-C ## $A^{-1}$ multiplies every term in the brackets. => X=BA^{-1}-CA^{-1}
+matrixProduct :: \vec y=A\vec x+\vec b ;; \vec x=A^{-1}\vec y-\vec b ## $A^{-1}$ multiplies every term in the brackets. => \vec{x}=A^{-1}\left(-\vec{b}+\vec{y}\right)
+matrixShape :: B=A^T ;; (A+2E)^2=A^2+4A+4 ## A number cannot be added to a matrix or taken away from it. Write $4E$ instead of $4$. => \left(A+2E\right)^{2}=A^{2}+4A+4E
+matrixShape :: A\vec v=3\vec v ;; (A-3)\vec v=\vec 0 ## A number cannot be added to a matrix or taken away from it. Write $3E$ instead of $3$. => \left(A-3E\right)\vec{v}=0
+matrixShape :: A\vec v=\lambda\vec v ;; (A-\lambda)\vec v=0 ## A number cannot be added to a matrix or taken away from it. Write $\lambda E$ instead of $\lambda$. => \left(A-\lambda E\right)\vec{v}=0
+minusNotDistributed :: 4a-(2a-3b)+b ;; =2a-2b ## The minus in front of the brackets changes every sign inside: $-3b$ becomes $+3b$. => 2a+4b
+minusNotDistributed :: (x+3)^2-(x-3)^2 ;; =2x^2+18 ## The minus in front of $\left(x-3\right)^{2}$ got lost: it changes the sign of every term that comes out of it. => 12x
+minusNotDistributed :: (x+1)(x+2)-(x-1)(x-2) ;; =2x^2+4 ## The minus in front of $\left(x-1\right)\left(x-2\right)$ got lost: it changes the sign of every term that comes out of it. => 6x
+missingConstant :: \text{Integrate }x^{2} ;; \frac{x^{3}}{3} ## Add the constant: $+\,C$. => \frac{x^{3}}{3}+C
+missingConstant :: \int f'(x)dx=f(x) ## Add the constant: $+\,C$. => f\left(x\right)+C
+missingConstant :: \int 3x^{2}dx=x^{3} ## Add the constant: $+\,C$. => x^{3}+C
+missingPlusMinus :: z^4=-4 ;; z=1+i ## The conjugate solves it as well: complex solutions of a real equation come in pairs.
+missingPlusMinus :: x^2\leq 16 ;; x\leq 4 ## $a^{2}\leq c^{2}$ means $-c\leq a\leq c$. The lower bound is missing here. => -4\leq x\leq 4
+missingPlusMinus :: x^{2}=16|\sqrt{} ;; x=4 ## $x=-4$ also works. => x=-4\text{ or }x=4
+missingTerm :: \tan^{2}x-\sec x=1 ;; \sec^{2}x-\sec x=1 ## The $-1$ is missing: $\tan^{2} x=\sec^{2} x-1$. => \sec^{2} x-1-\sec x=1
+missingTerm :: \cos 2x+3\cos x+2=0 ;; 2\cos^{2}x+3\cos x+2=0 ## The $-1$ is missing: $\cos 2x=2\cos^{2} x-1$. => 2\cos^{2} x+3\cos x+1=0
+missingTerm :: (1+x)^{3} ;; =1+\binom{3}{1}x+\binom{3}{1}x^{2} ## The term $x^{3}$ is missing. => x^{3}+3x^{2}+3x+1
+modular :: 6x\equiv 4\pmod{10} ;; 6x\equiv 6\pmod{10} ## $x\equiv 1$ solves this line, but not the one above. => 6x\equiv4\pmod{10}
+modular :: \begin{cases}x\equiv 2\pmod{3}\\x\equiv 3\pmod{5}\end{cases} ;; x\equiv 7\pmod{15} ## $7$ leaves the remainder $1$ when divided by $3$, not $2$. => x\equiv 8\pmod{15}
+modular :: -17\equiv 2\pmod{5} ## $-17=-4\cdot 5+3$ leaves the remainder $3$ when divided by $5$, not $2$. => -17\equiv3\pmod{5}
+multipliedExponents :: 18x^{4}:6x^{2} ;; =3x^{6} ## Dividing powers of the same base subtracts the exponents: $4-2$ is $2$, not $6$. => 3x^{2}
+multipliedExponents :: \sqrt[3]{\sqrt{x}} ;; =\sqrt[5]{x} ## Write roots as powers of $x$ and multiply the exponents: $\frac{1}{2}\cdot \frac{1}{3}$ is $\frac{1}{6}$, not $\frac{1}{5}$. => \sqrt[6]{x}
+multipliedExponents :: \sqrt[3]{x^2}\cdot\sqrt[6]{x} ;; =\sqrt[18]{x^2} ## Write roots as powers of $x$ and add the exponents: $\frac{2}{3}+\frac{1}{6}$ is $\frac{5}{6}$, not $\frac{1}{9}$. => \sqrt[6]{x^{5}}
+negativeExponent :: 3^{-2x} ;; =3^{2x} ## The minus sign in the exponent is missing. A negative exponent means one over: $3^{-2x}=\frac{1}{3^{2x}}$. => \frac{1}{3^{2x}}
+negativeExponent :: x^{-2}=9 ;; x=\pm 3 ## A negative exponent means a fraction: $x^{-2}$ is $\frac{1}{x^{2}}$. => x=\pm \frac{1}{3}
+negativeExponent :: \frac{3}{x^2} ;; =3x^2 ## The exponent changes its sign when a power moves from the denominator to the numerator: $\frac{1}{a^{n}}=a^{-n}$.
+noSolution :: \sqrt{x+2}+5=0 ;; x=23 ## A square root is never negative, so $\sqrt{x+2}=-5$ has no real solution. => \text{no solution}
+noSolution :: (x-1)^2>0 ;; x\in\mathbb{R} ## Not every value fits the line above: try $x=1$. => x\in\mathbb{R}\setminus\{1\}
+noSolution :: 2(x+1)=2x+2 ;; \text{no solution} ## The line above is true for every $x$. => x\in\mathbb{R}
+powerRule :: \text{Differentiate }x^{3} ;; =3x ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $3$ is $2$. => 3x^{2}
+notEqual :: y=\cos(\arcsin x)=1-x^{2} ## Not equal. Try $x=0.5$: the value before is $0.866$, and here it is $0.75$.
+notEqual :: a+b=6 ;; a=2b ;; b=2, a=4 ;; m=ab=6 ## Put $a=4$ and $b=2$ into $ab$ again. => ab=8
+oneSided :: \frac{2}{3}y=8 ;; 2y=8 ## The denominator $3$ is gone on one side only. Multiply both sides by it. => 2y=24
+oneSided :: \frac{4}{x}+x=5 ;; 4+x^{2}=5 ## Only one side was multiplied by $x$. Multiply both sides. => 4+x^{2}=5x
+oneSided :: \frac{x}{2.5}=\frac{4.2}{3.1} ;; x=10.5 ## The denominator $3.1$ is gone on one side only. Multiply both sides by it. => x\approx 3.39
+orderOfOperations :: 24\div4\div2 ;; =12 ## Divide from left to right: first $24\div 4$, then by $2$. => 3
+orderOfOperations :: y=3x+1 ;; \text{Für }x=2:\ y=9 ## Multiply before you add: first $3\cdot 2$, then the rest. => y=7
+orderOfOperations :: 20-8:4=3 ## Divide before you subtract: first $8:4$, then the rest. => 18
+partOfSideDivided :: 6x+2=4\ |:2 ;; 3x+2=2 ## Divide every term by $2$, also $2$. => 3x+1=2
+partOfSideDivided :: y=mx+c ;; m=\frac{y}{x}-c ## Divide every term by $x$, also $c$. => m=\frac{y}{x}-\frac{c}{x}
+partOfSideDivided :: s=ut+\frac{1}{2}at^{2} ;; u=s-\frac{1}{2}at ## Divide every term by $t$, also $s$. => u=\frac{s}{t}-\frac{1}{2}at
+partialDistribution :: \frac{6}{x-2}=3 ;; 6=3x-2 ## Put brackets around $x-2$: $3$ multiplies every term, also $2$. => 6=3x-6
+partialDistribution :: A=\frac{1}{2}(a+b)h ;; 2A=a+bh ## Multiply every term in the brackets by $h$, also $a$. => 2A=ah+bh
+partialDistribution :: \frac{x-1}{2}-\frac{x+2}{3}=1 ;; 3x-1-2x-2=6 ## The number in front multiplies every term in the brackets: $3\left(x-1\right)$ is $3x-3$. => 3x-3-2x-4=6
+percentage :: 60-50\%=20 ## $50\%$ of $60$ is $30$. Take that away from $60$. => 30
+percentage :: 200+19\%=219 ## $19\%$ of $200$ is $38$. Add that to $200$. => 238
+percentage :: 200-10\%=190 ## $10\%$ of $200$ is $20$. Take that away from $200$. => 180
+powerOfProduct :: f(x)=x^{2} ;; f(2x)=4x ## The exponent belongs to every factor, also to $x$: $(ab)^{n}=a^{n}b^{n}$. => f(2x)=4x^{2}
+powerOfProduct :: (2x-3)^2 ;; =2x^2-12x+9 ## $\left(2x\right)^{2}$ is $4x^{2}$: the $2$ is squared as well. => 4x^{2}-12x+9
+powerOfProduct :: T=2\pi\sqrt{LC} ;; C=\frac{T^{2}}{2\pi L} ## Square the factor $2\pi$ as well: $\left(2\pi\sqrt{LC}\right)^{2}$ is $4\pi^{2}LC$. Or divide by $2\pi$ first. => C=\frac{T^{2}}{4\pi^{2}L}
+powerOfSum :: (2a-3b)^2 ;; =2a^2-3b^2 ## $\left(2a\right)^{2}$ is $4a^{2}$: the $2$ is squared as well. The middle term $-12ab$ is missing. => 4a^{2}-12ab+9b^{2}
+powerOfSum :: z=3+4i ;; z^2=9+16i^2=9-16=-7 ## $(a+bi)^{2}=a^{2}+2abi-b^{2}$: the middle term is missing. => z^2=-7+24i
+powerOfSum :: (2+3i)^2=4-9=-5 ## $(a+bi)^{2}=a^{2}+2abi-b^{2}$: the middle term is missing. => -5+12i
+probability :: P(X=0)=0.3 ;; P(X\geq1)=0.3 ## Together with $P(X=0)=0.3$ this has to make $1$.
+powerRule :: f(x)=x^{1.5} ;; f'(x)=x^{0.5} ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The old exponent $1.5$ comes to the front. => 1.5x^{0.5}
+powerRule :: f(x)=x^{2}+4x ;; f^{\prime}(x)=2+4=6 ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. The exponent goes down by one: one less than $2$ is $1$. => 2x+4
+powerRule :: f(x)=\frac{1}{x^3} ;; f'(x)=-\frac{3}{x^2} ## Power rule: $\left(x^{n}\right)^{\prime}=nx^{n-1}$. $\frac{1}{x^{3}}$ is $x^{-3}$, and one less than $-3$ is $-4$. => -\frac{3}{x^{4}}
+probability :: P(A)=0.3 ;; P(\bar{A})=0.6 ## Together with $P(A)=0.3$ this has to make $1$.
+probability :: P(X\geq 1)=P(X=0) ## $P(X=0)$ is the chance of the opposite event. => P(X\geq1)=P(\overline{X=0})
+productRule :: E(p)=p(100-2p) ;; E'(p)=100-2p ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The part with the derivative of $100-2p$ is missing. => 100-4p
+productRule :: f(x)=\sin x\cos x ;; f'(x)=-\sin x\cos x ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. The derivative of a product is not the product of the derivatives. => \cos^{2} x-\sin^{2} x
+productRule :: f(x)=(x^2+1)(x^3-2) ;; f'(x)=2x(x^3-2)+3x(x^2+1) ## Product rule: $(uv)^{\prime}=u^{\prime}v+uv^{\prime}$. One part is right. Check the other one: it is $x^{2}+1$ times the derivative of $x^{3}-2$. => 5x^{4}+3x^{2}-4x
+quadraticFormula :: x^{2}+2x-3=0 ;; x=-1\pm\sqrt{2+3} ## The square of $\frac{p}{2}$ is $\frac{p^{2}}{4}$: the denominator is squared as well. => x=-1\pm \sqrt{1+3}
+quadraticFormula :: 2x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{8}}{2} ## The denominator of $x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}$ is $2a$, here $4$. => x=\frac{4\pm \sqrt{8}}{4}
+quadraticFormula :: 2x^{2}-7x+3=0 ;; x=7\pm\frac{\sqrt{49-24}}{4} ## The denominator $2a$ belongs under all of $-b\pm\sqrt{b^{2}-4ac}$, not only under the root. => x=\frac{7\pm \sqrt{49-24}}{4}
+quotientRule :: f(x)=\frac{e^{x}}{x} ;; f'(x)=\frac{e^{x}}{1} ## Quotient rule: $\left(\frac{u}{v}\right)^{\prime}=\frac{u^{\prime}v-uv^{\prime}}{v^{2}}$. The derivative of a quotient is not the quotient of the derivatives. => \frac{e^{x}\left(x-1\right)}{x^{2}}
+quotientRule :: f(x)=\frac{1}{\sqrt{x}} ;; f'(x)=\frac{1}{2x\sqrt x} ## The derivative of $\frac{1}{\sqrt{x}}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$. => -\frac{1}{2x\sqrt{x}}
+quotientRule :: f(x)=\frac{1}{\sqrt{x}} ;; f'(x)=\frac{1}{2}x^{-\frac{3}{2}} ## The derivative of $\frac{1}{\sqrt{x}}$ starts with a minus: $\left(\frac{1}{v}\right)^{\prime}=-\frac{v^{\prime}}{v^{2}}$. => -\frac{1}{2}x^{-\frac{3}{2}}
+rootOfProduct :: \sqrt[3]{27x^6} ;; =9x^2 ## $\sqrt[3]{27}$ is not $27$ divided by $3$: it is $3$, because $3^{3}$ is $27$. => 3x^{2}
+rootOfProduct :: 4\sin^{2}x-1=0 ;; \sin x=\pm\frac{1}{4} ## Divide by $4$ first, then take the root. Or take the root of $4$ as well. => \sin x=-\frac{1}{2}\text{ or }\sin x=\frac{1}{2}
+rootOfProduct :: V=\frac{4}{3}\pi r^{3} ;; r=\frac{\sqrt[3]{3V}}{4\pi} ## The root belongs to all of $\frac{3V}{4\pi}$, also to the denominator $4\pi$. => r=\sqrt[3]{\frac{3V}{4\pi}}
+rootOfSquare :: \sqrt{(p-q)^{2}} ;; =p-q ## $\sqrt{\left(p-q\right)^{2}}$ is $\left|p-q\right|$, because $p-q$ may be negative. => \left|p-q\right|
+rootOfSum :: AB=\sqrt{9+16} ;; AB=7 ## A root of a sum is not the sum of the roots. => AB=5
+rootOfSum :: |AB|=\sqrt{9+16} ;; |AB|=7 ## A root of a sum is not the sum of the roots. => \left|AB\right|=5
+rootOfSum :: Z=\sqrt{R^{2}+X^{2}} ;; X=Z-R ## The root of a sum is not the sum of the roots. => X=\sqrt{Z^{2}-R^{2}}
+rounding :: K_{5}=2000\cdot 1.03^{5} ;; K_{5}=2318.65 ## Check $2000\cdot 1.03^{5}$: it is about $2318.55$, not $2318.65$. => K_{5}\approx 2318.55
+rounding :: 7348\approx 8000 ## The next digit is $3$, so round down: $7000$. => \approx 7000
+rounding :: \sqrt{3}\approx 1.74 ## $\sqrt{3}$ is about $1.7321$, which rounds to $1.73$. => \approx 1.73
+series :: \sum_{k=1}^{3}2[k+1]=4+6+9=19 ## For $k=3$ the term is $2\left(3+1\right)=8$, not $9$. => 4+6+8
+series :: \sum_{k=1}^{n}k=\frac{n^{2}}{2} ## Try $n=1$: the sum is $1$, but this gives $\frac{1}{2}$. => \frac{n^{2}+n}{2}
+series :: \sum_{k=1}^{n}k=\frac{n(n-1)}{2} ## Try $n=1$: the sum is $1$, but this gives $0$. => \frac{n\left(n+1\right)}{2}
+sets :: (1,4)\cap(2,6)=(1,6) ## This is the union. The intersection $(1,4)\cap(2,6)$ only has what is in both sets. => (1,4)\cap(2,6)=(2,4)
+sets :: A\cap(B\cup C)=(A\cap B)\cup C ## $A\cap$ goes with both sets in the brackets. => A\cap(B\cup C)=(A\cap B)\cup(A\cap C)
+sets :: \{\sqrt{2},\pi\}\cap\{\pi,3\}=\{\sqrt{2}\} ## $\sqrt{2}$ does not belong here. It has to be in both sets. => \{\sqrt{2},\pi\}\cap\{\pi,3\}=\{\pi\}
+signOnMoving :: 5x+3=2x+9 ;; 3-9=2x+5x ## The sign of $5x$ changes when it moves to the other side. => 3-9=2x-5x
+signOnMoving :: x+3=7 ;; \text{Hence }x=10 ## The sign of $3$ changes when it moves to the other side. => x=4
+signOnMoving :: x+3=7 ;; \text{es folgt also }x=10 ## The sign of $3$ changes when it moves to the other side. => x=4
+squaringAddsSolutions :: \sqrt{x+6}>x ;; x+6>x^2 ;; -2<x<3 ## Squaring can change the solutions: $x=-6$ is missing here, although it fits $\sqrt{x+6}>x$. => -6\leq x<3
+substitution :: \lim_{x\to 0}x\sin x=1 ## Put $x=0$ into $x\sin x$ again: $0\sin 0$. => 0
+substitution :: A=xy ;; y=20-x ;; A(x)=20x-x ## Put $y=20-x$ into $xy$ again. => A(x)=x\left(20-x\right)
+substitution :: y=x^{3} ;; y^{\prime}=3x^{2} ;; y^{\prime}(2)=11 ## Put $x=2$ into $3x^{2}$ again: $3\cdot 2^{2}$. => 12
+trigDerivative :: f(x)=\cos(3x+1) ;; f'(x)=3\sin(3x+1) ## The derivative of $\cos x$ is $-\sin x$, with a minus. => -3\sin\left(3x+1\right)
+trigDerivative :: y=\arccos x ;; y'=\frac{1}{\sqrt{1-x^{2}}} ## The derivative of $\arccos x$ is $-\frac{1}{\sqrt{1-x^{2}}}$, with a minus. => -\frac{1}{\sqrt{1-x^{2}}}
+trigDerivative :: f(x)=\sin x\cos x ;; f'(x)=\cos^{2}x+\sin^{2}x=1 ## The derivative of $\cos x$ is $-\sin x$, with a minus. => \cos^{2} x-\sin^{2} x
+trigIdentity :: \sin^2 x ;; =\frac{1-\cos x}{2} ## Check the identity: $\sin^{2}x=\frac{1-\cos 2x}{2}$ and $\cos^{2}x=\frac{1+\cos 2x}{2}$. => \frac{1-\cos 2x}{2}
+trigIdentity :: \cos(x+\frac{\pi}{4}) ;; =\frac{\sqrt2}{2}(\cos x+\sin x) ## Check the sign: $\cos(a\pm b)=\cos a\cos b\mp\sin a\sin b$. => \frac{\sqrt{2}}{2}\left(\cos x-\sin x\right)
+trigIdentity :: \tan(-x)=\tan x ## $\tan(-x)=-\tan x$: the minus comes out in front. => -\tan x
+trigValue :: \sin 60^\circ ;; =\frac{1}{2} ## Check the value of $\sin 60^{\circ}$. This is $\cos 60^{\circ}$. => \frac{\sqrt{3}}{2}
+extraneousSolution :: \cos x=0.5 ;; x=\pm60^{\circ}+180^{\circ}k ## Adding $180^{\circ}$ does not always give another solution. The solutions repeat every $360^{\circ}$. => x=60^{\circ}+360^{\circ}k\text{ or }x=300^{\circ}+360^{\circ}k
+trigValue :: \cos\alpha=\frac{5}{8} ;; \alpha=38.7^{\circ} ## This angle belongs to $\sin$, not to $\cos$. => \alpha=51.32^{\circ}
+units :: 0.3\text{ l}=30\text{ ml} ## Check the units: $1\text{ l}=1000\text{ ml}$. => 300\text{ ml}
+units :: 4\cdot25\text{ cm}=10\text{ m} ## Check the units: $1\text{ m}=100\text{ cm}$. => 1\text{ m}
+units :: 250\text{ cm}^{3}=2.5\text{ dm}^{3} ## Check the units: $1\text{ dm}^{3}=1000\text{ cm}^{3}$. => 0.25\text{ dm}^{3}
+unlikeTerms :: 3x+5y ;; =8xy ## $3x$ and $5y$ are not like terms, so they cannot be put together.
+unlikeTerms :: 3\sqrt{5}-\sqrt{5} ;; =3 ## $\sqrt{5}$ on its own counts as $1\sqrt{5}$, so $3\sqrt{5}-\sqrt{5}$ is $2\sqrt{5}$. => 2\sqrt{5}
+unlikeTerms :: 6\cdot 10^{-3}-2\cdot 10^{-5} ;; =4\cdot 10^{-3} ## Write both with the same power of ten before you subtract: $2\cdot 10^{-5}$ is $0.02\cdot 10^{-3}$. => 5.98\cdot 10^{-3}
+vectorLength :: A(1|2) ;; B(4|6) ;; |AB|=7 ## The length is the root of the sum of the squares, not the sum of the entries. => |AB|=5
+vectorLength :: \left\|\begin{pmatrix}3\\4\end{pmatrix}\right\|=7 ## The length is the root of the sum of the squares, not the sum of the entries. => 5
+vectorLength :: \left|\begin{pmatrix}3\\-4\end{pmatrix}\right|=\sqrt{9-16} ## The length is the root of the sum of the squares, and squares are never negative. => 5
+vectors :: \vec{u}\cdot\vec{v}=|\vec{u}||\vec{v}| ## The angle is missing: $\vec{u}\cdot \vec{v}=\left|\vec{u}\right|\left|\vec{v}\right|\cos\varphi$.
+vectors :: \vec{u}\cdot\vec{v}=|\vec{u}||\vec{v}| ## The angle is missing: $\vec{u}\cdot \vec{v}=\left|\vec{u}\right|\left|\vec{v}\right|\cos\varphi$.
+wrongInverse :: \sqrt{2x}=4 ;; 2x=8 ## Undo the root by raising to the power $2$, not by multiplying. => 2x=16
+wrongInverse :: -\frac{2}{3}x=6 ;; x=-6 ## $x$ is multiplied by $-\frac{2}{3}$. To undo that, multiply both sides by the reciprocal $-\frac{3}{2}$. => x=-9
+wrongInverse :: A=\frac{1}{2}(a+b)h ;; a=2A-h-b ## $a+b$ is multiplied by $h$, so divide both sides by $h$. Do not subtract it. => a=\frac{2A-bh}{h}
+wrongSign :: |x-3|=5 ;; x=8\text{ or }x=2 ## One case is $x-3=-5$. Check the sign of $-5+3$. => x=-2\text{ or }x=8
+wrongSign :: c(t)=5te^{-0.4t} ;; c'(t)=5e^{-0.4t}+2te^{-0.4t} ## The minus in front of $0.4t$ stays when you differentiate. => \left(5-2t\right)e^{-0.4t}
+wrongSign :: (a+b)(a-b)=a^{2}+b^{2} ## Check the sign of $b$ times $-b$. => a^{2}-b^{2}
+zeroExponent :: \frac{3}{x^{0}} ;; =\frac{3}{x} ## Anything to the power of $0$ is $1$. => 3
+zeroExponent :: 5^{0}=0 ## Anything to the power of $0$ is $1$, not $0$. => 1
+zeroExponent :: a^{0}=0 ## Anything to the power of $0$ is $1$, not $0$. => 1
+zeroProduct :: (2x-1)(x+3)=0 ;; x=1,x=-3 ## $2x-1=0$ gives $2x=1$. Now divide by $2$ as well. => x=-3\text{ or }x=\frac{1}{2}
+zeroProduct :: (x-1)(x-2)=6 ;; x-1=6orx-2=6 ## Splitting a product into factors only works if the other side is $0$. Here it is $6$.
+zeroProduct :: (x-1)(x+4)=0 ;; x-1=0, x-4=0 ## The factor is $x+4$. Set it to zero as it stands: $x+4=0$. => x-1=0\text{ or }x+4=0

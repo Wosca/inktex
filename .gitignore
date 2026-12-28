@@ -28,6 +28,9 @@ build/
 *.dSYM.zip
 *.dSYM
 .swiftpm/
+# The signing team of this Mac
+apps/ipad/Config/Local.xcconfig
+.build/
 
 # Tiny hand-made models for the iPad unit tests
 !apps/ipad/InkTeXTests/Fixtures/*.onnx

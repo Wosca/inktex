@@ -1,0 +1,2368 @@
+# Moving a term to the other side
+-w :: 8x-5=3x+20 ;; 5x=15 ## The sign of $5$ changes when it moves to the other side
+-w :: 0.5x+1.2=3 ;; 0.5x=4.2 ## 0.5x=1.8
+-w :: 6x+9=0 ;; 6x=9 ## The sign of $9$ changes when it moves to the other side
+-w :: 5x-3=2x+9 ;; 5x-2x=3-9 ## 5x-2x=3+9
+-w :: 5x+3=2x-9 ;; 3x=6 ## $-9$ stays on its side, so it keeps its sign
+-w :: x+5=2x-1 ;; -x=4 ## -x=-6
+-w :: 7y+2=3y-10 ;; 7y-3y=10-2 ## $-10$ stays on its side, so it keeps its sign
+-w :: 3-2a=a+9 ;; -2a=a+12 ## -2a=a+6
+-w :: 12-x=3x ;; 4x=-12 ## $12$ stays on its side, so it keeps its sign
+-w :: \frac{x}{2}+3=\frac{x}{3}+5 ;; \frac{x}{6}=8 ## \frac{x}{6}=2
+-w :: 3(x-2)=2(x+5) ;; 3x-2x=10-6 ## The sign of $6$ changes when it moves to the other side
+-w :: (x+2)(x-3)=6 ;; x^{2}-x=0 ## x^{2}-x=12
+-w :: 5x+3=2x+9 ;; 3-9=2x+5x ## The sign of $5x$ changes when it moves to the other side
+-w :: x^{2}+3=2x^{2}-6 ;; x^{2}+2x^{2}=-6-3 ## x^{2}-2x^{2}=-6-3
+-w :: 5x+3=2x+9 ;; x=4 ## The sign of $3$ changes when it moves to the other side
+-w :: ax^{2}-bx=0 ;; ax=-b ## ax=b
+-w :: 2x-6=0 ;; 2x=-6 ## 2x=6
+-w :: 2x+6=0 ;; 2x=6 ## The sign of $6$ changes when it moves to the other side
+-w :: ax-by=0 ;; ax=-by ## The sign of $by$ changes when it moves to the other side
+-w :: mg-kx=0 ;; mg=-kx ## The sign of $kx$ changes when it moves to the other side
+-w :: ax^{2}+bx=0 ;; ax=b ## -ax=b
+-w :: mgh-\frac{1}{2}mv^{2}=0 ;; gh=-\frac{1}{2}v^{2} ## The sign of $\frac{1}{2}mv^{2}$ changes when it moves to the other side
+-w :: mgh-\frac{1}{2}mv^{2}=0 ;; v^{2}=-2gh ## v^{2}=2gh
+-w :: 3x^{2}-12=0 ;; x^{2}=-4 ## The sign of $12$ changes when it moves to the other side
+-w :: x^{2}=3x+10 ;; (x+5)(x-2)=0 ## The sign of $3x$ changes when it moves to the other side
+-w :: x^{2}+x=6 ;; x^{2}-x-6=0 ## $x$ stays on its side, so it keeps its sign
+-w :: x^{2}+x=6 ;; x^{2}+x+6=0 ## x^{2}+x-6=0
+-w :: x^{2}=5x-6 ;; x^{2}+5x+6=0 ## The sign of $5x$ changes when it moves to the other side
+-w :: x^{2}=5x-6 ;; (x+2)(x+3)=0 ## \left(x-2\right)\left(x-3\right)=0
+-w :: x^{2}=5x-6 ;; (x-6)(x+1)=0 ## The sign of $6$ changes when it moves to the other side
+-w :: x^{2}+8x=-15 ;; x^{2}-8x+15=0 ## $8x$ stays on its side, so it keeps its sign
+-w :: 6=x^{2}+x ;; 0=x^{2}-x-6 ## 0=x^{2}+x-6
+-w :: 3x^{2}-2=5x ;; 3x^{2}+5x-2=0 ## The sign of $5x$ changes when it moves to the other side
+-w :: 3x^{2}-2=5x ;; 3x^{2}-5x+2=0 ## 3x^{2}-5x-2=0
+-w :: 0.4x+1.2=2 ;; 0.4x=3.2 ## The sign of $1.2$ changes when it moves to the other side
+-w :: 8=2-3x ;; 3x=2+8 ## 3x=2-8
+-cw :: x^{2}+8x-9=0 ;; (x+4)^{2}=25 ;; x=4\pm 5 ## The sign of $4$ changes when it moves to the other side
+-cw :: x^{2}+8x-9=0 ;; (x+4)^{2}=25 ;; x=9\text{ or }x=-1 ## x=-9\text{ or }x=1
+-w :: 3x^{2}+2x-1=0 ;; x^{2}+\frac{2}{3}x=-\frac{1}{3} ## x^{2}+\frac{2}{3}x=\frac{1}{3}
+-w :: (x+2)(x-5)=8 ;; x^{2}-3x-10+8=0 ## x^{2}-3x-10-8=0
+-w :: 3x-7=11 ;; 3x=4 ## The sign of $7$ changes when it moves to the other side
+-w :: 5-2x=9 ;; -2x=14 ## The sign of $5$ changes when it moves to the other side
+-w :: 0.5x+1.2=2x ;; 1.2=2.5x ## The sign of $0.5x$ changes when it moves to the other side
+-w :: 6x-4=4x+8 ;; 2x=4 ## The sign of $4$ changes when it moves to the other side
+-w :: 6x-4=4x+8 ;; 10x=12 ## 2x=12
+-w :: 2x^{2}-50=0 ;; x^{2}=-25 ## The sign of $50$ changes when it moves to the other side
+-iw :: (x-3)^{2}=16 ;; x-3=4 ;; x=1 ## x=7
+-w :: (x-3)^{2}=16 ;; x=-3\pm 4 ## The sign of $3$ changes when it moves to the other side
+-w :: x^{2}=5x ;; x(x+5)=0 ## The sign of $5x$ changes when it moves to the other side
+-w :: x^{2}=5x ;; x^{2}+5x=0 ## x^{2}-5x=0
+-w :: x^{2}-7x+12=0 ;; x(x-7)=12 ## x\left(x-7\right)=-12
+-w :: 12-4x=3x-9 ;; 12-x=-9 ## 12-7x=-9
+-w :: 12-4x=3x-9 ;; 21=x ## The sign of $3x$ changes when it moves to the other side
+-w :: 12-4x=3x-9 ;; 7x=3 ## x=3
+-w :: x-3=3 ;; x=0 ## The sign of $3$ changes when it moves to the other side
+-w :: x+3=3 ;; x=6 ## x=0
+-w :: (x-2)^{2}+3=12 ;; x-2=\pm\sqrt{15} ## The sign of $3$ changes when it moves to the other side
+-w :: 7=2x+3 ;; 2x=7+3 ## The sign of $3$ changes when it moves to the other side
+-w :: 7=2x+3 ;; 7-2x=-3 ## 7-2x=3
+-w :: 0{,}5x-1{,}5=2 ;; 0{,}5x=0{,}5 ## The sign of $1{,}5$ changes when it moves to the other side
+-cw :: 3\cdot(x-4)=2\cdot x+1 ;; 3x-12=2x+1 ;; x=11 ## Check the sign of $1$
+-w :: -2x-5=5 ;; -2x=0 ## -2x=10
+-w :: 0.2x+1.5=0.7x-1 ;; 0.5x=0.5 ## The sign of $1$ changes when it moves to the other side
+-w :: x^2-6x+8=0 ;; x(x-6)=8 ## x\left(x-6\right)=-8
+-w :: 3x^2=12x ;; 3x(x+4)=0 ## 3x\left(x-4\right)=0
+-w :: 3x^2-75=0 ;; x^2=-25 ## The sign of $75$ changes when it moves to the other side
+-cw :: (x+3)(x-2)=x^2-4 ;; x^2+x-6=x^2-4 ;; x=10 ## x=2
+# Sides or terms with every sign turned
+-w :: 10-3x=1 ;; 3x=-9 ## 3x=9
+-w :: 2(x+1)=3x-5 ;; -x=7 ## Check the signs
+-w :: px+q=rx+s ;; px-rx=q-s ## px-rx=s-q
+-w :: ax+b=c ;; ax=b-c ## Mind the order
+-w :: ax-b=cx+d ;; ax-cx=-b-d ## ax-cx=b+d
+-w :: x^{2}+4=3x+9 ;; x^{2}-3x=4-9 ## Mind the order
+-w :: 7-2x=5x+1 ;; 7-1=-7x ## 1-7=-7x
+-w :: a^{2}+b^{2}=c^{2} ;; b=\sqrt{a^{2}-c^{2}} ## Mind the order
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; \frac{1}{b}=\frac{f-a}{af} ## \frac{1}{b}=\frac{a-f}{af}
+-w :: -(x-4)^{2}=-9 ;; (4-x)^{2}=-9 ## (4-x)^{2}=9
+-w :: x^{2}-5x=0 ;; x=-5 ## Check the signs
+-w :: -\frac{1}{2}x^{2}+3x-4=0 ;; x^{2}+6x-8=0 ## x^{2}-6x+8=0
+-w :: -\frac{1}{2}x^{2}+3x-4=0 ;; x^{2}-6x-8=0 ## Multiplying by $-2$ turns every sign around, also that of $8$
+-w :: \frac{1}{2}x^{2}-3x+4=0 ;; x^{2}-6x-8=0 ## x^{2}-6x+8=0
+-w :: \frac{1}{3}x^{2}-2x+1=0 ;; x^{2}+6x+3=0 ## Multiplying by $3$ does not change any sign, so check the sign of $6x$
+-w :: -2x^{2}+8x-6=0 ;; x^{2}+4x-3=0 ## x^{2}-4x+3=0
+-w :: -2x^{2}+8x-6=0 ;; x^{2}-4x-3=0 ## Multiplying by $-\frac{1}{2}$ turns every sign around, also that of $3$
+-w :: mg-kx=0 ;; kx=-mg ## kx=mg
+-w :: (x+4)(x-1)=6 ;; x^{2}+3x+4=6 ## Check the sign of $4$ times $-1$
+-w :: (2p-3)(p+5)=0 ;; 2p^{2}+7p+15=0 ## 2p^{2}+7p-15=0
+-w :: (3-t)(t+2)=4 ;; 6+t+t^{2}=4 ## Check the sign of $-t$ times $t$
+-w :: (3-t)(t+2)=4 ;; 6+5t-t^{2}=4 ## 6+t-t^{2}=4
+-w :: 12-5x=2 ;; 5x=-10 ## 5x=10
+-w :: 12-5x=2 ;; -5x=10 ## Mind the order
+-w :: 8=2-3x ;; 3x=6 ## If $-3x$ becomes $3x$, the other side changes its sign as well
+-w :: -3x=-6 ;; x=-2 ## Check the sign when you divide by $-3$
+-w :: 5-4x=-3 ;; x=-2 ## Check the sign when you divide by $-4$
+-w :: \frac{5}{2x-3}=\frac{1}{x} ;; 5x=2x+3 ## Check the sign of $3$
+-w :: \frac{x-3}{x+1}=\frac{x+2}{x-1} ;; x^{2}-4x-3=x^{2}+3x+2 ## Check the sign of $-3$ times $-1$
+-w :: \frac{1}{x-1}-\frac{1}{x+1}=\frac{2}{3} ;; \frac{2x}{x^{2}-1}=\frac{2}{3} ## \frac{2}{x^{2}-1}=\frac{2}{3}
+-w :: \frac{3}{x^{2}-4}=\frac{1}{x-2} ;; 3=x-2 ## $x-2$ is only one of the factors of $x^{2}-4$
+-w :: -x^{2}+6x-5=0 ;; x^{2}-6x-5=0 ## x^{2}-6x+5=0
+-w :: (x+2)(x-5)=8 ;; x^{2}-5x+2x+10=8 ## x^{2}-5x+2x-10=8
+-w :: (2x-1)(x+3)=4 ;; 2x^{2}+5x+3=4 ## 2x^{2}+5x-3=4
+-w :: (2x-1)(x+3)=4 ;; 2x^{2}+6x-x+3=4 ## Check the sign of $-1$ times $3$
+-w :: (2x-1)(x+3)=4 ;; 2x^{2}+7x-3=4 ## 2x^{2}+5x-3=4
+-w :: 5-2x=9 ;; 2x=4 ## 2x=-4
+-cw :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm 7}{4} ;; x=1,x=\frac{5}{2} ## Check the sign of $\frac{-3-7}{4}$
+-w :: 12=4(5-x) ;; 12=20+4x ## $4$ times $-x$ is $-4x$
+-w :: (2x-1)^{2}=(2x+3)(2x-3) ;; 4x^{2}-4x+1=4x^{2}+9 ## Check the sign of $3$ times $-3$
+-w :: x^{2}+2x+1=9 ;; x-1=\pm 3 ## $x^{2}+2x+1$ is $\left(x+1\right)^{2}$
+-w :: \frac{x}{2}-\frac{x}{3}=5 ;; 3x+2x=30 ## 3x-2x=30
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; 3x-2x=30 ## Multiplying by $6$ does not change any sign
+-w :: \frac{x}{2}-\frac{3}{4}=5 ;; 2x+3=20 ## 2x-3=20
+-w :: \frac{2}{x}-\frac{3}{x+1}=1 ;; 2(x+1)+3x=x(x+1) ## Multiplying by $x\left(x+1\right)$ does not change any sign
+-w :: \frac{x-1}{2}-\frac{x+1}{3}=1 ;; 3(x-1)+2(x+1)=6 ## 3\left(x-1\right)-2\left(x+1\right)=6
+-w :: x^{2}-6x+9=0 ;; x+3=0 ## $x^{2}-6x+9$ is $\left(x-3\right)^{2}$
+-w :: \frac{x+2}{x-1}=\frac{x}{x+1} ;; (x+2)(x+1)=x(x+1) ## $x$ times $-1$ is $-x$
+-w :: \frac{x+2}{x-1}=\frac{x}{x+1} ;; x^{2}+3x+2=x^{2}+x ## $x$ times $-1$ is $-x$
+-w :: (x+2)(x+1)=x(x-1) ;; x^{2}+3x+2=x^{2}+x ## x^{2}+3x+2=x^{2}-x
+-w :: 4(x-2)-3(2x-1)=5 ;; 4x+8-6x+3=5 ## $4$ times $-2$ is $-8$
+-w :: -2x-5=5 ;; -2x=-10 ## Check the sign when you divide by $-2$
+-w :: -2x-5=5 ;; 2x=10 ## 2x=-10
+-w :: -2x=10 ;; x=5 ## Check the sign when you divide by $-2$
+-w :: (x+3)(x-2)=x^2-4 ;; x^2-2x+3x+6=x^2-4 ## Check the sign of $3$ times $-2$
+-w :: (x+3)(x-2)=x^2-4 ;; x^2+5x-6=x^2-4 ## Check the sign of $x$ times $-2$
+# Collecting everything on one side
+-w :: x^{2}=5x-6 ;; x^{2}+5x-6=0 ## here $5x$ and $-6$
+-w :: 3x+2=x-5 ;; 3x+2+x-5=0 ## 3x+2-x+5=0
+-w :: x^{2}+3=2x+7 ;; x^{2}+2x+10=0 ## here $2x$ and $7$
+-w :: 2x^{2}=x+3 ;; 2x^{2}+x+3=0 ## 2x^{2}-x-3=0
+-w :: x^{2}=2x+3 ;; x^{2}-2x+3=0 ## The sign of $3$ changes when it moves to the other side
+-c :: x^{2}=2x+3 ;; x^{2}-2x-3=0
+-w :: x^{2}+4x=2-x ;; x^{2}+3x+2=0 ## here $2$ and $-x$
+-w :: x^{2}+4x=2-x ;; x^{2}+5x+2=0 ## x^{2}+5x-2=0
+# Undoing a factor or a denominator
+-w :: \frac{3}{4}x=12 ;; 3x=16 ## $3x$ is divided by $4$, so multiply both sides by $4$
+-w :: V=IR ;; R=VI ## R=\frac{V}{I}
+-w :: 12=3y ;; y=36 ## $y$ is multiplied by $3$, so divide both sides by $3$
+-w :: \frac{2}{3}y=8 ;; 2y=11 ## 2y=24
+-w :: 15=3(x-2) ;; 12=x-2 ## $x-2$ is multiplied by $3$, so divide both sides by $3$
+-w :: 4x^{2}=100 ;; x^{2}=96 ## x^{2}=25
+-w :: \frac{3}{5}x=9 ;; x=45 ## $x$ is multiplied by $\frac{3}{5}$
+-w :: \frac{a+b}{c}=d ;; a+b=\frac{d}{c} ## a+b=cd
+-w :: -0.5x=y ;; x=-0.5y ## $x$ is multiplied by $-0.5$, so divide both sides by $-0.5$
+-w :: -\frac{2}{3}x=6 ;; x=-6 ## x=-9
+-w :: -\frac{2}{3}x=6 ;; x=6 ## $x$ is multiplied by $-\frac{2}{3}$
+-w :: \frac{3}{5}x=15 ;; x=9 ## x=25
+-w :: \frac{2x}{3}=6 ;; x=4 ## $x$ is multiplied by $\frac{2}{3}$
+-w :: C=2\pi r ;; r=C-2\pi ## r=\frac{C}{2\pi}
+-w :: (2p-3)(p+5)=0 ;; p=\frac{2}{3}\text{ or }p=-5 ## p=-5\text{ or }p=\frac{3}{2}
+-w :: -3x=6 ;; x=9 ## x=-2
+-cw :: 3x-7=11 ;; 3x=18 ;; x=15 ## $x$ is multiplied by $3$, so divide both sides by $3$
+-w :: \frac{2}{3}x=8 ;; x=\frac{16}{3} ## $x$ is multiplied by $\frac{2}{3}$
+-w :: \frac{2}{3}x=8 ;; 2x=\frac{8}{3} ## $2x$ is divided by $3$, so multiply both sides by $3$
+-cw :: 0.5x+1.2=2x ;; 1.5x=1.2 ;; x=1.8 ## x=0.8
+-cw :: 6x-4=4x+8 ;; 2x=12 ;; x=10 ## $x$ is multiplied by $2$, so divide both sides by $2$
+-w :: x^{2}=49 ;; x=24.5 ## x=-7\text{ or }x=7
+-w :: 5x=5 ;; x=0 ## x=1
+-w :: x+3=3 ;; x=1 ## $3$ is added here, so undo it by subtracting, not by dividing
+-w :: (x-4)^{2}=9 ;; x-5=\pm 3 ## The square belongs to all of $x-4$
+-w :: (x+1)^{2}=5 ;; x-1=\pm\sqrt{5} ## The square belongs to all of $x+1$
+-cw :: x^{2}+6x+2=0 ;; (x+3)^{2}=7 ;; x+6=\pm\sqrt{7} ## The square belongs to all of $x+3$
+-w :: (2x-1)^{2}=25 ;; 2x+1=\pm 5 ## The square belongs to all of $2x-1$
+-w :: (2x-1)^{2}=25 ;; x-1=\pm 5 ## 2x-1=\pm 5
+-w :: \left(x+\frac{3}{2}\right)^{2}=\frac{1}{4} ;; x+3=\pm\frac{1}{2} ## The square belongs to all of $x+\frac{3}{2}$
+-w :: x:4=3:2 ;; x=\frac{8}{3} ## x=6
+-w :: \frac{3}{x-2}=6 ;; x-2=18 ## $x-2$ is in the denominator
+-w :: \frac{12}{x}=4 ;; x=48 ## x=3
+-w :: \frac{12}{x}=4 ;; x=8 ## x=3
+-w :: -2x=10 ;; x=12 ## x=-5
+-w :: -2x=10 ;; x=8 ## $x$ is multiplied by $-2$, so divide both sides by $-2$
+-w :: 0.5x=2.5 ;; x=1.25 ## $x$ is multiplied by $0.5$, so divide both sides by $0.5$
+-w :: 0.5x=2.5 ;; x=2 ## x=5
+-w :: 3x^2-75=0 ;; x^2=72 ## x^2=25
+-ccw :: \frac{x}{3}+\frac{x}{4}=1 ;; 3x+4x=12 ;; 7x=12 ;; x=\frac{7}{12} ## x=\frac{12}{7}
+# Only one side changed
+-w :: x^{2}+6x+5=0 ;; x^{2}+6x+9=-5 ## $9$ is added on one side only
+-w :: \frac{2}{3}y=8 ;; 2y=8 ## 2y=24
+-w :: \frac{x-1}{2}-\frac{x+2}{3}=1 ;; 3(x-1)-2(x+2)=1 ## Only one side was multiplied by $6$
+-w :: 4x^{2}=100 ;; x=\pm 10 ## x=\pm 5
+-w :: \sqrt{x+5}=3 ;; x+5=3 ## Square both sides to remove the root, not only one
+-w :: \frac{3}{x}=6 ;; x=3 ## x=\frac{1}{2}
+-w :: \frac{4}{x}+x=5 ;; 4+x^{2}=5 ## Only one side was multiplied by $x$
+-w :: \frac{x}{x-1}+\frac{1}{x}=1 ;; x^{2}+x-1=1 ## x^{2}+x-1=x^{2}-x
+-w :: \frac{x}{a}+\frac{y}{b}=1 ;; bx+ay=1 ## Only one side was multiplied by $ab$
+-w :: \frac{3}{5}x=9 ;; 3x=9 ## 3x=45
+-w :: 2x^{2}-18=0 ;; x^{2}=18 ## $x^{2}$ is multiplied by $2$, so divide both sides by $2$
+-w :: \sqrt{2x-1}=5 ;; 2x-1=5 ## 2x-1=25
+-w :: \frac{2x-1}{3}-\frac{x}{2}=1 ;; 4x-2-3x=1 ## Only one side was multiplied by $6$
+-w :: \frac{2x-1}{3}-\frac{x}{2}=1 ;; 2(2x-1)-3x=5 ## 2(2x-1)-3x=6
+-w :: \frac{3x-1}{4}-\frac{x+2}{6}=\frac{1}{3} ;; 3(3x-1)-2(x+2)=1 ## The left side was multiplied by $12$, and $12$ times $\frac{1}{3}$ is $4$, not $1$
+-w :: \frac{x}{x-3}-\frac{3}{x}=1 ;; x^{2}-3(x-3)=1 ## x^{2}-3(x-3)=x^{2}-3x
+-w :: 2x^{2}+6x=8 ;; x(x+3)=8 ## x(x+3)=4
+-w :: x^{2}+6x=-2 ;; x^{2}+6x+9=-2 ## $9$ is added on one side only
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; 3x+2x=5 ## 3x+2x=30
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-4-3x-6=1 ## 4x-4-3x-6=12
+-w :: 6x-4=4x+8 ;; 3x-2=4x+8 ## 3x-2=2x+4
+-w :: 2x^{2}=50 ;; x=\pm\sqrt{50} ## $x^{2}$ is multiplied by $2$, so divide both sides by $2$
+-w :: (x-3)^{2}=16 ;; x=3\pm 16 ## x=3\pm 4
+-w :: 7-(2x-3)=5 ;; 10+2x=5 ## 10+2x=15
+-w :: 7-(2x-3)=5 ;; 2x+10=5 ## $10$ is added on one side only
+-w :: mgh=\frac{1}{2}mv^{2} ;; 2mgh=2mv^{2} ## 2mgh=mv^{2}
+-w :: x^{2}+4x+4=9 ;; x+2=9 ## $x^{2}+4x+4$ is $\left(x+2\right)^{2}$
+-w :: x^{2}+4x+4=9 ;; x+2=\pm 9 ## x+2=\pm 3
+-cw :: x^{2}+6x+2=0 ;; (x+3)^{2}=7 ;; x+3=\pm 7 ## x+3=\pm \sqrt{7}
+-w :: (2x-1)^{2}=25 ;; x-\frac{1}{2}=\pm 5 ## x-\frac{1}{2}=\pm \frac{5}{2}
+-w :: (x-1)^{2}=25 ;; 3x-3=\pm 5 ## 3x-3=\pm 15
+-w :: (2x-1)^{2}=5 ;; x-\frac{1}{2}=\pm\sqrt{5} ## $x-\frac{1}{2}$ is $2x-1$ divided by $2$
+-w :: E=\frac{1}{2}mv^{2} ;; 2E=2mv^{2} ## 2E=mv^{2}
+-w :: s=\frac{1}{2}at^{2} ;; 2s=\frac{1}{2}at^{2} ## 2s=at^{2}
+-w :: A=\frac{1}{2}gh ;; 4A=gh ## 2A=gh
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; 3x+2x=60 ## The left side was multiplied by $6$, and $6$ times $5$ is $30$, not $60$
+-w :: \frac{x}{4}+\frac{x}{6}=\frac{5}{2} ;; 3x+2x=5 ## 3x+2x=30
+-w :: \frac{x}{4}+\frac{x}{6}=\frac{5}{2} ;; 3x+2x=15 ## 3x+2x=30
+-w :: \frac{x-2}{3}=x+1 ;; x-2=6x+6 ## x-2=3x+3
+-w :: 2x+4=10 ;; x=6 ## x=3
+-w :: mgh=\frac12mv^2 ;; v^2=gh ## v^2=2gh
+-w :: mgh=\frac12mv^2 ;; gh=v^2 ## Multiply both sides by $2$ to remove the $\frac{1}{2}$
+-w :: mgh=\frac12mv^2 ;; v=2gh ## v=\sqrt{2gh}
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4(x-1)-3(x+2)=1 ## Only one side was multiplied by $12$
+-w :: 3x^2-75=0 ;; x^2=75 ## $x^{2}$ is multiplied by $3$, so divide both sides by $3$
+-w :: 3x^2-75=0 ;; x=\pm25 ## x=\pm 5
+-w :: \frac{x}{3}+\frac{x}{4}=1 ;; 7x=1 ## Only one side was multiplied by $12$
+-w :: 0.25x-1=0.5 ;; 25x-100=5 ## 25x-100=50
+-w :: 1.2x-0.4=2(0.3x+0.7) ;; 12x-4=20(3x+7) ## 12x-4=20\left(0.3x+0.7\right)
+# Every term is multiplied or divided
+-w :: 0.3x+0.5=2 ;; 3x+5=2 ## Multiply every term by $10$, also $2$
+-w :: \frac{4}{x}+x=5 ;; 4+x=5x ## 4+x^{2}=5x
+-w :: 0.2x+1.5=3 ;; 2x+1.5=30 ## Multiply every term by $10$, also $1.5$
+-w :: s=\frac{1}{2}at^{2}+v_{0}t ;; 2s=at^{2}+v_{0}t ## 2s=at^{2}+2v_{0}t
+-w :: 0.25x+3=5 ;; x+3=20 ## Multiply every term by $4$, also $3$
+-w :: x-\frac{x}{3}=4 ;; x-x=12 ## 3x-x=12
+-w :: 0.25x+3=5 ;; x+12=5 ## Multiply every term by $4$, also $5$
+-w :: \frac{x}{2}+3=\frac{x}{3}+5 ;; 3x+18=2x+5 ## 3x+18=2x+30
+-w :: \frac{2}{x}+\frac{1}{3}=1 ;; 2+\frac{1}{3}=x ## Multiply every term by $x$, also $\frac{1}{3}$
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; 3x+2x=10 ## 3x+2x=30
+-w :: \frac{x}{4}-1=\frac{x}{6} ;; 3x-4=2x ## Multiply every term by the same, here by $12$
+-w :: \frac{x+1}{2}-\frac{x}{5}=2 ;; 5(x+1)-2x=10 ## 5(x+1)-2x=20
+-w :: v=u+at ;; t=\frac{v}{a}-u ## Divide every term by $a$, also $u$
+-w :: y=mx+c ;; m=\frac{y}{x}-c ## m=\frac{y}{x}-\frac{c}{x}
+-w :: y=mx+c ;; x=\frac{y}{m}-c ## Divide every term by $m$, also $c$
+-w :: S=2\pi r^{2}+2\pi rh ;; h=\frac{S}{2\pi r}-2\pi r^{2} ## h=\frac{S}{2\pi r}-r
+-w :: 2a+3b=12 ;; b=4-2a ## Divide every term by $3$, also $2a$
+-w :: s=ut+\frac{1}{2}at^{2} ;; u=s-\frac{1}{2}at ## u=\frac{s}{t}-\frac{1}{2}at
+-w :: \frac{2x-1}{3}=x+2 ;; 2x-1=3x+2 ## 2x-1=3x+6
+-w :: \frac{2x-1}{3}=x+2 ;; 2x-1=x+6 ## Multiply every term by $3$, also $x$
+-w :: \frac{5}{x}+3=\frac{1}{2x} ;; 10+3x=1 ## 10+6x=1
+-w :: 0.4x+1.2=2 ;; 4x+12=2 ## 4x+12=20
+-w :: 0.4(x-2)=1.2-0.1x ;; 4(x-2)=12-0.1x ## Multiply every term by $10$, also $0.1x$
+-w :: 0.4(x-2)=1.2-0.1x ;; 4x-8=1.2-x ## 4x-8=12-x
+-w :: \frac{2}{3}(x-6)=\frac{1}{2}x-1 ;; 2(x-6)=\frac{3}{2}x-1 ## 2(x-6)=\frac{3}{2}x-3
+-w :: \frac{4}{x}=x-3 ;; 4=x^{2}-3 ## Multiply every term by $x$, also $3$
+-w :: -\frac{1}{2}x^{2}+3x-4=0 ;; x^{2}-3x+4=0 ## Multiply every term by $2$, not only the fractions
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; x+x=30 ## Multiply $x$ by what its denominator lacks
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 3x-3-4x-8=12 ## 4x-4-3x-6=12
+-w :: 0.5x+1.2=2x ;; 5x+12=2x ## 5x+12=20x
+-w :: s=ut+\frac{1}{2}at^{2} ;; 2s=2ut+2at^{2} ## Multiply every term by $2$, not only the fractions
+-w :: \frac{x-2}{3}=x+1 ;; x-2=x+1 ## Multiply every term by $3$, not only the fractions
+-w :: 0{,}5x-1{,}5=2 ;; x-3=2 ## x-3=4
+-w :: \frac{1}{2}(x+3)=x-1 ;; x+3=2x-1 ## Multiply every term by $2$, also $1$
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 3(x-1)-4(x+2)=12 ## 4\left(x-1\right)-3\left(x+2\right)=12
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-1-3x+2=12 ## The number in front multiplies every term in the brackets
+-w :: 0.2x+1.5=0.7x-1 ;; 2x+15=7x-1 ## 2x+15=7x-10
+-w :: 0.2x+1.5=0.7x-1 ;; 2x+1.5=7x-1 ## Multiply every term by $10$
+-w :: 0.25x-1=0.5 ;; 25x-1=50 ## 25x-100=50
+-w :: 0.25x-1=0.5 ;; x-1=2 ## x-4=2
+-w :: 0.25x-1=0.5 ;; x-4=0.5 ## Multiply every term by $4$, also $0.5$
+# Multiplying out brackets
+-w :: \frac{6}{x-2}=3 ;; 6=3x-2 ## Put brackets around $x-2$
+-w :: 9-2(x+3)=1 ;; 9-2x+3=1 ## 9-2x-6=1
+-w :: 5(2x-3)=25 ;; 10x-3=25 ## Multiply every term in the brackets by $5$, also $3$
+-w :: \frac{x-1}{2}-\frac{x+2}{3}=1 ;; 3x-1-2x-2=6 ## 3x-3-2x-4=6
+-w :: 4(x-1)=2(x+5) ;; 4x-4=2x+5 ## Multiply every term in the brackets by $2$, also $5$
+-w :: y=\frac{x+1}{x-1} ;; xy-1=x+1 ## xy-y=x+1
+-w :: \frac{x+1}{x-2}=3 ;; x+1=3x-2 ## Put brackets around $x-2$
+-w :: \frac{x-1}{2}-\frac{x+3}{4}=1 ;; 2x-1-x-3=4 ## 2x-2-x-3=4
+-cw :: \frac{2x-1}{3}=\frac{x+4}{2} ;; 2(2x-1)=3(x+4) ;; 4x-1=3x+12 ## Multiply every term in the brackets by $2$, also $1$
+-w :: 3(a+2)-2(a-5)=7 ;; 3a+2-2a+5=7 ## 3a+6-2a+10=7
+-w :: A=\frac{1}{2}(a+b)h ;; 2A=a+bh ## Multiply every term in the brackets by $h$, also $a$
+-w :: P=2(l+w) ;; P=2l+w ## P=2l+2w
+-w :: 4-2(x-1)=10 ;; 4-2x-2=10 ## $-2$ times $-1$ is $2$
+-w :: 8-3(x-3)=9 ;; 8-3x-9=9 ## 8-3x+9=9
+-w :: 7-(x+2)=1 ;; 7-x+2=1 ## The minus in front of the brackets changes every sign inside
+-w :: 7-(x-2)=1 ;; 5-x=1 ## 9-x=1
+-w :: \frac{x-1}{2}-\frac{x+2}{3}=1 ;; 3(x-1)-2x+4=6 ## $-2$ times $2$ is $-4$
+-w :: 3x-2(x-4)=11 ;; 3x-2x-8=11 ## 3x-2x+8=11
+-w :: 3x-2(x-4)=11 ;; x-8=11 ## $-2$ times $-4$ is $8$
+-w :: \frac{x-1}{2}-\frac{x+3}{4}=1 ;; 2(x-1)-x+3=4 ## 2\left(x-1\right)-x-3=4
+-w :: 3(a+2)-2(a-5)=7 ;; 3a+6-2a-10=7 ## $-2$ times $-5$ is $10$
+-w :: (x+4)(x-1)=6 ;; x^{2}+3x-10=6 ## x^{2}+3x-4=6
+-w :: (y-3)^{2}=y^{2}-4 ;; y^{2}-9=y^{2}-4 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-w :: (y-3)^{2}=y^{2}-15 ;; -6y-9=-15 ## -6y+9=-15
+-w :: (y-3)^{2}=y^{2}-15 ;; 6y+9=-15 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-w :: 7-2(3x-1)=4x ;; 7-6x-2=4x ## 7-6x+2=4x
+-w :: \frac{2x-1}{3}-\frac{x}{2}=1 ;; 4x-1-3x=6 ## 4x-2-3x=6
+-w :: \frac{4}{x-1}=\frac{6}{x+1} ;; 4x+1=6x-1 ## 4x+4=6x-6
+-w :: \frac{4}{x-1}=\frac{6}{x+1} ;; 4x+4=6x-1 ## Multiply every term in the brackets by $6$, also $1$
+-w :: \frac{5}{x}+3=\frac{1}{2x} ;; 5+6x=1 ## Check $2x\cdot \frac{5}{x}$
+-w :: \frac{3x-1}{4}-\frac{x+2}{6}=\frac{1}{3} ;; 9x-3-2x+4=4 ## 9x-3-2x-4=4
+-w :: x^{3}-4x^{2}+4x=0 ;; x(x+2)^{2}=0 ## x\left(x-2\right)^{2}=0
+-w :: (x-1)^{2}=(2x+3)^{2} ;; x-1=2x+3\text{ or }x-1=-2x+3 ## The minus in front of the brackets changes every sign inside
+-w :: \frac{x}{x+1}=\frac{2}{3} ;; 3x=2x+1 ## Multiply every term in the brackets by $2$, also $1$
+-w :: 4-\frac{x-1}{3}=2x ;; 12-x-1=6x ## The minus belongs to all of $x-1$
+-w :: \frac{2}{3}(x-6)=\frac{1}{2}x-1 ;; 4x-6=3x-6 ## Multiply every term in the brackets by $4$, also $6$
+-w :: \frac{x-3}{x+1}=\frac{x+2}{x-1} ;; x^{2}-4x+3=x^{2}+3x+3 ## x^{2}-4x+3=x^{2}+3x+2
+-w :: \frac{6}{x+1}=x ;; 6=x^{2}+1 ## 6=x^{2}+x
+-w :: \frac{1}{x-1}-\frac{1}{x+1}=\frac{2}{3} ;; \frac{0}{x^{2}-1}=\frac{2}{3} ## The minus belongs to all of $x-1$
+-w :: 0.05x^{2}=0.2 ;; x^{2}=0.4 ## The digits are right, but the decimal point is in the wrong place
+-w :: (2x-1)^{2}-(x+2)^{2}=0 ;; 4x^{2}-1-x^{2}-4=0 ## 3x^{2}-8x-3=0
+-w :: (2x-1)^{2}-(x+2)^{2}=0 ;; 4x^{2}-4x+1-x^{2}+4x+4=0 ## The minus in front of the brackets changes every sign inside
+-w :: \frac{x+2}{x-1}=4 ;; x+2=4x-1 ## Put brackets around $x-1$
+-w :: \frac{3}{x+2}=\frac{x}{5} ;; 15=x^{2}+2 ## Multiply every term in the brackets by $x$, also $2$
+-w :: x^{2}+6x=-2 ;; x^{2}+6x+9=-11 ## x^{2}+6x+9=7
+-w :: (x+2)(x-5)=8 ;; x^{2}+3x-10=8 ## Check $-5x+2x$
+-w :: (x+2)(x-5)=8 ;; x^{2}-3x-3=8 ## Check $-2\cdot 5$
+-w :: (2x-1)(x+3)=4 ;; 3x^{2}+5x-3=4 ## Check $2x\cdot x$
+-w :: (2x-1)(x+3)=4 ;; x^{2}+5x-3=4 ## 2x^{2}+5x-3=4
+-w :: (x+4)^{2}=(x-2)^{2} ;; x^{2}+8x+16=x^{2}-4x-4 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-w :: 3(x-2)^{2}=x+4 ;; 3x^{2}-12x+4=x+4 ## 3x^{2}-12x+12=x+4
+-w :: 3(x-2)^{2}=x+4 ;; 3x^{2}-4x+4=x+4 ## Multiply every term in the brackets by $3$, also $4x$ and $4$
+-w :: 3(x-2)^{2}=x+4 ;; 3x^{2}-12x-12=x+4 ## 3x^{2}-12x+12=x+4
+-w :: x(x+3)-2(x+3)=0 ;; x^{2}+3x-2x+6=0 ## $-2$ times $3$ is $-6$
+-w :: 4(x-3)+2=2x ;; 4x-3+2=2x ## Multiply every term in the brackets by $4$, also $3$
+-w :: 7-(2x-3)=4 ;; 7-2x-3=4 ## 7-2x+3=4
+-w :: 7-(2x-3)=4 ;; 10+2x=4 ## 10-2x=4
+-w :: 7-3(x+2)=4 ;; 7-3x+6=4 ## 7-3x-6=4
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-4-3x+6=12 ## The minus belongs to all of $3x+6$
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-1-3x-2=12 ## The number in front multiplies every term in the brackets
+-w :: \frac{2}{3}x=8 ;; x=6 ## x=12
+-w :: (x-3)^{2}=16 ;; x^{2}-9=16 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-cw :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm 7}{4} ;; x=1,x=-\frac{5}{4} ## Minus sign
+-w :: 7-(2x-3)=4 ;; 7+2x-3=4 ## Leaving out the brackets does not remove the minus in front of them
+-w :: 7-2(x-3)=4 ;; 13+2x=4 ## 13-2x=4
+-cw :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm 7}{4} ;; x=1,x=-1 ## x=-\frac{5}{2}\text{ or }x=1
+-w :: 12-4x=3x-9 ;; -7x=21 ## Check $3x+4x$
+-w :: 9-(4x-3)=5 ;; 12+4x=5 ## 12-4x=5
+-w :: 9-(4x-3)=5 ;; 6+4x=5 ## Leaving out the brackets does not remove the minus in front of them
+-w :: 9-(4x-3)=5 ;; 6-4x=5 ## 12-4x=5
+-w :: 9-(4x+3)=5 ;; 12-4x=5 ## The minus in front of the brackets changes every sign inside
+-w :: 9-2(4x+3)=5 ;; 15-8x=5 ## 3-8x=5
+-w :: 9-2(4x-3)=5 ;; 15+8x=5 ## $-2$ times $4x$ is $-8x$
+-w :: 9-2(4x-3)=5 ;; 3+8x=5 ## 15-8x=5
+-w :: 3x-(x-4)=10 ;; 2x-4=10 ## The minus in front of the brackets changes every sign inside
+-w :: 3x-(x-4)=10 ;; 4x+4=10 ## 2x+4=10
+-w :: 3x-(x-4)=10 ;; 4x-4=10 ## Leaving out the brackets does not remove the minus in front of them
+-w :: 5-(x+2)=1 ;; 7-x=1 ## 3-x=1
+-w :: 5-(x+2)=1 ;; 3+x=1 ## 3-x=1
+-w :: 5-(x-2)=2x ;; 3-x=2x ## 7-x=2x
+-w :: 5-(x-2)=2x ;; 5-x-2=2x ## The minus in front of the brackets changes every sign inside
+-w :: 5-(-x+2)=2x ;; 3-x=2x ## 3+x=2x
+-w :: 5-(-x-2)=2x ;; 7-x=2x ## 7+x=2x
+-w :: 5-(-x-2)=2x ;; 3+x=2x ## The minus in front of the brackets changes every sign inside
+-w :: 2x-(3x-4)+5=0 ;; -x+1=0 ## -x+9=0
+-w :: 2x-(3x-4)+5=0 ;; 5x+9=0 ## 9-x=0
+-w :: 3(x-1)-(x+2)=4 ;; 3x-3-x+2=4 ## 3x-3-x-2=4
+-w :: 3(x-1)-(x+2)=4 ;; 2x-1=4 ## The minus in front of the brackets changes every sign inside
+-w :: 3(x-1)-2(x+2)=4 ;; x+1=4 ## x-7=4
+-w :: 3(x-1)-2(x+2)=4 ;; 3x-3-2x+4=4 ## $-2$ times $2$ is $-4$
+-w :: 3(x-1)-2(x+2)=4 ;; 3x-3-2x+2=4 ## 3x-3-2x-4=4
+-w :: 3(x-1)-2(x+2)=4 ;; 3x-1-2x-4=4 ## Multiply every term in the brackets by $3$, also $1$
+-w :: 3(x-1)-2(x+2)=4 ;; x-5=4 ## x-7=4
+-w :: x^{2}-(x-1)^{2}=5 ;; x^{2}-x^{2}+2x+1=5 ## x^{2}-x^{2}+2x-1=5
+-w :: x^{2}-(x-1)^{2}=5 ;; x^{2}-x^{2}-2x+1=5 ## The minus in front of the brackets changes every sign inside
+-w :: x^{2}-(x-1)^{2}=5 ;; x^{2}-x^{2}-1=5 ## 2x-1=5
+-w :: x^{2}-(x-1)^{2}=5 ;; -2x+1=5 ## The minus in front of the brackets changes every sign inside
+-w :: (x+3)^{2}-(x-3)^{2}=24 ;; 2x^{2}+18=24 ## 12x=24
+-w :: (x+3)^{2}-(x-3)^{2}=24 ;; 6x=24 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $6x$ is missing
+-w :: (x+3)^{2}-(x-3)^{2}=24 ;; 12x+18=24 ## 12x=24
+-w :: (x+2)(x-2)-(x-1)^{2}=0 ;; x^{2}-4-x^{2}-2x+1=0 ## The minus in front of the brackets changes every sign inside
+-w :: (x+2)(x-2)-(x-1)^{2}=0 ;; x^{2}-4-x^{2}+2x+1=0 ## x^{2}-4-x^{2}+2x-1=0
+-w :: (x+2)(x-2)-(x-1)^{2}=0 ;; 2x-3=0 ## also that of $1$
+-w :: (2x-1)^{2}=(2x+3)(2x-3) ;; 4x^{2}-2x+1=4x^{2}-9 ## 4x^{2}-4x+1=4x^{2}-9
+-w :: (2x-1)^{2}=(2x+3)(2x-3) ;; -4x=-8 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-w :: (2x-1)^{2}=(2x+3)(2x-3) ;; -4x=10 ## 4x^{2}-4x+1=4x^{2}-9
+-w :: x^{2}-9=0 ;; (x-3)(x-3)=0 ## \left(x+3\right)\left(x-3\right)=0
+-w :: (x-2)(x+3)=0 ;; x^{2}+2x-6=0 ## x^{2}+x-6=0
+-w :: (x-2)(x+3)=0 ;; x^{2}+x-5=0 ## Check $-2\cdot 3$
+-w :: 4x+8=4 ;; x+2=0 ## $4$ divided by $4$ is $1$, not $0$
+-w :: 4x^{2}+8x=4 ;; x^{2}+2x=0 ## x^{2}+2x=1
+-w :: 3\cdot(x-4)=2\cdot x+1 ;; 3x-4=2x+1 ## 3x-12=2x+1
+-w :: 6x\div 2=9 ;; x=6 ## Check $\frac{18}{6}$
+-w :: \frac{1}{2}(x+3)=x-1 ;; \frac{1}{2}x+3=x-1 ## Multiply every term in the brackets by $\frac{1}{2}$, also $3$
+-w :: \frac{x}{4}=\frac{3}{2} ;; 2x=7 ## 2x=12
+-w :: \frac{3}{x-2}=6 ;; 3=6x-2 ## 3=6x-12
+-w :: 4(x-2)-3(2x-1)=5 ;; 4x-8-6x-3=5 ## 4x-8-6x+3=5
+-w :: 4(x-2)-3(2x-1)=5 ;; 4x-8-6x-1=5 ## Multiply every term in the brackets by $-3$, also $1$
+-w :: 4(x-2)-3(2x-1)=5 ;; 4x-2-6x+3=5 ## 4x-8-6x+3=5
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; \frac{4x-4-3x+6}{12}=1 ## The minus belongs to all of $3x+6$
+-w :: 0.5x=2.5 ;; x=0.5 ## The digits are right, but the decimal point is in the wrong place
+-w :: 5(x+1)-2(x-3)=4 ;; 5x+5-2x-6=4 ## $-2$ times $-3$ is $6$
+-w :: 5(x+1)-2(x-3)=4 ;; 5x+1-2x+6=4 ## 5x+5-2x+6=4
+-w :: 5(x+1)-2(x-3)=4 ;; 5x+5-2x-3=4 ## Multiply every term in the brackets by $-2$, also $3$
+-w :: 5(x+1)-2(x-3)=4 ;; 5x+5+2x+6=4 ## 5x+5-2x+6=4
+-w :: 4=5(x+1)-2(x-3) ;; 4=5x+5-2x-6 ## $-2$ times $-3$ is $6$
+-w :: 3(x+2)=5(x-1)-(x-4) ;; 3x+6=5x-5-x-4 ## 3x+6=5x-5-x+4
+-w :: 3(x+2)=5(x-1)-(x-4) ;; 3x+6=5x-1-x+4 ## Multiply every term in the brackets by $5$, also $1$
+-w :: 3(x+2)=5(x-1)-(x-4) ;; 3x+2=5x-5-x+4 ## 3x+6=5x-5-x+4
+-w :: (x+3)^2-(x-1)^2=16 ;; x^2+6x+9-x^2-2x+1=16 ## The minus in front of the brackets changes every sign inside
+-w :: (x+3)^2-(x-1)^2=16 ;; x^2+9-x^2+1=16 ## 8x+8=16
+-w :: (x+3)^2-(x-1)^2=16 ;; x^2+6x+9-x^2-1=16 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$, so the middle term $-2x$ is missing
+-w :: (x+3)^2-(x-1)^2=16 ;; x^2+3x+9-x^2+2x-1=16 ## x^{2}+6x+9-x^{2}+2x-1=16
+-w :: 1.2x-0.4=2(0.3x+0.7) ;; 1.2x-0.4=0.6x+0.7 ## Multiply every term in the brackets by $2$, also $0.7$
+-w :: 1.2x-0.4=2(0.3x+0.7) ;; 1.2x-0.4=0.6x+0.14 ## 1.2x-0.4=0.6x+1.4
+-cw :: x^2-5x+6=0 ;; x=\frac{5+1}{2}=3 ;; x=\frac{5-1}{2}=3 ## Check $\frac{5-1}{2}$
+# Terms that are not alike, factors taken out
+-w :: 10-3x=1 ;; 7x=1 ## $10$ and $3x$ are not like terms, so they cannot be put together
+-w :: ax+b=cx+d ;; x=\frac{d-b}{ac} ## Take $x$ out
+-w :: xy+x=5 ;; x(y+x)=5 ## x\left(y+1\right)=5
+-w :: x^{2}-5x=0 ;; x(x-5x)=0 ## When you take $x$ out, divide every term by it, also $5x$
+-w :: x^{2}-7x+12=0 ;; (x+3)(x+4)=0 ## \left(x-3\right)\left(x-4\right)=0
+-w :: x^{2}+1=0 ;; (x-1)(x+1)=0 ## Multiply out to check
+-w :: x^{2}(x-3)-4(x-3)=0 ;; (x^{2}+4)(x-3)=0 ## \left(x^{2}-4\right)\left(x-3\right)=0
+-w :: x^{2}-7x+10=0 ;; (x-1)(x-10)=0 ## \left(x-2\right)\left(x-5\right)=0
+-w :: 2x^{2}+7x+3=0 ;; (2x+3)(x+1)=0 ## \left(x+3\right)\left(2x+1\right)=0
+-w :: 6x^{2}-9x=0 ;; 3x(2x+3)=0 ## Multiply out to check
+-w :: 7-2(3x-1)=4x ;; 5(3x-1)=4x ## Multiply before you subtract
+-w :: 12-5x=2 ;; 7x=2 ## $12$ and $5x$ are not like terms, so they cannot be put together
+-w :: 8=2-3x ;; 8=-x ## $2$ and $3x$ are not like terms, so they cannot be put together
+-w :: T=mg+ma ;; T=mga ## $mg$ and $ma$ are not like terms, so they cannot be put together
+-w :: 5-2x=9 ;; 3x=9 ## $5$ and $2x$ are not like terms, so they cannot be put together
+-cw :: 4(x-3)+2=2x ;; 4x-12+2=2x ;; 4x-14=2x ## Work from left to right
+-w :: 4(x-3)+2=2x ;; 6(x-3)=2x ## $4\left(x-3\right)$ and $2$ are not like terms
+# Multiplying crosswise, the unknown in a denominator
+-w :: \frac{2}{x+1}=\frac{3}{x} ;; 2(x+1)=3x ## 2x=3x+3
+-w :: \frac{2}{x+1}=\frac{3}{x} ;; 6=x(x+1) ## Multiply crosswise
+-w :: \frac{x-1}{2}=\frac{x+3}{4} ;; 2(x-1)=4(x+3) ## 4\left(x-1\right)=2\left(x+3\right)
+-w :: \frac{2x-1}{3}=\frac{x+4}{2} ;; 3(2x-1)=2(x+4) ## Multiply crosswise
+-w :: \frac{3}{x-1}=6 ;; x-1=2 ## x-1=\frac{1}{2}
+-w :: \frac{12}{x+1}=4 ;; x+1=\frac{1}{3} ## Multiplying both sides by $x+1$ gives $4\left(x+1\right)=12$
+-w :: \frac{2}{x}+\frac{1}{3}=1 ;; \frac{3}{x+3}=1 ## \frac{x+6}{3x}=1
+-w :: \frac{x+1}{x-2}=3 ;; \frac{1}{-2}=3 ## This can never be true, but the line above does have a solution
+-w :: \frac{x+4}{x}=5 ;; 4=5 ## This can never be true, but the line above does have a solution
+-w :: \frac{2}{x}=\frac{3}{x+1} ;; 2x=3(x+1) ## 2\left(x+1\right)=3x
+-w :: \frac{x+1}{3}=\frac{x}{2} ;; 3(x+1)=2x ## Multiply crosswise
+-w :: \frac{x+1}{x}=\frac{5}{x+2} ;; 5(x+1)=x(x+2) ## \left(x+1\right)\left(x+2\right)=5x
+-w :: \frac{\sin\alpha}{a}=\frac{\sin\beta}{b} ;; a\sin\alpha=b\sin\beta ## Multiply crosswise
+-w :: \frac{V_{1}}{T_{1}}=\frac{V_{2}}{T_{2}} ;; V_{1}T_{1}=V_{2}T_{2} ## V_{1}T_{2}=T_{1}V_{2}
+-w :: \frac{4}{x-1}=\frac{6}{x+1} ;; 4(x-1)=6(x+1) ## Multiply crosswise
+-w :: \frac{5}{2x-3}=\frac{1}{x} ;; 5(2x-3)=x ## 5x=2x-3
+-w :: \frac{3}{x+2}=\frac{x}{5} ;; 3x=5(x+2) ## 15=\left(x+2\right)x
+-w :: \frac{x}{y}=\frac{2}{3} ;; 2x=3y ## Multiply crosswise
+-w :: \frac{x}{y}=\frac{2}{3} ;; xy=6 ## 3x=2y
+-w :: \frac{x-a}{b}=\frac{x+a}{c} ;; x=\frac{a(b+c)}{b-c} ## Multiply crosswise
+-w :: \frac{x}{2}=\frac{y}{3} ;; 3x=3y ## 3x=2y
+-w :: \frac{x}{2}=\frac{y}{3} ;; 2x=3y ## Multiply crosswise
+-w :: \frac{2x}{3}=\frac{y}{4} ;; 8x=4y ## Multiply crosswise
+-w :: \frac{\sin A}{a}=\frac{\sin B}{b} ;; b\sin B=a\sin A ## b\sin A=a\sin B
+-w :: \frac{U_1}{U_2}=\frac{N_1}{N_2} ;; U_1N_1=U_2N_2 ## Multiply crosswise
+# Formulas: a letter among other letters
+-w :: F=\frac{9}{5}C+32 ;; C=\frac{9}{5}(F-32) ## $C$ is multiplied by $\frac{9}{5}$
+-w :: s=ut+\frac{1}{2}at^{2} ;; a=\frac{s-ut}{2t^{2}} ## a=\frac{2\left(s-ut\right)}{t^{2}}
+-w :: E=mc^{2} ;; m=Ec^{2} ## $m$ is multiplied by $c^{2}$, so divide both sides by $c^{2}$
+-w :: d=vt ;; v=dt ## v=\frac{d}{t}
+-w :: E=\frac{1}{2}mv^{2} ;; v=\sqrt{2Em} ## $v^{2}$ is multiplied by $m$, so divide both sides by $m$
+-w :: g\sin\theta-\mu g\cos\theta=a ;; a=g(\sin\theta-\cos\theta) ## a=g\sin\theta-\mu g\cos\theta
+-w :: s=\frac{1}{2}(u+v)t ;; v=\frac{2s}{t}+u ## The sign of $u$ changes when it moves to the other side
+-w :: s=\frac{1}{2}(u+v)t ;; v=\frac{2s-u}{t} ## v=\frac{2s-ut}{t}
+-w :: C=2\pi r ;; r=\frac{C\pi}{2} ## $r$ is multiplied by $\pi$, so divide both sides by $\pi$
+-w :: A=4\pi r^{2} ;; r^{2}=4\pi A ## r^{2}=\frac{A}{4\pi}
+-w :: V=\pi r^{2}h ;; r=\frac{V}{\pi h} ## Take the square root of both sides to undo the square
+-w :: T=2\pi\sqrt{\frac{m}{k}} ;; k=\frac{m T^{2}}{4\pi^{2}} ## k=\frac{4\pi^{2}m}{T^{2}}
+-w :: E=\frac{1}{2}kx^{2} ;; x=\frac{2E}{k} ## Take the square root of both sides to undo the square
+-w :: \frac{1}{f}=\frac{1}{g}+\frac{1}{b} ;; f=g+b ## f=\frac{gb}{g+b}
+-w :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; R=R_{1}+R_{2} ## Turn over the whole side at once, not each term
+-w :: F=G\frac{Mm}{r^{2}} ;; r=\frac{GMm}{F} ## r=\sqrt{\frac{GMm}{F}}
+-w :: PV=nRT ;; T=PV-nR ## $T$ is multiplied by $nR$, so divide both sides by $nR$
+-w :: ax+b=cx+d ;; x(a+c)=d-b ## x\left(a-c\right)=d-b
+-w :: Q=mc\Delta T ;; \Delta T=Qmc ## $\Delta T$ is multiplied by $mc$, so divide both sides by $mc$
+-w :: Q=mc(T_{2}-T_{1}) ;; T_{2}=\frac{Q}{mc}-T_{1} ## T_{2}=\frac{Q}{mc}+T_{1}
+-w :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; \frac{1}{R}=\frac{2}{R_{1}+R_{2}} ## Fractions need a common denominator before you add them
+-w :: \frac{a}{b}=\frac{c}{d} ;; ac=bd ## ad=bc
+-w :: \frac{a+b}{c}=d ;; a=cd+b ## The sign of $b$ changes when it moves to the other side
+-w :: a^{2}=b^{2}+c^{2}-2bc\cos\alpha ;; \cos\alpha=\frac{b^{2}+c^{2}-a^{2}}{bc} ## \cos\alpha=\frac{b^{2}+c^{2}-a^{2}}{2bc}
+-w :: \frac{a}{\sin\alpha}=\frac{b}{\sin\beta} ;; a\sin\alpha=b\sin\beta ## Multiply crosswise
+-w :: y=\frac{2x}{x+3} ;; x=\frac{3y}{y-2} ## x=\frac{3y}{2-y}
+-w :: S=\frac{n(a+l)}{2} ;; l=\frac{2S-a}{n} ## l=\frac{2S-na}{n}
+-w :: S=\frac{n(a+l)}{2} ;; l=\frac{S}{2n}-a ## l=\frac{2S}{n}-a
+-w :: S=\frac{n(a+l)}{2} ;; l=2S-na ## Multiply every term in the brackets by $n$, also $l$
+-w :: ax-b=cx+d ;; x=\frac{b+d}{a+c} ## x=\frac{b+d}{a-c}
+-w :: a(x-b)=c(x+d) ;; x=\frac{ab-cd}{a-c} ## Check the sign of $cd$
+-w :: s=ut+\frac{1}{2}at^{2} ;; u=\frac{s-\frac{1}{2}at}{t} ## u=\frac{2s-at^{2}}{2t}
+-w :: px+q=rx-s ;; x=\frac{s-q}{p-r} ## Check the sign of $s$
+-w :: ax=b+cx ;; (a+c)x=b ## \left(a-c\right)x=b
+-w :: p(q+r)=s-pt ;; pq+pt=s+pr ## The sign of $pr$ changes when it moves to the other side
+-w :: p(q+r)=s-pt ;; p(q+r+t)=-s ## p\left(q+r+t\right)=s
+-w :: A=\frac{1}{2}(a+b)h ;; a=2A-h-b ## $a+b$ is multiplied by $h$, so divide both sides by $h$
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; g=\frac{T^{2}}{4\pi^{2}l} ## g=\frac{4\pi^{2}l}{T^{2}}
+-w :: S=\frac{a}{1-r} ;; 1-r=\frac{S}{a} ## Multiplying both sides by $1-r$ gives $S\left(1-r\right)=a$
+-w :: P=2(l+w) ;; l=\frac{P}{2}+w ## l=\frac{P}{2}-w
+-w :: ax=cx+d ;; ax-cx=-d ## $d$ stays on its side, so it keeps its sign
+-w :: \frac{p}{q}=-\frac{r}{s} ;; ps=qr ## The minus sign got lost when you multiplied crosswise
+-w :: \frac{a}{x}+\frac{b}{x}=c ;; \frac{a+b}{2x}=c ## The denominator $x$ stays
+-w :: \frac{a}{x}+\frac{b}{x}=c ;; x=\frac{c}{a+b} ## x=\frac{a+b}{c}
+-w :: \frac{1}{x+a}=\frac{2}{x-a} ;; x-a=2x+a ## Multiply every term in the brackets by $2$, also $a$
+-w :: m(x-n)=n(x-m)+1 ;; mx-n=nx-m+1 ## mx-mn=-mn+nx+1
+-w :: \frac{1}{C}=\frac{1}{C_{1}}+\frac{1}{C_{2}} ;; C_{2}=C-C_{1} ## Turn over the whole side at once, not each term
+-w :: \frac{1}{C}=\frac{1}{C_{1}}+\frac{1}{C_{2}} ;; \frac{1}{C_{2}}=\frac{1}{C-C_{1}} ## \frac{1}{C_{2}}=\frac{C_{1}-C}{CC_{1}}
+-w :: y=\frac{ax+b}{cx+d} ;; cxy+d=ax+b ## Put brackets around $cx+d$
+-w :: y=\frac{ax+b}{cx+d} ;; x=\frac{b-dy}{cy+a} ## x=\frac{b-dy}{cy-a}
+-w :: \frac{a}{b+x}=c ;; a=bc+x ## $c$ got lost in $xc$
+-w :: \frac{a}{b+x}=c ;; x=\frac{a}{c}+b ## x=\frac{a}{c}-b
+-w :: \frac{a}{b+x}=c ;; x=\frac{a-b}{c} ## x=\frac{a-bc}{c}
+-w :: \frac{a}{b+x}=c ;; \frac{a}{b}+\frac{a}{x}=c ## A sum in the denominator cannot be split
+-w :: p=\frac{F}{A}+\rho gh ;; h=\frac{p-F}{A\rho g} ## Multiply every term by $A$, also $p$
+-w :: p=\frac{F}{A}+\rho gh ;; F=\frac{p-\rho gh}{A} ## F=A\left(p-\rho gh\right)
+-w :: I=\frac{U}{R_{i}+R_{a}} ;; R_{a}=\frac{I}{U}-R_{i} ## Multiplying both sides by $R_{i}+R_{a}$ gives $I\left(R_{i}+R_{a}\right)=U$
+-w :: I=\frac{U}{R_{i}+R_{a}} ;; R_{a}=UI-R_{i} ## R_{a}=\frac{U}{I}-R_{i}
+-w :: I=\frac{U}{R_{i}+R_{a}} ;; R_{a}=\frac{U-R_{i}}{I} ## R_{a}=\frac{U-IR_{i}}{I}
+-w :: q^{n}=5 ;; q=\frac{5}{n} ## q=\sqrt[n]{5}
+-w :: \frac{a}{x}-\frac{b}{x}=c+d ;; x=\frac{a+b}{c+d} ## Check the sign of $b$
+-w :: \frac{a}{x}-\frac{b}{x}+d=c ;; x=\frac{a-b}{c+d} ## The sign of $d$ changes when it moves to the other side
+-w :: S=\frac{a}{1-q} ;; q=1-\frac{S}{a} ## Multiplying both sides by $1-q$ gives $S\left(1-q\right)=a$
+-w :: S=\frac{a}{1-q} ;; S-q=a ## S-Sq=a
+-w :: F=\frac{9}{5}C+32 ;; C=\frac{5}{9}F-32 ## Put $F-32$ in brackets
+-w :: F=\frac{9}{5}C+32 ;; C=\frac{5}{9}(F+32) ## C=\frac{5}{9}\left(F-32\right)
+-w :: Q=mc(T_{2}-T_{1}) ;; T_{1}=\frac{Q}{mc}-T_{2} ## The minus in front of $T_{1}$ has to go to the other side as well
+-w :: Q=mc(T_{2}-T_{1}) ;; T_{2}=\frac{Q+T_{1}}{mc} ## T_{2}=\frac{mcT_{1}+Q}{mc}
+-w :: Q=mc(T_{2}-T_{1}) ;; T_{2}-T_{1}=Q-mc ## $T_{2}-T_{1}$ is multiplied by $mc$, so divide both sides by $mc$
+-w :: pV=nRT ;; T=\frac{nR}{pV} ## $T$ is multiplied by $nR$, so divide both sides by $nR$
+-w :: pV=nRT ;; T=pV-nR ## T=\frac{pV}{nR}
+-w :: y=\frac{1}{x}+2 ;; x=\frac{1}{y}-2 ## x=\frac{1}{y-2}
+-w :: y=\frac{1}{x}+2 ;; x=\frac{1}{y+2} ## The sign of $2$ changes when it moves to the other side
+-w :: y=\frac{1}{x}+2 ;; xy=1+2 ## xy=1+2x
+-w :: y=\frac{x}{x+1} ;; yx+1=x ## Put brackets around $x+1$
+-w :: (a+b)x=c-d ;; x=\frac{c}{a+b}-d ## Divide every term by $a+b$, also $d$
+-w :: P=2l+2w ;; l=\frac{P-2w-2}{1} ## l=\frac{P}{2}-w
+-w :: A=\frac{1}{2}(a+c)h ;; h=\frac{2A}{a}+c ## $h$ is multiplied by all of $a+c$, so all of it goes into the denominator
+-w :: A=\frac{1}{2}(a+c)h ;; h=\frac{A}{2(a+c)} ## h=\frac{2A}{a+c}
+-w :: A=\frac{1}{2}(a+c)h ;; a=\frac{2A-c}{h} ## a=\frac{2A-ch}{h}
+-w :: A=\frac{1}{2}(a+c)h ;; a=2Ah-c ## a=\frac{2A}{h}-c
+-w :: A=\frac{1}{2}(a+c)h ;; 2A=(2a+2c)h ## The left side was multiplied by $2$
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; f=a+b ## f=\frac{ab}{a+b}
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; \frac{1}{f}=\frac{1}{a+b} ## Fractions need a common denominator before you add them
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; f=\frac{a+b}{ab} ## f=\frac{ab}{a+b}
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; \frac{1}{a}=\frac{1}{f}+\frac{1}{b} ## The sign of $\frac{1}{b}$ changes when it moves to the other side
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; a=f-b ## a=\frac{fb}{b-f}
+-w :: \frac{x}{a}+\frac{y}{b}=1 ;; y=b-\frac{x}{a} ## y=b-\frac{xb}{a}
+-w :: \frac{x}{a}+\frac{y}{b}=1 ;; y=1-\frac{bx}{a} ## Multiply every term by $b$, also $1$
+-w :: \frac{x}{a}+\frac{y}{b}=1 ;; x+y=ab ## xb+ay=ab
+-w :: \frac{a}{b}=\frac{c}{d} ;; a=\frac{c}{bd} ## $a$ is divided by $b$, so multiply both sides by $b$
+-w :: \frac{a}{b}=\frac{c}{d} ;; b=\frac{ac}{d} ## b=\frac{ad}{c}
+-w :: \frac{a}{b}=\frac{c}{d} ;; b=\frac{c}{ad} ## Multiplying both sides by $b$ gives $\frac{c}{d}b=a$
+-w :: \frac{x-a}{b}=c ;; x=bc-a ## x=bc+a
+-w :: \frac{x-a}{b}=c ;; x-a=\frac{c}{b} ## $x-a$ is divided by $b$, so multiply both sides by $b$
+-w :: \frac{x-a}{b}=c ;; x=\frac{c+a}{b} ## x=bc+a
+-w :: \frac{x-a}{b}=c ;; x=b(c+a) ## Work from the outside in
+-w :: ax+b=cx+d ;; x=\frac{d-b}{a+c} ## x=\frac{d-b}{a-c}
+-w :: ax+b=cx+d ;; ax+cx=d-b ## The sign of $cx$ changes when it moves to the other side
+-w :: ax+b=cx+d ;; x(a-c)=d+b ## x\left(a-c\right)=d-b
+-w :: ax+b=cx+d ;; x=\frac{a-c}{d-b} ## $x$ is multiplied by $a-c$, so divide both sides by $a-c$
+-w :: ax-bx=c ;; x=\frac{c}{ab} ## Take $x$ out
+-w :: h=\frac{2A}{a+c} ;; h=\frac{2A}{a}+\frac{2A}{c} ## A sum in the denominator cannot be split
+-w :: x(a-b)=c ;; x=\frac{c}{a}-b ## x=\frac{c}{a-b}
+-w :: x(a-b)=c ;; x=\frac{c}{a}-\frac{c}{b} ## A sum in the denominator cannot be split
+-w :: x(a-b)=c ;; x=c-(a-b) ## x=\frac{c}{a-b}
+-w :: x(a-b)=c ;; x=c-a-b ## Put $x=c-a-b$ into $x\left(a-b\right)$ to check
+-w :: x(a-b)=c ;; x=\frac{c+b}{a} ## x=\frac{c}{a-b}
+-w :: x(2+k)=6 ;; x=\frac{6}{2}+k ## x=\frac{6}{2+k}
+-w :: x(2+k)=6 ;; x=3+k ## $x$ is multiplied by all of $2+k$, so all of it goes into the denominator
+-w :: x(2+k)=6 ;; x=\frac{6-k}{2} ## x=\frac{6}{2+k}
+-w :: (2+k)x=6 ;; x=3+\frac{6}{k} ## A sum in the denominator cannot be split
+-w :: x(a+b)=c ;; x=\frac{c}{a}+b ## $x$ is multiplied by all of $a+b$, so all of it goes into the denominator
+-w :: x(a+b)=c ;; x=\frac{c}{b}+a ## x=\frac{c}{a+b}
+-w :: x(a+b)=c ;; x=a+\frac{c}{b} ## $x$ is multiplied by all of $a+b$, so all of it goes into the denominator
+-w :: 2x(a+b)=c ;; x=\frac{c}{2a}+b ## x=\frac{c}{2\left(a+b\right)}
+-w :: x(m-n)=p+q ;; x=\frac{p+q}{m}-n ## $x$ is multiplied by all of $m-n$, so all of it goes into the denominator
+-w :: U=I(R+r) ;; I=\frac{U}{R}+r ## I=\frac{U}{R+r}
+-w :: U=I(R+r) ;; R=\frac{U}{I}+r ## The sign of $r$ changes when it moves to the other side
+-w :: U=I(R+r) ;; R=\frac{U-r}{I} ## R=\frac{U-Ir}{I}
+-w :: U=I(R+r) ;; I=\frac{U-r}{R} ## Multiply every term in the brackets by $I$, also $r$
+-w :: U=I(R+r) ;; I=\frac{U}{Rr} ## I=\frac{U}{R+r}
+-w :: U=I(R+r) ;; U=IR+r ## Multiply every term in the brackets by $I$, also $r$
+-w :: S=\frac{n}{2}(a+b) ;; a=\frac{2S}{n}+b ## a=\frac{2S}{n}-b
+-w :: S=\frac{n}{2}(a+b) ;; a+b=\frac{S}{2n} ## a+b=\frac{2S}{n}
+-w :: S=\frac{n}{2}(a+b) ;; a+b=\frac{Sn}{2} ## $a+b$ is multiplied by $\frac{n}{2}$, so divide both sides by $\frac{n}{2}$
+-w :: y=ax+bx ;; y=ab x ## $ax$ and $bx$ are not like terms, so they cannot be put together
+-w :: y=ax+bx ;; y=(ab)x ## $ax$ and $bx$ are not like terms, so they cannot be put together
+-w :: y=ax-bx ;; y=(b-a)x ## Only the sign is wrong here
+-w :: y=ax+a ;; y=ax ## $ax$ and $a$ are not like terms, so they cannot be put together
+-w :: y=ax+a ;; y=2ax ## $ax$ and $a$ are not like terms, so they cannot be put together
+-w :: y=ax+a ;; y=a^{2}x ## $ax$ and $a$ are not like terms, so they cannot be put together
+-w :: K=K_{0}+K_{0}pt ;; K=K_{0}+pt ## $K_{0}$ got lost in $K_{0}pt$
+-w :: K=K_{0}+K_{0}pt ;; K=2K_{0}pt ## $K_{0}$ and $K_{0}pt$ are not like terms, so they cannot be put together
+-w :: A=(a-b)(a+b) ;; A=a^{2}+b^{2} ## A=a^{2}-b^{2}
+-w :: A=(a-b)(a+b) ;; A=(a-b)^{2} ## Multiply out to check
+-w :: R=\frac{R_{1}R_{2}}{R_{1}+R_{2}} ;; R=R_{1}+R_{2} ## A sum in the denominator cannot be split
+-w :: R=\frac{R_{1}R_{2}}{R_{1}+R_{2}} ;; R=\frac{1}{R_{1}}+\frac{1}{R_{2}} ## This is upside down
+-w :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; \frac{1}{R}=\frac{R_{1}+R_{2}}{2} ## \frac{1}{R}=\frac{R_{1}+R_{2}}{R_{1}R_{2}}
+-w :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; R=\frac{R_{1}+R_{2}}{R_{1}R_{2}} ## R=\frac{R_{1}R_{2}}{R_{1}+R_{2}}
+-w :: y=\frac{ab+c}{a} ;; y=b+c ## Dividing by $a$ changes every term of the numerator
+-w :: y=\frac{a+b}{a} ;; y=b ## y=1+\frac{b}{a}
+-w :: y=\frac{a+b}{a} ;; y=1+b ## Dividing by $a$ changes every term of the numerator
+-w :: y=a-(b-c) ;; y=a-b-c ## y=a-b+c
+-w :: y=a-2(b+c) ;; y=a-2b+2c ## $-2$ times $c$ is $-2c$
+-w :: y=a-2(b+c) ;; y=a-2b-c ## y=a-2b-2c
+-w :: y=\frac{a}{b}+\frac{c}{d} ;; y=\frac{a+c}{b+d} ## Fractions need a common denominator before you add them
+-w :: y=\frac{a}{b}+\frac{c}{d} ;; y=\frac{a+c}{bd} ## y=\frac{ad+bc}{bd}
+-w :: y=\frac{a}{b}\cdot\frac{c}{d} ;; y=\frac{ad}{bc} ## Multiplying fractions goes straight across
+-w :: y=\frac{a}{\frac{b}{c}} ;; y=\frac{a}{bc} ## y=\frac{ac}{b}
+-w :: y=\frac{\frac{a}{b}}{c} ;; y=\frac{ac}{b} ## Dividing $\frac{a}{b}$ by $c$ multiplies the denominator by it
+-w :: y=a^{n}\cdot a^{m} ;; y=a^{nm} ## Multiplying powers of the same base adds the exponents
+-w :: c=\lambda f ;; f=\frac{\lambda}{c} ## f=\frac{c}{\lambda}
+-w :: E=hf,c=\lambda f ;; E=\frac{h\lambda}{c} ## $\frac{c}{\lambda}$ got turned upside down
+-w :: v=\frac{s}{t} ;; t=\frac{v}{s} ## Multiplying both sides by $t$ gives $vt=s$
+-w :: v=\frac{s}{t} ;; t=vs ## t=\frac{s}{v}
+-w :: \rho=\frac{m}{V} ;; V=m\rho ## $V$ is in the denominator
+-w :: \rho=\frac{m}{V} ;; V=\frac{\rho}{m} ## V=\frac{m}{\rho}
+-w :: \rho=\frac{m}{V} ;; m=\frac{V}{\rho} ## $m$ is divided by $V$, so multiply both sides by $V$
+-w :: x+y=10 ;; y=x-10 ## Mind the order
+-w :: x+y=10 ;; y=10+x ## y=10-x
+-w :: 2x+3y=12 ;; y=4-2x ## y=4-\frac{2}{3}x
+-w :: 2x+3y=12 ;; y=4+\frac{2}{3}x ## The sign of $2x$ changes when it moves to the other side
+-w :: 2x+3y=12 ;; y=\frac{12-2x}{2} ## y=4-\frac{2x}{3}
+-w :: 2x+3y=12 ;; 3y=12+2x ## The sign of $2x$ changes when it moves to the other side
+-w :: 2x+3y=12 ;; x=6-3y ## x=6-\frac{3}{2}y
+-w :: 2x-5y=10 ;; y=\frac{2}{5}x+2 ## y=\frac{2}{5}x-2
+-w :: 2x-5y=10 ;; y=-\frac{2}{5}x-2 ## The sign of $2x$ changes when it moves to the other side
+-w :: 2x-5y=10 ;; -5y=10+2x ## -5y=10-2x
+-w :: xy=12 ;; y=12-x ## y=\frac{12}{x}
+-w :: xy=12 ;; y=\frac{x}{12} ## $y$ is multiplied by $x$, so divide both sides by $x$
+-w :: xy=12 ;; y=12x ## y=\frac{12}{x}
+-w :: \frac{x}{y}=3 ;; y=3x ## $y$ is in the denominator
+-w :: a-(b-c)=d ;; a-b-c=d ## The minus in front of the brackets changes every sign inside
+-w :: a-(b-c)=d ;; a+b+c=d ## a-b+c=d
+-w :: \frac{1}{a}+\frac{1}{b}=\frac{1}{c} ;; bc-ac=ab ## Multiplying by $abc$ does not change any sign
+-w :: \frac{1}{a}-\frac{1}{b}=\frac{1}{c} ;; bc+ac=ab ## bc-ac=ab
+-w :: \frac{1}{a}-\frac{1}{b}=\frac{1}{c} ;; ac-bc=ab ## Multiplying by $abc$ does not change any sign
+-w :: \frac{1}{a}+\frac{1}{b}=\frac{1}{c} ;; a+b=c ## \frac{ab}{a+b}=c
+-w :: \frac{1}{a}+\frac{1}{b}=\frac{1}{c} ;; c=a+b ## Turn over the whole side at once, not each term
+-w :: \frac{x}{a}+\frac{x}{b}=1 ;; bx+ax=1 ## bx+ax=ab
+-w :: \frac{x}{a}+\frac{x}{b}=1 ;; bx-ax=ab ## Multiplying by $ab$ does not change any sign
+-w :: ax+bx=c ;; x=\frac{c}{a-b} ## x=\frac{c}{a+b}
+-w :: ax-bx=c ;; x=\frac{c}{a+b} ## Take $x$ out
+-w :: ax-bx=c ;; x=\frac{c}{b-a} ## x=\frac{c}{a-b}
+-w :: ax+bx=c ;; x=\frac{c}{ab} ## Take $x$ out
+-w :: ax+bx=c ;; x=\frac{c}{2a+b} ## x=\frac{c}{a+b}
+-w :: 2xy+3x=6 ;; x=\frac{6}{2y+2} ## Take $x$ out
+-w :: 2xy+3x=6 ;; x=\frac{6}{2y-3} ## x=\frac{6}{2y+3}
+-w :: 2xy+3x=6 ;; x=\frac{6}{5y} ## $2xy$ and $3x$ are not like terms, so they cannot be put together
+-w :: 2xy+3x=6 ;; x=\frac{12}{2y+3} ## x=\frac{6}{2y+3}
+-w :: 2xy+3x=6 ;; x=\frac{3}{2y+3} ## The denominator is right, but $6$ belongs above it, not $3$
+-w :: 2xy+3x=6 ;; x=\frac{6}{2y+6} ## x=\frac{6}{2y+3}
+-w :: xy-2y=x ;; y=\frac{x}{x+2} ## Take $y$ out
+-w :: xy-2y=x ;; y=\frac{x}{x-1} ## y=\frac{x}{x-2}
+-w :: xy-2y=x ;; y=\frac{x}{x-4} ## Take $y$ out
+-w :: x(a+b)=c ;; x=\frac{c}{a-b} ## x=\frac{c}{a+b}
+-w :: ax=bx+c ;; x=\frac{c}{a+b} ## The sign of $bx$ changes when it moves to the other side
+-w :: ax+c=bx+d ;; x=\frac{d-c}{a+b} ## x=\frac{d-c}{a-b}
+-w :: ax+c=bx+d ;; x=\frac{d+c}{a-b} ## Check the sign of $c$
+-w :: ax+c=bx+d ;; x=\frac{d-c}{b-a} ## x=\frac{c-d}{b-a}
+-w :: y=\frac{x+1}{x-2} ;; y(x-2)=x+2 ## After multiplying by $x-2$, the line has $1$ here, not $2$
+-w :: y=\frac{x+1}{x-2} ;; x=\frac{2y+2}{y-1} ## x=\frac{2y+1}{y-1}
+-w :: y=\frac{x+1}{x-2} ;; x=\frac{2y+1}{y-2} ## $x$ is multiplied by $y-1$
+-w :: y=\frac{x+1}{x-2} ;; xy-2=x+1 ## xy-2y=x+1
+-w :: xy-2y=x+1 ;; xy-x=2y-1 ## $1$ stays on its side, so it keeps its sign
+-w :: xy-2y=x+1 ;; x(y-1)=2y-1 ## x\left(y-1\right)=2y+1
+-w :: xy-2y=x+1 ;; x(y+1)=2y+1 ## The sign of $x$ changes when it moves to the other side
+-w :: x(y-1)=2y+1 ;; x=\frac{2y+1}{1-y} ## x=\frac{-2y-1}{1-y}
+-w :: x(y-1)=2y+1 ;; x=\frac{y-1}{2y+1} ## $x$ is multiplied by $y-1$, so divide both sides by $y-1$
+-w :: x(y-1)=2y+1 ;; x=2y+1-y+1 ## x=\frac{2y+1}{y-1}
+-w :: \frac{x}{y}=\frac{2}{3} ;; 3x=3y ## After multiplying by $3y$, the line has $2y$ here, not $3y$
+-w :: \frac{x-a}{b}=\frac{x+a}{c} ;; cx-ca=bx+a ## Multiply every term in the brackets by $b$, also $a$
+-w :: \frac{x-a}{b}=\frac{x+a}{c} ;; cx-a=bx+a ## cx-ac=bx+ab
+-w :: \frac{x-a}{b}=\frac{x+a}{c} ;; x=\frac{a(b-c)}{c-b} ## Check the sign of $ac$
+-w :: \frac{x-a}{b}=\frac{x+a}{c} ;; x=\frac{a(b+c)}{c+b} ## The sign of $xb$ changes when it moves to the other side
+-w :: \frac{x}{a}-\frac{y}{b}=1 ;; bx+ay=ab ## bx-ay=ab
+-w :: A=\frac{1}{2}(a+c)h ;; 2A=2(a+c)h ## 2A=\left(a+c\right)h
+-w :: \frac{a}{x}-\frac{b}{x}=c+d ;; x=\frac{b-a}{c+d} ## x=\frac{a-b}{c+d}
+-w :: ax-b=c ;; x=\frac{c-b}{a} ## x=\frac{c+b}{a}
+-w :: ax-bx=c+d ;; x=\frac{c-d}{a-b} ## The denominator is right
+-w :: a(x-b)=cx+d ;; x=\frac{d-ab}{a-c} ## x=\frac{d+ab}{a-c}
+-w :: \frac{2x}{3}=y ;; 2x=9y ## 2x=3y
+-w :: \frac{2x}{3}=y ;; 2x=y ## Only one side was multiplied by $3$
+-w :: \frac{a}{x}-\frac{b}{x}=c-d+e ;; x=\frac{a-b}{c+d+e} ## x=\frac{a-b}{c-d+e}
+-w :: p=\frac{F}{A} ;; pA=2F ## Only one side was divided by $2$
+-w :: A=\frac{(a+c)h}{2} ;; 2A=2(a+c)h ## 2A=\left(a+c\right)h
+-w :: 7-x=2-y ;; x=5-y ## x=5+y
+-w :: x+3=8-y ;; x=5+y ## x=5-y
+-w :: a-x=b-c ;; x=a-b-c ## x=a-b+c
+-w :: ax=b-c ;; x=\frac{b+c}{a} ## x=\frac{b-c}{a}
+-w :: s=\frac{(u+v)t}{2} ;; 2s=2ut+2vt ## 2s=\left(u+v\right)t
+-w :: \frac{2}{x}=a-b ;; x=\frac{2}{a+b} ## x=\frac{2}{a-b}
+-w :: y=\frac{ax+b}{cx+d} ;; cxy+dy=ax-b ## cxy+dy=ax+b
+-w :: y=\frac{x-m}{s} ;; sy=x+m ## $-m$ stays on its side, so it keeps its sign
+-w :: y=\frac{x-m}{s} ;; x=sy-m ## x=sy+m
+-w :: ax+b=c ;; ax=c+b ## The sign of $b$ changes when it moves to the other side
+-w :: ax+b=c-d ;; ax=c-b+d ## ax=c-b-d
+-w :: \frac{x-3}{2}=y+1 ;; x+3=2y+2 ## $-3$ stays on its side, so it keeps its sign
+-w :: 2(x-3)=y+1 ;; 2x+6=y+1 ## 2x-6=y+1
+-w :: 3x+2=5y ;; 5y-3x=-2 ## $2$ stays on its side, so it keeps its sign
+-w :: 3x+2=5y ;; 3x=5y+2 ## 3x=5y-2
+-w :: 3x+2=5y ;; 2=5y+3x ## The sign of $3x$ changes when it moves to the other side
+-w :: a+b=c ;; c-a=-b ## c-a=b
+-w :: A=\frac{gh}{2} ;; h=\frac{Ag}{2} ## $h$ is multiplied by $\frac{g}{2}$, so divide both sides by $\frac{g}{2}$
+-w :: \frac{ax}{b}=c ;; x=\frac{ac}{b} ## x=\frac{bc}{a}
+-w :: \frac{pV}{T}=k ;; V=\frac{pk}{T} ## V=\frac{Tk}{p}
+-w :: R=\frac{\rho l}{A} ;; l=\frac{R\rho}{A} ## l=\frac{RA}{\rho}
+-w :: R=\frac{\rho l}{A} ;; A=\frac{R}{\rho l} ## A=\frac{\rho l}{R}
+-w :: \frac{x}{a}+b=c ;; x=a(c+b) ## The sign of $b$ changes when it moves to the other side
+-w :: \frac{x}{a}+b=c ;; x-ab=ac ## x+ab=ac
+-w :: F=\frac{9}{5}C+32 ;; 5F=9C-160 ## Multiplying by $5$ does not change any sign
+-w :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; R=\frac{R_{1}R_{2}}{R_{1}-R_{2}} ## R=\frac{R_{1}R_{2}}{R_{1}+R_{2}}
+-w :: y=\frac{ax+b}{cx+d} ;; x=\frac{b+dy}{cy-a} ## x=\frac{b-dy}{cy-a}
+-w :: y=\frac{ax+b}{cx+d} ;; x=\frac{cy-a}{b-dy} ## $x$ is multiplied by $cy-a$, so divide both sides by $cy-a$
+-w :: y=\frac{ax+b}{cx+d} ;; cxy-dy=ax+b ## After multiplying by $cx+d$, the line has $dy$ here, not $-dy$
+-w :: F=\frac95C+32 ;; C=\frac59F-32 ## C=\frac{5}{9}\left(F-32\right)
+-w :: F=\frac95C+32 ;; C=\frac95(F-32) ## $C$ is multiplied by $\frac{9}{5}$
+-w :: \frac{1}{R}=\frac{1}{R_1}+\frac{1}{R_2} ;; R=\frac{R_1+R_2}{R_1R_2} ## This is still $\frac{1}{R}$, not $R$
+-w :: \frac{1}{R}=\frac{1}{R_1}+\frac{1}{R_2} ;; \frac{1}{R_1}=\frac{1}{R}+\frac{1}{R_2} ## \frac{1}{R_1}=\frac{1}{R}-\frac{1}{R_{2}}
+-w :: A=P(1+r)^n ;; P=A(1+r)^n ## P=\frac{A}{\left(1+r\right)^{n}}
+-w :: A=P(1+r)^n ;; r=\sqrt[n]{\frac AP}+1 ## r=\sqrt[n]{\frac{A}{P}}-1
+-w :: A=P(1+r)^n ;; r=\sqrt[n]{\frac AP-1} ## Work from the outside in
+-w :: A=P(1+r)^n ;; n=\frac{\ln A-\ln P}{1+r} ## Put $n=\frac{\ln A-\ln P}{1+r}$ into $P\left(1+r\right)^{n}$ to check
+-w :: ax+b=cx+d ;; x=\frac{d+b}{a-c} ## x=\frac{d-b}{a-c}
+-w :: ax+b=cx+d ;; ax-cx=b-d ## ax-cx=d-b
+-cw :: y=\frac{x+1}{x-2} ;; xy-2y=x+1 ;; x(y-1)=2y-1 ## x\left(y-1\right)=2y+1
+-w :: \frac{x}{a}=\frac{y}{b} ;; x=\frac{by}{a} ## x=\frac{ay}{b}
+-w :: \frac{x}{a}=\frac{y}{b} ;; x=aby ## $b$ stays in the denominator
+-w :: \frac{e^x}{a}=\frac{e^y}{b} ;; e^x=\frac{be^y}{a} ## e^{x}=\frac{ae^{y}}{b}
+-w :: \frac{V_1}{T_1}=\frac{V_2}{T_2} ;; V_1=\frac{V_2T_2}{T_1} ## V_{1}=\frac{T_{1}V_{2}}{T_{2}}
+-w :: \frac{V_1}{T_1}=\frac{V_2}{T_2} ;; T_2=\frac{V_1T_1}{V_2} ## T_{2}=\frac{T_{1}V_{2}}{V_{1}}
+-w :: \frac{V_1}{T_1}=\frac{V_2}{T_2} ;; T_2=\frac{V_1}{T_1V_2} ## Multiplying both sides by $T_{2}$ gives $\frac{V_{1}}{T_{1}}T_{2}=V_{2}$
+-w :: p_1V_1=p_2V_2 ;; p_1=\frac{p_2V_1}{V_2} ## p_{1}=\frac{p_{2}V_{2}}{V_{1}}
+-w :: p_1V_1=p_2V_2 ;; p_1=\frac{V_2}{p_2V_1} ## $p_{2}$ stays in the numerator
+-w :: p_1V_1=p_2V_2 ;; V_2=\frac{p_2V_1}{p_1} ## V_{2}=\frac{p_{1}V_{1}}{p_{2}}
+-w :: p_1V_1=p_2V_2 ;; V_2=\frac{p_2}{p_1V_1} ## $V_{2}$ is multiplied by $p_{2}$, so divide both sides by $p_{2}$
+-w :: pV=nRT ;; T=\frac{pn}{VR} ## T=\frac{pV}{nR}
+-w :: Q=mc\Delta T ;; c=\frac{Qm}{\Delta T} ## c=\frac{Q}{m\Delta T}
+-w :: ab=c ;; ac=b ## $b$ is multiplied by $a$, so divide both sides by $a$
+-w :: a=\frac bc ;; c=ab ## $c$ is in the denominator
+-w :: \frac1f=\frac1g+\frac1b ;; b=\frac{fg}{f-g} ## b=\frac{fg}{g-f}
+-w :: \frac1f=\frac1g+\frac1b ;; b=f-g ## Turn over the whole side at once, not each term
+-w :: \frac1f=\frac1g+\frac1b ;; \frac1b=\frac1f+\frac1g ## \frac1b=\frac{1}{f}-\frac{1}{g}
+-w :: \frac1f=\frac1g+\frac1b ;; \frac1b=\frac{f-g}{fg} ## \frac1b=\frac{g-f}{fg}
+-w :: \frac1f=\frac1g+\frac1b ;; \frac1b=\frac{1}{f-g} ## Fractions need a common denominator before you subtract them
+-w :: K=K_0\left(1+\frac{p}{100}\right)^n ;; p=100\sqrt[n]{\frac{K}{K_0}}-1 ## p=100\left(\sqrt[n]{\frac{K}{K_{0}}}-1\right)
+-w :: A=\frac{a+c}{2}h ;; a=\frac{2A-c}{h} ## a=\frac{2A-ch}{h}
+-w :: A=\frac{a+c}{2}h ;; a=\frac{A}{2h}-c ## a=\frac{2A}{h}-c
+-w :: s_n=\frac{n}{2}(a_1+a_n) ;; a_n=\frac{2s_n-a_1}{n} ## a_{n}=\frac{2s_{n}-na_{1}}{n}
+-w :: a_n=a_1+(n-1)d ;; n=\frac{a_n-a_1}{d}-1 ## n=\frac{a_{n}-a_{1}}{d}+1
+-w :: a_n=a_1+(n-1)d ;; n=\frac{a_n-a_1+1}{d} ## n=\frac{a_{n}-a_{1}+d}{d}
+-w :: a_n=a_1+(n-1)d ;; d=\frac{a_n+a_1}{n-1} ## d=\frac{a_{n}-a_{1}}{n-1}
+-w :: a_n=a_1q^{n-1} ;; q=\sqrt[n]{\frac{a_n}{a_1}} ## q=\sqrt[n-1]{\frac{a_{n}}{a_{1}}}
+-w :: m_1c(T-T_1)=m_2c(T_2-T) ;; m_1T-m_1T_1=m_2T_2+m_2T ## After dividing by $c$, the line has $-m_{2}T$ here, not $m_{2}T$
+-w :: m_1c(T-T_1)=m_2c(T_2-T) ;; T=\frac{m_1T_1+m_2T_2}{m_1-m_2} ## The sign of $Tm_{2}c$ changes when it moves to the other side
+-w :: \rho gV=mg ;; m=\frac{\rho}{V} ## $V$ stays in the numerator
+-w :: \rho gV=mg ;; V=\frac{\rho}{m} ## V=\frac{m}{\rho}
+-w :: p=mv ;; m=pv ## $m$ is multiplied by $v$, so divide both sides by $v$
+-w :: \frac{U_1}{U_2}=\frac{N_1}{N_2} ;; U_1=\frac{N_2U_2}{N_1} ## $U_{1}$ is divided by $U_{2}$, so multiply both sides by $U_{2}$
+-w :: \frac{U_1}{U_2}=\frac{N_1}{N_2} ;; U_2=\frac{U_1N_1}{N_2} ## U_{2}=\frac{U_{1}N_{2}}{N_{1}}
+-w :: \frac{a}{x}=\frac{b}{c} ;; x=\frac{ab}{c} ## x=\frac{ac}{b}
+-w :: \frac{a}{x}=\frac{b}{c} ;; x=\frac{bc}{a} ## $b$ belongs in the denominator
+-w :: s=\frac{n}{2}(a+b) ;; b=\frac{2s-a}{n} ## b=\frac{2s-na}{n}
+-w :: s_n=\frac{n}{2}(a_1+a_n) ;; a_1=\frac{2s_n-a_n}{n} ## a_{1}=\frac{2s_{n}-na_{n}}{n}
+-w :: s_m=\frac{m}{2}(a_1+a_m) ;; a_m=\frac{2s_m-a_1}{m} ## a_{m}=\frac{2s_{m}-ma_{1}}{m}
+-w :: s=\frac{h}{2}(a+b) ;; b=\frac{2s-a}{h} ## b=\frac{2s-ha}{h}
+-w :: S=\frac{n}{2}(a+b) ;; b=\frac{2S-a}{n} ## b=\frac{2S-na}{n}
+-w :: s=\frac{(a+b)n}{2} ;; b=\frac{2s-a}{n} ## b=\frac{2s-an}{n}
+-w :: b=aq^{n-1} ;; q=\sqrt[n]{\frac{b}{a}} ## The power is $n-1$, so take the root with the index $n-1$, not $n$
+-w :: b=aq^{n-1} ;; q=\sqrt[n+1]{\frac{b}{a}} ## q=\sqrt[n-1]{\frac{b}{a}}
+-w :: b=aq^{n} ;; q=\sqrt[n-1]{\frac{b}{a}} ## The power is $n$, so take the root with the index $n$, not $n-1$
+-w :: b=aq^{n} ;; q=\sqrt{\frac{b}{a}} ## q=\sqrt[n]{\frac{b}{a}}
+-w :: Fx=G ;; F=\frac{x}{G} ## F=\frac{G}{x}
+-w :: \mu a=b ;; \mu=\frac{a}{b} ## $\mu$ is multiplied by $a$, so divide both sides by $a$
+-w :: s_n=\frac{n}{2}(a+b) ;; b=\frac{2s_n-a}{n} ## b=\frac{2s_{n}-na}{n}
+-w :: s=\frac{n}{2}(a+b_n) ;; b_n=\frac{2s-a}{n} ## b_{n}=\frac{2s-na}{n}
+-w :: s=\frac{n}{2}(a_1+b) ;; b=\frac{2s-a_1}{n} ## b=\frac{2s-na_{1}}{n}
+-w :: s=\frac{n}{2}(a_1+a_n) ;; a_1=\frac{2s-a_n}{n} ## a_{1}=\frac{2s-na_{n}}{n}
+-w :: s_m=\frac{h}{2}(a_1+a_m) ;; a_m=\frac{2s_m-a_1}{h} ## a_{m}=\frac{2s_{m}-ha_{1}}{h}
+-w :: s=\frac{h}{2}(a_1+a_2) ;; a_2=\frac{2s-a_1}{h} ## a_{2}=\frac{2s-ha_{1}}{h}
+# Formulas with roots and powers
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=2\pi\frac{l}{g} ## T^{2}=\frac{4\pi^{2}l}{g}
+-w :: A=4\pi r^{2} ;; r=\frac{\sqrt{A}}{4\pi} ## Divide by $4\pi$ first, then take the root
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{T^{2}g}{2\pi} ## l=\frac{T^{2}g}{4\pi^{2}}
+-w :: a^{2}+b^{2}=c^{2} ;; a+b=c ## Take the root of the whole side, not of each term
+-w :: a^{2}+b^{2}=c^{2} ;; a=c-b ## a=\sqrt{c^{2}-b^{2}}
+-w :: E=\frac{1}{2}mv^{2} ;; v=\frac{\sqrt{2E}}{m} ## The root belongs to all of $\frac{2E}{m}$, also to the denominator $m$
+-w :: K_n=K_0(1+p)^n ;; 1+p=\frac{K_n}{nK_0} ## 1+p=\sqrt[n]{\frac{K_{n}}{K_{0}}}
+-w :: S=2\pi r^{2}+2\pi rh ;; h=\frac{S-2\pi r}{2\pi r} ## It is $2\pi r^{2}$ that moves to the other side
+-w :: T=2\pi\sqrt{LC} ;; C=\frac{T^{2}}{2\pi L} ## C=\frac{T^{2}}{4\pi^{2}L}
+-w :: V=\frac{4}{3}\pi r^{3} ;; r=\frac{\sqrt[3]{3V}}{4\pi} ## r=\sqrt[3]{\frac{3V}{4\pi}}
+-w :: v^{2}=u^{2}+2as ;; a=\frac{(v-u)^{2}}{2s} ## a=\frac{v^{2}-u^{2}}{2s}
+-w :: A=P(1+r)^{n} ;; 1+r=\frac{A}{Pn} ## To undo the power $n$, take the root with the index $n$ of both sides
+-w :: \sqrt{x+a}=b ;; x=b^{2}+a ## The sign of $a$ changes when it moves to the other side
+-w :: \sqrt{x+a}=b ;; x=(b-a)^{2} ## x=b^{2}-a
+-w :: v=\sqrt{\frac{2E}{m}} ;; m=2Ev^{2} ## $m$ is in the denominator
+-w :: v=\sqrt{\frac{2E}{m}} ;; v^{2}=\frac{4E}{m} ## v^{2}=\frac{2E}{m}
+-w :: v=\sqrt{\frac{2E}{m}} ;; E=\frac{1}{2}mv ## Square both sides to remove the root, not only one
+-w :: E=\frac{kQ}{r^{2}} ;; r=\frac{\sqrt{kQ}}{E} ## r=\sqrt{\frac{kQ}{E}}
+-w :: y=\sqrt[3]{x+2} ;; x=y^{3}+2 ## The sign of $2$ changes when it moves to the other side
+-w :: y=\sqrt[3]{x+2} ;; x=3y-2 ## x=y^{3}-2
+-w :: V=\frac{1}{3}\pi r^{2}h ;; r=\sqrt{\frac{V}{3\pi h}} ## r=\sqrt{\frac{3V}{\pi h}}
+-w :: V=\frac{1}{3}\pi r^{2}h ;; h=\frac{V}{3\pi r^{2}} ## Multiply both sides by $3$ to remove the $\frac{1}{3}$
+-w :: S=2\pi r^{2}+2\pi rh ;; h=\frac{S-2\pi r^{2}}{2\pi} ## $h$ is multiplied by $r$, so divide both sides by $r$ as well
+-w :: S=2\pi r^{2}+2\pi rh ;; h=\frac{S+2\pi r^{2}}{2\pi r} ## h=\frac{S-2\pi r^{2}}{2\pi r}
+-w :: v^{2}=u^{2}+2as ;; s=\frac{v^{2}-u^{2}}{a} ## $s$ is multiplied by $2$, so divide both sides by $2$ as well
+-w :: v^{2}=u^{2}+2as ;; v=u+\sqrt{2as} ## v=\sqrt{u^{2}+2as}
+-w :: v^{2}=u^{2}+2as ;; u=\sqrt{v^{2}+2as} ## The sign of $2as$ changes when it moves to the other side
+-w :: v^{2}=u^{2}+2as ;; a=\frac{v^{2}-u^{2}-2}{s} ## a=\frac{v^{2}-u^{2}}{2s}
+-w :: F=G\frac{m_{1}m_{2}}{r^{2}} ;; r=\frac{Gm_{1}m_{2}}{F} ## r=\sqrt{\frac{Gm_{1}m_{2}}{F}}
+-w :: F=G\frac{m_{1}m_{2}}{r^{2}} ;; r^{2}=\frac{F}{Gm_{1}m_{2}} ## Multiplying both sides by $r^{2}$ gives $Fr^{2}=Gm_{1}m_{2}$
+-w :: F=G\frac{m_{1}m_{2}}{r^{2}} ;; m_{1}=\frac{Fr^{2}}{G} ## m_{1}=\frac{Fr^{2}}{Gm_{2}}
+-w :: \omega=\frac{1}{\sqrt{LC}} ;; C=\frac{1}{\omega L} ## Square both sides to remove the root, not only one
+-w :: \omega=\frac{1}{\sqrt{LC}} ;; C=\frac{\omega^{2}}{L} ## C=\frac{1}{\omega^{2}L}
+-w :: c^{2}=a^{2}+b^{2} ;; c=a+b ## The root of a sum is not the sum of the roots
+-w :: c^{2}=a^{2}+b^{2} ;; a=c-b ## a=\sqrt{c^{2}-b^{2}}
+-w :: c^{2}=a^{2}+b^{2} ;; a=\sqrt{c^{2}+b^{2}} ## The sign of $b^{2}$ changes when it moves to the other side
+-w :: y=\sqrt{4-x^{2}} ;; y=2-x ## A root of a sum is not the sum of the roots
+-w :: y=\sqrt{4-x^{2}} ;; y^{2}=4-x ## y^{2}=4-x^{2}
+-w :: y=\sqrt{4-x^{2}} ;; x^{2}=y^{2}-4 ## If $-x^{2}$ becomes $x^{2}$, the other side changes its sign as well
+-w :: (a+b)x^{2}+cx=d ;; x^{2}+\frac{c}{a+b}x=d ## x^{2}+\frac{cx}{a+b}=\frac{d}{a+b}
+-w :: \frac{m}{2}v^{2}=mgh ;; v^{2}=mgh ## v^{2}=2gh
+-w :: \pi r^{2}h+\frac{4}{3}\pi r^{3}=V ;; r^{2}h+\frac{4}{3}r^{3}=V ## Only one side was divided by $\pi$
+-w :: v^{2}=u^{2}+2as ;; a=\frac{v^{2}-u^{2}-s}{2} ## a=\frac{v^{2}-u^{2}}{2s}
+-w :: v^{2}=u^{2}+2as ;; a=\frac{v^{2}-u^{2}}{2}-s ## $a$ is multiplied by $s$, so divide both sides by $s$
+-w :: V=\frac{1}{3}\pi r^{2}h ;; h=\frac{3V-\pi}{r^{2}} ## Put $h=\frac{3V-\pi}{r^{2}}$ into $\frac{1}{3}\pi r^{2}h$ to check
+-w :: E=mc^{2} ;; c=\sqrt{E-m} ## c=\sqrt{\frac{E}{m}}
+-w :: s=v_{0}t+\frac{1}{2}at^{2} ;; a=\frac{s-v_{0}t}{2t^{2}} ## a=\frac{2\left(s-v_{0}t\right)}{t^{2}}
+-w :: s=v_{0}t+\frac{1}{2}at^{2} ;; a=\frac{2s-v_{0}t}{t^{2}} ## Multiply every term by $2$, also $v_{0}t$
+-w :: s=v_{0}t+\frac{1}{2}at^{2} ;; 2s=v_{0}t+at^{2} ## 2s=2v_{0}t+at^{2}
+-w :: s=v_{0}t+\frac{1}{2}at^{2} ;; v_{0}=\frac{s}{t}-\frac{1}{2}at^{2} ## Divide every term by $t$, also $\frac{1}{2}at^{2}$
+-w :: s=v_{0}t+\frac{1}{2}at^{2} ;; v_{0}=s-\frac{1}{2}at ## v_{0}=\frac{s}{t}-\frac{1}{2}at
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T}{2\pi}=\frac{l}{g} ## Square both sides to remove the root, not only one
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=4\pi\frac{l}{g} ## T^{2}=\frac{4\pi^{2}l}{g}
+-w :: y=ax^{2}+c ;; x=\sqrt{\frac{y}{a}-c} ## x=\sqrt{\frac{y-c}{a}}
+-w :: y=ax^{2}+c ;; x=\frac{\sqrt{y-c}}{a} ## Divide by $a$ first, then take the root
+-w :: y=ax^{2}+c ;; x^{2}=\frac{y+c}{a} ## x^{2}=\frac{y-c}{a}
+-w :: y=ax^{2}+c ;; a=\frac{y-c}{x} ## $a$ is multiplied by $x^{2}$, not only by $x$
+-w :: S=2\pi r^{2}+2\pi rh ;; S=4\pi r^{2}h
+-w :: 2\pi r^{2}+2\pi rh=S ;; 2r(r+h)=S ## Only one side was divided by $\pi$
+-w :: A=(a+b)^{2} ;; A=a^{2}+b^{2} ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2ab$ is missing
+-w :: V=(x+h)^{3} ;; V=x^{3}+h^{3} ## V=x^{3}+3x^{2}h+3xh^{2}+h^{3}
+-w :: D=(x+h)^{2}-x^{2} ;; D=h^{2} ## $(a+b)^{2}=a^{2}+2ab+b^{2}$, so the middle term $2xh$ is missing
+-w :: D=(x+h)^{2}-x^{2} ;; D=2xh ## D=2xh+h^{2}
+-w :: D=(x+h)^{2}-x^{2} ;; D=xh+h^{2} ## $(a+b)^{2}=a^{2}+2ab+b^{2}$
+-w :: m=\frac{(x+h)^{2}-x^{2}}{h} ;; m=2x+h^{2} ## m=2x+h
+-w :: m=\frac{2xh+h^{2}}{h} ;; m=2x+h^{2} ## Dividing by $h$ changes every term of the numerator
+-w :: E_{k}=\frac{1}{2}m(2v)^{2} ;; E_{k}=mv^{2} ## E_{k}=2mv^{2}
+-w :: E_{k}=\frac{1}{2}m(2v)^{2} ;; E_{k}=\frac{1}{2}m\cdot 2v^{2} ## The exponent belongs to every factor, also to $2$
+-w :: y=\frac{a^{2}-b^{2}}{a-b} ;; y=a-b ## $a-b$ is only one of the factors of $a^{2}-b^{2}$
+-w :: y=\frac{a^{2}+b^{2}}{a+b} ;; y=a+b ## A fraction with a sum below cannot be divided term by term
+-w :: y=\sqrt{a^{2}+b^{2}} ;; y=a+b ## A root of a sum is not the sum of the roots
+-w :: y=\sqrt{a^{2}b} ;; y=ab ## y=\left|a\right|\sqrt{b}
+-w :: y=\sqrt{4a^{2}b} ;; y=4a\sqrt{b} ## The root belongs to every factor, also to $4$
+-w :: y=a^{2}\cdot a^{3}b ;; y=a^{6}b ## Multiplying powers of the same base adds the exponents
+-w :: y=\frac{a^{6}b}{a^{2}} ;; y=a^{3}b ## y=a^{4}b
+-w :: y=(a^{2}b)^{3} ;; y=a^{5}b^{3} ## A power of a power multiplies the exponents
+-w :: y=2(a+b)^{2} ;; y=(2a+2b)^{2} ## y=2a^{2}+4ab+2b^{2}
+-w :: y=\sqrt{ab} ;; y=\sqrt{a}+\sqrt{b} ## y=\sqrt{a}\sqrt{b}
+-w :: r=\sqrt{\frac{A}{\pi h}} ;; r=\frac{\sqrt{A}}{\pi h} ## r=\frac{\sqrt{A}}{\sqrt{\pi h}}
+-w :: y=\sqrt[3]{a^{3}b} ;; y=ab ## The root belongs to every factor
+-w :: F=\frac{mv^{2}}{r} ;; F=\frac{(mv)^{2}}{r} ## The exponent $2$ only belongs to $v$ here, not to $m$
+-w :: E=\frac{p^{2}}{2m} ;; p=2mE ## Take the square root of both sides to undo the square
+-w :: E=\frac{p^{2}}{2m} ;; p=\sqrt{\frac{E}{2m}} ## p=\sqrt{2Em}
+-w :: E=\frac{p^{2}}{2m} ;; p=2\sqrt{mE} ## The root belongs to all of $2mE$, also to $2$
+-w :: p=mv,E=\frac{1}{2}mv^{2} ;; E=\frac{p^{2}}{m} ## The factor $\frac{1}{2}$ is missing
+-w :: P=\frac{U^{2}}{R} ;; U=\frac{\sqrt{P}}{R} ## U=\sqrt{PR}
+-w :: P=\frac{U^{2}}{R} ;; U=PR ## Take the square root of both sides to undo the square
+-w :: P=\frac{U^{2}}{R} ;; U=\sqrt{\frac{P}{R}} ## U=\sqrt{PR}
+-w :: P=\frac{U^{2}}{R} ;; R=\frac{P}{U^{2}} ## Multiplying both sides by $R$ gives $PR=U^{2}$
+-w :: x^{2}+y^{2}=25 ;; y=5-x ## The root of a sum is not the sum of the roots
+-w :: x^{2}+y^{2}=25 ;; y=\sqrt{25}-x ## y=\sqrt{25-x^{2}}
+-w :: x^{2}+y^{2}=25 ;; y^{2}=x^{2}-25 ## Mind the order
+-w :: x^{2}+y^{2}=25 ;; y=\sqrt{x^{2}-25} ## y=\sqrt{25-x^{2}}
+-w :: x^{2}+2ax+c=0 ;; (x+a)^{2}=a^{2}+c ## The sign of $c$ changes when it moves to the other side
+-w :: x^{2}+px+q=0 ;; (x+\frac{p}{2})^{2}=\frac{p^{2}}{4}+q ## \left(x+\frac{p}{2}\right)^{2}=\frac{p^{2}}{4}-q
+-w :: ax^{2}+bx+c=0 ;; a(x+\frac{b}{2a})^{2}=\frac{b^{2}}{4a}+c ## a\left(x+\frac{b}{2a}\right)^{2}=\frac{b^{2}}{4a}-c
+-w :: (x-y)^{2}=x^{2}+2xy ;; (x-y)^{2}=(x+y)^{2} ## check the sign of the middle term
+-w :: (x+y)^{2}=9 ;; x+y=9 ## Take the square root of both sides to undo the square
+-w :: x^{2}+2xy+y^{2}=9 ;; x+y=9 ## x+y=\pm 3
+-w :: x^{2}-2ax+a^{2}=b ;; x-a=b ## $x^{2}-2ax+a^{2}$ is $\left(x-a\right)^{2}$
+-w :: (x-a)^{2}=b ;; x-a=b ## x-a=\pm \sqrt{b}
+-w :: (x-a)^{2}=b ;; x=a+b ## Take the square root of both sides to undo the square
+-w :: (x+y)^{2}=9 ;; x+y=\pm 4 ## x+y=-3\text{ or }x+y=3
+-w :: x^{2}=4a^{2} ;; x=\pm 4a ## The root belongs to all of $4a^{2}$, also to $4$
+-w :: x^{2}=4a^{2} ;; x=4a ## x=\sqrt{4a^{2}}
+-w :: x^{2}=4a^{2} ;; x=\pm 2a^{2} ## Take the square root of both sides to undo the square
+-w :: x^{2}=9a^{2}b ;; x=\pm 3ab ## x=\pm \sqrt{9a^{2}b}
+-w :: x^{2}=a^{2}+b^{2} ;; x=\pm(a+b) ## The root of a sum is not the sum of the roots
+-w :: x^{2}-y^{2}=0 ;; x=y^{2} ## x=\sqrt{y^{2}}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=2\pi^{2}\frac{l}{g} ## Square every factor, also $2$
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=4\pi^{2}\frac{g}{l} ## T^{2}=\frac{4\pi^{2}l}{g}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=8\pi^{2}\frac{l}{g} ## Square the whole side
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T=4\pi^{2}\frac{l}{g} ## T^{2}=4\pi^{2}\frac{l}{g}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=4\pi^{2}\sqrt{\frac{l}{g}} ## Square the whole side
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=4\pi^{2}\frac{l^{2}}{g^{2}} ## T^{2}=\frac{4\pi^{2}l}{g}
+-w :: \frac{x^{2}}{a^{2}}+\frac{y^{2}}{b^{2}}=1 ;; y^{2}=b^{2}(1+\frac{x^{2}}{a^{2}}) ## y^{2}=b^{2}\left(1-\frac{x^{2}}{a^{2}}\right)
+-w :: \frac{x^{2}}{a^{2}}+\frac{y^{2}}{b^{2}}=1 ;; y^{2}=b^{2}-\frac{x^{2}}{a^{2}} ## Multiply every term by $b^{2}$, also $\frac{x^{2}}{a^{2}}$
+-w :: \frac{x^{2}}{a^{2}}+\frac{y^{2}}{b^{2}}=1 ;; y^{2}=1-\frac{b^{2}x^{2}}{a^{2}} ## y^{2}=b^{2}-\frac{b^{2}x^{2}}{a^{2}}
+-w :: \frac{x^{2}}{a^{2}}+\frac{y^{2}}{b^{2}}=1 ;; b^{2}x^{2}+a^{2}y^{2}=1 ## Only one side was multiplied by $a^{2}b^{2}$
+-w :: \frac{x^{2}}{a^{2}}+\frac{y^{2}}{b^{2}}=1 ;; a^{2}x^{2}+b^{2}y^{2}=a^{2}b^{2} ## x^{2}b^{2}+a^{2}y^{2}=a^{2}b^{2}
+-w :: 4x^{2}+9y^{2}=36 ;; \frac{x^{2}}{4}+\frac{y^{2}}{9}=1 ## Divide every term by $36$
+-w :: 4x^{2}+9y^{2}=36 ;; \frac{x^{2}}{9}+\frac{y^{2}}{4}=36 ## \frac{x^{2}}{9}+\frac{y^{2}}{4}=1
+-w :: 4x^{2}+9y^{2}=36 ;; \frac{x^{2}}{9}+\frac{y^{2}}{4}=0 ## $36$ divided by $36$ is $1$, not $0$
+-w :: r=3\sqrt{a} ;; r^{2}=3a ## Square the factor $3$ as well
+-w :: r=3\sqrt{a} ;; r^{2}=9a^{2} ## r^{2}=9a
+-w :: r=3\sqrt{a} ;; r^{2}=6a ## Square the whole side
+-w :: r=3\sqrt{a} ;; r=9a ## r^{2}=9a
+-w :: v=\sqrt{2gh} ;; v^{2}=4g^{2}h^{2} ## Square the whole side
+-w :: v=\sqrt{\frac{2E}{m}} ;; v^{2}=\frac{2m}{E} ## v^{2}=\frac{2E}{m}
+-w :: v=\sqrt{\frac{2E}{m}} ;; v^{2}=\frac{4E^{2}}{m^{2}} ## Square the whole side
+-w :: v=\sqrt{\frac{2E}{m}} ;; mv^{2}=E ## mv^{2}=2E
+-w :: c=\sqrt{a^{2}+b^{2}} ;; c^{2}=(a+b)^{2} ## Multiply out to check
+-w :: c=\sqrt{a^{2}+b^{2}} ;; c^{2}=a+b ## c^{2}=a^{2}+b^{2}
+-w :: 9x^{2}+16y^{2}=144 ;; \frac{x^{2}}{9}+\frac{y^{2}}{16}=1 ## Divide every term by $144$
+-w :: v^{2}=u^{2}+2as ;; s=\frac{v-u}{2a} ## s=\frac{v^{2}-u^{2}}{2a}
+-w :: v^{2}=u^{2}+2as ;; s=\frac{v-u^{2}}{2a} ## It is $v^{2}$, not $v$
+-w :: v^{2}=u^{2}+2as ;; s=\frac{v^{2}-u}{2a} ## s=\frac{v^{2}-u^{2}}{2a}
+-w :: v^{2}=u^{2}+2as ;; s=\frac{(v-u)^{2}}{2a} ## Multiply out to check
+-w :: v^{2}=u^{2}+2as ;; s=\frac{v^{2}-u^{2}}{2} ## s=\frac{v^{2}-u^{2}}{2a}
+-w :: v^{2}=u^{2}+2as ;; s=2a(v^{2}-u^{2}) ## $s$ is multiplied by $2a$, so divide both sides by $2a$
+-w :: v^{2}=u^{2}+2as ;; s=v^{2}-u^{2}-2a ## s=\frac{v^{2}-u^{2}}{2a}
+-w :: x^{2}+y^{2}=r^{2} ;; y=\pm\sqrt{r-x^{2}} ## It is $r^{2}$, not $r$
+-w :: x^{2}+y^{2}=r^{2} ;; y=\pm(r-x) ## y=\pm \sqrt{r^{2}-x^{2}}
+-w :: x^{2}+y^{2}=r^{2} ;; y^{2}=r-x^{2} ## The line above has $r^{2}$, not $r$
+-w :: y^{2}=x+1 ;; y=\pm\sqrt{x-1} ## y=\pm \sqrt{x+1}
+-w :: V=\frac{1}{3}\pi r^{2}h ;; 3V=3\pi r^{2}h ## 3V=\pi r^{2}h
+-w :: V=\frac{4}{3}\pi r^{3} ;; 3V=12\pi r^{3} ## 3V=4\pi r^{3}
+-w :: V=\frac{1}{3}\pi r^{2}h ;; 3V=\frac{1}{3}\pi r^{2}h ## 3V=\pi r^{2}h
+-w :: s-h=\frac{1}{2}at^{2} ;; 2s-2h=2at^{2} ## 2s-2h=at^{2}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T^{2}}{4\pi^{2}}=\frac{g}{l} ## \frac{T^{2}}{4\pi^{2}}=\frac{l}{g}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T^{2}}{2\pi}=\frac{l}{g} ## The power belongs to the whole fraction, also to the denominator $2\pi$
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T^{2}}{2\pi^{2}}=\frac{l}{g} ## \frac{T^{2}}{4\pi^{2}}=\frac{l}{g}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T}{2\pi}=\sqrt{\frac{g}{l}} ## This is upside down
+-w :: T=2\pi\sqrt{\frac{m}{k}} ;; T^{2}=4\pi^{2}\frac{k}{m} ## T^{2}=\frac{4\pi^{2}m}{k}
+-w :: T=2\pi\sqrt{\frac{m}{k}} ;; kT^{2}=2\pi^{2}m ## kT^{2}=4\pi^{2}m
+-w :: T=2\pi\sqrt{\frac{m}{k}} ;; \left(\frac{T}{2\pi}\right)^{2}=\frac{k}{m} ## \left(\frac{T}{2\pi}\right)^{2}=\frac{m}{k}
+-w :: v=\sqrt{\frac{2E}{m}} ;; \frac{v^{2}}{2}=\frac{m}{E} ## This side is upside down
+-w :: v=\sqrt{\frac{2E}{m}} ;; mv^{2}=4E ## mv^{2}=2E
+-w :: v=\sqrt{2gh} ;; \frac{v}{2g}=h ## Square both sides to remove the root, not only one
+-w :: v=\sqrt{2gh} ;; \frac{v^{2}}{2}=\frac{g}{h} ## \frac{v^{2}}{2}=gh
+-w :: r=\sqrt{\frac{A}{\pi}} ;; \pi r=A ## Square both sides to remove the root, not only one
+-w :: r=\sqrt{\frac{A}{\pi}} ;; r^{2}=A\pi ## r^{2}=\frac{A}{\pi}
+-w :: r=\sqrt[3]{\frac{3V}{4\pi}} ;; r^{3}=\frac{4\pi}{3V} ## This side is upside down
+-w :: r=\sqrt[3]{\frac{3V}{4\pi}} ;; 4\pi r^{2}=3V ## \frac{3V}{4\pi}=r^{3}
+-w :: f=\frac{1}{2\pi\sqrt{LC}} ;; f^{2}=\frac{1}{4\pi^{2}\sqrt{LC}} ## f^{2}=\frac{1}{4\pi^{2}LC}
+-w :: f=\frac{1}{2\pi\sqrt{LC}} ;; 4\pi^{2}f^{2}=LC ## This side is upside down
+-w :: f=\frac{1}{2\pi\sqrt{LC}} ;; 2\pi f=\sqrt{LC} ## \frac{1}{2\pi f}=\sqrt{LC}
+-w :: r=\sqrt[3]{\frac{3V}{4\pi}} ;; r^{3}=\frac{27V^{3}}{64\pi^{3}} ## Raise the whole side to the power $3$
+-w :: a=\sqrt[3]{V} ;; a^{3}=V^{3} ## a^{3}=V
+-w :: \sqrt{x+y}=z ;; x+y=z^{3} ## Both sides are squared, so it is $z^{2}$ on this side, not $z^{3}$
+-w :: \sqrt{x+y}=3z ;; x+y=3z^{2} ## x+y=9z^{2}
+-w :: x=\sqrt{y}+1 ;; x^{2}=y+1 ## Squaring a sum gives a middle term
+-w :: v^{2}=u^{2}+2as ;; u=\sqrt{v^{2}-4as} ## The term $-4as$ should be $-2as$
+-w :: E=\frac{mv^{2}}{2} ;; m=\frac{Ev^{2}}{2} ## m=\frac{2E}{v^{2}}
+-w :: S=2\pi r^{2}+2\pi rh ;; 2\pi rh=S+2\pi r^{2} ## The sign of $2\pi r^{2}$ changes when it moves to the other side
+-w :: v^{2}=u^{2}+2as ;; a=\frac{v^{2}+u^{2}}{2s} ## a=\frac{v^{2}-u^{2}}{2s}
+-w :: s=ut+\frac{1}{2}at^{2} ;; a=\frac{2(s+ut)}{t^{2}} ## The sign of $ut$ changes when it moves to the other side
+-w :: x^2+px+q=0 ;; x=-\frac p2\pm\frac{p^2}4-q ## This does not follow from the line above
+-w :: V=\frac{\pi r^2h}{3} ;; h=\frac{V}{3\pi r^2} ## $\pi r^{2}h$ is divided by $3$, so multiply both sides by $3$
+-cw :: V=\frac{\pi r^2h}{3} ;; 3V=\pi r^2h ;; r^2=\frac{3V\pi}{h} ## r^2=\frac{3V}{\pi h}
+-w :: S=2\pi r^2+2\pi rh ;; h=\frac{S-2\pi r^2}{2\pi} ## $h$ is multiplied by $r$, so divide both sides by $r$ as well
+-w :: S=2\pi r^2+2\pi rh ;; h=S-\frac{2\pi r^2}{2\pi r} ## h=\frac{S}{2\pi r}-\frac{2\pi r^{2}}{2\pi r}
+-w :: P=\frac{U^2}{R} ;; U=\sqrt{\frac{P}{R}} ## $U^{2}$ is divided by $R$, so multiply both sides by $R$
+-w :: P=\frac{U^2}{R} ;; R=\frac{P}{U^2} ## R=\frac{U^{2}}{P}
+-w :: P=\frac{U^2}{R} ;; U=PR ## Take the square root of both sides to undo the square
+-w :: v=\sqrt{2gh} ;; h=\frac{v}{2g} ## Square both sides to remove the root, not only one
+-w :: v=\sqrt{2gh} ;; h=\frac{v^2}{g} ## h=\frac{v^{2}}{2g}
+-w :: T=2\pi\sqrt{\frac{l}{g}} ;; l=\frac{T^2g}{2\pi} ## l=\frac{T^{2}g}{4\pi^{2}}
+-w :: E=mc^2 ;; c=\frac{\sqrt E}{m} ## Divide by $m$ first, then take the root
+-w :: E=mc^2 ;; m=Ec^2 ## m=\frac{E}{c^{2}}
+-w :: s=\frac{a t^2}{2} ;; t=\sqrt{\frac{s}{2a}} ## $at^{2}$ is divided by $2$, so multiply both sides by $2$
+-w :: s=\frac{a t^2}{2} ;; t=\sqrt{2sa} ## t=\sqrt{\frac{2s}{a}}
+-w :: s=\frac{a t^2}{2} ;; t=\frac{2s}{a} ## Take the square root of both sides to undo the square
+-w :: \frac{x^2}{a}=\frac{y^2}{b} ;; x^2=\frac{by^2}{a} ## $x^{2}$ is divided by $a$, so multiply both sides by $a$
+-w :: F=G\frac{m_1m_2}{r^2} ;; r^2=\frac{F}{Gm_1m_2} ## Multiplying both sides by $r^{2}$ gives $Fr^{2}=Gm_{1}m_{2}$
+-w :: F=G\frac{m_1m_2}{r^2} ;; r^2=\frac{Fm_1m_2}{G} ## r^{2}=\frac{Gm_{1}m_{2}}{F}
+-w :: F=G\frac{m_1m_2}{r^2} ;; m_1=\frac{Fm_2}{Gr^2} ## m_{1}=\frac{Fr^{2}}{Gm_{2}}
+-w :: F=G\frac{m_1m_2}{r^2} ;; m_1=\frac{Fr^2m_2}{G} ## $m_{1}$ is multiplied by $m_{2}$, so divide both sides by $m_{2}$
+-w :: \frac{x^2}{a^2}=\frac{y^2}{b^2} ;; y^2=\frac{a^2x^2}{b^2} ## $y^{2}$ is divided by $b^{2}$, so multiply both sides by $b^{2}$
+-w :: E=\frac12mv^2+mgh ;; v=\sqrt{\frac{2E}{m}-gh} ## Multiply every term by $2$, also $mgh$
+-w :: E=\frac12mv^2+mgh ;; v=\sqrt{\frac{2E-mgh}{m}} ## v=\sqrt{\frac{2\left(E-mgh\right)}{m}}
+-w :: E=\frac12mv^2+mgh ;; m=\frac{E}{\frac12v^2+2gh} ## m=\frac{2E}{v^{2}+2gh}
+-w :: V=\frac43\pi r^3 ;; r=\sqrt{\frac{3V}{4\pi}} ## r=\sqrt[3]{\frac{3V}{4\pi}}
+-w :: V=\frac43\pi r^3 ;; r=\sqrt[3]{\frac{4V}{3\pi}} ## $\pi r^{3}$ is multiplied by $\frac{4}{3}$
+-w :: V=\frac43\pi r^3 ;; r=\frac{3V}{4\pi} ## r=\sqrt[3]{\frac{3V}{4\pi}}
+-w :: \omega=\frac{1}{\sqrt{LC}} ;; C=\omega^2L ## C=\frac{1}{\omega^{2}L}
+-w :: c^2=a^2+b^2 ;; a=c-b ## a=\sqrt{c^{2}-b^{2}}
+-w :: c^2=a^2+b^2 ;; a=\sqrt{c^2+b^2} ## The sign of $b^{2}$ changes when it moves to the other side
+-w :: c^2=a^2+b^2 ;; c=a+b ## c=\sqrt{a^{2}+b^{2}}
+-w :: G\frac{Mm}{r^2}=\frac{mv^2}{r} ;; v=\sqrt{\frac{GM}{r^2}} ## The root belongs to all of $\frac{GM}{r}$, also to the denominator $r$
+-w :: G\frac{Mm}{r^2}=\frac{mv^2}{r} ;; v^2=\frac{Gr}{M} ## v^{2}=\frac{GM}{r}
+-w :: G\frac{Mm}{r^2}=\frac{mv^2}{r} ;; v=\frac{GM}{r} ## Take the square root of both sides to undo the square
+-w :: G\frac{Mm}{r^2}=m\omega^2r ;; r^3=\frac{\omega^2}{GM} ## This side is upside down
+-w :: G\frac{Mm}{r^2}=m\omega^2r ;; r^2=\frac{GM}{\omega^2} ## r^3=\frac{GM}{\omega^2}
+-w :: G\frac{Mm}{r^2}=m\omega^2r ;; r^3=\frac{G\omega^2}{M} ## $\omega^{2}$ belongs in the denominator
+-w :: qvB=\frac{mv^2}{r} ;; r=\frac{qB}{mv} ## Multiplying both sides by $r$ gives $qvBr=mv^{2}$
+-w :: qvB=\frac{mv^2}{r} ;; r=\frac{mvB}{q} ## r=\frac{mv}{qB}
+-w :: qvB=\frac{mv^2}{r} ;; r=\frac{mv^2}{qB} ## r=\frac{mv}{qB}
+-w :: \frac{a}{x^2}=\frac{b}{c^2} ;; x^2=\frac{bc^2}{a} ## x^{2}=\frac{ac^{2}}{b}
+-w :: \frac{a^2}{T_1^2}=\frac{b^3}{T_2^2} ;; T_1^2=\frac{b^3T_2^2}{a^2} ## T_{1}^{2}=\frac{a^{2}T_{2}^{2}}{b^{3}}
+--w :: \lambda^2-5\lambda+6=0 ;; \lambda_1=2,\ v_1=\begin{pmatrix}1\\1\end{pmatrix} ;; \lambda_2=-3,\ v_2=\begin{pmatrix}1\\2\end{pmatrix} ## \lambda=2\text{ or }\lambda=3
+# Completing the square
+-w :: x^{2}+6x+5=0 ;; (x+3)^{2}+5=0 ## \left(x+3\right)^{2}-4=0
+-w :: x^{2}+6x+5=0 ;; (x+6)^{2}-36+5=0 ## Half of the number in front of $x$ belongs in the bracket
+-w :: x^{2}+6x+5=0 ;; (x+3)^{2}-3+5=0 ## \left(x+3\right)^{2}-4=0
+-w :: x^{2}+6x+5=0 ;; (x+3)^{2}-6+5=0 ## Balance the square of the number in the bracket
+-w :: x^{2}+6x+5=0 ;; (x+3)^{2}=5 ## \left(x+3\right)^{2}=4
+-w :: 2x^{2}-8x+3=0 ;; 2(x-2)^{2}-4+3=0 ## The $4$ in the bracket is multiplied by the $2$ in front
+-w :: x^{2}+y^{2}-6x+4y=12 ;; (x-3)^{2}+(y+2)^{2}=12 ## \left(x-3\right)^{2}+\left(y+2\right)^{2}=25
+-w :: x^{2}+y^{2}-6x+4y=12 ;; (x+3)^{2}+(y-2)^{2}=25 ## Check the sign in the bracket
+-w :: x^{2}+10x+9=0 ;; (x+5)^{2}=16+9 ## \left(x+5\right)^{2}=16
+-w :: x^{2}+10x+9=0 ;; (x+5)^{2}=-16 ## $\left(x+5\right)^{2}$ adds $25$
+-w :: x^{2}-8x=9 ;; (x-4)^{2}=9 ## \left(x-4\right)^{2}=25
+-w :: x^{2}-8x=9 ;; (x-4)^{2}=-7 ## \left(x-4\right)^{2}=25
+-w :: x^{2}-8x=9 ;; (x+4)^{2}=25 ## \left(x-4\right)^{2}=25
+-w :: x^{2}-8x=9 ;; (x-8)^{2}=73 ## Half of the number in front of $x$ belongs in the bracket
+-w :: x^{2}+3x-1=0 ;; (x+\frac{3}{2})^{2}-\frac{3}{2}-1=0 ## \left(x+\frac{3}{2}\right)^{2}-\frac{13}{4}=0
+-w :: 2x^{2}+12x+10=0 ;; 2(x+3)^{2}-9+10=0 ## The $9$ in the bracket is multiplied by the $2$ in front
+-w :: 2x^{2}+12x+10=0 ;; 2(x+6)^{2}-72+10=0 ## 2\left(x+3\right)^{2}-8=0
+-w :: 3x^{2}-6x=2 ;; 3(x-1)^{2}=3 ## The $1$ in the bracket is multiplied by the $3$ in front
+-w :: -x^{2}+4x+1=0 ;; -(x-2)^{2}-4+1=0 ## -\left(x-2\right)^{2}+5=0
+-w :: -x^{2}+4x+1=0 ;; -(x+2)^{2}+4+1=0 ## Check the sign in the bracket
+-w :: x^{2}+y^{2}+2x-8y+8=0 ;; (x+1)^{2}+(y-4)^{2}=8 ## \left(x+1\right)^{2}+\left(y-4\right)^{2}=9
+-w :: x^{2}+y^{2}+2x-8y+8=0 ;; (x+1)^{2}+(y-4)^{2}=-8 ## Every square adds a number
+-w :: x^{2}+y^{2}+2x-8y+8=0 ;; (x+2)^{2}+(y-8)^{2}=60 ## \left(x+1\right)^{2}+\left(y-4\right)^{2}=9
+-w :: x^{2}+y^{2}+2x-8y+8=0 ;; (x+1)^{2}+(y+4)^{2}=9 ## Check the sign in the bracket
+-w :: x^{2}+y^{2}-10x=0 ;; (x-5)^{2}+y^{2}=0 ## \left(x-5\right)^{2}+y^{2}-25=0
+-w :: x^{2}+8x-9=0 ;; (x+4)^{2}-9=0 ## \left(x+4\right)^{2}-25=0
+-w :: x^{2}+8x-9=0 ;; (x+4)^{2}=9-16 ## \left(x+4\right)^{2}=25
+-w :: x^{2}+8x-9=0 ;; (x+8)^{2}=9+64 ## \left(x+4\right)^{2}=25
+-w :: 2x^{2}-12x+10=0 ;; 2(x-3)^{2}-9+10=0 ## The $9$ in the bracket is multiplied by the $2$ in front
+-w :: 2x^{2}-12x+10=0 ;; 2(x-6)^{2}-72+10=0 ## 2\left(x-3\right)^{2}-8=0
+-w :: 2x^{2}-12x+10=0 ;; (x-3)^{2}=9-10 ## Divide every term by $2$, also $10$
+-w :: x^{2}-5x+2=0 ;; \left(x-\frac{5}{2}\right)^{2}=\frac{25}{4}+2 ## \left(x-\frac{5}{2}\right)^{2}=\frac{17}{4}
+-w :: x^{2}-5x+2=0 ;; \left(x-\frac{5}{2}\right)^{2}=\frac{25}{2}-2 ## The bracket is right, but the numbers do not balance
+-w :: x^{2}-5x+2=0 ;; (x-2.5)^{2}=5-2 ## \left(x-2.5\right)^{2}=4.25
+-w :: x^{2}+y^{2}-4x+6y=3 ;; (x-2)^{2}+(y+3)^{2}=3 ## Every square adds a number
+-w :: x^{2}+y^{2}-4x+6y=3 ;; (x-2)^{2}+(y+3)^{2}=3-13 ## \left(x-2\right)^{2}+\left(y+3\right)^{2}=16
+-w :: x^{2}+y^{2}-4x+6y=3 ;; (x-2)^{2}+(y+3)^{2}=8 ## The numbers do not balance
+-w :: x^{2}+y^{2}-4x+6y=3 ;; (x-4)^{2}+(y+6)^{2}=55 ## \left(x-2\right)^{2}+\left(y+3\right)^{2}=16
+-w :: 3x^{2}+6x-24=0 ;; (x+1)^{2}=1+24 ## Divide every term by $3$, also $24$
+-w :: 3x^{2}+6x-24=0 ;; (x+1)^{2}-1-24=0 ## \left(x+1\right)^{2}-9=0
+-w :: 3x^{2}+6x-24=0 ;; (x+1)^{2}=1-8 ## The sign of $24$ changes when it moves to the other side
+-w :: x^{2}-6x=-4 ;; (x-3)^{2}=-13 ## \left(x-3\right)^{2}=5
+-w :: x^{2}-6x=-4 ;; (x-3)^{2}=2 ## Balance the square of the number in the bracket
+-w :: 3x^{2}+2x-1=0 ;; \left(x+\frac{1}{3}\right)^{2}=\frac{1}{3} ## \left(x+\frac{1}{3}\right)^{2}=\frac{4}{9}
+-w :: 2x^{2}-4x-1=0 ;; 2(x-1)^{2}-1-1=0 ## 2\left(x-1\right)^{2}-3=0
+-w :: x^{2}+bx+c=0 ;; \left(x+\frac{b}{2}\right)^{2}-\frac{b^{2}}{2}+c=0 ## Balance the square of what stands in the bracket
+-w :: x^{2}+bx+c=0 ;; \left(x+\frac{b}{2}\right)^{2}+c=0 ## \left(x+\frac{b}{2}\right)^{2}+c-\frac{b^{2}}{4}=0
+-w :: y=x^{2}+2ax+b ;; y=(x+a)^{2}+b ## y=\left(x+a\right)^{2}-a^{2}+b
+-w :: y=x^{2}+2ax+b ;; y=(x+a)^{2}+b+a^{2} ## y=\left(x+a\right)^{2}-a^{2}+b
+-w :: y=x^{2}+ax ;; y=(x+a)^{2}-a^{2} ## $\left(x+a\right)^{2}$ brings the middle term $2ax$, but $ax$ is needed
+-w :: y=x^{2}+ax ;; y=(x+\frac{a}{2})^{2}-\frac{a^{2}}{2} ## $\left(x+\frac{a}{2}\right)^{2}$ already contains $\frac{a^{2}}{4}$
+-w :: y=x^{2}+ax ;; y=(x+\frac{a}{2})^{2}+\frac{a^{2}}{4} ## y=\left(x+\frac{a}{2}\right)^{2}-\frac{a^{2}}{4}
+-w :: x^{2}+6x+2=0 ;; (x+3)^{2}=2-9 ## $\left(x+3\right)^{2}$ adds $9$
+-w :: x^{2}+6x+2=0 ;; (x+3)^{2}+2=0 ## \left(x+3\right)^{2}-7=0
+-w :: x^{2}+6x=-2 ;; (x+3)^{2}=-2 ## \left(x+3\right)^{2}=7
+-w :: x^{2}+6x=-2 ;; (x+6)^{2}=34 ## \left(x+3\right)^{2}=7
+-w :: 2x^{2}+8x=10 ;; 2(x+2)^{2}=14 ## The $4$ in the bracket is multiplied by the $2$ in front
+-w :: 2x^{2}+8x=10 ;; (2x+4)^{2}=26 ## \left(2x+4\right)^{2}=36
+-w :: 2x^{2}+8x=10 ;; 2(x+4)^{2}=26 ## the middle term is $16x$, but the line above has $8x$
+-w :: x^{2}-5x+1=0 ;; (x-\frac{5}{2})^{2}=\frac{25}{4}+1 ## The sign of $1$ changes when it moves to the other side
+-w :: x^{2}-5x+1=0 ;; (x-\frac{5}{2})^{2}=\frac{25}{2}-1 ## \left(x-\frac{5}{2}\right)^{2}=\frac{21}{4}
+-w :: x^{2}+y^{2}+4x-6y=3 ;; (x+2)^{2}+(y-3)^{2}=3 ## \left(x+2\right)^{2}+\left(y-3\right)^{2}=16
+-w :: x^{2}+y^{2}+4x-6y=3 ;; (x+2)^{2}+(y-3)^{2}=7 ## \left(x+2\right)^{2}+\left(y-3\right)^{2}=16
+-w :: x^{2}+y^{2}+4x-6y=3 ;; (x+2)^{2}+(y-3)^{2}=-10 ## \left(x+2\right)^{2}+\left(y-3\right)^{2}=16
+-w :: x^{2}+y^{2}+4x-6y=3 ;; (x-2)^{2}+(y+3)^{2}=16 ## Check the sign in the bracket
+-w :: x^{2}+y^{2}+4x-6y=3 ;; (x+4)^{2}+(y-6)^{2}=55 ## \left(x+2\right)^{2}+\left(y-3\right)^{2}=16
+-w :: x^{2}+2x=8 ;; (x+1)^{2}=10 ## \left(x+1\right)^{2}=9
+-w :: x^{2}+2x+1=9 ;; (x+1)^{2}=10 ## \left(x+1\right)^{2}=9
+-w :: x^{2}+2x=8 ;; (x+1)^{2}=7 ## \left(x+1\right)^{2}=9
+-w :: x^{2}+2ax=b ;; (x+a)^{2}=b ## \left(x+a\right)^{2}=a^{2}+b
+-w :: x^{2}+2ax=b ;; (x+a)^{2}=b-a^{2} ## \left(x+a\right)^{2}=a^{2}+b
+-w :: x^{2}+2ax=b ;; (x+a)^{2}=b+a ## \left(x+a\right)^{2}=a^{2}+b
+-w :: x^{2}+2ax=b ;; (x+a)^{2}=b+2a ## Balance the square of what stands in the bracket
+-w :: x^{2}+2ax=b ;; (x+a)^{2}=b+4a^{2} ## \left(x+a\right)^{2}=a^{2}+b
+-w :: x^{2}+2ax=b ;; (x-a)^{2}=b+a^{2} ## Check the sign in the bracket
+-w :: x^{2}+2ax=b ;; (x+2a)^{2}=b+4a^{2} ## \left(x+a\right)^{2}=a^{2}+b
+-w :: x^{2}+px+q=0 ;; (x+\frac{p}{2})^{2}=-q ## \left(x+\frac{p}{2}\right)^{2}=\frac{p^{2}}{4}-q
+-w :: x^{2}+px+q=0 ;; (x+\frac{p}{2})^{2}=\frac{p^{2}}{2}-q ## \left(x+\frac{p}{2}\right)^{2}=\frac{p^{2}}{4}-q
+-w :: x^{2}+px+q=0 ;; (x+\frac{p}{2})^{2}=\frac{p}{4}-q ## Balance the square of what stands in the bracket
+-w :: x^{2}+px+q=0 ;; (x+p)^{2}=p^{2}-q ## \left(x+\frac{1}{2}p\right)^{2}=\frac{1}{4}p^{2}-q
+-w :: x^{2}+px+q=0 ;; (x-\frac{p}{2})^{2}=\frac{p^{2}}{4}-q ## Check the sign in the bracket
+-w :: x^{2}-6x=k ;; (x-3)^{2}=k ## \left(x-3\right)^{2}=k+9
+-w :: x^{2}-6x=k ;; (x-3)^{2}=k-9 ## \left(x-3\right)^{2}=k+9
+-w :: x^{2}-6x=k ;; (x-3)^{2}=k+3 ## Balance the square of the number in the bracket
+-w :: x^{2}-6x=k ;; (x-3)^{2}=k+6 ## \left(x-3\right)^{2}=k+9
+-w :: x^{2}-6x=k ;; (x-6)^{2}=k+36 ## Half of the number in front of $x$ belongs in the bracket
+-w :: y=x^{2}+2ax ;; y=(x+a)^{2}+a^{2} ## y=\left(x+a\right)^{2}-a^{2}
+-w :: ax^{2}+bx+c=0 ;; a(x+\frac{b}{2a})^{2}=\frac{b^{2}}{4a^{2}}-c ## a\left(x+\frac{b}{2a}\right)^{2}=\frac{b^{2}-4ac}{4a}
+-w :: x^{2}+y^{2}=2ax ;; (x-a)^{2}+y^{2}=0 ## $\left(x-a\right)^{2}$ adds $a^{2}$ that was not there before
+-w :: x^{2}+y^{2}=2ax ;; (x-a)^{2}+y^{2}=a ## \left(x-a\right)^{2}+y^{2}=a^{2}
+-w :: x^{2}+y^{2}+2ax+2by=c ;; (x+a)^{2}+(y+b)^{2}=c ## \left(x+a\right)^{2}+\left(y+b\right)^{2}=a^{2}+b^{2}+c
+-w :: x^{2}+y^{2}+2ax+2by=c ;; (x+a)^{2}+(y+b)^{2}=c-a^{2}-b^{2} ## \left(x+a\right)^{2}+\left(y+b\right)^{2}=a^{2}+b^{2}+c
+-w :: x^{2}+y^{2}+2ax+2by=c ;; (x+a)^{2}+(y+b)^{2}=c+a^{2} ## \left(x+a\right)^{2}+\left(y+b\right)^{2}=a^{2}+b^{2}+c
+-w :: x^{2}+2ax+a^{2}=b ;; (x+a)^{2}=b+a^{2} ## \left(x+a\right)^{2}=b
+-w :: x^{2}-6x+9=4 ;; (x-3)^{2}=13 ## \left(x-3\right)^{2}=4
+-w :: x^{2}-6x+9+y^{2}=4 ;; (x-3)^{2}+y^{2}=13 ## \left(x-3\right)^{2}+y^{2}=4
+-w :: x^{2}-2ax+a^{2}+y^{2}=r^{2} ;; (x-a)^{2}+y^{2}=r^{2}+a^{2} ## \left(x-a\right)^{2}+y^{2}=r^{2}
+-w :: x^{2}+4x+4+y^{2}-2y+1=9 ;; (x+2)^{2}+(y-1)^{2}=14 ## \left(x+2\right)^{2}+\left(y-1\right)^{2}=9
+-w :: x^{2}+2xy=5 ;; (x+y)^{2}=5 ## \left(x+y\right)^{2}=y^{2}+5
+-w :: x^{2}+2xy=5 ;; (x+y)^{2}=5+y ## Balance the square of what stands in the bracket
+-w :: 9=x^{2}+2ax ;; 9=(x+a)^{2} ## a^{2}+9=\left(x+a\right)^{2}
+-w :: 0=x^{2}+2ax+c ;; 0=(x+a)^{2}+a^{2}+c ## 0=\left(x+a\right)^{2}-a^{2}+c
+-w :: 0=x^{2}-2ax+c ;; 0=(x-a)^{2}+c ## 0=\left(x-a\right)^{2}-a^{2}+c
+-w :: 4x^{2}+4ax=b ;; (2x+a)^{2}=b ## \left(2x+a\right)^{2}=a^{2}+b
+-w :: 4x^{2}+4ax=b ;; (2x+2a)^{2}=b+4a^{2} ## \left(2x+a\right)^{2}=a^{2}+b
+-w :: 2x^{2}+4ax=b ;; 2(x+a)^{2}=b+a^{2} ## 2\left(x+a\right)^{2}=2a^{2}+b
+-w :: 2x^{2}+4ax=b ;; (x+a)^{2}=\frac{b}{2}+2a^{2} ## \left(x+a\right)^{2}=a^{2}+\frac{b}{2}
+-w :: 2x^{2}+4ax=b ;; (x+a)^{2}=b+a^{2} ## \left(x+a\right)^{2}=a^{2}+\frac{1}{2}b
+-w :: x^{2}-kx=0 ;; (x-\frac{k}{2})^{2}=0 ## \left(x-\frac{k}{2}\right)^{2}-\frac{k^{2}}{4}=0
+-w :: x^{2}-kx=6 ;; (x-\frac{k}{2})^{2}=6+\frac{k^{2}}{2} ## \left(x-\frac{k}{2}\right)^{2}=\frac{k^{2}}{4}+6
+-w :: E=p^{2}+2mp ;; E=(p+m)^{2}+m^{2} ## E=\left(p+m\right)^{2}-m^{2}
+-w :: 4x^{2}+8x=5 ;; 4(x+2)^{2}=21 ## Multiply $4\left(x+2\right)^{2}$ out to check
+-w :: 4x^{2}+8ax=5 ;; 4(x+2a)^{2}=5+16a^{2} ## 4\left(x+a\right)^{2}=4a^{2}+5
+-w :: x^{2}+y^{2}-4x+6y=12 ;; (x-4)^{2}+(y+3)^{2}=25 ## \left(x-2\right)^{2}+\left(y+3\right)^{2}=25
+-w :: x^{2}+y^{2}-4x+6y=12 ;; (x-2)^{2}+(y-3)^{2}=25 ## Check the sign in the bracket
+-w :: x^{2}+y^{2}-4x+6y=12 ;; (x-2)^{2}+(y+3)^{2}=24 ## \left(x-2\right)^{2}+\left(y+3\right)^{2}=25
+-w :: x^{2}-10x+21=0 ;; (x-5)^{2}=-21+5 ## \left(x-5\right)^{2}=4
+-w :: x^{2}-10x+21=0 ;; (x-5)^{2}=21+25 ## The sign of $21$ changes when it moves to the other side
+-w :: x^2-6x+8=0 ;; (x-3)^2=8 ## The bracket is right, but the numbers do not balance
+-w :: x^2-6x+8=0 ;; (x-6)^2=28 ## Half of the number in front of $x$ belongs in the bracket
+# Quadratic formula
+-w :: ax^{2}+bx+c=0 ;; x=\frac{b\pm\sqrt{b^{2}-4ac}}{2a} ## The formula starts with $-b$, not with $b$
+-w :: x^{2}-2x-8=0 ;; x=\frac{-2\pm\sqrt{4+32}}{2} ## x=\frac{2\pm \sqrt{4+32}}{2}
+-w :: x^{2}-2x-8=0 ;; x=\frac{2\pm\sqrt{2-32}}{2} ## The part in front of $\pm$ is right
+-w :: 3x^{2}+5x-2=0 ;; x=\frac{-5\pm\sqrt{25+24}}{2} ## x=\frac{-5\pm \sqrt{25+24}}{6}
+-w :: 4x^{2}-4x-3=0 ;; x=\frac{4\pm\sqrt{16-48}}{8} ## Check the sign of $-4ac$ with $a=4$, $b=-4$ and $c=-3$
+-w :: ax^{2}+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^{2}+4ac}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: 2x^{2}-3x-2=0 ;; x=\frac{-3\pm\sqrt{9+16}}{4} ## The formula $x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}$ starts with $-b$
+-w :: 2x^{2}-3x-2=0 ;; x=\frac{3\pm\sqrt{-3^{2}+16}}{4} ## x=\frac{3\pm \sqrt{9+16}}{4}
+-w :: kx^{2}+mx+n=0 ;; x=\frac{-m\pm\sqrt{m^{2}+4kn}}{2k} ## Under the root stands $b^{2}-4ac$, with a minus, here $m^{2}-4kn$
+-w :: 3\sin^{2}x-5\sin x+2=0 ;; \sin x=\frac{5\pm\sqrt{49}}{6} ## \sin x=\frac{2}{3}\text{ or }\sin x=1
+-cw :: 2x^{2}-3x-2=0 ;; x=\frac{3\pm 5}{4} ;; x=\frac{3}{4}\pm 5 ## $\pm 5$ has to be divided as well
+-cw :: x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{12}}{2} ;; x=2\pm\sqrt{12} ## x=2\pm \sqrt{3}
+-cw :: x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{12}}{2} ;; x=2\pm\sqrt{6} ## Under the root, $2$ becomes $2^{2}=4$
+-w :: x^{2}-7x+12=0 ;; x=\frac{7\pm\sqrt{49+48}}{2} ## Check the sign of $-4ac$ with $a=1$, $b=-7$ and $c=12$
+-w :: x^{2}-7x+12=0 ;; x=\frac{-7\pm\sqrt{49-48}}{2} ## x=\frac{7\pm \sqrt{49-48}}{2}
+-w :: x^{2}-7x+12=0 ;; x=7\pm\frac{\sqrt{49-48}}{2} ## x=\frac{7\pm \sqrt{49-48}}{2}
+-w :: x^{2}-7x+12=0 ;; x=\frac{7\pm\sqrt{7-48}}{2} ## x=\frac{7\pm \sqrt{49-48}}{2}
+-w :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm\sqrt{9+40}}{2} ## The denominator of $x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}$ is $2a$, here $4$
+-w :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm\sqrt{9-40}}{4} ## x=\frac{-3\pm \sqrt{9+40}}{4}
+-w :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm 49}{4} ## x=\frac{-3\pm 7}{4}
+-w :: 2x^{2}-3x-1=0 ;; x=\frac{3\pm\sqrt{9+4}}{4} ## The square is right
+-w :: x^{2}-10x+21=0 ;; x=5\pm\sqrt{25+21} ## x=5\pm \sqrt{25-21}
+-w :: x^{2}-10x+21=0 ;; x=-5\pm\sqrt{25-21} ## x=5\pm \sqrt{25-21}
+-w :: x^{2}-10x+21=0 ;; x=5\pm\sqrt{100-21} ## x=5\pm \sqrt{25-21}
+-w :: x^{2}+px+q=0 ;; x=-\frac{p}{2}\pm\sqrt{\frac{p^{2}}{4}+q} ## x=-\frac{p}{2}\pm \sqrt{\frac{p^{2}}{4}-q}
+-w :: x^{2}+px+q=0 ;; x=-\frac{p}{2}\pm\sqrt{\frac{p^{2}}{2}-q} ## The square of $\frac{p}{2}$ is $\frac{p^{2}}{4}$
+-w :: x^{2}+px+q=0 ;; x=-p\pm\sqrt{\frac{p^{2}}{4}-q} ## x=-\frac{p}{2}\pm \sqrt{\frac{p^{2}}{4}-q}
+-w :: ax^{2}+bx+c=0 ;; x=-b\pm\frac{\sqrt{b^{2}-4ac}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^{2}+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2} ## The denominator is $2a$
+-w :: ax^{2}+bx+c=0 ;; x=\frac{-b\pm\sqrt{b-4ac}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^{2}+bx+c=0 ;; x=\frac{-b\pm b^{2}-4ac}{2a} ## The square root of $b^{2}-4ac$ is missing
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm(b^2-4ac)}{2a} ## The square root of $b^{2}-4ac$ is missing
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4ac}}{a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-ac}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{4ac-b^2}}{2a} ## The order under the root is $b^{2}-4ac$, not the other way round
+-w :: x^2+px+q=0 ;; x=\frac p2\pm\sqrt{\frac{p^2}4-q} ## x=-\frac{p}{2}\pm \sqrt{\frac{p^{2}}{4}-q}
+-w :: x^2+px+q=0 ;; x=-\frac p2\pm\sqrt{\frac{p}4-q} ## The part in front of $\pm$ is right
+-w :: x^2-2kx+m=0 ;; x=\frac{2k\pm\sqrt{4k^2+4m}}2 ## x=\frac{2k\pm \sqrt{\left(-2k\right)^{2}-4m}}{2}
+-w :: x^2-2kx+m=0 ;; x=\frac{-2k\pm\sqrt{4k^2-4m}}2 ## x=\frac{2k\pm \sqrt{\left(-2k\right)^{2}-4m}}{2}
+-w :: kx^2-3x+1=0 ;; x=\frac{3\pm\sqrt{9-4k}}2 ## The denominator is $2a$, here $2k$
+-w :: kx^2-3x+1=0 ;; x=\frac{3\pm\sqrt{9+4k}}{2k} ## x=\frac{3\pm \sqrt{\left(-3\right)^{2}-4k}}{2k}
+-w :: kx^2-3x+1=0 ;; x=\frac{-3\pm\sqrt{9-4k}}{2k} ## The formula starts with $-b$, not with $b$, here $3$
+-w :: kx^2-3x+1=0 ;; x=\frac{3\pm\sqrt{3-4k}}{2k} ## x=\frac{3\pm \sqrt{\left(-3\right)^{2}-4k}}{2k}
+-w :: x^2-2kx+m=0 ;; x=k\pm\sqrt{k^2+m} ## x=k\pm \sqrt{k^{2}-m}
+-w :: x^2-2kx+m=0 ;; x=-k\pm\sqrt{k^2-m} ## The formula starts with $-\frac{p}{2}$
+-w :: \frac12gt^2-vt+h=0 ;; t=\frac{v\pm\sqrt{v^2-2gh}}{2g} ## The denominator is $2a$, here $2\cdot \frac{1}{2}g$
+-w :: \frac12gt^2-vt+h=0 ;; t=\frac{v\pm\sqrt{v^2-4gh}}{g} ## The square is right
+-w :: ax^2+bx+c=0 ;; x=-b\pm\sqrt{b^2-4ac} ## The denominator $2a$ is missing
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4a}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4c}}{2a} ## The square is right
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{2b-4ac}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-2ac}}{2a} ## The square is right
+-w :: ax^2+bx+c=0 ;; x=\frac{-a\pm\sqrt{b^2-4ac}}{2a} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4ac}}{2c} ## The denominator is $2a$
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4ac}}{a^2} ## x=\frac{-b\pm \sqrt{b^{2}-4ac}}{2a}
+-w :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{-b^2-4ac}}{2a} ## There is no minus in front of $b^{2}$
+-w :: ax^2+bx+c=0 ;; x=-\frac{b}{2a}\pm\sqrt{\frac{b^2}{4a^2}+\frac ca} ## Under the root stands $\left(\frac{p}{2}\right)^{2}-q$, with a minus
+-w :: ax^2+bx+c=0 ;; x=\frac{b}{2a}\pm\sqrt{\frac{b^2}{4a^2}-\frac ca} ## x=-\frac{b}{2a}\pm \sqrt{\frac{b^{2}}{4a^{2}}-\frac{c}{a}}
+-w :: x^2-4x+3=0 ;; x=\frac{4\pm\sqrt{4-12}}{2} ## $-4ac$ is right
+-w :: x^2-4x+3=0 ;; x=\frac{4\pm\sqrt{16+12}}{2} ## x=\frac{4\pm \sqrt{16-12}}{2}
+-w :: x^2-4x+3=0 ;; x=\frac{4\pm16-12}{2} ## Go through the formula again with $a=1$, $b=-4$ and $c=3$
+-w :: x^2-4x+3=0 ;; x=\frac{-4\pm\sqrt{16-12}}{2} ## x=\frac{4\pm \sqrt{16-12}}{2}
+-w :: x^2-4x+3=0 ;; x=\frac{4\pm\sqrt{16-3}}{2} ## The factor $4$ is missing in $b^{2}-4ac$
+-w :: 2x^2-4x+1=0 ;; x=\frac{4\pm\sqrt{16-8}}{2} ## x=\frac{4\pm \sqrt{16-8}}{4}
+-w :: 2x^2-4x+1=0 ;; x=4\pm\frac{\sqrt{16-8}}{4} ## x=\frac{4\pm \sqrt{16-8}}{4}
+-w :: x^2+6x+5=0 ;; x=-3\pm\sqrt{9+5} ## x=-3\pm \sqrt{9-5}
+-w :: x^2+6x+5=0 ;; x=-6\pm\sqrt{36-5} ## Take half of $p=6$, both in front of the root and under it
+-w :: x^2-5x+6=0 ;; x=4,x=6 ## The denominator of $x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}$ is $2a$, here $2$
+# Quadratic formula for x^2+px+q=0, discriminant
+-w :: x^{2}-6x+5=0 ;; x=3\pm\sqrt{6-5} ## x=3\pm \sqrt{9-5}
+-w :: x^{2}+px+q=0 ;; x=-p\pm\sqrt{p^{2}-q} ## x=-\frac{p}{2}\pm \sqrt{\frac{p^{2}}{4}-q}
+-w :: x^{2}+3x-10=0 ;; x=\frac{3}{2}\pm\sqrt{\frac{9}{4}+10} ## The formula starts with $-\frac{p}{2}$
+-w :: x^{2}+8x+7=0 ;; x_{1,2}=-\frac{8}{2}\pm\sqrt{\frac{8}{2}-7} ## x=-\frac{8}{2}\pm \sqrt{16-7}
+-w :: z^{2}-5z+4=0 ;; z=-2.5\pm\sqrt{2.25} ## The formula starts with $-\frac{p}{2}$
+-w :: x^{2}=6x+7 ;; x=-3\pm\sqrt{9+7} ## x=3\pm \sqrt{9+7}
+-w :: 3x^{2}+12x-15=0 ;; x=-6\pm\sqrt{36+15} ## This formula is for $x^{2}+px+q=0$
+-w :: x^{2}-2ax+b=0 ;; x=-a\pm\sqrt{a^{2}-b} ## x=a\pm \sqrt{a^{2}-b}
+-w :: x^{2}+2x-3=0 ;; x=-1\pm\sqrt{2+3} ## The square of $\frac{p}{2}$ is $\frac{p^{2}}{4}$
+-w :: x^{2}+6x+13=0 ;; D=16 ## D=36-52=-16
+-w :: x^{2}-7x+12=0 ;; D=-49-48 ## The square of $b=-7$ is positive
+-w :: x^{2}+6x+13=0 ;; x=\frac{-6\pm\sqrt{16}}{2} ## \text{no solution}
+# Products that are zero
+-w :: x(x-3)=10 ;; x=10orx-3=10 ## Splitting a product into factors only works if the other side is $0$
+-w :: (x-1)(x-2)=6 ;; x-1=6orx-2=6 ## Splitting a product into factors only works if the other side is $0$
+-w :: (2x+1)(x-4)=0 ;; 2x+1=0orx+4=0 ## The factor is $x-4$
+-w :: (x-3)(x-4)=0 ;; x=-3,x=-4 ## x=3\text{ or }x=4
+-w :: (2x-1)(x+3)=0 ;; x=1,x=-3 ## $2x-1=0$ gives $2x=1$
+-w :: (x-3)(x+2)=0 ;; x=-3orx=2 ## x=-2\text{ or }x=3
+-w :: (2x-1)(x+5)=0 ;; x=1orx=-5 ## $2x-1=0$ gives $2x=1$
+-w :: (x-2)(x-3)=6 ;; x-2=6orx-3=6 ## Splitting a product into factors only works if the other side is $0$
+-w :: (x-2)(x-3)=6 ;; x-2=0orx-3=0 ## Splitting a product into factors only works if the other side is $0$
+-w :: x(x+5)=14 ;; x=14\text{ or }x+5=14 ## Splitting a product into factors only works if the other side is $0$
+-cw :: e^{2x}-5e^{x}+6=0 ;; (e^{x}-2)(e^{x}-3)=0 ;; e^{x}=-2 or e^{x}=3 ## $e^{x}=-2$ does not make $e^{x}-2$ zero
+-w :: (x+4)(x-1)=6 ;; x+4=6\text{ or }x-1=6 ## Splitting a product into factors only works if the other side is $0$
+-w :: (2p-3)(p+5)=0 ;; p=\frac{3}{2}\text{ or }p=5 ## $p=5$ does not make $p+5$ zero
+-w :: (x+2)(x-5)=8 ;; x+2=8,x-5=8 ## Splitting a product into factors only works if the other side is $0$
+-cw :: x^{2}-7x+12=0 ;; (x-3)(x-4)=0 ;; x=-3,x=-4 ## x=3\text{ or }x=4
+-w :: (x-3)(x+4)=0 ;; x-3=0,x-4=0 ## x-3=0\text{ or }x+4=0
+-w :: (x-3)(x+4)=0 ;; x-3=0 \text{ or } x-4=0 ## The factor is $x+4$
+-w :: (2x-3)(x+4)=0 ;; x-3=0 \text{ or } x+4=0 ## 2x-3=0\text{ or }x+4=0
+-cw :: x^2-6x+8=0 ;; x(x-6)=-8 ;; x=-8, x-6=-8 ## Splitting a product into factors only works if the other side is $0$
+# Squares, roots and higher powers
+-w :: (x-3)^{2}=0 ;; x=\pm 3 ## x=3
+-w :: x^{2}=-9 ;; x=\pm 3 ## A square is never negative, so the line above has no real solution
+-w :: \sqrt{x+2}+5=0 ;; x=23 ## \text{no solution}
+-w :: x^{2}=49 ;; x=\pm 49 ## Take the square root of both sides to undo the square
+-w :: 4x^{2}=100 ;; 4x=\pm 10 ## 2x=\pm10
+-w :: (x-1)^{2}=9 ;; x^{2}-1=9 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$: the middle term $-2x$ is missing
+-w :: (x-1)^{2}=9 ;; x^{2}+1=9 ## x^{2}-2x+1=9
+-w :: (x-1)^{2}=9 ;; x-1=3orx-1=9 ## Taking the root gives two cases
+-w :: \sqrt{x+5}=x-1 ;; x+5=x^{2}-1 ## x+5=x^{2}-2x+1
+-w :: \sqrt{x+5}=x-1 ;; x+5=x^{2}+1 ## Squaring the right side gives a middle term
+-w :: \sqrt{x}+2=5 ;; x+4=25 ## Squaring a sum gives a middle term
+-w :: 3\sqrt{x}=12 ;; 3x=144 ## Square the factor $3$ as well
+-w :: \sqrt{2x}=4 ;; 2x=8 ## 2x=16
+-w :: x^{3}=27 ;; x=\pm 3 ## x=3
+-w :: x^{4}=16 ;; x=\pm 4 ## x=\pm 2
+-w :: x^{-2}=9 ;; x=\pm 3 ## A negative exponent means a fraction
+-w :: 3x^{2}=48 ;; 3x=\pm\sqrt{48} ## 3x=\pm 12
+-w :: (x+4)^{2}=49 ;; x^{2}+4x+16=49 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$
+-cw :: \sqrt{2x-1}=5 ;; 2x-1=25 ;; x=12 ## x=13
+-w :: 2\sqrt{x}=10 ;; 2x=100 ## Square the factor $2$ as well
+-w :: 4\sin^{2}x-1=0 ;; \sin x=\pm\frac{1}{4} ## \sin x=-\frac{1}{2}\text{ or }\sin x=\frac{1}{2}
+-w :: x^{-2}=9 ;; x^{2}=-9 ## A negative exponent means one over
+-w :: 3(x-2)^{2}=27 ;; (3x-6)^{2}=27 ## \left(x-2\right)^{2}=9
+-w :: 2(x+1)^{2}=32 ;; (2x+2)^{2}=32 ## The power belongs to $x+1$ only, not to the $2$ in front
+-w :: \frac{1}{2}(x-4)^{2}=8 ;; (\frac{1}{2}x-2)^{2}=8 ## \left(x-4\right)^{2}=16
+-w :: 4x^{2}=9 ;; (4x-3)(4x+3)=0 ## $4x^{2}$ is the square of $2x$, not of $4x$
+-w :: \sqrt{x+7}=x-5 ;; x+7=x^{2}-25 ## x+7=x^{2}-10x+25
+-w :: \sqrt{x+7}=x-5 ;; x+7=x^{2}+25 ## Squaring the right side gives a middle term
+-w :: \sqrt{x+7}=x-5 ;; x+7=(x-5) ## x+7=x^{2}-10x+25
+-w :: \sqrt{x+7}=x-5 ;; x+49=(x-5)^{2} ## Squaring removes the root and nothing else
+-w :: \sqrt{x+7}=x-5 ;; x+7=x^{2}-10x-25 ## x+7=x^{2}-10x+25
+-w :: \sqrt{x+7}=x-5 ;; \sqrt{x}+\sqrt{7}=x-5 ## A root of a sum is not the sum of the roots
+-w :: 2\sqrt{x-1}=6 ;; \sqrt{x-1}=4 ## \sqrt{x-1}=3
+-w :: 2\sqrt{x-1}=6 ;; 2(x-1)=36 ## Square the factor $2$ as well
+-w :: 2\sqrt{x-1}=6 ;; 4(x-1)=6 ## 4(x-1)=36
+-w :: 2\sqrt{x-1}=6 ;; x-1=\sqrt{3} ## Undo the root by raising to the power $2$, not by taking another root
+-w :: \sqrt{x}+3=7 ;; x+9=49 ## Squaring a sum gives a middle term
+-w :: \sqrt{x}+3=7 ;; x+3=49 ## Squaring a sum gives a middle term
+-w :: \sqrt{x+5}-\sqrt{x}=1 ;; x+5-x=1 ## Squaring a sum gives a middle term
+-w :: \sqrt[3]{x-2}=2 ;; x-2=6 ## Undo the root by raising to the power $3$, not by multiplying
+-w :: \sqrt[3]{x-2}=2 ;; x-2=4 ## x-2=8
+-w :: \sqrt[3]{x-2}=-2 ;; x-2=8 ## $\left(-2\right)^{3}$ is negative
+-w :: \sqrt{3x+1}=4 ;; 3x+1=2 ## 3x+1=16
+-w :: \sqrt{3x+1}=4 ;; 3x+1=8 ## Undo the root by raising to the power $2$, not by multiplying
+-w :: 3x^{2}+2x-1=0 ;; x^{2}+2x-\frac{1}{3}=0 ## Divide every term by $3$, also $2x$
+-w :: \sqrt{3x+1}-\sqrt{x+4}=1 ;; 3x+1-x-4=1 ## Squaring a sum gives a middle term
+-w :: \frac{x}{x+1}=\frac{2}{3} ;; x=2,x=1 ## x=2
+-w :: 4-\frac{x-1}{3}=2x ;; 4-x-1=6x ## 12-x+1=6x
+-w :: \sqrt{x+5}=x-1 ;; x+5=x^{2}-x+1 ## $(a-b)^{2}=a^{2}-2ab+b^{2}$
+-w :: \sqrt{2x+3}=x ;; 2x+3=2x ## 2x+3=x^{2}
+-w :: \sqrt{3-2x}=x+1 ;; 3-2x=x^{2}+x+1 ## $(a+b)^{2}=a^{2}+2ab+b^{2}$
+-w :: x=\sqrt{2x+8} ;; x^{2}=2x-8 ## x^{2}=2x+8
+-w :: \sqrt{x-2}=\sqrt{2x-7} ;; x-2=(2x-7)^{2} ## x-2=2x-7
+-w :: x-\sqrt{x+7}=5 ;; x^{2}-(x+7)=25 ## Squaring a sum gives a middle term
+-w :: x-\sqrt{x+7}=5 ;; x+5=\sqrt{x+7} ## x-5=\sqrt{x+7}
+-w :: 3(x-2)^{2}=27 ;; 3x-6=\pm\sqrt{27} ## 3x-6=\pm 9
+-w :: \sqrt{(x-1)^{2}}=4 ;; x-1=16 ## x-1=\pm 4
+-w :: \frac{3}{x}+\frac{4}{x}=2 ;; x=\frac{2}{7} ## Multiplying both sides by $x$ gives $2x=3+4$
+-w :: \frac{1}{x}=\frac{1}{3}+\frac{1}{4} ;; x=3+4 ## Turn over the whole side at once, not each term
+-w :: \frac{1}{x}=\frac{1}{3}+\frac{1}{4} ;; \frac{1}{x}=\frac{1}{7} ## \frac{1}{x}=\frac{7}{12}
+-w :: \omega^{2}(\omega^{2}+4)=4 ;; \omega\approx 0.828 ## \omega\approx 0.910
+-w :: x^{4}+4x^{2}=4 ;; x\approx 0.83 ## Put $x=0.83$ into the line above to check
+-w :: x^{4}+4x^{2}-4=0 ;; x=0.828 ## x\approx -0.910\text{ or }x\approx 0.910
+-w :: x(\sqrt{2}+1)=3 ;; x=\frac{3}{\sqrt{2}}+1 ## x=3\sqrt{2}-3
+-w :: y=(ab)^{2} ;; y=ab^{2} ## y=a^{2}b^{2}
+-w :: y=\sqrt{9xy} ;; y=9\sqrt{xy} ## The root belongs to every factor
+-i :: (x+4)^{2}=(x-2)^{2} ;; x+4=x-2
+-w :: \sqrt{2x+3}=x ;; 2x+3=x ## Square both sides to remove the root, also the right one
+-w :: \sqrt{2x+3}=x ;; 4x^{2}+9=x^{2} ## 2x+3=x^{2}
+-w :: \sqrt{2x+3}=x ;; x^{2}-2x+3=0 ## Check the sign of $3$
+-w :: \sqrt{x+5}=1+\sqrt{x} ;; x+5=1+x ## x+5=x+2\sqrt{x}+1
+-w :: \sqrt{x+5}=1+\sqrt{x} ;; x+5=1+\sqrt{x}+x ## $(a+b)^{2}=a^{2}+2ab+b^{2}$
+-w :: \sqrt{x+7}=x-5 ;; x^{2}-11x+32=0 ## Check the sign of $7$
+-w :: \sqrt{x+7}=x-5 ;; x^{2}-9x+18=0 ## x^{2}-11x+18=0
+-w :: \sqrt{x+7}=x-5 ;; x^{2}-x+18=0 ## Squaring the right side gives a middle term
+-c :: \sqrt{x+7}=x-5 ;; x^{2}-11x+18=0
+-w :: 3x-7=11 ;; x-7=\frac{11}{3} ## x-\frac{7}{3}=\frac{11}{3}
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; \frac{2x}{5}=5 ## Fractions need a common denominator before you add them
+-w :: \frac{x}{2}+\frac{x}{3}=5 ;; \frac{x}{5}=5 ## \frac{5x}{6}=5
+-w :: 6x-4=4x+8 ;; 3x-2=2x+8 ## Divide every term by $2$, also $8$
+-i :: x^{2}=49 ;; x=7
+-w :: x^{2}=-49 ;; x=\pm 7 ## \text{no solution}
+-w :: 2x^{2}=50 ;; 2x=\pm\sqrt{50} ## 2x=\pm 10
+-i :: x^{2}=5x ;; x=5
+-cw :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm 7}{4} ;; x=1,x=-10 ## Divide $-3-7$ by $4$ as well
+-cw :: 2x^{2}+3x-5=0 ;; x=\frac{-3\pm 7}{4} ;; x=4,x=-\frac{5}{2} ## x=-\frac{5}{2}\text{ or }x=1
+-w :: (x+3)^{2}-(x-3)^{2}=24 ;; 18=24 ## This can never be true, but the line above does have a solution
+-w :: (x+2)(x-2)-(x-1)^{2}=0 ;; 2x-4=0 ## 2x-5=0
+-w :: (2x-1)^{2}=(2x+3)(2x-3) ;; 2x^{2}-4x+1=4x^{2}-9 ## $\left(2x\right)^{2}$ is $4x^{2}$
+-w :: (2x-1)^{2}=(2x+3)(2x-3) ;; 4x^{2}-4x+1=2x^{2}-9 ## 4x^{2}-4x+1=4x^{2}-9
+-w :: mgh=\frac{1}{2}mv^{2} ;; mgh=mv^{2} ## The factor $\frac{1}{2}$ is missing
+-w :: ax-4a=0 ;; ax=2a ## ax=4a
+-w :: x^{2}+2x+1=9 ;; x+1=\pm 4 ## This does not have the same solutions as the line above
+-w :: x^{2}=16 ;; x=\pm 3 ## x=-4\text{ or }x=4
+-w :: x+1=\sqrt{x+7} ;; x+1=x+7 ## x^{2}+2x+1=x+7
+-w :: \sqrt{x+7}=x+1 ;; x+7=x^{2}+1 ## Squaring the right side gives a middle term
+-w :: 2\sqrt{x}=x-3 ;; 4x=x^{2}+6x+9 ## 4x=x^{2}-6x+9
+-w :: 2\sqrt{x}=x-3 ;; 4x=x^{2}-6x-9 ## Square the whole side
+-w :: 2\sqrt{x}=x-3 ;; 4x^{2}=x^{2}-6x+9 ## 4x=x^{2}-6x+9
+-w :: v=\sqrt{2gh} ;; v=2gh ## v^{2}=2gh
+-w :: v=\sqrt{2gh} ;; v^{2}=\sqrt{2gh} ## Only one side is squared here
+-w :: (x-4)^{2}=9 ;; x-4=\pm 4 ## x-4=-3\text{ or }x-4=3
+-w :: 2x^{2}-3x-1=0 ;; 4x-3=\pm\sqrt{15} ## This does not have the same solutions as the line above
+-w :: 2x+4=10 ;; x=1 ## Divide every term by $2$, also $4$
+-w :: 2x+4=10 ;; x+4=5 ## x+2=5
+-w :: \frac{3}{x-2}=6 ;; x-2=2 ## Multiplying both sides by $x-2$ gives $6\left(x-2\right)=3$
+-w :: \frac{12}{x}=4 ;; x=\frac{1}{3} ## Multiplying both sides by $x$ gives $4x=12$
+-w :: \sqrt{x-1}+3=7 ;; x-1+9=49 ## Squaring a sum gives a middle term
+-w :: \sqrt{x-1}+3=7 ;; \sqrt{x-1}=10 ## \sqrt{x-1}=4
+-w :: \sqrt{x-1}+3=7 ;; x-1=4 ## Square both sides to remove the root, not only one
+-w :: \sqrt{x-1}=4 ;; x=15 ## The sign of $1$ changes when it moves to the other side
+-w :: \sqrt{x-1}=4 ;; x=17^{2} ## x=17
+-w :: \sqrt{x-1}=4 ;; \sqrt{x}-1=4 ## A root of a sum is not the sum of the roots
+-ci :: x^2-6x+8=0 ;; (x-3)^2=-8+9 ;; x-3=1
+-w :: x^2-6x=-8 ;; x=-8, x=-2 ## x=2\text{ or }x=4
+-i :: 3x^2=12x ;; x=4
+-i :: 3x^2=12x ;; 3x=12
+-w :: 3x^2=12x ;; x^2=9x ## Divide the numbers in front, do not subtract them
+-w :: 3x^2-75=0 ;; 3x=\pm\sqrt{75} ## x^{2}=25
+-i :: 3x^2-75=0 ;; x=5
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; \frac{(x-1)-(x+2)}{12}=1 ## \frac{x-10}{12}=1
+-w :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; \frac{x-1-(x+2)}{7}=1 ## Fractions need a common denominator before you subtract them
+-w :: \frac{x}{3}+\frac{x}{4}=1 ;; \frac{2x}{7}=1 ## \frac{7x}{12}=1
+-w :: \frac{x}{3}+\frac{x}{4}=1 ;; \frac{2x}{12}=1 ## Fractions need a common denominator before you add them
+-w :: \frac{x}{3}+\frac{x}{4}=1 ;; \frac{x^2}{12}=1 ## \frac{7x}{12}=1
+-i :: (2-\lambda)^2-1=0 ;; \lambda_1=3
+-w :: \lambda^2-5\lambda+6=0 ;; \lambda_1=4,\ v_1=\begin{pmatrix}1\\1\end{pmatrix} ## Put $\lambda=4$ into the line above to check
+-w :: x^2-5x+6=0 ;; x=4 ## x=2\text{ or }x=3
+-w :: x^2-5x+6=0 ;; x=9 ## Put $x=9$ into the line above to check
+-w :: x^2-6x+8=0 ;; x=16 ## x=2\text{ or }x=4
+-w :: 2x^2-5x-3=0 ;; x=9 ## Put $x=9$ into the line above to check
+-w :: x^2+4x-5=0 ;; x=25 ## x=-5\text{ or }x=1
+-w :: x^2-5x+6=0 ;; x=\frac{5+1}{1}=6 ## The $2$ is missing
+-w :: x^2-5x+6=0 ;; x=5+1=6 ## x=2\text{ or }x=3
+-w :: 2x^2-5x-3=0 ;; x=6 ## x=-\frac{1}{2}\text{ or }x=3
+-w :: x^2+x-6=0 ;; x=-2 ## x=-3\text{ or }x=2
+# Absolute value
+-w :: |x|=-3 ;; x=\pm 3 ## \text{no solution}
+-w :: |x+4|=-2 ;; x=-2orx=-6 ## An absolute value is never negative, so the line above has no solution
+-w :: |2x-1|=5 ;; 2x-1=5or2x+1=5 ## 2x-1=5\text{ or }-\left(2x-1\right)=5
+-w :: |x-3|=5 ;; x-3=5orx+3=5 ## x-3=5\text{ or }-\left(x-3\right)=5
+-w :: |3x-1|=5 ;; 3x-1=\pm 4 ## 3x-1=\pm 5
+-w :: |x+4|=3 ;; x+4=3 or -x+4=3 ## The minus in front of the brackets changes every sign inside
+-w :: |x+4|=3 ;; x+4=3 or x+4=-4 ## x+4=3\text{ or }x+4=-3
+-w :: |3x-1|=5 ;; 3x-1=5 or 3x-1=-4 ## What stands between the bars stays as it is
+-w :: |3-2x|=7 ;; 3-2x=7\text{ or }3+2x=7 ## 3-2x=7\text{ or }-\left(3-2x\right)=7
+-w :: |5-x|=2 ;; 5-x=2\text{ or }5+x=2 ## 5-x=2\text{ or }-\left(5-x\right)=2
+-w :: |2x+1|=5 ;; 2x+1=5\text{ or }2x-1=5 ## 2x+1=5\text{ or }-\left(2x+1\right)=5
+-w :: |2x-1|=5 ;; 2x-1=5\text{ or }2x+1=5 ## 2x-1=5\text{ or }-\left(2x-1\right)=5
+-w :: |2x+1|=x+5 ;; 2x+1=x+5\text{ or }2x+1=x-5 ## In the other case the minus belongs to all of $x+5$
+-w :: |2x+1|=x+5 ;; x=4\text{ or }x=2 ## x=-2\text{ or }x=4
+-w :: |x-3|=2x ;; x-3=2x\text{ or }x+3=2x ## x-3=2x\text{ or }-\left(x-3\right)=2x
+-w :: |x-3|=5 ;; x-3=5\text{ or }x+3=5 ## x-3=5\text{ or }-\left(x-3\right)=5
+-w :: |x-3|=5 ;; x-3=5\text{ or }-x-3=5 ## The minus in front of the brackets changes every sign inside
+-ccwc :: |x-3|=5 ;; x-3=5 ;; x=8 ;; -x-3=5 ;; x=-8 ## -\left(x-3\right)=5
+-w :: |2x-1|=7 ;; 2x-1=7\text{ or }2x+1=7 ## 2x-1=7\text{ or }-\left(2x-1\right)=7
+-w :: |2x+1|=7 ;; 2x+1=7 \text{ or } 2x+1=-6 ## 2x+1=7\text{ or }2x+1=-7
+-w :: |2x+1|=7 ;; 2x+1=7\text{ or }2x-1=-7 ## The minus in front of the brackets changes every sign inside
+-w :: |x-3|=5 ;; x-3=5 \text{ or } x+3=-5 ## x-3=5\text{ or }-\left(x-3\right)=5
+# Logarithms
+-w :: \ln x+\ln(x+1)=\ln 6 ;; x+x+1=6 ## x^{2}+x=6
+-w :: \log x+\log 5=2 ;; \log(x+5)=2 ## Adding logarithms multiplies what is inside
+-w :: \log_{2}(x+1)=3 ;; x+1=6 ## x+1=8
+-w :: \log_{2}(x+1)=3 ;; x+1=9 ## $\log_{b}a=c$ means $a=b^{c}$, here $x+1=2^{3}$
+-w :: \ln x=2 ;; x=e ## x=e^{2}
+-w :: \ln x=2 ;; x=\ln 2 ## $\ln a=c$ means $a=e^{c}$, here $x=e^{2}$
+-w :: \ln x=2 ;; x=10^{2} ## x=e^{2}
+-w :: \lg x=3 ;; x=30 ## $\lg a=c$ means $a=10^{c}$, here $x=10^{3}$
+-w :: 2\ln x=\ln 9 ;; 2x=9 ## x^{2}=9
+-w :: 2\ln x=6 ;; \ln x=12 ## $\ln x$ is multiplied by $2$, so divide both sides by $2$
+-w :: \ln(2x)=4 ;; x=\frac{e}{2} ## x=\frac{e^{4}}{2}
+-w :: \ln(x+2)=\ln x+\ln 3 ;; x+2=x+3 ## Adding logarithms multiplies what is inside
+-w :: \ln x-\ln 2=3 ;; \ln(x-2)=3 ## \ln\frac{x}{2}=3
+-w :: \ln x-\ln 2=3 ;; \frac{x}{2}=3 ## $3$ is not inside a logarithm
+-w :: \log_{3}x+\log_{3}(x-8)=2 ;; x(x-8)=6 ## x(x-8)=9
+-w :: 3\ln x=6 ;; x=e^{6}-3 ## $\ln x$ is multiplied by $3$
+-cw :: y=ab^{x} ;; \log y=\log a+x\log b ;; x=\frac{\log y}{\log a+\log b} ## x=\frac{\log y-\log a}{\log b}
+-w :: \log y=\log a+x\log b ;; \log y=x\log(ab) ## The factor $x$ only stands in front of $\log b$, not in front of $\log a$
+-w :: 2\ln x=6 ;; x^{2}=6 ## x^{2}=e^{6}
+-w :: \log_{3}x+\log_{3}4=2 ;; 4x=8 ## $2$ is the logarithm, so the other side becomes $3^{2}$
+-w :: \lg x-\lg 4=3 ;; x-4=1000 ## Subtracting logarithms divides what is inside
+-w :: \log x-\log 4=3 ;; x-4=1000 ## \frac{x}{4}=1000
+-w :: \log_{2} x-\log_{2} 5=3 ;; x-5=8 ## Subtracting logarithms divides what is inside
+-w :: \log_{2} x+\log_{2} 5=3 ;; x+5=8 ## 5x=8
+-w :: \lg x+\lg 5=3 ;; x+5=1000 ## Adding logarithms multiplies what is inside
+-w :: \log x-\log 4=2 ;; \log(x-4)=2 ## \log\frac{x}{4}=2
+-w :: \log_{3}(x+2)=2 ;; x+2=6 ## $\log_{b}a=c$ means $a=b^{c}$, here $x+2=3^{2}$
+-w :: \log_{3}(x+2)=2 ;; x+2=8 ## x+2=9
+-w :: \log_{3}(x+2)=2 ;; x+2=\frac{2}{3} ## $\log_{b}a=c$ means $a=b^{c}$, here $x+2=3^{2}$
+-w :: \log_{3}(x+2)=2 ;; \log_{3}x+\log_{3}2=2 ## The logarithm of a sum cannot be split
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x^{2}-2x=6 ## $3$ is the logarithm, so the other side becomes $2^{3}$
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x^{2}-2x=9 ## x^{2}-2x=8
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x+x-2=8 ## Adding logarithms multiplies what is inside
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x(x-2)=3 ## x(x-2)=8
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; \log_{2}(2x-2)=3 ## Adding logarithms multiplies what is inside
+-w :: \log_{2}x-\log_{2}(x-2)=3 ;; x-(x-2)=8 ## \frac{x}{x-2}=8
+-w :: \log_{2}x-\log_{2}(x-2)=3 ;; \frac{x}{x-2}=3 ## $3$ is not inside a logarithm
+-w :: \log_{2}x-\log_{2}(x-2)=3 ;; \frac{\log_{2}x}{\log_{2}(x-2)}=3 ## Subtracting logarithms divides what is inside
+-w :: 2\ln x=\ln(x+6) ;; 2x=x+6 ## A factor in front of a logarithm becomes an exponent
+-w :: 2\ln x=\ln(x+6) ;; x^{2}=\ln(x+6) ## x^{2}=x+6
+-w :: 2\ln x=\ln(x+6) ;; 2\ln x=\ln x+\ln 6 ## The logarithm of a sum cannot be split
+-w :: \ln x+\ln 3=\ln 12 ;; x+3=12 ## 3x=12
+-w :: \ln x+\ln 3=\ln 12 ;; 3x=\ln 12 ## The logarithm is gone on one side only
+-w :: \ln(2x)=3 ;; 2x=3e ## 2x=e^{3}
+-w :: \ln(2x)=3 ;; x=\frac{e^{3}}{\ln 2} ## Check $\frac{e^{3}}{2}$
+-w :: \ln(2x)=3 ;; 2\ln x=3 ## \ln 2+\ln x=3
+-w :: \ln(2x)=3 ;; 2x=10^{3} ## $\ln$ has the base $e$
+-w :: \ln x^{2}=4 ;; x^{2}=4e ## x^{2}=e^{4}
+-w :: 1+\ln x=3 ;; 1+x=e^{3} ## Get $\ln x$ alone on one side first, then undo the logarithm
+-w :: 1+\ln x=3 ;; e+x=e^{3} ## Get $\ln x$ alone on one side first, then undo the logarithm
+-w :: 5-2\ln x=1 ;; 3\ln x=1 ## $5$ and $2\ln x$ are not like terms, so they cannot be put together
+-w :: 5-2\ln x=1 ;; \ln x=-2 ## \ln x=2
+-w :: 5-2\ln x=1 ;; x=e^{-2} ## Check the sign when you divide by $-2$
+-w :: 5-2\ln x=1 ;; 5-\ln 2x=1 ## 5-\ln x^{2}=1
+-w :: \ln(x+1)=\ln 5 ;; x+1=\ln 5 ## x+1=5
+-w :: \log_{2}(x+1)=\log_{2}x+3 ;; x+1=\log_{2}x+3 ## The logarithm is gone on one side only
+-w :: 5-\log_{2}x=2 ;; 5-x=4 ## Get $\log_{2} x$ alone on one side first, then undo the logarithm
+-w :: 2+\log_{3}x=4 ;; 2+x=81 ## Get $\log_{3} x$ alone on one side first, then undo the logarithm
+-w :: \lg x+1=3 ;; x+10=1000 ## Get $\lg x$ alone on one side first
+-w :: \log_{5}(2x)=\log_{5}8 ;; 2x=\log_{5}8 ## 2x=8
+-w :: \lg(x-2)=\lg 7 ;; x-2=\lg 7 ## The logarithm is gone on one side only
+-w :: \ln(x-1)+\ln(x+1)=\ln 8 ;; 2x=8 ## Adding logarithms multiplies what is inside
+-w :: \ln(x-1)+\ln(x+1)=\ln 8 ;; x^{2}+1=8 ## x^{2}-1=8
+-w :: 2\log x-\log(x-1)=\log 4 ;; x^{2}-x+1=4 ## Subtracting logarithms divides what is inside
+-w :: \log_{x}16=2 ;; x=8 ## x=4
+-w :: y=\ln(3x-1) ;; x=\frac{e^{y}-1}{3} ## The sign of $1$ changes when it moves to the other side
+-w :: y=\ln(3x-1) ;; x=\frac{e^{y}}{3}+1 ## x=\frac{1}{3}\left(e^{y}+1\right)
+-w :: 2\log x-\log(x-1)=\log 4 ;; x^{2}=4x-1 ## x^{2}=4x-4
+-w :: \log_{2}(x-3)+\log_{2}(x+1)=5 ;; x^{2}-2x+3=32 ## Check the sign of $-3$ times $1$
+-w :: \log_{2}(x-3)+\log_{2}(x+1)=5 ;; x^{2}-2x-3=10 ## $5$ is the logarithm, so the other side becomes $2^{5}$
+-w :: \log_{3}(x+2)=1+\log_{3}(x-4) ;; x+2=1+x-4 ## x+2=3x-12
+-w :: \log_{3}(x+2)=1+\log_{3}(x-4) ;; x+2=3x-4 ## Multiply every term in the brackets by $3$, also $4$
+-w :: \lg x^{2}-\lg 4=2 ;; x^{2}-4=100 ## \frac{x^{2}}{4}=100
+-w :: \lg x^{2}-\lg 4=2 ;; \frac{x^{2}}{4}=2 ## $2$ is not inside a logarithm
+-w :: y=3\ln x+1 ;; x=e^{y-1}-3 ## x=e^{\frac{y-1}{3}}
+-w :: y=3\ln x+1 ;; x=e^{\frac{y}{3}-1} ## Divide every term by $3$, also $1$
+-w :: \ln\frac{a}{b}=c ;; \ln a+\ln b=c ## The logarithm of a quotient is a difference
+-w :: \ln\frac{a}{b}=c ;; \ln b-\ln a=c ## \ln a-\ln b=c
+-w :: -\ln\frac{a}{b}=c ;; \ln a-\ln b=c ## The logarithm of a quotient is a difference
+-w :: -\ln\frac{a}{b}=c ;; \ln\frac{a}{b}=c ## \ln\frac{a}{b}=-c
+-w :: y=\ln(ab) ;; y=\ln a\cdot\ln b ## y=\ln a+\ln b
+-w :: y=\ln(a+b) ;; y=\ln a+\ln b ## The logarithm of a sum cannot be split
+-w :: y=\ln\frac{a^{2}}{b} ;; y=2\ln\frac{a}{b} ## y=2\ln a-\ln b
+-w :: S=k\ln(ab) ;; S=k\ln a\ln b ## S=k\left(\ln a+\ln b\right)
+-w :: S=k\ln\frac{V}{V_{0}} ;; S=k\frac{\ln V}{\ln V_{0}} ## The logarithm of a quotient is a difference
+-w :: S=k\ln\frac{V}{V_{0}} ;; S=k\ln V-\ln V_{0} ## $k$ multiplies the whole logarithm
+-w :: y=\log(a^{n}) ;; y=(\log a)^{n} ## An exponent inside a logarithm comes to the front
+-w :: S=k\ln(ab) ;; S=k\ln a+\ln b ## $k$ multiplies the whole logarithm
+-w :: y=n\log\frac{a}{b} ;; y=n\log a-\log b ## y=n\left(\log a-\log b\right)
+-w :: y=\ln\frac{a}{b^{2}} ;; y=2\ln\frac{a}{b} ## The exponent $2$ only belongs to $b$, not to $a$
+-w :: \ln x+\ln(x+2)=\ln 8 ;; x+x+2=8 ## Adding logarithms multiplies what is inside
+-w :: \ln x+\ln(x+2)=\ln 8 ;; \ln(2x+2)=\ln 8 ## \ln\left(x^{2}+2x\right)=\ln8
+-w :: \ln x+\ln(x+2)=\ln 8 ;; x(x+2)=e^{8} ## $e^{\ln 8}$ is just $8$
+-w :: \ln x+\ln(x+2)=3 ;; x(x+2)=3 ## x(x+2)=e^{3}
+-w :: \ln x+\ln(x+2)=3 ;; x+x+2=e^{3} ## Adding logarithms multiplies what is inside
+-c :: \ln x+\ln(x+2)=\ln 8 ;; x(x+2)=8
+-w :: \ln(x+3)-\ln x=2 ;; \frac{x+3}{x}=2 ## $2$ is not inside a logarithm
+-w :: \ln(x+3)-\ln x=2 ;; x+3-x=e^{2} ## 1+\frac{3}{x}=e^{2}
+-w :: \ln(x+3)-\ln x=2 ;; \ln 3=2 ## Check $\ln 3$
+-w :: \ln(x+3)-\ln x=2 ;; \frac{\ln(x+3)}{\ln x}=2 ## Subtracting logarithms divides what is inside
+-w :: 2\log x=\log 25 ;; 2x=25 ## A factor in front of a logarithm becomes an exponent
+-w :: 2\log x=\log 25 ;; x=25 ## x=5
+-w :: 2\log x=3 ;; \log x=6 ## $\log x$ is multiplied by $2$, so divide both sides by $2$
+-w :: 2\log x=3 ;; x^{2}=3 ## x^{2}=1000
+-w :: 2\log x=3 ;; x=\frac{10^{3}}{2} ## $\log x$ is multiplied by $2$
+-w :: \log_{2}(x-1)=5 ;; x-1=10 ## x-1=32
+-w :: \log_{2}(x-1)=5 ;; x-1=25 ## $\log_{b}a=c$ means $a=b^{c}$, here $x-1=2^{5}$
+-w :: \log_{2}(x-1)=5 ;; x=31 ## x=33
+-w :: \log_{3}x+\log_{3}(x-8)=2 ;; x+x-8=9 ## x^{2}-8x=9
+-w :: \log_{3}x+\log_{3}(x-8)=2 ;; x(x-8)=2^{3} ## $2$ is the logarithm, so the other side becomes $3^{2}$
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x^{2}-2x+8=0 ## The sign of $2^{3}$ changes when it moves to the other side
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x^{2}-2x-9=0 ## x^{2}-2x=8
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; x^{2}-2-8=0 ## Multiply every term in the brackets by $x$, also $2$
+-w :: \log_{2}x+\log_{2}(x-2)=3 ;; 2x-2=8 ## x^{2}-2x=8
+-w :: \lg x+\lg(x+3)=1 ;; x(x+3)=1 ## x(x+3)=10
+-w :: \lg x+\lg(x+3)=1 ;; 2x+3=10 ## Adding logarithms multiplies what is inside
+-c :: \lg x+\lg(x+3)=1 ;; x^{2}+3x=10
+-w :: 2\ln x=\ln 9 ;; x=9 ## $\ln x$ is multiplied by $2$, so divide both sides by $2$
+-w :: 2\ln x=\ln 9 ;; x^{2}=81 ## This does not have the same solutions as the line above
+-w :: \ln x-\ln 2=3 ;; x-2=e^{3} ## \frac{x}{2}=e^{3}
+-w :: \ln x-\ln 2=3 ;; x=\frac{e^{3}}{2} ## The sign of $\ln 2$ changes when it moves to the other side
+-w :: L=10\lg\frac{I}{I_0} ;; I=I_0\cdot10^{L-10} ## I=I_{0}\cdot 10^{\frac{L}{10}}
+-w :: L=10\lg\frac{I}{I_0} ;; I=I_0+10^{L/10} ## $I$ is divided by $I_{0}$, so multiply both sides by $I_{0}$
+-w :: L=10\lg\frac{I}{I_0} ;; \frac{I}{I_0}=e^{L/10} ## \frac{I}{I_0}=10^{L/10}
+-w :: \lg x=2 ;; x=e^2 ## The base of this logarithm is $10$, not $e$
+-w :: L=10\lg x ;; x=e^{L/10} ## x=10^{L/10}
+-w :: L=\lg x ;; x=e^{L} ## The base of this logarithm is $10$, not $e$
+-w :: L=\ln\frac ab ;; \frac ab=10^{L} ## \frac ab=e^{L}
+# Exponentials
+-w :: e^{x}=-1 ;; x=0 ## \text{no solution}
+-w :: 2^{x}+2^{x}=16 ;; 4^{x}=16 ## $2^{x}+2^{x}$ is $2\cdot 2^{x}$
+-w :: e^{2x}+e^{x}=12 ;; 2x+x=\ln 12 ## The logarithm of a sum is not the sum of the logarithms
+-w :: 2^{x+1}=3^{x} ;; x+1=x ## The exponents are only equal if the bases are
+-w :: 9^{x}=27 ;; 3^{x+2}=3^{3} ## 3^{2x}=3^{3}
+-w :: e^{x+1}=5 ;; e^{x}+e=5 ## A sum in the exponent is a product
+-w :: 3^{x}=81 ;; x=27 ## x=4
+-w :: 3^{x}=20 ;; x=\frac{\ln 3}{\ln 20} ## and not the other way round
+-w :: 3^{x}=20 ;; x=\ln\frac{20}{3} ## x=\log_{3} 20
+-w :: 3^{x}=20 ;; x\ln 3=20 ## Take the logarithm of both sides, also of $20$
+-w :: 5\cdot 2^{x}=40 ;; 10^{x}=40 ## The exponent belongs to the $2$ only, not to the $5$ in front
+-w :: e^{x}+3=10 ;; x+\ln 3=\ln 10 ## The logarithm of a sum is not the sum of the logarithms
+-w :: 100e^{0.05t}=300 ;; e^{0.05t}=200 ## e^{0.05t}=3
+-w :: 2^{x+1}=16 ;; 2^{x}+2=16 ## A sum in the exponent is a product
+-w :: 4^{x}=8 ;; 2^{x}=2^{3} ## 2^{2x}=2^{3}
+-w :: 2^{x}\cdot 2^{3}=32 ;; 2^{3x}=32 ## Multiplying powers of the same base adds the exponents
+-w :: 5^{2x-1}=125 ;; 2x-1=125 ## 2x-1=3
+-w :: e^{2x}=9 ;; 2x=9 ## The unknown is in the exponent
+-w :: e^{2x}=9 ;; e^{x}=\frac{9}{2} ## The $2$ stands in the exponent, so it is no factor in front
+-w :: 2^{x}\cdot 2^{x+1}=32 ;; 2^{x^{2}+x}=32 ## Multiplying powers of the same base adds the exponents
+-w :: 2^{x}\cdot 2^{x+1}=32 ;; 4^{2x+1}=32 ## 2^{2x+1}=32
+-w :: 1000e^{-0.2t}=500 ;; e^{-0.2t}=2 ## $e^{-0.2t}$ is multiplied by $1000$, so divide both sides by $1000$
+-w :: 1000e^{-0.2t}=500 ;; -0.2t=\frac{\ln 500}{1000} ## -0.2t=\ln\frac{1}{2}
+-w :: A=P(1+\frac{r}{100})^{n} ;; n=\ln\frac{A}{P}-\ln(1+\frac{r}{100}) ## $\frac{\ln a}{\ln b}$ is neither $\ln\frac{a}{b}$ nor
+-w :: e^{2x}-5e^{x}+6=0 ;; e^{x}=1 or e^{x}=6 ## e^{x}=2\text{ or }e^{x}=3
+-w :: e^{2x}=5e^{x} ;; 2x=5+x ## The logarithm of a product is a sum
+-w :: 3e^{x}=12 ;; 3x=\ln 12 ## x+\ln 3=\ln12
+-w :: 2^{x+1}=3^{x} ;; x+1\ln 2=x\ln 3 ## Put brackets around $x+1$
+-w :: N=N_{0}e^{-kt} ;; \ln N=\ln N_{0}+kt ## \ln N=\ln N_{0}-kt
+-w :: 5\cdot 2^{x}+1=11 ;; 5x\ln 2+1=\ln 11 ## The logarithm belongs to the whole side, not only to $2^{x}$
+-w :: 60=75e^{-0.1t} ;; t=\frac{\ln 0.8}{0.1} ## Check the sign when you divide by $-0.1$
+-w :: 5e^{2x}=40 ;; x=2\ln 8 ## x=\frac{3\ln 2}{2}
+-w :: 5e^{2x}=40 ;; x=\frac{\ln 40}{2} ## $e^{2x}$ is multiplied by $5$, so divide both sides by $5$
+-w :: 5e^{2x}=40 ;; x=\frac{\ln 40}{10} ## x=\frac{3\ln 2}{2}
+-w :: 5e^{2x}=40 ;; x=\ln 8-2 ## $x$ is multiplied by $2$, so divide both sides by $2$
+-w :: 200=50e^{0.3t} ;; t=0.3\ln 4 ## t\approx 4.621
+-w :: 3\cdot 2^{x}=24 ;; x=\frac{\ln 24}{3\ln 2} ## Divide by $3$ first, then take the logarithm
+-w :: 3\cdot 2^{x}=24 ;; x=\frac{\ln 24}{\ln 6} ## x=3
+-w :: 20=80e^{-kt} ;; t=\frac{\ln 4}{-k} ## Check the sign when you divide by $k$
+-w :: e^{x}-6e^{-x}=1 ;; e^{2x}-6=1 ## Only one side was multiplied by $e^{x}$
+-w :: e^{x}-6e^{-x}=1 ;; e^{2x}-6e^{-x}=e^{x} ## e^{2x}-6=e^{x}
+-w :: e^{x}+e^{-x}=4 ;; e^{2x}+1=4 ## e^{2x}+1=4e^{x}
+-w :: 2^{x}+8\cdot 2^{-x}=6 ;; 2^{2x}+8=6 ## Only one side was multiplied by $2^{x}$
+-w :: \left(\frac{1}{2}\right)^{x}=8 ;; x=3 ## x=-3
+-w :: \left(\frac{1}{3}\right)^{x}=81 ;; x=4 ## $\left(\frac{1}{3}\right)^{x}$ is $3^{-x}$
+-w :: \left(\frac{1}{3}\right)^{x+1}=9 ;; x=1 ## x=-3
+-w :: \left(\frac{1}{3}\right)^{x+1}=9 ;; x+1=2 ## $\left(\frac{1}{3}\right)^{x+1}$ is $3^{-\left(x+1\right)}$
+-w :: \left(\frac{1}{2}\right)^{2x}=\frac{1}{16} ;; x=-2 ## x=2
+-w :: 0.5^{x}=8 ;; x=3 ## $0.5^{x}$ is $2^{-x}$
+-w :: 3^{x-1}=81 ;; x-1=27 ## x-1=4
+-w :: 3^{x-1}=81 ;; x-1=3 ## $\log_{3} 81$ asks for the exponent
+-w :: 3^{x-1}=81 ;; x-1=\frac{81}{3} ## x-1=4
+-w :: 3^{x-1}=81 ;; x-1=\sqrt[3]{81} ## The unknown is in the exponent
+-w :: 2\cdot 5^{x}=50 ;; 10^{x}=50 ## The exponent belongs to the $5$ only, not to the $2$ in front
+-w :: 2\cdot 5^{x}=50 ;; 5^{x}=48 ## $5^{x}$ is multiplied by $2$, so divide both sides by $2$
+-w :: 2\cdot 5^{x}=50 ;; x\ln 10=\ln 50 ## \ln 2+x\ln 5=\ln50
+-w :: 2^{x+3}=40 ;; 2^{x}+8=40 ## A sum in the exponent is a product
+-w :: 2^{x+3}=40 ;; 2^{x}\cdot 6=40 ## 8\cdot 2^{x}=40
+-w :: 2^{x+3}=40 ;; x+3=20 ## The unknown is in the exponent
+-w :: 4^{x}=2^{x+3} ;; x=x+3 ## 2x=x+3
+-w :: 9^{x}=27 ;; x=3 ## The unknown is in the exponent
+-w :: 7^{x}=20 ;; x=\frac{\log 7}{\log 20} ## x=\log_{7} 20
+-w :: 7^{x}=20 ;; x=\log\frac{20}{7} ## $\frac{\log a}{\log b}$ is neither $\log\frac{a}{b}$ nor $\log a-\log b$
+-w :: 7^{x}=20 ;; x=\log 20-\log 7 ## x=\log_{7} 20
+-w :: 7^{x}=20 ;; x=\log_{20}7 ## and not the other way round
+-w :: e^{2x+1}=5 ;; 2x+1=5 ## 2x+1=\ln 5
+-w :: e^{2x+1}=5 ;; 2x=\ln 5+1 ## The sign of $1$ changes when it moves to the other side
+-w :: e^{2x}=3e^{x} ;; 2x=3x ## 2x=x+\ln 3
+-w :: 2^{x}+2^{x+2}=40 ;; 2^{2x+2}=40 ## $2^{x+2}$ is $4\cdot 2^{x}$. Then add. Exponents are only added when you multiply
+-w :: 2^{x}+2^{x+2}=40 ;; 2^{x}+2^{x}+4=40 ## 5\cdot 2^{x}=40
+-w :: 7^{x-1}=2^{x} ;; x\ln 7-1=x\ln 2 ## Put brackets around $x-1$
+-w :: 7^{x-1}=2^{x} ;; x=\frac{\ln 7}{\ln 7+\ln 2} ## x\approx 1.553
+-w :: y=2e^{x}-3 ;; x=\ln\frac{y-3}{2} ## The sign of $3$ changes when it moves to the other side
+-w :: y=2e^{x}-3 ;; x=\frac{\ln(y+3)}{2} ## x=\ln\frac{y+3}{2}
+-w :: 2^{x+1}+2^{x}=24 ;; 2^{2x+1}=24 ## $2^{x+1}$ is $2\cdot 2^{x}$. Then add. Exponents are only added when you multiply
+-w :: 2^{x+1}+2^{x}=24 ;; 2^{x+1+x}=24 ## 3\cdot 2^{x}=24
+-w :: 5^{x}=3\cdot 2^{x} ;; x\ln 5=3x\ln 2 ## The logarithm of a product is a sum
+-w :: 5^{x}=3\cdot 2^{x} ;; 5^{x}=6^{x} ## The exponent $x$ only belongs to $2$ here, not to $3$
+-w :: 80=20+75e^{-0.1t} ;; 80=95e^{-0.1t} ## $20$ and $75e^{-0.1t}$ are not like terms, so they cannot be put together
+-w :: A=P(1+r)^{n} ;; 1+r=\frac{A}{P} ## To undo the power $n$, take the root with the index $n$ of both sides
+-w :: e^{2x}-5e^{x}+6=0 ;; e^{x}=-2,e^{x}=-3 ## Check the signs
+-w :: e^{2x}-5e^{x}+6=0 ;; e^{x}=-2 or e^{x}=-3 ## e^{x}=2\text{ or }e^{x}=3
+-w :: 3^{x}=9 ;; 3^{x}=-9 ## This value of $3^{x}$ does not solve the line above
+-w :: 3^{x}-9=0 ;; 3^{x}=-9 ## 3^{x}=9
+-w :: 2\cdot 3^{x}-18=0 ;; 3^{x}=-9 ## The sign of $18$ changes when it moves to the other side
+-w :: 9^{x}-12\cdot 3^{x}+27=0 ;; 3^{x}=-3 or 3^{x}=-9 ## 3^{x}=3\text{ or }3^{x}=9
+-w :: 9^{x}-12\cdot 3^{x}+27=0 ;; 3^{x}=3 or 3^{x}=-9 ## Check the signs
+-w :: 9^{x}-12\cdot 3^{x}+27=0 ;; 3^{x}=3 or 3^{x}=8 ## 3^{x}=3\text{ or }3^{x}=9
+-w :: 4^{x}-3\cdot 2^{x}+2=0 ;; 2^{x}=-1 or 2^{x}=-2 ## Check the signs
+-w :: 4^{x}-6\cdot 2^{x}+8=0 ;; 2^{x}=-2 or 2^{x}=-4 ## 2^{x}=2\text{ or }2^{x}=4
+-w :: y=5e^{2x}+1 ;; x=\frac{1}{2}\ln(\frac{y}{5}-1) ## x=\frac{\ln\frac{y-1}{5}}{2}
+-w :: N=N_{0}e^{-kt}+c ;; t=\frac{1}{k}\ln\frac{N-c}{N_{0}} ## The minus in front of $kt$ has to go to the other side as well
+-w :: y=4^{x}-1 ;; x=\log_{4}(y-1) ## x=\log_{4}\left(y+1\right)
+-w :: K=K_{0}(1+\frac{p}{100})^{n} ;; p=100(\frac{K}{K_{0}}-1) ## p=100\left(\sqrt[n]{\frac{K}{K_{0}}}-1\right)
+-w :: e^{2x}-3e^{x}+1=0 ;; x=2.618\text{ or }x=0.382 ## Put $x=2.618$ into the line above to check
+-w :: N=N_{0}e^{-\lambda t} ;; \ln N=\ln N_{0}\cdot(-\lambda t) ## The logarithm of a product is a sum
+-w :: N=N_{0}e^{-\lambda t} ;; t=\frac{\ln N-\ln N_{0}}{\lambda} ## t=\frac{\ln N_{0}-\ln N}{\lambda}
+-w :: N=N_{0}e^{-\lambda t} ;; \ln\frac{N}{N_{0}}=\lambda t ## The exponent is $-\lambda t$
+-w :: N=N_{0}e^{-\lambda t} ;; t=-\frac{\ln N}{\lambda N_{0}} ## t=-\frac{\ln\frac{N}{N_{0}}}{\lambda}
+-w :: N=N_{0}e^{-\lambda t} ;; \lambda=\frac{\ln(N-N_{0})}{t} ## \lambda=-\frac{\ln\frac{N}{N_{0}}}{t}
+-w :: e^{-2x}=5 ;; 2x=\ln 5 ## The exponent is $-2x$
+-w :: y=5e^{-2x} ;; \ln\frac{y}{5}=2x ## \ln\frac{y}{5}=-2x
+-w :: \frac{N}{N_{0}}=e^{-\lambda t} ;; \ln\frac{N}{N_{0}}=\lambda t ## The exponent is $-\lambda t$
+-w :: \frac{1}{2}=e^{-\lambda T} ;; \ln\frac{1}{2}=\lambda T ## \ln\frac{1}{2}=-\lambda T
+-w :: \frac{1}{2}=e^{-\lambda T} ;; \ln 2=-\lambda T ## Turning $\frac{1}{2}$ over changes the sign of its logarithm
+-w :: \frac{1}{2}=e^{-\lambda T} ;; T=-\frac{\ln 2}{\lambda} ## T=\frac{\ln 2}{\lambda}
+-w :: I=I_{0}e^{-\frac{t}{\tau}} ;; \ln\frac{I}{I_{0}}=\frac{t}{\tau} ## \ln\frac{I}{I_{0}}=-\frac{t}{\tau}
+-w :: I=I_{0}e^{-\frac{t}{\tau}} ;; t=\tau\ln\frac{I}{I_{0}} ## The minus in front of $\frac{t}{\tau}$ has to go to the other side as well
+-w :: I=I_{0}e^{-\frac{t}{\tau}} ;; \ln I=\ln I_{0}+\frac{t}{\tau} ## \ln I=\ln I_{0}-\frac{t}{\tau}
+-w :: I=I_{0}e^{-\frac{t}{\tau}} ;; \ln I=I_{0}-\frac{t}{\tau} ## The logarithm of a product is a sum
+-w :: I=I_{0}e^{-\frac{t}{\tau}} ;; \tau=-\frac{\ln\frac{I}{I_{0}}}{t} ## \tau=-\frac{t}{\ln\frac{I}{I_{0}}}
+-w :: 3=5\cdot 2^{-x} ;; \ln\frac{3}{5}=x\ln 2 ## The exponent is $-x$
+-w :: 40=100e^{-0.2t} ;; \ln 0.4=0.2t ## \ln0.4=-0.2t
+-w :: 40=100e^{-0.2t} ;; 0.4=e^{0.2t} ## A negative exponent means one over
+-w :: 40=100e^{-0.2t} ;; t=\frac{\ln 0.4}{0.2} ## t\approx 4.581
+-w :: \frac{N}{N_{0}}=e^{-\lambda t} ;; -\lambda t=\ln\frac{N_{0}}{N} ## -\lambda t=-\ln\frac{N_{0}}{N}
+-w :: \frac{N}{N_{0}}=e^{-\lambda t} ;; \ln N-\ln N_{0}=\lambda t ## The exponent is $-\lambda t$
+-w :: \frac{N}{N_{0}}=e^{-\lambda t} ;; \ln N+\ln N_{0}=-\lambda t ## \ln N-\ln N_{0}=-\lambda t
+-w :: 0.25=2^{-x} ;; -x=\log_{2}4 ## Turning $0.25$ over changes the sign of its logarithm
+-w :: 0.4=e^{-0.2t} ;; -0.2t=\ln 2.5 ## -0.2t=\ln\frac{2}{5}
+-w :: 10^{-x}=0.02 ;; x=\log 0.02 ## The minus in front of $x$ has to go to the other side as well
+-w :: 10^{-x}=0.02 ;; x=-\log 50 ## x\approx 1.699
+-w :: \left(\frac{1}{2}\right)^{x}=8 ;; x\ln 2=\ln 8 ## x=-3
+-w :: y=e^{a+b} ;; y=e^{a}+e^{b} ## A sum in the exponent is a product
+-w :: y=e^{a}\cdot e^{b} ;; y=e^{ab} ## Multiplying powers of the same base adds the exponents
+-w :: y=(a+b)^{n} ;; y=a^{n}+b^{n} ## A power of a sum is not the sum of the powers
+-w :: y=(a^{n})^{m} ;; y=a^{n+m} ## y=a^{nm}
+-w :: 3^{x+1}=81 ;; x+1=27 ## x+1=4
+-w :: 3^{x+1}=81 ;; 3^{x}+3=81 ## A sum in the exponent is a product
+-w :: 3^{x+1}=81 ;; x=4 ## x=3
+-w :: 5\cdot 2^{x}=40 ;; 2^{x}=35 ## $2^{x}$ is multiplied by $5$, so divide both sides by $5$
+-w :: 5\cdot 2^{x}=40 ;; 2^{x}=200 ## 2^{x}=8
+-w :: 5\cdot 2^{x}=40 ;; x=4 ## The unknown is in the exponent
+-w :: 2^{x}\cdot 2^{x+1}=32 ;; 2^{2x+1}=5 ## The line above has $32$ here, not $5$
+-w :: 2^{x}\cdot 2^{x+1}=32 ;; 2^{x(x+1)}=32 ## 2^{2x+1}=32
+-w :: 2^{x}+2^{x+1}=24 ;; 2^{2x+1}=24 ## $2^{x+1}$ is $2\cdot 2^{x}$. Then add. Exponents are only added when you multiply
+-w :: 2^{x}+2^{x+1}=24 ;; x+x+1=\log_{2}24 ## The logarithm of a sum is not the sum of the logarithms
+-w :: 2^{x}+2^{x+1}=24 ;; 2^{x}(1+1)=24 ## $2^{x+1}$ is $2\cdot 2^{x}$, not $2^{x}$
+-w :: 2^{x}+2^{x+1}=24 ;; 2\cdot 2^{x}=24 ## 3\cdot 2^{x}=24
+-w :: e^{2x}-5e^{x}+6=0 ;; 2x-5x+6=0 ## The logarithm of a sum is not the sum of the logarithms
+-w :: e^{x}=e^{2-x} ;; x=2+x ## x=2-x
+-w :: 4^{x}=2^{x+3} ;; 2x=x+6 ## Both sides are powers of $2$, so the exponents are equal
+-w :: 9^{x}=\frac{1}{27} ;; 3^{2x}=3^{3} ## The line above has $\frac{1}{27}$ here, not $27$
+-w :: 9^{x}=\frac{1}{27} ;; 2x=3 ## 2x=-3
+-w :: 1000\cdot 1.05^{n}=2000 ;; 1.05^{n}=1000 ## $1.05^{n}$ is multiplied by $1000$, so divide both sides by $1000$
+-w :: 1000\cdot 1.05^{n}=2000 ;; 1050^{n}=2000 ## The exponent belongs to the $1.05$ only, not to the $1000$ in front
+-w :: 1000\cdot 1.05^{n}=2000 ;; n=\frac{\ln 1.05}{\ln 2} ## and not the other way round
+-w :: 1000\cdot 1.05^{n}=2000 ;; n=\ln\frac{2}{1.05} ## n\approx 14.207
+-w :: 2^{x}+2^{x+1}=24 ;; 2^{x}+2^{x}=24 ## $2^{x+1}$ is $2\cdot 2^{x}$, not $2^{x}$
+-w :: 2^{x+1}+2^{x}=24 ;; 2\cdot 2^{x}=24 ## 3\cdot 2^{x}=24
+-w :: 3^{x}+3^{x+2}=90 ;; 2\cdot 3^{x}=90 ## $3^{x+2}$ is $3^{2}\cdot 3^{x}$, not $3^{x}$
+-w :: 3^{x+2}-3^{x}=72 ;; 9\cdot 3^{x}=72 ## 9\cdot3^{x}=3^{x}+72
+-w :: 3^{x+2}-3^{x}=72 ;; 3^{x}(9-0)=72 ## $3^{x}$ is gone on one side only
+-w :: 3^{x+2}-3^{x}=72 ;; 3^{2}=72 ## 9
+-w :: 3^{x+2}-3^{x}=72 ;; 6\cdot 3^{x}-3^{x}=72 ## 9\cdot 3^{x}-3^{x}=72
+-w :: 5^{x+1}+5^{x-1}=26 ;; 5^{2x}=26 ## $5^{x+1}$ is $25\cdot 5^{x-1}$. Then add. Exponents are only added when you multiply
+-w :: e^{2x+1}=e^{5-x} ;; 2x+1=5+x ## Both sides are powers of $e$, so the exponents are equal
+-w :: 2^{3x}=8^{x-1} ;; 3x=x-1 ## 3x=3\left(x-1\right)
+-w :: 2^{3x}=8^{x-1} ;; 3x=3x-1 ## Both sides are powers of $2$, so the exponents are equal
+-w :: 9^{x+1}=27^{x} ;; 2x+1=3x ## 2x+2=3x
+-w :: 9^{x+1}=27^{x} ;; 2(x+1)=x+3 ## Both sides are powers of $3$, so the exponents are equal
+-w :: 25^{x}=5^{x^{2}-3} ;; x=x^{2}-3 ## The exponents are only equal if the bases are
+-w :: 25^{x}=5^{x^{2}-3} ;; 2x=x^{2}+3 ## 2x=x^{2}-3
+-w :: A=P(1+r)^{n} ;; r=\sqrt[n]{\frac{A}{P}}+1 ## The sign of $1$ changes when it moves to the other side
+-w :: A=P(1+r)^{n} ;; r=\sqrt[n]{\frac{P}{A}}-1 ## r=\sqrt[n]{\frac{A}{P}}-1
+-w :: A=P(1+r)^{n} ;; n=\frac{\ln\frac{P}{A}}{\ln(1+r)} ## $\left(1+r\right)^{n}$ is multiplied by $P$, so divide both sides by $P$
+-w :: 10^{x}=500 ;; x=50 ## x\approx 2.699
+-w :: 10^{x}=500 ;; x=\ln 500 ## The base is $10$, so divide by $\ln 10$ as well
+-w :: 5\cdot 3^{x}=45 ;; 15^{x}=45 ## The exponent belongs to the $3$ only, not to the $5$ in front
+-w :: 5\cdot 3^{x}=45 ;; 3^{x}=40 ## 3^{x}=9
+-cw :: 5\cdot 3^{x}=45 ;; 3^{x}=9 ;; x=3 ## The unknown is in the exponent
+-w :: 5\cdot 3^{x}=45 ;; x\ln 15=\ln 45 ## \ln 5+x\ln 3=\ln45
+-w :: 100\cdot 1{,}05^{n}=200 ;; 105^{n}=200 ## The exponent belongs to the $1{,}05$ only, not to the $100$ in front
+-w :: 100\cdot 1{,}05^{n}=200 ;; n=\frac{\ln 2}{1{,}05} ## Check $\log_{1{,}05}\frac{200}{100}$
+-w :: 100\cdot 1{,}05^{n}=200 ;; n=\ln\frac{2}{1{,}05} ## n\approx 14{,}207
+-w :: N=N_0e^{-kt} ;; t=\frac{\ln\frac{N}{N_0}}{k} ## The minus in front of $kt$ has to go to the other side as well
+-w :: N=N_0e^{-kt} ;; k=-\ln\frac{N}{N_0} ## $k$ is multiplied by $t$, so divide both sides by $t$
+-w :: N=N_0e^{-kt} ;; \ln N=\ln N_0\cdot(-kt) ## \ln N=\ln N_{0}-kt
+-w :: k=Ae^{-\frac{E}{RT}} ;; \ln k=A-\frac{E}{RT} ## The logarithm of a product is a sum
+-w :: k=Ae^{-\frac{E}{RT}} ;; \ln k=-\frac{AE}{RT} ## \ln k=\ln A-\frac{E}{RT}
+-w :: k=Ae^{-\frac{E}{RT}} ;; E=RT\ln\frac kA ## E=-RT\ln\frac{k}{A}
+-w :: k=Ae^{-\frac{E}{RT}} ;; T=\frac{E}{R\ln\frac kA} ## T=-\frac{E}{R\ln\frac{k}{A}}
+# Equations with sine, cosine and tangent
+-w :: \sin x=\frac{1}{2} ;; x=60° ## x=30^{\circ}\text{ or }x=150^{\circ}
+-w :: 2\sin x=1 ;; \sin 2x=1 ## The factor $2$ in front of $\sin x$ cannot move inside
+-w :: \cos 2x=\frac{1}{2} ;; \cos x=\frac{1}{4} ## The $2$ is inside $\cos 2x$ and cannot come out in front
+-w :: 2\cos^{2}x-1=0 ;; \cos x=\pm\frac{1}{2} ## Divide by $2$ first, then take the root
+-w :: 2\sin^{2}x+3\cos x=3 ;; 2-\cos^{2}x+3\cos x=3 ## 2-2\cos^{2} x+3\cos x=3
+-ccw :: 2\sin^{2}x+3\cos x=3 ;; 2(1-\cos^{2}x)+3\cos x=3 ;; 2\cos^{2}x-3\cos x+1=0 ;; (2\cos x+1)(\cos x-1)=0 ## Multiply out to check
+-cw :: 2\sin x\cos x=\cos x ;; \cos x(2\sin x-1)=0 ;; \cos x=0 or \sin x=-\frac{1}{2} ## \cos x=0\text{ or }2\sin x-1=0
+-w :: 4\cos x-2=0 ;; \cos x=2 ## $\cos x$ is multiplied by $4$, so divide both sides by $4$
+-w :: \sqrt{3}\tan x=1 ;; \tan x=\sqrt{3} ## \tan x=\frac{\sqrt{3}}{3}
+-w :: 5\sin x=2\cos x ;; \tan x=\frac{5}{2} ## Divide both sides by $\cos x$ first
+-w :: \sin 2x=\sin x ;; 2\sin x\cos x+\sin x=0 ## 2\sin x\cos x-\sin x=0
+-w :: 2\cos^{2}x-\sin x=1 ;; 2-\sin^{2}x-\sin x=1 ## The factor $2$ belongs to every term
+-w :: \tan x=2\sin x ;; \sin x=2\sin^{2}x ## This does not have the same solutions as the line above
+-cw :: \cos 2x+3\sin x=2 ;; 1-2\sin^{2}x+3\sin x=2 ;; 2\sin^{2}x+3\sin x+1=0 ## The sign of $3\sin x$ changes when it moves to the other side
+-w :: \cos 2x+3\cos x+2=0 ;; 2\cos^{2}x+3\cos x+2=0 ## 2\cos^{2} x+3\cos x+1=0
+-w :: \sin 2x=\cos x ;; 2\sin x=\cos x ## The $2$ is inside $\sin 2x$ and cannot come out in front
+-w :: \tan^{2}x-\sec x=1 ;; \sec^{2}x-\sec x=1 ## \sec^{2} x-1-\sec x=1
+-w :: \sin^{2}x=3\cos^{2}x ;; \tan^{2}x=\frac{1}{3} ## Divide both sides by $\cos^{2} x$ first
+-w :: \sin^{2}x-\sin x=0 ;; \sin x=\pm 1 ## \sin x=0\text{ or }\sin x=1
+-w :: 4\sin^{2}x-1=0 ;; \sin^{2}x=-\frac{1}{4} ## The sign of $1$ changes when it moves to the other side
+-w :: \cos 2x=\cos x ;; 2\cos^{2}x=\cos x ## 2\cos^{2} x-1=\cos x
+-w :: \cos 2x=3\sin x-1 ;; 2\sin^{2}x+3\sin x=0 ## 3\sin x-2+2\sin^{2} x=0
+-w :: \cos 2x=3\sin x-1 ;; 1-\sin^{2}x=3\sin x-1 ## Check the identity
+-w :: \cos 2x=\cos x ;; 2\cos^{2}x+1=\cos x ## 2\cos^{2} x-1=\cos x
+-w :: \sin 2x=\cos x ;; \sin x\cos x=\cos x ## The factor $2$ is missing
+-w :: \cos 2x+\sin x=0 ;; 1-\sin^{2}x+\sin x=0 ## 1-2\sin^{2} x+\sin x=0
+-w :: \cos 2x+\sin x=0 ;; 2\sin^{2}x-1+\sin x=0 ## Check the identity
+-w :: \cos^{2}x-\sin x=1 ;; 1+\sin^{2}x-\sin x=1 ## 1-\sin^{2} x-\sin x=1
+-w :: \cos^{2}x=1+\sin x ;; 1-\sin x=1+\sin x ## Check the identity
+-w :: 2\cos^{2}x+3\sin x=3 ;; 2-\sin^{2}x+3\sin x=3 ## 2-2\sin^{2} x+3\sin x=3
+-w :: 2\sin x=\sqrt{3} ;; \sin x=\sqrt{3}-2 ## $\sin x$ is multiplied by $2$, so divide both sides by $2$
+-w :: 2\sin x=\sqrt{3} ;; \sin x=2\sqrt{3} ## \sin x=\frac{\sqrt{3}}{2}
+-w :: \sin 2x=1 ;; \sin x=\frac{1}{2} ## The $2$ is inside $\sin 2x$ and cannot come out in front
+-w :: \sin 2x=1 ;; 2x=1 ## x=\frac{\pi}{4}
+-w :: \tan x=1 ;; x=\frac{\pi}{3} ## $\tan$ of this angle is $1.732$, not $1$
+-w :: \cos x=\frac{1}{2} ;; x=\frac{\pi}{6} ## x=\frac{\pi}{3}\text{ or }x=\frac{5\pi}{3}
+-w :: 2\cos x+1=0 ;; \cos x=\frac{1}{2} ## The sign of $1$ changes when it moves to the other side
+-w :: 2\cos x+1=0 ;; 2\cos x=1 ## 2\cos x=-1
+-w :: 4\sin^{2}x=1 ;; \sin x=\pm\frac{1}{4} ## Divide by $4$ first, then take the root
+-w :: 3\sin x=4\cos x ;; \tan x=\frac{3}{4} ## \tan x=\frac{4}{3}
+-w :: 3\sin x=4\cos x ;; \tan x=12 ## Divide both sides by $\cos x$ first
+-w :: 3\sin x=4\cos x ;; \tan x=1 ## \tan x=\frac{4}{3}
+-w :: \sin x+\cos x=0 ;; \tan x=1 ## Divide both sides by $\cos x$ first
+-w :: \sin 2x+\cos x=0 ;; \cos x(2\sin x-1)=0 ## \cos x\cdot \left(2\sin x+1\right)=0
+-w :: 2\cos^{2}x+\sin x=1 ;; 2\sin^{2}x+\sin x-1=0 ## Check the sign of $\sin x$
+-w :: \tan^{2}x=3 ;; \tan x=\pm 3 ## \tan x=-\sqrt{3}\text{ or }\tan x=\sqrt{3}
+-w :: \sin\alpha=\frac{a}{c} ;; c=a\sin\alpha ## c=\frac{a}{\sin\alpha}
+-w :: \sin x\cos x=\frac{1}{4} ;; \sin 2x=\frac{1}{4} ## \sin 2x=\frac{1}{2}
+-w :: 3\tan^{2}x-1=0 ;; \tan x=\pm\frac{1}{3} ## Divide by $3$ first, then take the root
+-w :: \sin x=\sqrt{3}\cos x ;; \tan x=\frac{1}{\sqrt{3}} ## \tan x=\sqrt{3}
+-w :: \sin^{2}x-3\sin x+2=0 ;; \sin x=-1,\sin x=-2 ## \sin x=1\text{ or }\sin x=2
+-w :: \cos 2x+3\sin x=2 ;; 2\sin^{2}x+3\sin x+1=0 ## Check the sign of $3\sin x$
+-w :: \cos 2x+\cos x=0 ;; 2\cos^{2}x+\cos x+1=0 ## 2\cos^{2} x+\cos x-1=0
+-w :: \cos 2x=\sin x ;; 2\sin^{2}x-\sin x-1=0 ## The sign of $\sin x$ changes when it moves to the other side
+-w :: \cos 2x=\sin x ;; 1-2\sin^{2}x+\sin x=0 ## 1-2\sin^{2} x-\sin x=0
+-w :: \sin^{2}x-\cos x=1 ;; \cos^{2}x-\cos x=0 ## Check the sign of $\cos x$
+-w :: \sin^{2}x-\cos x=1 ;; 1+\cos^{2}x-\cos x=1 ## 1-\cos^{2} x-\cos x=1
+-w :: y=\sin(a+b) ;; y=\sin a+\sin b ## $\sin$ is a function, not a factor, so it does not spread over a sum
+-w :: \cos^{2}x=\frac{1}{4} ;; \cos x=\pm\frac{1}{4} ## The root belongs to all of $\frac{1}{4}$, also to the denominator $4$
+-w :: a^2=b^2+c^2-2bc\cos A ;; \cos A=\frac{a^2-b^2-c^2}{2bc} ## \cos A=\frac{b^{2}+c^{2}-a^{2}}{2bc}
+-w :: a^2=b^2+c^2-2bc\cos A ;; \cos A=\frac{b^2+c^2+a^2}{2bc} ## \cos A=\frac{b^{2}+c^{2}-a^{2}}{2bc}
+-w :: \frac{\sin A}{a}=\frac{\sin B}{b} ;; \sin A=\frac{b\sin B}{a} ## $\sin A$ is divided by $a$, so multiply both sides by $a$
+-w :: \frac{\sin A}{a}=\frac{\sin B}{b} ;; \sin A=ab\sin B ## $b$ stays in the denominator
+-w :: \frac{\sin A}{a}=\frac{\sin B}{b} ;; \sin A=\frac{\sin B}{ab} ## $\sin A$ is divided by $a$, so multiply both sides by $a$
+-w :: n_1\sin\alpha=n_2\sin\beta ;; \sin\alpha=\frac{n_1\sin\beta}{n_2} ## \sin\alpha=\frac{n_{2}\sin\beta}{n_{1}}
+-w :: n_1\sin\alpha=n_2\sin\beta ;; \sin\beta=\frac{n_2\sin\alpha}{n_1} ## \sin\beta=\frac{n_{1}\sin\alpha}{n_{2}}
+-w :: \tan\alpha=\frac{a}{b} ;; b=a\tan\alpha ## $b$ is in the denominator
+-w :: \tan\alpha=\frac{a}{b} ;; \alpha=\tan\frac ab ## $\tan$ is a function, not a factor
+-w :: \sin\alpha=\frac{a}{c} ;; a=\frac{c}{\sin\alpha} ## a=c\sin\alpha
+-w :: A=\frac12ab\sin\gamma ;; \sin\gamma=\frac{A}{2ab} ## Multiply both sides by $2$ to remove the $\frac{1}{2}$
+-w :: A=\frac12ab\sin\gamma ;; b=\frac{2A\sin\gamma}{a} ## b=\frac{2A}{a\sin\gamma}
+-w :: A=\frac12ab\sin\gamma ;; b=\frac{A}{2a\sin\gamma} ## Multiply both sides by $2$ to remove the $\frac{1}{2}$
+-w :: \frac{\sin\alpha}{\sin\beta}=\frac{c_1}{c_2} ;; \sin\beta=\frac{c_1\sin\alpha}{c_2} ## \sin\beta=\frac{\sin\alpha}{\frac{c_{1}}{c_{2}}}
+-w :: \frac{\sin\alpha}{\sin\beta}=\frac{c_1}{c_2} ;; \sin\alpha=\frac{c_2\sin\beta}{c_1} ## \sin\alpha=\frac{c_{1}\sin\beta}{c_{2}}
+-w :: \mu mg\cos\alpha=mg\sin\alpha ;; \mu=\frac{\cos\alpha}{\sin\alpha} ## \mu=\frac{\sin\alpha}{\cos\alpha}
+-w :: mg\sin\alpha=ma ;; a=mg\sin\alpha ## a=g\sin\alpha
+-w :: mg\sin\alpha=ma ;; a=\frac{g}{\sin\alpha} ## $\sin\alpha$ stays in the numerator
+-w :: \mu\cos\alpha=\sin\alpha ;; \mu=\frac{\cos\alpha}{\sin\alpha} ## $\mu$ is multiplied by $\cos\alpha$, so divide both sides by $\cos\alpha$
+-w :: \mu\cos\alpha=\sin\alpha ;; \mu=\sin\alpha\cos\alpha ## \mu=\frac{\sin\alpha}{\cos\alpha}
+-w :: \mu\cos\alpha=\sin\alpha ;; \mu=\cot\alpha ## $\mu$ is multiplied by $\cos\alpha$, so divide both sides by $\cos\alpha$
+# Values of an expression taken for the letter
+-w :: x^{4}-13x^{2}+36=0 ;; x=4\text{ or }x=9 ## x=-3\text{ or }x=-2\text{ or }x=2\text{ or }x=3
+-w :: x^{4}-13x^{2}+36=0 ;; x=4,x=9 ## $4$ and $9$ are the values of $x^{2}$, not yet of $x$
+-w :: e^{2x}-5e^{x}+6=0 ;; x=2\text{ or }x=3 ## x=\ln 2\text{ or }x=\ln 3
+-w :: 2^{2x}-6\cdot 2^{x}+8=0 ;; x=2\text{ or }x=4 ## $2$ and $4$ are the values of $2^{x}$, not yet of $x$
+-w :: x-5\sqrt{x}+6=0 ;; x=2\text{ or }x=3 ## x=4\text{ or }x=9
+-w :: x^{4}-5x^{2}+4=0 ;; x=1\text{ or }x=4 ## $1$ and $4$ are the values of $x^{2}$, not yet of $x$
+-w :: x^{6}-9x^{3}+8=0 ;; x=1\text{ or }x=8 ## x=1\text{ or }x=2
+-w :: 2\sin^{2}x-\sin x-1=0 ;; x=1\text{ or }x=-\frac{1}{2} ## $1$ and $-\frac{1}{2}$ are the values of $\sin x$, not yet of $x$
+-w :: (\ln x)^{2}-3\ln x+2=0 ;; x=1\text{ or }x=2 ## x=e\text{ or }x=e^{2}
+-w :: x^4-5x^2+6=0 ;; x=3 ## $3$ is a value of $x^{2}$, not yet of $x$
+-w :: x^4-5x^2+4=0 ;; x=4 ## $4$ is a value of $x^{2}$, not yet of $x$
+-w :: e^{2x}-5e^x+4=0 ;; x=4 ## x=0\text{ or }x=2\ln 2
+-w :: x-5\sqrt{x}+6=0 ;; x=2 ## $2$ is a value of $\sqrt{x}$, not yet of $x$
+# Factorising with a slip
+-w :: x^{2}+ax=2a^{2} ;; (x+a)(x-2a)=0 ## \left(x-a\right)\left(x+2a\right)=0
+-w :: x^{2}+x=6 ;; (x-3)(x+2)=0 ## The two numbers multiply to $-6$, but they have to add up to $1$, not $-1$
+-w :: x^{2}-5x=-6 ;; (x-1)(x-6)=0 ## \left(x-2\right)\left(x-3\right)=0
+-w :: x^{2}-2xy=3y^{2} ;; (x+3y)(x-y)=0 ## \left(x+y\right)\left(x-3y\right)=0
+-w :: 2x^{2}+3x=2 ;; (2x+1)(x-2)=0 ## Multiply out to check
+-w :: x^{2}=5x-6 ;; (x-1)(x-5)=0 ## \left(x-2\right)\left(x-3\right)=0
+-w :: x(x+1)=6 ;; (x-3)(x+2)=0 ## The two numbers multiply to $-6$, but they have to add up to $1$, not $-1$
+-w :: 4x^{2}=9 ;; (2x-9)(2x+9)=0 ## \left(2x+3\right)\left(2x-3\right)=0
+-w :: \sin^{2}x+\sin x=2 ;; (\sin x-2)(\sin x+1)=0 ## The two numbers multiply to $-2$, but they have to add up to $1$, not $-1$
+-w :: e^{2x}-e^{x}=6 ;; (e^{x}+3)(e^{x}-2)=0 ## \left(e^{x}+2\right)\left(e^{x}-3\right)=0
+-w :: x^{2}-5x+6=0 ;; (x-1)(x-5)=0 ## \left(x-2\right)\left(x-3\right)=0
+-w :: x^{2}+7x+12=0 ;; (x+5)(x+7)=0 ## \left(x+3\right)\left(x+4\right)=0
+-w :: x^{2}+7x+10=0 ;; (x-3)(x+10)=0 ## The two numbers add up to $7$, but they have to multiply to $10$, not $-30$
+-w :: x^{2}-7xy+12y^{2}=0 ;; (x-2y)(x-6y)=0 ## \left(x-3y\right)\left(x-4y\right)=0
+-w :: 2x^{2}-4x-1=0 ;; 2(x^{2}-4x)-1=0 ## When you take $2$ out, divide every term by it, also $4x$
+-w :: x^{3}-4x^{2}+4x=0 ;; x(x^{2}-4x)=0 ## Multiply out to check
+-w :: \log_{2}(x-3)+\log_{2}(x+1)=5 ;; x^{2}-3=32 ## x^{2}-2x-3=32
+-w :: \frac{x+2}{x-1}=4 ;; x+2=4(x+1) ## x+2=4\left(x-1\right)
+-w :: \frac{1}{f}=\frac{1}{a}+\frac{1}{b} ;; ab=f(a-b) ## Multiplying by $fab$ does not change any sign: $\frac{1}{a}$ becomes $fb$
+-w :: ax-bx=c ;; x=\frac{c}{a}-b ## x=\frac{c}{a-b}
+-w :: ax-bx=c ;; x(a+b)=c ## x\left(a-b\right)=c
+-w :: S=\frac{n}{2}(a+b) ;; n=\frac{2S}{a}+b ## Put the parts over one denominator to check
+-w :: S=2\pi r^{2}+2\pi rh ;; S=2\pi r(1+h) ## S=2\pi r\left(r+h\right)
+-w :: A=2r^{2}+2rh ;; A=2r(1+h) ## Multiply out to check
+-w :: y=ax^{2}+axh ;; y=ax(1+h) ## y=ax\left(x+h\right)
+-w :: y=ax^{2}+bx ;; y=x(a+b) ## Multiply out to check
+-w :: y=ax^{2}+bx ;; y=ax(x+b) ## Multiply out to check
+-w :: S=2\pi r^{2}+2\pi rh ;; S=2\pi(r+rh) ## Multiply out to check
+-w :: F=kx+kxy ;; F=kx(x+y) ## F=kx\left(1+y\right)
+-w :: F=kx+kxy ;; F=k(x+y) ## Multiply out to check
+-w :: y=x^{2}+6x ;; y=x(x+4) ## y=x\left(x+6\right)
+-w :: y=x^{2}+6x ;; y=x(1+6) ## Multiply out to check
+-w :: f(x)=x^{2}+6x ;; f(x)=x(x+4) ## f(x)=x\left(x+6\right)
+-w :: S=2\pi r^{2}+2\pi rh ;; S=2\pi r(r+rh) ## Multiply out to check
+-w :: S=2\pi r^{2}+2\pi rh ;; S=2\pi r(r+2h) ## S=2\pi r\left(r+h\right)
+-w :: S=2\pi r^{2}+2\pi rh ;; S=2r(r+h) ## Multiply out to check
+-w :: y=ax+bx ;; y=x(a+bx) ## y=x\left(a+b\right)
+-w :: ax^{2}+bx=c ;; x(a+b)=c ## x\left(ax+b\right)=c
+-w :: ax^{2}+bx=c ;; x(ax+bx)=c ## When you take $x$ out, divide every term by it, also $bx$
+-w :: y=ax+bx ;; y=(a+b)x^{2} ## Multiply out to check
+-w :: y=ax+bx ;; y=(a+b)2x ## y=x\left(a+b\right)
+-w :: y=ax+bx+c ;; y=(a+b+c)x ## When you take $x$ out, divide every term by it, also $c$
+-w :: y=ax+a ;; y=a(x+a) ## y=a\left(x+1\right)
+-w :: S=2\pi r^{2}+2\pi rh ;; S=4\pi r(r+h) ## S=2\pi r\left(r+h\right)
+-w :: S=2\pi r^{2}+2\pi rh ;; S=2\pi r^{2}(1+h) ## Multiply out to check
+-w :: y=ax^{2}+bx ;; y=x^{2}(a+b) ## Multiply out to check
+-w :: T=mg+ma ;; T=m(g+ma) ## When you take $m$ out, divide every term by it, also $ma$
+-w :: T=mg+ma ;; T=m^{2}(g+a) ## Multiply out to check
+-w :: T=mg+ma ;; T=2m(g+a) ## T=m\left(g+a\right)
+-w :: K=K_{0}+K_{0}pt ;; K=K_{0}(pt) ## The term $K_{0}$ is missing
+-w :: K=K_{0}+K_{0}pt ;; K=K_{0}(K_{0}+pt) ## K=K_{0}\left(1+pt\right)
+-w :: E=\frac{1}{2}mv^{2}+mgh ;; E=m(v^{2}+gh) ## Multiply out to check
+-w :: E=\frac{1}{2}mv^{2}+mgh ;; E=\frac{1}{2}m(v^{2}+gh) ## E=\frac{1}{2}m\left(v^{2}+2gh\right)
+-w :: E=\frac{1}{2}mv^{2}+mgh ;; E=\frac{1}{2}m(v^{2}+2h) ## Multiply out to check
+-w :: y=2x^{2}+6x ;; y=x(x+3) ## y=2x\left(x+3\right)
+-w :: (x+2)(x-5)=8 ;; x^{2}-10=8 ## x^{2}-3x-10=8
+-w :: (x+4)^{2}=(x-2)^{2} ;; x^{2}+16=x^{2}-4 ## Squaring a sum gives a middle term
+-w :: e^{2x}-5e^{x}+6=0 ;; (e^{x}+2)(e^{x}+3)=0 ## \left(e^{x}-2\right)\left(e^{x}-3\right)=0
+-w :: 5^{x+1}+5^{x-1}=26 ;; 5^{x}(5-5)=26 ## 5^{x}\left(5+\frac{1}{5}\right)=26
+-w :: x^{2}-7x+12=0 ;; (x-3)(x+4)=0 ## Multiply out to check
+-w :: x^{2}-7x+12=0 ;; (x-2)(x-6)=0 ## The two numbers multiply to $12$, but they have to add up to $-7$, not $-8$
+-w :: ax+b=0 ;; a(x+b)=0 ## When you take $a$ out, divide every term by it, also $b$
+-w :: ax-b=0 ;; a(x-b)=0 ## When you take $a$ out, divide every term by it, also $b$
+-w :: b-ax=0 ;; a(b-x)=0 ## When you take $a$ out, divide every term by it, also $b$
+-w :: x^{2}+3=0 ;; x(x+3)=0 ## When you take $x$ out, divide every term by it, also $3$
+-w :: x^{2}-3=0 ;; x(x-3)=0 ## When you take $x$ out, divide every term by it, also $3$
+-w :: x-3y=0 ;; y(x-3)=0 ## When you take $y$ out, divide every term by it, also $x$
+-w :: 2\mu x-4\mu=0 ;; 2\mu(x-4)=0 ## Multiply out to check
+-w :: \lambda^{2}-3\lambda=0 ;; \lambda(\lambda-3\lambda)=0 ## \lambda\left(\lambda-3\right)=0
+-w :: \lambda^{2}-3\lambda=0 ;; \lambda(\lambda+3)=0 ## Multiply out to check
+-w :: 2ax-4a=0 ;; 2a(x-4)=0 ## 2a\left(x-2\right)=0
+-w :: ax-4a=0 ;; a(x-2)=0 ## Multiply out to check
+-w :: ax-4a=0 ;; a(x+4)=0 ## a\left(x-4\right)=0
+-w :: ax-ab=0 ;; a(x-2b)=0 ## Multiply out to check
+-w :: xy-4y=0 ;; y(x-2)=0 ## y\left(x-4\right)=0
+-w :: xy-4y=0 ;; y(x+4)=0 ## Multiply out to check
+-w :: 2xy-4y=0 ;; 2y(x-4)=0 ## 2y\left(x-2\right)=0
+-w :: x^{2}y-4y=0 ;; y(x-4)=0 ## Multiply out to check
+-w :: x^{2}y-4y=0 ;; y(x^{2}-2)=0 ## y\left(x^{2}-4\right)=0
+-w :: xe^{x}-4e^{x}=0 ;; e^{x}(x+4)=0 ## Multiply out to check
+-w :: \mu x-4\mu=0 ;; \mu(x+4)=0 ## \mu\left(x-4\right)=0
+-w :: abx-aby=0 ;; ab(x+y)=0 ## ab\left(x-y\right)=0
+-w :: mgh-\frac{1}{2}mv^{2}=0 ;; m(gh+\frac{1}{2}v^{2})=0 ## m\left(gh-\frac{1}{2}v^{2}\right)=0
+-w :: mgh-\frac{1}{2}mv^{2}=0 ;; m(gh-v^{2})=0 ## Multiply out to check
+-w :: ka-kb=0 ;; k(a-2b)=0 ## Multiply out to check
+-w :: bx-4b=0 ;; b(x+4)=0 ## Multiply out to check
+-w :: kx-4k=0 ;; k(x+4)=0 ## k\left(x-4\right)=0
+-w :: ax^{2}-4a=0 ;; a(x^{2}+4)=0 ## Multiply out to check
+-w :: ax-ay=0 ;; a(x+y)=0 ## a\left(x-y\right)=0
+-w :: ab-ac=0 ;; a(b+c)=0 ## Multiply out to check
+-w :: gh-4g=0 ;; g(h+4)=0 ## g\left(h-4\right)=0
+-w :: ax-4a=2 ;; a(x+4)=2 ## Multiply out to check
+-w :: x^{2}-5x+6=0 ;; (x-2)(x-4)=0 ## \left(x-2\right)\left(x-3\right)=0
+-w :: x^{2}-5x+6=0 ;; (x+2)(x-3)=0 ## Multiply out to check
+-w :: x^{2}-5x+6=0 ;; (x-6)(x-1)=0 ## \left(x-2\right)\left(x-3\right)=0
+-w :: x^{2}-5x+6=0 ;; (x-3)(x-3)=0 ## Multiply out to check
+-w :: x^{3}-9x=0 ;; x(x-3)(x+4)=0 ## Multiply out to check
+-w :: y=x^{2}+2ax ;; y=(x+a)^{2} ## Multiply out to check
+-w :: \frac{ax}{b}=c ;; x=\frac{bc}{a}+1 ## Put the parts over one denominator to check
+-w :: (x+2)(x+1)=x(x-1) ;; x^{2}+2x+2=x^{2}-x ## Multiply each term with each term
+-w :: (x+2)(x+1)=x(x-1) ;; 3x+2=x ## 3x+2=-x
+-w :: S=2\pi r^2+2\pi rh ;; h=\frac{S}{2\pi r}-2r ## h=\frac{S-2\pi r^{2}}{2\pi r}
+-w :: x^2-6x+8=0 ;; (x-2)(x+4)=0 ## Multiply out to check
+-w :: x^2-6x+8=0 ;; (x-1)(x-8)=0 ## \left(x-2\right)\left(x-4\right)=0
+-w :: x^2-6x+8=0 ;; (x+2)(x+4)=0 ## The two numbers multiply to $8$, but they have to add up to $-6$, not $6$
+-w :: 3x^2=12x ;; 3x(x-12)=0 ## Multiply out to check
+-w :: (x+3)(x-2)=x^2-4 ;; x^2-6=x^2-4 ## x^{2}+x-6=x^2-4
+# A value next to a formula
+-- :: (\frac{a}{b})^{m}=3 ;; \frac{a}{b}=3
+-- :: b^{n}=8 ;; b=2
+-- :: q^{n}=8 ;; n=3
+-- :: \frac{r_2}{r_1}=(\frac{[A]_2}{[A]_1})^m=3 ;; \frac{[A]_2}{[A]_1}=3
+-- :: \frac{r_2}{r_1}=(\frac{[A]_2}{[A]_1})^m ;; \frac{[A]_2}{[A]_1}=3
+-- :: s=(\frac{a}{b})^m=3 ;; \frac{a}{b}=3
+-- :: s=u^m=3 ;; u=3
+-- :: A=QR ;; Q=2
+-- :: A_{0}=Q_{1}R_{1} ;; Q_{1}=\begin{pmatrix}0&1\\1&0\end{pmatrix}
+-- :: \frac{r_{2}}{r_{1}}=\left(\frac{[A]_{2}}{[A]_{1}}\right)^{m}=3 ;; \frac{[A]_{2}}{[A]_{1}}=3\Rightarrow m=1
+-- :: \ddot{\theta}+\frac{g}{l}\sin\theta=0 ;; \ddot{\theta}+\frac{g}{l}\theta=0
+-- :: ml^{2}\ddot{\theta}+mgl\sin\theta=0 ;; \ddot{\theta}+\frac{g}{l}\theta=0
+-- :: \mu\ddot{r}=-\frac{Gm_{1}m_{2}}{r^{2}} ;; \ddot{r}=-\frac{G(m_{1}+m_{2})}{r^{2}}
+--- :: A_{0}=Q_{1}R_{1} ;; Q_{1}=\frac{1}{\sqrt{5}}\begin{pmatrix}2&-1\\1&2\end{pmatrix} ;; R_{1}=\begin{pmatrix}\sqrt{5}&\frac{4}{\sqrt{5}}\\0&\frac{3}{\sqrt{5}}\end{pmatrix}
+-- :: \frac{m}{2}v^{2}+mgh=E ;; v^{2}+2gh=E
+-- :: \frac{g}{l}x+y=0 ;; x+y=0
+-- :: \frac{x}{a}+\frac{x}{b}=x ;; A=1
+-- :: m=\frac{(x+h)^{2}-x^{2}}{h} ;; m=2x
+-- :: y=\sin(x+a) ;; y=\sin x+a
+-- :: y=\sqrt{x+a} ;; y=\sqrt{x}+a
+-- :: y=e^{x+a} ;; y=e^{x}+a
+-- :: y=(x+a)^{2} ;; y=x^{2}+a
+-- :: y=ax^{2} ;; y=a(x-b)^{2}+c
+-- :: y=\ln(x+a) ;; y=\ln x+a
+-- :: P=2a+2b ;; A=ab
+-- :: y=mx+b ;; y=m(x-x_{0})+y_{0}
+-- :: y=ab^{x} ;; y=ae^{kx}
+-- :: y=\frac{a}{x} ;; y=\frac{x}{a}
+-- :: y=\frac{x+a}{x} ;; y=\frac{x}{x+a}
+-- :: f=\frac{ab}{a+b} ;; f=\frac{a+b}{ab}
+-- :: E=\frac{1}{2}mv^{2} ;; E=\frac{1}{2}(mv)^{2}
+-- :: s-(t+2)=1 ;; s-t=-1
+-- :: x-\lambda=0 ;; \lambda(1-x)=0
+-- :: x-\lambda=0 ;; \lambda\geq 0,\quad \lambda(1-x)=0
+-- :: 2x-\lambda=0 ;; \lambda(x-1)=0
+-- :: 2x-\lambda=0 ;; \lambda(1-x)=0
+-- :: x-2-\lambda=0 ;; \lambda(x-1)=0
+-- :: 2x-4+\mu=0 ;; \mu(x-3)=0
+-- :: 2x+\mu=0 ;; \mu(x-3)=0
+-- :: x+\lambda y=0 ;; \lambda(x+y-1)=0
+-- :: 2x-2\lambda x=0 ;; \lambda(x^{2}-1)=0
+--- :: y-\lambda=0 ;; x-\lambda=0 ;; \lambda(x+y-4)=0
+-- :: 2x-\lambda_{1}=0 ;; \lambda_{1}(x-1)=0
+-- :: ax-4a=0 ;; ax+4a=0
+-- :: ax-4a=0 ;; x=2
+-- :: c^{2}=a^{2}+b^{2}-2ab\cos\gamma ;; c^{2}=(a-b)^{2}
+-- :: 9x^{2}+16y^{2}=144 ;; x^{2}+y^{2}=1
+-- :: x^{2}+y^{2}=25 ;; \frac{x^{2}}{9}+\frac{y^{2}}{16}=1
+-- :: 4x^{2}+y^{2}=4 ;; \frac{x^{2}}{4}+y^{2}=1
+-- :: x^{2}=4 ;; y=\pm 5
+-- :: b^2=ac ;; a^2=bc
+-- :: F=ma ;; a=\frac{v^2}{r}
+-- :: x=\lambda y ;; y=\lambda x
+-- :: 2x=\lambda y ;; 2y=\lambda x
+--- :: yz=\lambda ;; xz=\lambda ;; xy=\lambda
+-- :: y=2\lambda x ;; x=2\lambda y
+-- :: x^2=yz ;; y^2=xz
+-- :: a^2=bc ;; b^2=ac
+-- :: a^2=pc ;; b^2=qc
+-- :: xy=x ;; y=2
+-- :: \lg x=2 ;; x=100y
+-- :: \log x=2 ;; x=e^2
+-- :: \lg n=k ;; n=2^k
+-- :: E=mgh ;; E=\frac12mv^2
+-- :: s=vt ;; v=at
+-- :: \frac{a}{b}=\frac{b}{c} ;; \frac{b}{c}=\frac{c}{a}
+---c :: \omega'=\gamma\omega(1-\beta\cos\theta) ;; \gamma=1/\sqrt{1-\beta^{2}},\quad\beta=v/c ;; \theta=\pi,\quad\cos\theta=-1 ;; \omega'=\gamma\omega(1+\beta)
+-- :: t_{a}=\sqrt{\frac{2d_{i}}{a_{i}}} ;; [2][3]=[2]+[4]
+# Values worked out line by line
+-w :: m=\frac{7-3}{4-2} ;; m=\frac{1}{2} ## This is upside down: $7-3$ belongs above and $4-2$ below
+-w :: \cos\theta=\frac{5}{\sqrt{5}\sqrt{10}} ;; \cos\theta=\frac{1}{2} ## \cos\theta=\frac{\sqrt{2}}{2}
+-w :: x=\frac{-2\pm\sqrt{4+12}}{6} ;; x=\frac{-2\pm 8}{6} ## Check $\sqrt{4+12}$
+-w :: x=\frac{-2\pm\sqrt{4+12}}{6} ;; x=\frac{2\pm\sqrt{16}}{6} ## x=\frac{-2\pm \sqrt{16}}{6}
+-w :: A=\pi\cdot 3^{2} ;; A=9 ## Check $\pi\cdot 3^{2}$
+-w :: x=\frac{-2\pm\sqrt{16}}{6} ;; x=\frac{-2\pm 8}{6} ## x=\frac{-2\pm 4}{6}
+-w :: x=\frac{3-\sqrt{9+7}}{2} ;; x=\frac{3-6}{2} ## Check $-\sqrt{9+7}$
+-w :: x=1.5-\sqrt{2.25+4} ;; x=1.5-2.4 ## x=1.5-2.5
+-w :: x=\sqrt{9+16} ;; x=3+4 ## A root of a sum is not the sum of the roots
+-w :: x=(3+4)^{2} ;; x=3^{2}+4^{2} ## x=49
+--w :: u=5,a=2,t=3 ;; s=ut+\frac{1}{2}at^{2} ;; s=5\cdot3+\frac{1}{2}\cdot2\cdot3 ## Check $3^{2}$
+--w :: r=3 ;; A=\pi r^{2} ;; A=6\pi ## A=9\pi
+w :: \frac{\sqrt{12}}{2}=\sqrt{6} ## Under the root, $2$ becomes $2^{2}=4$
+w :: \frac{\sqrt{20}}{5}=\sqrt{4} ## \frac{2\sqrt{5}}{5}
+# Another exercise, not a step
+--- :: x^{2}=4 ;; x^{2}=9 ;; x^{2}=16
+--- :: x^{2}-4=0 ;; x^{2}-9=0 ;; x^{2}-5x+6=0
+-- :: 2x+3y=12 ;; 2x-3y=0
+-- :: x+y=5 ;; x-y=1
+-- :: y=2x+1 ;; y=2x-1
+-- :: a+b=10 ;; ab=21
+-- :: y=mx+b ;; y-y_{1}=m(x-x_{1})
+-- :: x=2y+1 ;; y=2x+1
+-- :: \sin x=\frac{1}{2} ;; \cos x=\frac{1}{2}
+-- :: F=ma ;; F=mg
+-- :: v=\frac{s}{t} ;; a=\frac{v}{t}
+-- :: E=mgh ;; E=\frac{1}{2}mv^{2}
+-- :: x_{1}+x_{2}=5 ;; x_{1}x_{2}=6
+-- :: x^{2}+y^{2}=25 ;; x^{2}-y^{2}=7
+-- :: x^{2}+y^{2}=25 ;; y=x+1
+-- :: x=\frac{-2+\sqrt{16}}{6} ;; x=\frac{-2-4}{6}
+-- :: x=2+\sqrt{9} ;; x=2-3
+-- :: x=\frac{3+5}{2} ;; x=\frac{3-5}{2}
+-- :: A=\frac{1}{2}\cdot 3\cdot 4 ;; A=\frac{1}{2}\cdot 5\cdot 6
+-- :: v=\frac{100}{9.58} ;; v=\frac{200}{19.19}
+-- :: E=1\cdot\frac{1}{6}+2\cdot\frac{1}{6} ;; E=3\cdot\frac{1}{2}
+# Right work: letters
+-cc :: v=u+at ;; v-u=at ;; \frac{v-u}{t}=a
+-cc :: s=ut+\frac{1}{2}at^{2} ;; 2s=2ut+at^{2} ;; a=\frac{2s-2ut}{t^{2}}
+-c :: V=\frac{4}{3}\pi r^{3} ;; r=\sqrt[3]{\frac{3V}{4\pi}}
+-cc :: V=\pi r^{2}h ;; \frac{V}{\pi h}=r^{2} ;; \sqrt{\frac{V}{\pi h}}=r
+-cc :: \frac{1}{f}=\frac{1}{g}+\frac{1}{b} ;; \frac{1}{b}=\frac{1}{f}-\frac{1}{g} ;; b=\frac{fg}{g-f}
+-cc :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T}{2\pi}=\sqrt{\frac{l}{g}} ;; l=\frac{gT^{2}}{4\pi^{2}}
+-cc :: T=2\pi\sqrt{\frac{l}{g}} ;; T^{2}=4\pi^{2}\frac{l}{g} ;; g=\frac{4\pi^{2}l}{T^{2}}
+-cc :: F=\frac{9}{5}C+32 ;; 5F=9C+160 ;; C=\frac{5F-160}{9}
+-ccc :: y=\frac{x+1}{x-1} ;; y(x-1)=x+1 ;; xy-x=y+1 ;; x=\frac{y+1}{y-1}
+-cc :: y=\frac{2x}{x+3} ;; yx+3y=2x ;; x=\frac{3y}{2-y}
+-c :: N=N_{0}e^{-kt} ;; t=\frac{1}{k}\ln\frac{N_{0}}{N}
+-ccc :: N=N_{0}e^{-kt} ;; \frac{N}{N_{0}}=e^{-kt} ;; \ln\frac{N}{N_{0}}=-kt ;; t=-\frac{\ln\frac{N}{N_{0}}}{k}
+-cc :: A=P(1+r)^{n} ;; \frac{A}{P}=(1+r)^{n} ;; r=\sqrt[n]{\frac{A}{P}}-1
+-cc :: A=P(1+r)^{n} ;; \ln\frac{A}{P}=n\ln(1+r) ;; n=\frac{\ln\frac{A}{P}}{\ln(1+r)}
+-cc :: ax+b=cx+d ;; (a-c)x=d-b ;; x=\frac{d-b}{a-c}
+-c :: ax+b=cx+d ;; x=\frac{b-d}{c-a}
+-cc :: ax^{2}+bx+c=0 ;; x^{2}+\frac{b}{a}x=-\frac{c}{a} ;; \left(x+\frac{b}{2a}\right)^{2}=\frac{b^{2}-4ac}{4a^{2}}
+-c :: ax^{2}+bx+c=0 ;; x=\frac{2c}{-b\pm\sqrt{b^{2}-4ac}}
+-c :: c^{2}=a^{2}+b^{2}-2ab\cos\gamma ;; \cos\gamma=\frac{a^{2}+b^{2}-c^{2}}{2ab}
+-c :: \frac{a}{\sin\alpha}=\frac{b}{\sin\beta} ;; \sin\beta=\frac{b\sin\alpha}{a}
+-c :: \lambda=\frac{h}{mv} ;; v=\frac{h}{m\lambda}
+-cc :: A=\frac{1}{2}(a+b)h ;; 2A=ah+bh ;; b=\frac{2A-ah}{h}
+-c :: a_{n}=a_{1}+(n-1)d ;; d=\frac{a_{n}-a_{1}}{n-1}
+-c :: x=\frac{ab}{a+b} ;; a=\frac{bx}{b-x}
+-cc :: ax^{2}-bx=0 ;; x(ax-b)=0 ;; x=0\text{ or }x=\frac{b}{a}
+-cc :: x^{2}+ax=2a^{2} ;; x^{2}+ax-2a^{2}=0 ;; (x+2a)(x-a)=0
+-cc :: x^{2}+ax-2a^{2}=0 ;; (x+2a)(x-a)=0 ;; x=a\text{ or }x=-2a
+-ccc :: x^{2}+bx+c=0 ;; x^{2}+bx=-c ;; x^{2}+bx+\frac{b^{2}}{4}=\frac{b^{2}}{4}-c ;; \left(x+\frac{b}{2}\right)^{2}=\frac{b^{2}-4c}{4}
+-ccc :: s=ut+\frac{1}{2}at^{2} ;; s-ut=\frac{1}{2}at^{2} ;; 2(s-ut)=at^{2} ;; a=\frac{2(s-ut)}{t^{2}}
+-ccc :: \frac{1}{f}=\frac{1}{u}+\frac{1}{v} ;; \frac{1}{f}=\frac{u+v}{uv} ;; f(u+v)=uv ;; f=\frac{uv}{u+v}
+-ccc :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; \frac{1}{R_{2}}=\frac{1}{R}-\frac{1}{R_{1}} ;; \frac{1}{R_{2}}=\frac{R_{1}-R}{RR_{1}} ;; R_{2}=\frac{RR_{1}}{R_{1}-R}
+-cc :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T^{2}}{4\pi^{2}}=\frac{l}{g} ;; g=\frac{4\pi^{2}l}{T^{2}}
+-cc :: A=P(1+r)^{n} ;; \frac{A}{P}=(1+r)^{n} ;; n=\frac{\ln(A/P)}{\ln(1+r)}
+-cc :: N=N_{0}e^{-\lambda t} ;; \ln\frac{N}{N_{0}}=-\lambda t ;; t=\frac{1}{\lambda}\ln\frac{N_{0}}{N}
+-cc :: V=V_{0}(1-e^{-t/RC}) ;; e^{-t/RC}=1-\frac{V}{V_{0}} ;; t=-RC\ln\left(1-\frac{V}{V_{0}}\right)
+-cc :: y=\frac{2x+1}{x-3} ;; y(x-3)=2x+1 ;; x=\frac{3y+1}{y-2}
+-ccc :: \frac{a}{x}+\frac{b}{x}=c ;; \frac{a+b}{x}=c ;; a+b=cx ;; x=\frac{a+b}{c}
+-ccc :: \frac{1}{x+a}=\frac{2}{x-a} ;; x-a=2x+2a ;; -x=3a ;; x=-3a
+-ccc :: m(x-n)=n(x-m)+1 ;; mx-mn=nx-mn+1 ;; (m-n)x=1 ;; x=\frac{1}{m-n}
+-ccc :: \sqrt{x+a}=b ;; x+a=b^{2} ;; x=b^{2}-a ;; a=b^{2}-x
+-cccc :: v=\sqrt{\frac{2E}{m}} ;; v^{2}=\frac{2E}{m} ;; mv^{2}=2E ;; m=\frac{2E}{v^{2}} ;; E=\frac{1}{2}mv^{2}
+-cc :: \tan^{2}x=3 ;; \tan x=\pm\sqrt{3} ;; x=\pm\frac{\pi}{3}+k\pi
+-cc :: E=\frac{kQ}{r^{2}} ;; r^{2}=\frac{kQ}{E} ;; r=\sqrt{\frac{kQ}{E}}
+-cc :: \frac{1}{C}=\frac{1}{C_{1}}+\frac{1}{C_{2}} ;; \frac{1}{C_{2}}=\frac{C_{1}-C}{CC_{1}} ;; C_{2}=\frac{CC_{1}}{C_{1}-C}
+-ccc :: y=\frac{ax+b}{cx+d} ;; cxy+dy=ax+b ;; x(cy-a)=b-dy ;; x=\frac{b-dy}{cy-a}
+-cc :: y=\sqrt[3]{x+2} ;; y^{3}=x+2 ;; x=y^{3}-2
+-ccc :: y=\ln(3x-1) ;; e^{y}=3x-1 ;; 3x=e^{y}+1 ;; x=\frac{e^{y}+1}{3}
+-ccc :: y=2e^{x}-3 ;; \frac{y+3}{2}=e^{x} ;; x=\ln\frac{y+3}{2} ;; x=\ln(y+3)-\ln 2
+-cc :: G=\frac{4\pi^{2}r^{3}}{T^{2}M} ;; r^{3}=\frac{GMT^{2}}{4\pi^{2}} ;; r=\sqrt[3]{\frac{GMT^{2}}{4\pi^{2}}}
+-cc :: \frac{a}{b+x}=c ;; a=bc+cx ;; x=\frac{a-bc}{c}
+-cc :: \frac{a}{b+x}=c ;; b+x=\frac{a}{c} ;; x=\frac{a}{c}-b
+-cc :: p=\frac{F}{A}+\rho gh ;; p-\frac{F}{A}=\rho gh ;; h=\frac{pA-F}{\rho gA}
+-cc :: I=\frac{U}{R_{i}+R_{a}} ;; R_{i}+R_{a}=\frac{U}{I} ;; R_{a}=\frac{U}{I}-R_{i}
+-cc :: E_{k}=\frac{1}{2}mv^{2} ;; \frac{2E_{k}}{m}=v^{2} ;; v=\pm\sqrt{\frac{2E_{k}}{m}}
+-cc :: V=\frac{1}{3}\pi r^{2}h ;; 3V=\pi r^{2}h ;; h=\frac{3V}{\pi r^{2}}
+-cc :: \sin\alpha=\frac{a}{c} ;; a=c\sin\alpha ;; c=\frac{a}{\sin\alpha}
+-ccc :: x^{2}+bx+c=0 ;; \left(x+\frac{b}{2}\right)^{2}-\frac{b^{2}}{4}+c=0 ;; \left(x+\frac{b}{2}\right)^{2}=\frac{b^{2}-4c}{4} ;; x=\frac{-b\pm\sqrt{b^{2}-4c}}{2}
+-cc :: x^{2}-2ax+a^{2}=b^{2} ;; (x-a)^{2}=b^{2} ;; x=a\pm b
+-ccc :: x^{2}+ax=2a^{2} ;; x^{2}+ax-2a^{2}=0 ;; (x-a)(x+2a)=0 ;; x=a\text{ or }x=-2a
+-cc :: ax^{2}-bx=0 ;; x(ax-b)=0 ;; x=0,x=\frac{b}{a}
+-cc :: -x^{2}+6x-5=0 ;; x^{2}-6x+5=0 ;; x_{1}=1,x_{2}=5
+-cc :: \sin x\cos x=\frac{1}{4} ;; \sin 2x=\frac{1}{2} ;; 2x=\frac{\pi}{6}+2k\pi
+-cc :: \sin x=\sqrt{3}\cos x ;; \tan x=\sqrt{3} ;; x=\frac{\pi}{3}+k\pi
+-cc :: \cos^{2}x-\sin^{2}x=0 ;; \cos 2x=0 ;; x=\frac{\pi}{4}+\frac{k\pi}{2}
+-c :: \frac{a}{x}-\frac{b}{x}+d=c ;; x=\frac{a-b}{c-d}
+-c- :: \ddot{\theta}+\frac{g}{l}\sin\theta=0 ;; \sin\theta\approx\theta ;; \ddot{\theta}+\frac{g}{l}\theta=0
+-c-- :: \ddot{\theta}+\frac{g}{l}\sin\theta=0 ;; \sin\theta=\theta-\frac{\theta^{3}}{6}+\cdots ;; |\theta|\ll 1 ;; \ddot{\theta}+\frac{g}{l}\theta=0
+-c :: I=I_{0}e^{-\frac{t}{\tau}} ;; t=-\tau\ln\frac{I}{I_{0}}
+-c :: I=I_{0}e^{-\frac{t}{\tau}} ;; t=\tau\ln\frac{I_{0}}{I}
+-c :: \frac{N}{N_{0}}=e^{-\lambda t} ;; \lambda t=\ln\frac{N_{0}}{N}
+-c :: T=mg+ma ;; T=m(g+a)
+-c :: K=K_{0}+K_{0}pt ;; K=K_{0}(1+pt)
+-c :: E=\frac{1}{2}mv^{2}+mgh ;; E=\frac{1}{2}m(v^{2}+2gh)
+-c :: \frac{1}{a}+\frac{1}{b}=1 ;; a+b=ab
+-c :: \frac{x}{a}+\frac{x}{b}=1 ;; bx+ax=ab
+-c :: D=(x+h)^{2}-x^{2} ;; D=2xh+h^{2}
+-c :: m=\frac{(x+h)^{2}-x^{2}}{h} ;; m=2x+h
+-c :: \frac{1}{R}=\frac{1}{R_{1}}+\frac{1}{R_{2}} ;; R=\frac{R_{1}R_{2}}{R_{1}+R_{2}}
+-c :: E_{k}=\frac{1}{2}m(2v)^{2} ;; E_{k}=2mv^{2}
+-c :: y=\frac{a+b}{a} ;; y=1+\frac{b}{a}
+-c :: y=x^{2}+2ax+b ;; y=(x+a)^{2}+b-a^{2}
+-c :: S=k\ln\frac{V}{V_{0}} ;; S=k\ln V-k\ln V_{0}
+-c :: y=\ln\frac{a^{2}}{b^{2}} ;; y=2\ln\frac{a}{b}
+-c :: E=\frac{p^{2}}{2m} ;; p=\sqrt{2mE}
+-c :: E=hf,c=\lambda f ;; E=\frac{hc}{\lambda}
+-c :: P=\frac{U^{2}}{R} ;; R=\frac{U^{2}}{P}
+-c :: x+y=10 ;; y=10-x
+-c :: 2x+3y=12 ;; y=4-\frac{2}{3}x
+-c :: 2x-5y=10 ;; y=\frac{2}{5}x-2
+-c :: \frac{x}{y}=3 ;; y=\frac{x}{3}
+-c :: x^{2}+y^{2}=25 ;; y=\sqrt{25-x^{2}}
+-c :: x^{2}+y^{2}+4x-6y=3 ;; (x+2)^{2}+(y-3)^{2}=16
+---c :: f(x)=x^{2} ;; 2x-4+\mu=0 ;; \mu(x-3)=0 ;; \mu=0
+-cc :: x^{2}y-4y=0 ;; y(x^{2}-4)=0 ;; y(x-2)=0
+-c :: ax-4a=0 ;; a(x-4)=0
+-c :: ax-4a=0 ;; x=4
+-c :: abx-aby=0 ;; ab(x-y)=0
+-c :: mgh-\frac{1}{2}mv^{2}=0 ;; m(gh-\frac{1}{2}v^{2})=0
+-c :: x^{2}+px+q=0 ;; (x+\frac{p}{2})^{2}=\frac{p^{2}}{4}-q
+-c :: x^{2}-6x=k ;; (x-3)^{2}=k+9
+-c :: y=x^{2}+2ax ;; y=(x+a)^{2}-a^{2}
+-c :: ax^{2}+bx+c=0 ;; a(x+\frac{b}{2a})^{2}=\frac{b^{2}}{4a}-c
+-c :: x^{2}+y^{2}=2ax ;; (x-a)^{2}+y^{2}=a^{2}
+-c :: x^{2}+y^{2}+2ax+2by=c ;; (x+a)^{2}+(y+b)^{2}=c+a^{2}+b^{2}
+-c :: x^{2}+2xy=5 ;; (x+y)^{2}=5+y^{2}
+-c :: 0=x^{2}+2ax+c ;; 0=(x+a)^{2}-a^{2}+c
+-c :: 4x^{2}+4ax=b ;; (2x+a)^{2}=b+a^{2}
+-c :: 2x^{2}+4ax=b ;; 2(x+a)^{2}=b+2a^{2}
+-c :: 2x^{2}+4ax=b ;; (x+a)^{2}=\frac{b}{2}+a^{2}
+-c :: 9x^{2}+16y^{2}=144 ;; \frac{x^{2}}{16}+\frac{y^{2}}{9}=1
+-c :: T=2\pi\sqrt{\frac{l}{g}} ;; \frac{T^{2}}{4\pi^{2}}=\frac{l}{g}
+-c :: T=2\pi\sqrt{\frac{m}{k}} ;; \left(\frac{T}{2\pi}\right)^{2}=\frac{m}{k}
+-c :: v=\sqrt{\frac{2E}{m}} ;; \frac{v^{2}}{2}=\frac{E}{m}
+-c :: v=\sqrt{2gh} ;; \frac{v^{2}}{2g}=h
+-c :: r=\sqrt{\frac{A}{\pi}} ;; \pi r^{2}=A
+-c :: r=\sqrt[3]{\frac{3V}{4\pi}} ;; 4\pi r^{3}=3V
+-c :: f=\frac{1}{2\pi\sqrt{LC}} ;; 4\pi^{2}f^{2}LC=1
+-c :: f=\frac{1}{2\pi\sqrt{LC}} ;; 2\pi f\sqrt{LC}=1
+-c :: \sqrt{x+y}=3z ;; x+y=9z^{2}
+-c :: x-1=\sqrt{y} ;; x^{2}-2x+1=y
+-c :: \frac{ax}{b}=c ;; x=\frac{bc}{a}
+-c :: S=2\pi r^{2}+2\pi rh ;; h=\frac{S-2\pi r^{2}}{2\pi r}
+-c :: y=\frac{ax+b}{cx+d} ;; x=\frac{b-dy}{cy-a}
+-c :: x^{2}+y^{2}-4x+6y=12 ;; (x-2)^{2}-4+(y+3)^{2}-9=12
+-c :: x^{2}+px+q=0 ;; x=-\frac{p}{2}\pm\sqrt{\left(\frac{p}{2}\right)^{2}-q}
+-c :: kx^2-3x+1=0 ;; x=\frac{3\pm\sqrt{9-4k}}{2k}
+-c :: ax^2+bx+c=0 ;; x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
+-c :: x^2-2kx+m=0 ;; x=k\pm\sqrt{k^2-m}
+-c :: \frac12gt^2-vt+h=0 ;; t=\frac{v\pm\sqrt{v^2-2gh}}{g}
+-c :: ax^2+bx+c=0 ;; x=-\frac{b}{2a}\pm\sqrt{\frac{b^2}{4a^2}-\frac ca}
+-cc :: V=\frac{\pi r^2h}{3} ;; 3V=\pi r^2h ;; r=\sqrt{\frac{3V}{\pi h}}
+-c :: F=\frac95C+32 ;; C=\frac59(F-32)
+-c :: S=2\pi r^2+2\pi rh ;; h=\frac{S}{2\pi r}-r
+-c :: P=\frac{U^2}{R} ;; U=\sqrt{PR}
+-c :: A=P(1+r)^n ;; r=\sqrt[n]{\frac AP}-1
+-c :: A=P(1+r)^n ;; n=\frac{\ln A-\ln P}{\ln(1+r)}
+-c :: N=N_0e^{-kt} ;; t=\frac{\ln\frac{N_0}{N}}{k}
+-c :: v=\sqrt{2gh} ;; h=\frac{v^2}{2g}
+-c :: ax+b=cx+d ;; x=\frac{d-b}{a-c}
+-cc :: y=\frac{x+1}{x-2} ;; xy-2y=x+1 ;; x=\frac{2y+1}{y-1}
+-c :: \frac{a}{b}=\frac{c}{d} ;; \frac ac=\frac bd
+-c :: a^2=b^2+c^2-2bc\cos A ;; \cos A=\frac{b^2+c^2-a^2}{2bc}
+-c :: \frac{\sin A}{a}=\frac{\sin B}{b} ;; \sin A=\frac{a\sin B}{b}
+-c :: \frac{V_1}{T_1}=\frac{V_2}{T_2} ;; V_1=\frac{V_2T_1}{T_2}
+-c :: n_1\sin\alpha=n_2\sin\beta ;; \sin\alpha=\frac{n_2\sin\beta}{n_1}
+-c :: \tan\alpha=\frac{a}{b} ;; b=\frac{a}{\tan\alpha}
+-c :: \frac{\sin\alpha}{\sin\beta}=\frac{c_1}{c_2} ;; \sin\beta=\frac{c_2\sin\alpha}{c_1}
+-c :: F=G\frac{m_1m_2}{r^2} ;; r^2=\frac{Gm_1m_2}{F}
+-c :: pV=nRT ;; \frac{p}{T}=\frac{nR}{V}
+-c :: \frac{x^2}{a^2}=\frac{y^2}{b^2} ;; y^2=\frac{b^2x^2}{a^2}
+-c :: L=10\lg\frac{I}{I_0} ;; I=I_0\cdot10^{L/10}
+-cc :: L=10\lg\frac{I}{I_0} ;; \frac{L}{10}=\lg\frac{I}{I_0} ;; 10^{L/10}=\frac{I}{I_0}
+-c :: k=Ae^{-\frac{E}{RT}} ;; \ln k=\ln A-\frac{E}{RT}
+-c :: k=Ae^{-\frac{E}{RT}} ;; E=-RT\ln\frac kA
+-c :: k=Ae^{-\frac{E}{RT}} ;; T=\frac{E}{R\ln\frac Ak}
+-c :: \frac1f=\frac1g+\frac1b ;; b=\frac{fg}{g-f}
+-c :: \frac1f=\frac1g+\frac1b ;; \frac1b=\frac{g-f}{fg}
+-c :: E=\frac12mv^2+mgh ;; v=\sqrt{\frac{2E}{m}-2gh}
+-c :: E=\frac12mv^2+mgh ;; m=\frac{2E}{v^2+2gh}
+-c :: K=K_0\left(1+\frac{p}{100}\right)^n ;; p=100\left(\sqrt[n]{\frac{K}{K_0}}-1\right)
+-c :: K=K_0\left(1+\frac{p}{100}\right)^n ;; K_0=\frac{K}{\left(1+\frac{p}{100}\right)^n}
+-c :: A=\frac{a+c}{2}h ;; a=\frac{2A}{h}-c
+-c :: V=\frac43\pi r^3 ;; r=\sqrt[3]{\frac{3V}{4\pi}}
+-c :: \omega=\frac{1}{\sqrt{LC}} ;; C=\frac{1}{\omega^2L}
+-c :: c^2=a^2+b^2 ;; a=\sqrt{c^2-b^2}
+-c :: s_n=\frac{n}{2}(a_1+a_n) ;; a_n=\frac{2s_n}{n}-a_1
+-c :: a_n=a_1+(n-1)d ;; n=\frac{a_n-a_1}{d}+1
+-c :: a_n=a_1q^{n-1} ;; q=\sqrt[n-1]{\frac{a_n}{a_1}}
+-c :: mg\sin\alpha=ma ;; a=g\sin\alpha
+-c :: m_1c(T-T_1)=m_2c(T_2-T) ;; m_1(T-T_1)=m_2(T_2-T)
+-c :: m_1c(T-T_1)=m_2c(T_2-T) ;; T=\frac{m_1T_1+m_2T_2}{m_1+m_2}
+-c :: \rho gV=mg ;; m=\rho V
+-c :: G\frac{Mm}{r^2}=\frac{mv^2}{r} ;; v=\sqrt{\frac{GM}{r}}
+-c :: G\frac{Mm}{r^2}=m\omega^2r ;; r^3=\frac{GM}{\omega^2}
+-c :: qvB=\frac{mv^2}{r} ;; r=\frac{mv}{qB}
+-c :: \frac{U_1}{U_2}=\frac{N_1}{N_2} ;; U_1=\frac{N_1U_2}{N_2}
+-c :: \frac{a}{x^2}=\frac{b}{c^2} ;; x^2=\frac{ac^2}{b}
+-c-- :: D_n=(n-1)(D_{n-1}+D_{n-2}) ;; D_n-nD_{n-1}=-(D_{n-1}-(n-1)D_{n-2}) ;; D_n-nD_{n-1}=(-1)^n(D_0-0D_{-1}) ;; D_n=nD_{n-1}+(-1)^n
+-c-- :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \det(A-\lambda I)=(2-\lambda)^2-1=0 ;; \lambda_1=3,\quad v_1=\begin{pmatrix}1\\1\end{pmatrix} ;; \lambda_2=1,\quad v_2=\begin{pmatrix}1\\-1\end{pmatrix}
+-cc :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \det(A-\lambda I)=(2-\lambda)^2-1=0 ;; \lambda_1=3,\lambda_2=1
+-c- :: \frac{d}{dx}(k\frac{dT}{dx})=0,\quad T(0)=T_0,\quad T(L)=T_1 ;; k\frac{dT}{dx}=C_1 ;; T(x)=\frac{C_1}{k}x+C_2
+-- :: (2-x)^2-1=0 ;; x_1=3,\quad v_1=\begin{pmatrix}1\\1\end{pmatrix}
+--- :: \lambda^2-4\lambda+3=0 ;; \lambda_1=3,\quad v_1=\begin{pmatrix}1\\1\end{pmatrix} ;; \lambda_2=1,\quad v_2=\begin{pmatrix}1\\-1\end{pmatrix}
+--- :: (\lambda-3)(\lambda-1)=0 ;; \lambda_1=3,\quad v_1=\begin{pmatrix}1\\1\end{pmatrix} ;; \lambda_2=1,\quad v_2=\begin{pmatrix}1\\-1\end{pmatrix}
+--- :: \det(A-\lambda I)=\lambda^2-5\lambda+6=0 ;; \lambda_1=2,\ v_1=\begin{pmatrix}1\\1\end{pmatrix} ;; \lambda_2=3,\ v_2=\begin{pmatrix}1\\2\end{pmatrix}
+-cc :: k\frac{dT}{dx}=C_1 ;; T(x)=\frac{C_1}{k}x+C_2 ;; \frac{dT}{dx}=\frac{C_1}{k}
+-cc :: y''=6x ;; y'=3x^2+C_1 ;; y=x^3+C_1x+C_2
+--c :: EIy''=-Px ;; EIy'=-\frac{Px^2}{2}+C_1 ;; EIy=-\frac{Px^3}{6}+C_1x+C_2
+# Right work: numbers
+-c :: x^{2}+6x+5=0 ;; (x+3)^{2}-9+5=0
+-c :: x^{2}+6x+5=0 ;; (x+3)^{2}=4
+-c :: x^{2}+y^{2}-6x+4y=12 ;; (x-3)^{2}+(y+2)^{2}=25
+-ccc :: \sqrt{x+5}-\sqrt{x}=1 ;; \sqrt{x+5}=1+\sqrt{x} ;; x+5=1+2\sqrt{x}+x ;; \sqrt{x}=2
+-cc :: \frac{2}{x}+\frac{1}{x+1}=1 ;; 2(x+1)+x=x(x+1) ;; x^{2}-2x-2=0
+-ccc :: \frac{x}{x-2}+\frac{1}{x+2}=1 ;; x(x+2)+(x-2)=(x-2)(x+2) ;; x^{2}+3x-2=x^{2}-4 ;; 3x=-2
+-cc :: x^{4}-5x^{2}+4=0 ;; (x^{2}-1)(x^{2}-4)=0 ;; x=\pm 1,x=\pm 2
+-cc :: 7-2(3x-1)=5x+20 ;; 9-6x=5x+20 ;; x=-1
+-ccc :: \frac{2x-1}{3}=\frac{x+4}{2} ;; 2(2x-1)=3(x+4) ;; 4x-2=3x+12 ;; x=14
+-ccc :: x(x+5)=14 ;; x^{2}+5x-14=0 ;; (x+7)(x-2)=0 ;; x=-7\text{ or }x=2
+-cc :: x^{2}+10x+21=0 ;; (x+5)^{2}=4 ;; x+5=\pm 2
+-c :: 4x^{2}-4x-3=0 ;; x=\frac{4\pm 8}{8}
+-cc :: 5^{2x-1}=125 ;; 2x-1=3 ;; x=2
+-cc :: 2^{x}\cdot 2^{x+1}=32 ;; 2^{2x+1}=2^{5} ;; x=2
+-cc :: \log_{2}(3x-1)=3 ;; 3x-1=8 ;; x=3
+-c :: \ln x-\ln 4=2 ;; x=4e^{2}
+-cc :: \sqrt{x}+2=6 ;; \sqrt{x}=4 ;; x=16
+-c :: 2\sqrt{x}=10 ;; 4x=100
+-c :: x^{-2}=\frac{1}{9} ;; x=\pm 3
+-cc :: 1000e^{-0.2t}=500 ;; e^{-0.2t}=0.5 ;; t=5\ln 2
+-c :: 3\sin x=2\cos x ;; \tan x=\frac{2}{3}
+-c :: |2x-5|=9 ;; x=7\text{ or }x=-2
+-c :: \frac{3}{x}-\frac{1}{x+2}=1 ;; 3(x+2)-x=x(x+2)
+-c-c :: 2x+3=7 ;; x=2 ;; 2x+5=7 ;; x=1
+--cc :: y=2x+1 ;; x+y=7 ;; x+2x+1=7 ;; x=2
+--c :: x^{2}+y^{2}=25 ;; y=x+1 ;; x^{2}+(x+1)^{2}=25
+-c :: -2x^{2}+8x-6=0 ;; x^{2}-4x+3=0
+-c :: e^{x}-6e^{-x}=1 ;; e^{2x}-6=e^{x}
+-c :: 4x^{2}=9 ;; (2x-3)(2x+3)=0
+-c :: 3x^{2}-2=5x ;; 3x^{2}-5x-2=0
+-cccc :: e^{x}-6e^{-x}=1 ;; e^{2x}-e^{x}-6=0 ;; (e^{x}-3)(e^{x}+2)=0 ;; e^{x}=3 ;; x=\ln 3
+-ccc :: 2^{x}+8\cdot 2^{-x}=6 ;; 2^{2x}-6\cdot 2^{x}+8=0 ;; 2^{x}=2\text{ or }2^{x}=4 ;; x=1\text{ or }x=2
+-cc :: x^{4}-13x^{2}+36=0 ;; x^{2}=4\text{ or }x^{2}=9 ;; x=\pm 2\text{ or }x=\pm 3
+-ccc :: x^{4}-13x^{2}+36=0 ;; (x^{2}-4)(x^{2}-9)=0 ;; x^{2}=4,\ x^{2}=9 ;; x=-2,\ x=2,\ x=-3,\ x=3
+-c :: \log x-\log 4=3 ;; \frac{x}{4}=1000
+-c :: \log(x+1)=2 ;; x=99
+-ccc :: 3(x-2)^{2}=27 ;; (x-2)^{2}=9 ;; x-2=\pm 3 ;; x=5\text{ or }x=-1
+-c :: 4(x-2)^{2}=36 ;; (2x-4)^{2}=36
+-c :: 4(x-2)^{2}=36 ;; 2(x-2)=\pm 6
+-cc :: 60=75e^{-0.1t} ;; 0.8=e^{-0.1t} ;; t=-\frac{\ln 0.8}{0.1}
+-c :: 60=75e^{-0.1t} ;; t=-10\ln 0.8
+-c :: 60=75e^{-0.1t} ;; t=10\ln\frac{5}{4}
+-cc :: |3-2x|=7 ;; 3-2x=7\text{ or }3-2x=-7 ;; x=-2\text{ or }x=5
+-c :: |3-2x|=7 ;; 3-2x=7\text{ or }-3+2x=7
+-c :: |3-2x|=7 ;; 3-2x=7\text{ or }2x-3=7
+-cc :: -\frac{1}{2}x^{2}+3x-4=0 ;; x^{2}-6x+8=0 ;; (x-2)(x-4)=0
+-cc :: \left(\frac{1}{2}\right)^{x}=8 ;; 2^{-x}=2^{3} ;; x=-3
+-c :: \left(\frac{1}{2}\right)^{x}=8 ;; x=\frac{\ln 8}{\ln 0.5}
+-ccc :: \cos 2x=3\sin x-1 ;; 1-2\sin^{2}x=3\sin x-1 ;; 2\sin^{2}x+3\sin x-2=0 ;; (2\sin x-1)(\sin x+2)=0
+-cc :: \frac{x}{x-3}-\frac{3}{x}=1 ;; x^{2}-3(x-3)=x(x-3) ;; 9=0
+-ccc :: x^{2}=5x-6 ;; x^{2}-5x+6=0 ;; (x-2)(x-3)=0 ;; x=2\text{ or }x=3
+-c :: x^{2}=5x-6 ;; -x^{2}+5x-6=0
+-c :: x^{2}+x=6 ;; 6-x-x^{2}=0
+-c :: x^{2}+x=6 ;; -(x+3)(x-2)=0
+-c :: x^{2}+x=6 ;; (3+x)(2-x)=0
+-c :: 1+\ln x=3 ;; e\cdot x=e^{3}
+-c :: 5-2\ln x=1 ;; x=e^{2}
+-ccc :: \frac{3x-1}{4}-\frac{x+2}{6}=\frac{1}{3} ;; 3(3x-1)-2(x+2)=4 ;; 7x-7=4 ;; x=\frac{11}{7}
+-ccc :: 0.4(x-2)=1.2-0.1x ;; 4(x-2)=12-x ;; 5x=20 ;; x=4
+-cc :: \frac{5}{2x-3}=\frac{1}{x} ;; 5x=2x-3 ;; x=-1
+-ccc :: x^{2}-6x=-4 ;; x^{2}-6x+9=5 ;; (x-3)^{2}=5 ;; x=3\pm\sqrt{5}
+-cccc :: 3x^{2}+2x-1=0 ;; x^{2}+\frac{2}{3}x=\frac{1}{3} ;; \left(x+\frac{1}{3}\right)^{2}=\frac{1}{3}+\frac{1}{9} ;; x+\frac{1}{3}=\pm\frac{2}{3} ;; x=-1,x=\frac{1}{3}
+-ccc :: 2x^{2}-4x-1=0 ;; 2(x^{2}-2x)-1=0 ;; 2(x-1)^{2}-3=0 ;; x=1\pm\sqrt{\frac{3}{2}}
+-ccc :: 2x^{2}-4x-1=0 ;; 2(x^{2}-2x+1-1)-1=0 ;; 2(x-1)^{2}-2-1=0 ;; (x-1)^{2}=\frac{3}{2}
+-cccc :: 2^{x}+2^{x+2}=40 ;; 2^{x}(1+4)=40 ;; 2^{x}=8 ;; 2^{x}=2^{3} ;; x=3
+-ccc :: 7^{x-1}=2^{x} ;; (x-1)\ln 7=x\ln 2 ;; x(\ln 7-\ln 2)=\ln 7 ;; x=\frac{\ln 7}{\ln 7-\ln 2}
+-ccc :: \log_{2}x+\log_{4}x=3 ;; \log_{2}x+\frac{\log_{2}x}{2}=3 ;; \frac{3}{2}\log_{2}x=3 ;; x=4
+-ccc :: \ln(x-1)+\ln(x+1)=\ln 8 ;; \ln(x^{2}-1)=\ln 8 ;; x^{2}=9 ;; x=3
+-ccc :: 2\log x-\log(x-1)=\log 4 ;; \frac{x^{2}}{x-1}=4 ;; x^{2}-4x+4=0 ;; x=2
+-cc :: \log_{x}16=2 ;; x^{2}=16 ;; x=4
+-cc :: \sqrt{3x+1}-\sqrt{x+4}=1 ;; 3x+1=1+2\sqrt{x+4}+x+4 ;; 2x-4=2\sqrt{x+4}
+-ccc :: \sin 2x+\cos x=0 ;; 2\sin x\cos x+\cos x=0 ;; \cos x(2\sin x+1)=0 ;; \cos x=0\text{ or }\sin x=-\frac{1}{2}
+-ccc :: 2\cos^{2}x+\sin x=1 ;; 2-2\sin^{2}x+\sin x=1 ;; 2\sin^{2}x-\sin x-1=0 ;; \sin x=1\text{ or }\sin x=-\frac{1}{2}
+-cc :: |x-1|=|x+3| ;; x-1=-(x+3) ;; x=-1
+-cc :: |2x+1|=x+5 ;; 2x+1=x+5\text{ or }-2x-1=x+5 ;; x=4\text{ or }x=-2
+-cc :: \frac{x^{2}-9}{x-3}=7 ;; x+3=7 ;; x=4
+-ccc :: x^{3}-4x^{2}+4x=0 ;; x(x^{2}-4x+4)=0 ;; x(x-2)^{2}=0 ;; x=0,x=2
+-ccc :: x^{3}+2x^{2}-x-2=0 ;; x^{2}(x+2)-(x+2)=0 ;; (x+2)(x^{2}-1)=0 ;; x=-2,x=\pm 1
+-ccc :: (x-1)^{2}=(2x+3)^{2} ;; x-1=\pm(2x+3) ;; x-1=2x+3\text{ or }x-1=-2x-3 ;; x=-4\text{ or }x=-\frac{2}{3}
+-cc :: \frac{x}{x+1}=\frac{2}{3} ;; 3x=2x+2 ;; x=2
+-cc :: \frac{x-3}{x+1}=\frac{x+2}{x-1} ;; (x-3)(x-1)=(x+2)(x+1) ;; x^{2}-4x+3=x^{2}+3x+2
+-ccc :: 4-\frac{x-1}{3}=2x ;; 12-(x-1)=6x ;; 13-x=6x ;; x=\frac{13}{7}
+-cc :: \frac{2}{3}(x-6)=\frac{1}{2}x-1 ;; 4(x-6)=3x-6 ;; x=18
+-ccc :: \ln(x+3)-\ln x=1 ;; \frac{x+3}{x}=e ;; x+3=ex ;; x=\frac{3}{e-1}
+-ccc :: \log_{2}(x-3)+\log_{2}(x+1)=5 ;; (x-3)(x+1)=32 ;; x^{2}-2x-35=0 ;; x=7
+-cc :: \log_{3}(x+2)=1+\log_{3}(x-4) ;; x+2=3(x-4) ;; x=7
+-ccc :: \lg x^{2}-\lg 4=2 ;; \frac{x^{2}}{4}=100 ;; x^{2}=400 ;; x=\pm 20
+-cc :: \sqrt{x-2}=\sqrt{2x-7} ;; x-2=2x-7 ;; x=5
+-cc :: \sqrt{2x+3}=x ;; 2x+3=x^{2} ;; x=3
+-ccc :: x-\sqrt{x+7}=5 ;; x-5=\sqrt{x+7} ;; x^{2}-10x+25=x+7 ;; x=9
+-ccc :: \frac{x-3}{x+1}=\frac{x+2}{x-1} ;; x^{2}-4x+3=x^{2}+3x+2 ;; -7x=-1 ;; x=\frac{1}{7}
+-ccc :: \frac{1}{x-1}-\frac{1}{x+1}=\frac{2}{3} ;; \frac{2}{x^{2}-1}=\frac{2}{3} ;; x^{2}-1=3 ;; x=\pm 2
+-cc :: \frac{3}{x^{2}-4}=\frac{1}{x-2} ;; 3=x+2 ;; x=1
+-ccc :: \frac{x}{x-3}-\frac{3}{x}=1 ;; x^{2}-3(x-3)=x(x-3) ;; -3x+9=-3x ;; \text{no solution}
+-ccc :: 0.05x^{2}=0.2 ;; 5x^{2}=20 ;; x^{2}=4 ;; x=\pm 2
+-cc :: -\frac{1}{2}x^{2}+3x-4=0 ;; x^{2}-6x+8=0 ;; x=2,x=4
+-ccc :: (2x-1)^{2}-(x+2)^{2}=0 ;; (2x-1-x-2)(2x-1+x+2)=0 ;; (x-3)(3x+1)=0 ;; x=3,x=-\frac{1}{3}
+-cc :: 3(x-2)^{2}=27 ;; (x-2)^{2}=9 ;; x-2=\pm 3
+-cc :: 2^{x+1}+2^{x}=24 ;; 3\cdot 2^{x}=24 ;; 2^{x}=8
+-ccc :: 3^{2x}-4\cdot 3^{x}+3=0 ;; (3^{x})^{2}-4\cdot 3^{x}+3=0 ;; 3^{x}=1\text{ or }3^{x}=3 ;; x=0\text{ or }x=1
+-ccc :: e^{x}-6e^{-x}=1 ;; e^{2x}-6=e^{x} ;; e^{2x}-e^{x}-6=0 ;; e^{x}=3
+-cc :: 5^{x}=3\cdot 2^{x} ;; \left(\frac{5}{2}\right)^{x}=3 ;; x=\frac{\ln 3}{\ln 2.5}
+-ccc :: 80=20+75e^{-0.1t} ;; 60=75e^{-0.1t} ;; 0.8=e^{-0.1t} ;; t=-10\ln 0.8
+-ccc :: \cos 2x=3\sin x-1 ;; 1-2\sin^{2}x=3\sin x-1 ;; 2\sin^{2}x+3\sin x-2=0 ;; \sin x=\frac{1}{2}
+-cc :: 3\tan^{2}x-1=0 ;; \tan^{2}x=\frac{1}{3} ;; \tan x=\pm\frac{1}{\sqrt{3}}
+-cc :: |x-3|=2x ;; x-3=2x\text{ or }x-3=-2x ;; x=1
+-cc :: \sqrt{(x-1)^{2}}=4 ;; |x-1|=4 ;; x=5\text{ or }x=-3
+-c :: \frac{3}{x}+\frac{4}{x}=2 ;; x=\frac{7}{2}
+-c :: 9^{x}-12\cdot 3^{x}+27=0 ;; 3^{x}=3 or 3^{x}=9
+-c :: 9^{x}-12\cdot 3^{x}+27=0 ;; 3^{x}=3,3^{x}=9
+-c :: \cos 2x=\sin x ;; 2\sin^{2}x+\sin x-1=0
+-c :: \frac{1}{2}=e^{-\lambda T} ;; T=\frac{\ln 2}{\lambda}
+-c :: 0.4=e^{-0.2t} ;; 0.2t=\ln 2.5
+-c :: 10^{-x}=0.02 ;; x=\log 50
+-c :: x^{2}+6x=-2 ;; x^{2}+6x+36=34
+-c :: x^{2}+6x=-2 ;; x^{2}+6x+9=7
+-c :: 2x^{2}+8x=10 ;; 2(x+2)^{2}=18
+-c :: x^{2}-5x+1=0 ;; (x-\frac{5}{2})^{2}=\frac{21}{4}
+-c :: x(x+3)-2(x+3)=0 ;; (x-2)(x+3)=0
+-c :: \sqrt{x+5}=1+\sqrt{x} ;; x+5=1+2\sqrt{x}+x
+-c :: \log_{2}(x-1)=5 ;; x=33
+-c :: 5\cdot 2^{x}=40 ;; 2^{x}=8
+-c :: 2^{x}+2^{x+1}=24 ;; 3\cdot 2^{x}=24
+-c :: 4^{x}=2^{x+3} ;; 2x=x+3
+-c :: 5^{x+1}+5^{x-1}=26 ;; 5^{x}(5+\frac{1}{5})=26
+-c :: 9^{x+1}=27^{x} ;; 2(x+1)=3x
+-cc :: 5-(x-2)=2x ;; 7-x=2x ;; 7=3x
+-cc :: x^{2}-(x-1)^{2}=5 ;; 2x-1=5 ;; x=3
+-cc :: (2x-1)^{2}=(2x+3)(2x-3) ;; -4x+1=-9 ;; x=\frac{5}{2}
+--c :: x-\lambda=0 ;; \lambda(1-x)=0 ;; x=1,\lambda=1
+-c :: xy-4y=0 ;; y=0
+-c :: ax-4a=0 ;; ax=4a
+-c :: ax-4a=0 ;; a=0
+-cc :: mgh=\frac{1}{2}mv^{2} ;; 2mgh=mv^{2} ;; 2gh=v^{2}
+-c :: |x-3|=5 ;; x-3=5\text{ or }-x+3=5
+-c :: |x-3|=5 ;; x-3=5\text{ or }x-3=-5
+-cc :: x^{2}+6x+2=0 ;; (x+3)^{2}=7 ;; x+3=\pm\sqrt{7}
+-c :: |2x+1|=7 ;; 2x+1=7,2x+1=-7
+-c :: (2x-1)^{2}=25 ;; 1-2x=\pm 5
+-c :: 4(x-1)^{2}=25 ;; 2(x-1)=\pm 5
+-c :: (2x-1)^{2}=25 ;; x-\frac{1}{2}=\pm\frac{5}{2}
+-c :: 0{,}5x-1{,}5=2 ;; x-3=4
+-cc :: 3\cdot(x-4)=2\cdot x+1 ;; 3x-12=2x+1 ;; x=13
+-c :: 6x\div 2=9 ;; x=3
+-c :: \frac{1}{2}(x+3)=x-1 ;; x+3=2x-2
+-c :: x:4=3:2 ;; x=6
+-c :: \frac{x+2}{x-1}=\frac{x}{x+1} ;; (x+2)(x+1)=x(x-1)
+-c :: (x+2)(x+1)=x(x-1) ;; 4x=-2
+-c :: \frac{3}{x-2}=6 ;; x-2=\frac{1}{2}
+-c :: \sqrt{x-1}+3=7 ;; x-1=16
+-c :: x^{2}-10x+21=0 ;; x=5\pm\sqrt{25-21}
+-c :: 10^{x}=500 ;; x=\lg 500
+-c :: 5\cdot 3^{x}=45 ;; \ln 5+x\ln 3=\ln 45
+-c :: 100\cdot 1{,}05^{n}=200 ;; n=\frac{\ln 2}{\ln 1{,}05}
+-c :: 2\ln x=\ln 9 ;; x=3
+-c :: \ln x-\ln 2=3 ;; x=2e^{3}
+-c :: \mu mg\cos\alpha=mg\sin\alpha ;; \mu=\tan\alpha
+-c :: mgh=\frac12mv^2 ;; v^2=2gh
+-c :: \lg x=2 ;; x=100
+-cc :: 4(x-2)-3(2x-1)=5 ;; 4x-8-6x+3=5 ;; -2x-5=5
+-c :: -2x=10 ;; x=-5
+-c :: \frac{x-1}{3}-\frac{x+2}{4}=1 ;; 4x-4-3x-6=12
+-c :: 0.2x+1.5=0.7x-1 ;; 2x+15=7x-10
+-c :: 0.2x+1.5=0.7x-1 ;; 0.5x=2.5
+-c :: 0.5x=2.5 ;; x=5
+-c :: x^2-6x+8=0 ;; (x-2)(x-4)=0
+-c :: 3x^2=12x ;; 3x(x-4)=0
+-c :: 3x^2-75=0 ;; x=\pm5
+-c :: (x+3)^2-(x-1)^2=16 ;; x^2+6x+9-x^2+2x-1=16
+-c :: 0.25x-1=0.5 ;; x-4=2
+-c :: 1.2x-0.4=2(0.3x+0.7) ;; 12x-4=2(3x+7)
+-c :: \omega'=\gamma\omega(1-\beta\cos\theta) ;; \theta=0\;\Rightarrow\;\omega'=\gamma\omega(1-\beta)
+-cc :: (2-\lambda)^2-1=0 ;; \lambda_1=3 ;; \lambda_2=1
+-- :: (2-\lambda)^2-1=0 ;; \lambda_1=3,\quad v_1=\begin{pmatrix}1\\1\end{pmatrix}
+# Cases of a product with letters
+--c :: y(x-3)=0 ;; x(y-2)=0 ;; y=0
+--ccc :: y(x-3)=0 ;; x(y-2)=0 ;; y=0 ;; x=0 ;; (0,0)
+--c :: y(x-3)=0 ;; x(y-2)=0 ;; x=3,y=2
+--w :: y(x-3)=0 ;; x(y-2)=0 ;; x=-3 ## This does not follow from the equations above
+-- :: \lambda(x-1)=0 ;; x=2
+-- :: a(x-2)=0 ;; x=5
+--c :: k(T-20)=0 ;; T=25 ;; k=0

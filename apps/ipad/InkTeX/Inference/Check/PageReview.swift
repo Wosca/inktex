@@ -1,25 +1,46 @@
 import CoreGraphics
 import Foundation
+import InkTeXCAS
 
 /// What the checker found on a page.
 struct PageReview: Equatable, Sendable {
     /// Marks by equation id.
     var marks: [UInt64: CheckMark] = [:]
+    /// For a line that carries on an earlier slip, the line that has it.
+    var origins: [UInt64: UInt64] = [:]
     var ghosts: [GraphChecker.Ghost] = []
     var graphs: [CGRect] = []
+    /// False while a line changed since the check, or a complaint about the last line waits for the pen to rest.
+    private(set) var isFinal = false
+    /// The equations as they were checked, by id, and the pieces of working they form.
+    private var checked: [UInt64: String] = [:]
+    private(set) var columns: [[UInt64]] = []
+    /// Lines that begin something new, although they stand below another line.
+    private(set) var starts: Set<UInt64> = []
+    /// Lines without a mark that no marked line carries on from. Check has to say something about them.
+    private(set) var unjudged: Set<UInt64> = []
 
-    var mistakes: Int { marks.values.filter { $0.level == .wrong }.count }
-    var warnings: Int { marks.values.filter { $0.level == .incomplete }.count }
+    /// Lines below others that nothing was said about.
+    var undecided: Int { columns.reduce(0) { $0 + $1.dropFirst().filter { marks[$0] == nil && !starts.contains($0) }.count } }
+    var correct: Int { count(.correct) }
+    var mistakes: Int { count(.wrong) }
+    var warnings: Int { count(.incomplete) }
+    var misreadings: Int { count(.misread) }
+
+    private func count(_ level: CheckMark.Level) -> Int { marks.values.reduce(0) { $0 + ($1.level == level ? 1 : 0) } }
 
     init() {}
 
     /// Equations are only checked as the refined model or the user reads them, so that a slip of the quick
     /// first reading is never called a mistake.
-    init(_ content: PageContent) {
+    /// Stops early in a cancelled task.
+    /// - Parameter checker: Remembers what it has seen, so after a change only the lines from there on are worked out again.
+    init(_ content: PageContent, checker: StepChecker = StepChecker()) {
         let objects = content.objects
+        checked = Self.texts(content)
         let struckOut = Set(content.relations.filter { $0.kind == .strikes }.map(\.to))
         let ready = objects.indices.filter { i in
-            objects[i].kind == .equation && !struckOut.contains(i) && (objects[i].edit != nil || objects[i].refined.map { $0.confidence > 0.4 } == true)
+            objects[i].kind == .equation && !struckOut.contains(i) && objects[i].isReadWell
         }
         // Axes and curves may be classed as nearly anything but writing.
         let ink = objects.filter { $0.kind != .equation && $0.kind != .text }.flatMap(\.strokes)
@@ -33,20 +54,52 @@ struct PageReview: Equatable, Sendable {
 
         let isReady = Set(ready)
         let lines = objects.indices.filter { objects[$0].kind == .equation && !graphs.labels.contains(objects[$0].id) }
-        var checker = StepChecker()
         for column in Self.columns(lines, content).map({ $0.filter { !struckOut.contains($0) } }) {
-            let read = column.map { isReady.contains($0) ? MathLine(latex: objects[$0].latex ?? "") : nil }
-            for (line, mark) in zip(column, checker.check(read)) { marks[objects[line].id] = mark }
+            guard !Task.isCancelled else { return }
+            let read = column.map { isReady.contains($0) ? objects[$0].line : nil }
+            columns.append(column.map { objects[$0].id })
+            let found = checker.check(read)
+            let working = Working(read, found) { checker.check([$0])[0]?.level == .wrong }
+            starts.formUnion(working.starts.map { objects[column[$0]].id })
+            unjudged.formUnion(working.unjudged.map { objects[column[$0]].id })
+            for (line, mark) in zip(column, found) {
+                marks[objects[line].id] = mark
+                if let origin = mark?.follows, column.indices.contains(origin) { origins[objects[line].id] = objects[column[origin]].id }
+            }
         }
+        isFinal = true
     }
 
-    /// What still applies after the page changed: marks of lines that are still there.
+    private static func texts(_ content: PageContent) -> [UInt64: String] {
+        Dictionary(content.equations.map { ($0.id, $0.latex ?? "") }, uniquingKeysWith: { a, _ in a })
+    }
+
+    /// What still applies after the page changed: marks of lines that are still there and say the same. A line that
+    /// was read or typed anew takes the marks of the lines below it along.
     func kept(on content: PageContent) -> PageReview {
-        let ids = Set(content.objects.map(\.id))
+        let texts = Self.texts(content)
+        guard texts != checked else { return self }
+        let anew = Set(checked.compactMap { id, text in texts[id] == nil || texts[id] == text ? nil : id })
+        let below = columns.flatMap { $0.drop { !anew.contains($0) } }
+        let ids = Set(texts.keys).subtracting(anew).subtracting(below)
         var result = self
+        result.isFinal = false
         result.marks = marks.filter { ids.contains($0.key) }
+        result.origins = origins.filter { ids.contains($0.key) && ids.contains($0.value) }
         result.ghosts = ghosts.filter { ids.contains($0.id) }
-        if ids.isEmpty { result.graphs = [] }
+        result.starts = starts.intersection(ids)
+        result.unjudged = unjudged.intersection(ids)
+        if texts.isEmpty { result.graphs = [] }
+        return result
+    }
+
+    /// Without complaints about one line, which may not be finished yet. What `shown` already says about it stays.
+    func sparing(_ line: UInt64?, shown: PageReview) -> PageReview {
+        guard let line, let mark = marks[line], mark.level != .correct, shown.marks[line] != mark else { return self }
+        var result = self
+        result.isFinal = false
+        result.marks[line] = shown.marks[line]
+        result.ghosts.removeAll { $0.id == line }
         return result
     }
 
@@ -79,4 +132,12 @@ struct PageReview: Equatable, Sendable {
             .sorted { (objects[$0].bounds.minY, objects[$0].bounds.minX) < (objects[$1].bounds.minY, objects[$1].bounds.minX) }
         return starts.map { start in Array(sequence(first: start) { next[$0] }) }
     }
+}
+
+extension PageObject {
+    /// Sure enough to be checked. A slip in anything less would be the reader's.
+    var isReadWell: Bool { edit != nil || refined.map { $0.confidence > 0.4 } == true }
+
+    /// What the checker reads. The user's own text has no other readings.
+    var line: MathLine { MathLine(latex: latex ?? "", alternatives: edit == nil ? refined?.alternatives ?? [] : []) }
 }

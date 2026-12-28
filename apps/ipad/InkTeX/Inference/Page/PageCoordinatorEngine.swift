@@ -1,5 +1,6 @@
 import Dispatch
 import Foundation
+import os
 
 /// How two objects on a page relate. Raw values are the names in the coordinator manifest.
 enum PageRelationKind: String, CaseIterable, Sendable {
@@ -43,9 +44,11 @@ protocol PageAnalyzing: AnyObject, Sendable {
 /// Runs the three graphs of the page coordinator. The Python reference is `predict` in
 /// `ml/v4/coordinator/eval_diagrams.py`.
 actor PageCoordinatorEngine: PageAnalyzing {
-    /// Attention memory grows with the square of the stroke count: about 1.1 GB at the peak for 800 strokes.
+    /// Attention memory grows with the square of the stroke count. For 800 strokes the graph needs about 90 MB, or
+    /// 390 MB if it was exported before the exporter split the work into blocks.
     static let maxStrokes = 800
-    /// Relation memory grows with the square of the group count: an estimated 0.75 GB for 400 groups.
+    /// Relation memory grows with the square of the group count: about 90 MB for 400 groups, or 750 MB for an older
+    /// export.
     static let maxRelatedGroups = 400
 
     /// Every ordered pair of groups, or none if there are too many to relate.
@@ -74,7 +77,10 @@ actor PageCoordinatorEngine: PageAnalyzing {
     private let manifest: CoordinatorManifest
     private let kinds: [PageObjectKind]
     private let relationKinds: [PageRelationKind]
-    private let vision: InkOrtSession
+    /// If there is a Core ML version, this one is loaded only when that does not work.
+    private var vision: InkOrtSession?
+    private let coreMLVision: CoreMLGraph?
+    private let loadVision: () throws -> InkOrtSession
     private let strokes: InkOrtSession
     private let relations: InkOrtSession
 
@@ -102,11 +108,51 @@ actor PageCoordinatorEngine: PageAnalyzing {
             guard let file = files[graph]?.file else { throw PageCoordinatorError.incompleteBundle(graph) }
             let url = folder.appendingPathComponent(file)
             guard FileManager.default.fileExists(atPath: url.path) else { throw PageCoordinatorError.incompleteBundle(file) }
-            return try InkOrtSession(modelPath: url.path, options: Tuning.options(threads: threads))
+            return try InkOrtModelCache.shared.session(modelPath: url.path, options: Tuning.options(threads: threads))
         }
-        vision = try session("vision", threads: Tuning.visionThreads)
+        coreMLVision = Self.coreMLVision(in: folder, manifest)
+        loadVision = { try session("vision", threads: Tuning.visionThreads) }
+        vision = try coreMLVision == nil ? session("vision", threads: Tuning.visionThreads) : nil
         strokes = try session("strokes", threads: Tuning.strokesThreads)
         relations = try session("relations", threads: Tuning.relationsThreads)
+    }
+
+    /// Loads that still run in the background would hold on to the memory.
+    deinit { coreMLVision?.releaseMemory() }
+
+    /// RAM of the Core ML vision graph, which is loaded by the first page.
+    nonisolated var coreMLMegabytes: Double { coreMLVision?.megabytes ?? 0 }
+
+    /// What Core ML does for the vision graph. `nil` if this model has no Core ML version.
+    nonisolated var accelerator: AcceleratorInfo? { coreMLVision?.accelerator }
+
+    private static func coreMLVision(in folder: URL, _ manifest: CoordinatorManifest) -> CoreMLGraph? {
+        guard let url = manifest.files["coreml"]?["vision"].map({ folder.appendingPathComponent($0.file) }),
+              FileManager.default.fileExists(atPath: url.path) else { return nil }
+        do {
+            // As fast as the GPU on an M5 Mac, with less memory, and apps may use it in the background.
+            return try CoreMLGraph(archive: url, fastUnits: .cpuAndNeuralEngine, usesCPU: true)
+        } catch {
+            Logger(subsystem: "com.wosca.inktex", category: "coordinator")
+                .error("No Core ML vision graph: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    private func featureMaps(of image: PageImage, _ options: InkOrtRunOptions) throws -> [InkOrtValue] {
+        let names = ["map_0", "map_1", "map_2"]
+        let inputs = try ["image": InkOrtValue(floats: image.pixels, shape: [1, 1, image.height, image.width])]
+        // Core ML does not look at the options, neither before a run nor during it.
+        if options.isTerminated { throw InkOrtError.cancelled }
+        if let maps = coreMLVision?.run("h\(image.height)_w\(image.width)", inputs, outputs: names) {
+            if options.isTerminated { throw InkOrtError.cancelled }
+            return try names.compactMap { try maps[$0]?.converted(to: .float) }
+        }
+        // Preparing the file for the first time takes memory, so free some.
+        if vision == nil { coreMLVision?.releaseMemory() }
+        let session = try vision ?? loadVision()
+        vision = session
+        return try session.run(inputs: inputs, outputs: names, runOptions: options)
     }
 
     static func kind(ofClass name: String) -> PageObjectKind? {
@@ -140,6 +186,10 @@ actor PageCoordinatorEngine: PageAnalyzing {
     }
 
     private func run(_ page: [RawStroke], _ options: InkOrtRunOptions) throws -> PageEvaluation {
+        try autoreleasepool { try runGraphs(page, options) }
+    }
+
+    private func runGraphs(_ page: [RawStroke], _ options: InkOrtRunOptions) throws -> PageEvaluation {
         guard !page.isEmpty else { return PageEvaluation() }
         guard page.count <= Self.maxStrokes else {
             throw PageCoordinatorError.tooManyStrokes(page.count, limit: Self.maxStrokes)
@@ -152,9 +202,7 @@ actor PageCoordinatorEngine: PageAnalyzing {
         let image = PageImage(features: features, settings: settings)
         result.analysis.timings.prepareMs = clock.lap()
 
-        let maps = try vision.run(
-            inputs: ["image": InkOrtValue(floats: image.pixels, shape: [1, 1, image.height, image.width])],
-            outputs: ["map_0", "map_1", "map_2"], runOptions: options)
+        let maps = try featureMaps(of: image, options)
         result.analysis.timings.visionMs = clock.lap()
 
         let box = features.box, points = settings.visionPointIndices.count

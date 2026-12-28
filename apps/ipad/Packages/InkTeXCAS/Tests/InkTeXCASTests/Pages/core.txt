@@ -1,0 +1,1221 @@
+- :: (123)(12) = (13)
+c :: 5>3
+- :: E=mc^{2}
+- :: H(0)=H(1)=0
+- :: I_n^{-1}=I_n
+- :: P(0)=5
+- :: P^{2}=P
+- :: [x,y]=xy-yx
+- :: \beta=\log(2\sqrt{\pi})=1.27
+- :: \det A=3
+- :: \frac{d}{dx}(\mu y)=\mu q(x)
+- :: \frac{x+3}{3}=x
+- :: \int p(x)dx=1
+- :: \int_{-\infty}^{\infty}\frac{\cos x}{x^{2}+a^{2}}dx=\frac{\pi e^{-a}}{a}
+- :: \int_{-\infty}^{\infty}\frac{\sin x}{x^2+1}dx=\frac{\pi}{e}
+- :: \lim_{n\to\infty}a_{n}=0
+- :: \pi(20)-\pi(10)=4
+c :: \pi\approx\frac{22}{7}
+- :: \sin(2x)=2\sin x
+c :: \sqrt{x^{2}}=x ## This holds for $x\geq 0$
+- :: \sum_{n=0}^{\infty}(-1)^{n}=\frac{1}{2}
+- :: b=-c=\sin\alpha
+- :: f(x)=\max(x,2)
+- :: i^{2}=-1
+- :: q^{2}=(p-k)^{2}=p^{2}+k^{2}-2pk\cos\theta
+- :: u(t,x)=f(x-ct)
+- :: x+3=7
+- :: x^{2}+2x=15
+- :: |a|=|b|+|c|=0
+-- :: M=\frac{m}{\sqrt{1-v^{2}/c^{2}}} ;; p=\gamma(u)m_{0}u
+-- :: \sin x=0 ;; x=\pi
+-- :: f(x)=2x ;; g(x)=x^{2}
+-- :: x+y=5 ;; x=3
+-- :: x=1.5\cdot 0.33 ;; x=0.5
+-- :: y=x^{2} ;; y=2x+1
+--w :: 2(x+3)=14 ;; \sum_{n}n ;; 2x+3=14
+--- :: c=\frac{|r-r^{\prime}|}{t-t^{\prime}} ;; x^{\prime}=\gamma(x-vt) ;; 1/\sqrt{1-(v/c)^{2}}
+--c :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; B=\begin{pmatrix}0&1\\1&0\end{pmatrix} ;; AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}
+--cc :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3
+--ccc :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3 ;; y=2
+--ccw :: x+y=5 ;; x-y=1 ;; 2x=6 ;; x=3 ;; y=3
+-c :: (x-2)(x+3)=0 ;; x\in\{2,-3\}
+-c :: (x-3)^{2}=0 ;; x=3
+-c :: -2x>6 ;; x<-3
+-c :: 2^{x}=8 ;; x=3
+-c :: 2x+3=2x+5 ;; 3=5
+-c :: 2x+3=2x+5 ;; \text{no solution}
+-c :: 3^{x}=81 ;; x=4
+-c :: 3x\equiv 1\pmod{7} ;; x\equiv 5\pmod{7}
+cc :: I^2=2\pi[-\frac{1}{2}e^{-r^2}]_0^{\infty}=\pi ;; I=\sqrt{\pi}
+-c :: X(z)=\sum_{n=0}^{\infty}nz^{-n} ;; X(z)=-\frac{d}{dz}\sum_{n=0}^{\infty}z^{-n}\cdot z
+-c :: \Phi(t) = e^{A t} ;; \dot{\Phi}(t) = A \Phi(t)
+-c :: \begin{cases}x+y=5\\x-y=1\end{cases} ;; x=3, y=2
+-c :: \frac{x}{2}+3=7 ;; x+6=14
+-c :: \sin x=\frac{1}{2} ;; x=\frac{\pi}{6}+2\pi n
+-c :: \sin^{2}x+\cos^{2}x ;; =1
+-c :: c^2 \Delta t^2 = c^2 \Delta \tau^2 + v^2 \Delta t^2 ;; \Delta \tau^2 = \Delta t^2 (1 - v^2/c^2)
+-c :: f(x)=(2x+1)^{3} ;; f^{\prime}(x)=6(2x+1)^{2}
+-c :: f(x)=x^{2}+1 ;; f(3)=10
+-c :: f(x)=x^{3}-4x ;; f^{\prime}(x)=3x^{2}-4
+-c :: v(t)=3t^{2}-t ;; v(2)=10
+-c :: v(t)=3t^{2}-t ;; v^{\prime}(t)=6t-1
+-c :: v=u+at ;; t=\frac{v-u}{a}
+-c :: w_C = 12.01/44.01 \times 100 ;; w_C = 27.3\%
+-c :: x+y=5 ;; y=5-x
+-c :: x^{2}+4=0 ;; \text{no solution}
+-c :: x^{2}+4=0 ;; x=\pm 2i
+-c :: x^{2}+y^{2}=25 ;; 2x+2y\frac{dy}{dx}=0
+-c :: x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{12}}{2}
+-c :: x^{2}<9 ;; -3<x<3
+-c :: x^{2}=5 ;; x=\pm\sqrt{5}
+-c :: x^{2}>9 ;; x<-3 \text{ or } x>3
+-c :: x^{2}\geq 9 ;; x\in(-\infty,-3]\cup[3,\infty)
+-c :: y=x^{3} ;; \frac{dy}{dx}=3x^{2}
+-c :: |x-2|<3 ;; -1<x<5
+-c :: |x|=3 ;; x=\pm 3
+-c- :: \omega = 2\pi f ;; f = \frac{\omega}{2\pi} ;; T = \frac{2\pi}{\omega}
+-cc :: (\lambda-2)\lambda=0 ;; \lambda\in\{0,2\} ;; \lambda_2=2
+-cc :: 3(x-2)-2x ;; =3x-6-2x ;; =x-6
+-cc :: 3x-2<7 ;; 3x<9 ;; x<3
+-cc :: 5-2x\geq 1 ;; -2x\geq -4 ;; x\leq 2
+-cc :: \frac{x}{3}=\frac{2}{5} ;; 5x=6 ;; x=\frac{6}{5}
+-cc :: \ln(x+1)=2 ;; x+1=e^{2} ;; x=e^{2}-1
+-cc :: \sqrt{x+1}=3 ;; x+1=9 ;; x=8
+-cc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; x=3
+-cc :: e^{2x}=5 ;; 2x=\ln 5 ;; x=\frac{\ln 5}{2}
+-cc :: f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime\prime}(x)=6x
+-cc :: f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=12
+-cc :: s=-\zeta\omega_{0}\pm\omega_{0}\sqrt{\zeta^{2}-1} ;; s_{1}=-\omega_{0}(\zeta-\sqrt{\zeta^{2}-1}) ;; s_{2}=-\omega_{0}(\zeta+\sqrt{\zeta^{2}-1})
+-cc :: s^{2}+4s+5=0 ;; s=\frac{-4\pm\sqrt{16-20}}{2} ;; s=\frac{-4\pm2i}{2}=-2\pm i
+-cc :: x^{2}+y^{2}=25 ;; 2x+2y\frac{dy}{dx}=0 ;; \frac{dy}{dx}=-\frac{x}{y}
+-cc :: x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{12}}{2} ;; x=2\pm\sqrt{3}
+-cc :: x^{2}-5x+6=0 ;; (x-2)(x-3)=0 ;; x=2,x=3
+-cc :: x^{2}-9=0 ;; (x-3)(x+3)=0 ;; x=\pm 3
+-cc :: x^{2}=9 ;; x=3 ;; x=-3
+-cc :: y=x\ln x ;; y^{\prime}=\ln x+x\cdot\frac{1}{x} ;; y^{\prime}=\ln x+1
+-ccc :: 2(x+3)=14 ;; 2x+6=14 ;; 2x=8 ;; x=4
+-ccc :: 5x-3=2x+9 ;; 3x-3=9 ;; 3x=12 ;; x=4
+-ccc :: \frac{2}{x}+\frac{3}{x+1}=2 ;; 2(x+1)+3x=2x(x+1) ;; 2x^{2}-3x-2=0 ;; x=2,x=-\frac{1}{2}
+-ccc :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3
+-ci :: x^{2}-9=0 ;; x^{2}=9 ;; x=3
+-cw :: 5-2x\geq 1 ;; -2x\geq -4 ;; x\geq 2
+-cw :: f(x)=x^{3} ;; f^{\prime}(x)=3x^{2} ;; f^{\prime}(2)=6
+-cw :: x^{2}+y^{2}=25 ;; 2x+2y\frac{dy}{dx}=0 ;; \frac{dy}{dx}=\frac{x}{y}
+-cwc :: 5x-3=2x+9 ;; 3x-3=9 ;; 3x=6 ;; x=2
+-cwc :: 5x-3=2x+9 ;; 3x-3=9 ;; 3x=6 ;; x=4
+-c :: x=\sqrt{x+6} ;; x^{2}=x+6 ## $x=-2$ does not solve the line above. Squaring can bring in such values
+-i :: x^{2}=16 ;; x=4
+-i :: x^{2}=4x ;; x=4
+-i :: x^{2}=9 ;; x=3
+-i :: x^{2}>9 ;; x>3
+-i- :: x^{2}=9 ;; x=3 ;; 2x+1=7
+-ccw :: \sqrt{x+6}=x ;; x+6=x^{2} ;; (x-3)(x+2)=0 ;; x=3, x=-2
+-w :: (x-2)(x+3)=0 ;; x=-2, x=3
+-w :: -2x=6 ;; x=3
+-w :: -2x>6 ;; x>-3
+-w :: 2^{x}=8 ;; x=4
+-w :: 2^{x}=8 ;; x=\frac{8}{2}
+-w :: 2x+3=11 ;; 2x=14
+-w :: 2x\leq 6 ;; x<3
+-w :: 2x^{2}-4x+1=0 ;; x=\frac{4\pm\sqrt{8}}{2}
+-w :: 3x=12 ;; x=9
+-w :: \begin{cases}x+y=5\\x-y=1\end{cases} ;; x=2, y=3
+-w :: \frac{3}{x}=6 ;; x=18
+-w :: \frac{3}{x}=6 ;; x=2
+-w :: \frac{x}{2}+3=7 ;; x+3=14
+-w :: \ln x=2 ;; x=2e
+-w :: f(x)=(2x+1)^{3} ;; f^{\prime}(x)=3(2x+1)^{2}
+-w :: f(x)=x^{2}+1 ;; f(3)=7
+-w :: f(x)=x^{3}-4x ;; f^{\prime}(x)=3x^{2}-4x
+-w :: v(t)=3t^{2}-t ;; v(2)=12
+-w :: v=u+at ;; t=\frac{v+u}{a}
+-w :: x^{2}+y^{2}=25 ;; 2x+2y=0
+-w :: x^{2}-4=0 ;; \text{no solution}
+-w :: x^{2}-4x+1=0 ;; x=\frac{-4\pm\sqrt{12}}{2}
+-w :: x^{2}-5x+6=0 ;; (x-1)(x-6)=0
+-w :: x^{2}<9 ;; x<3
+-w :: x^{2}=16 ;; x=8
+-w :: y=2(x+1) ;; y=2x+1
+-wc :: 3(x+2)-2(x-1) ;; =3x+6-2x-2 ;; =x+4
+-wc :: 3(x-2)-2x ;; =3x-2-2x ;; =x-2
+-wcc :: 2(x+3)=14 ;; 2x+3=14 ;; 2x=11 ;; x=\frac{11}{2}
+-wcc :: 5x-3=2x+9 ;; 7x-3=9 ;; 7x=12 ;; x=\frac{12}{7}
+c :: (2+3i)(1-i)=2-2i+3i-3i^{2}=5+i
+c :: (\begin{matrix}6\\ 2\end{matrix})=15
+c :: (x+2)^{2}=x^{2}+4x+4
+c :: -3^{2}=-9
+c :: 14-3=11
+c :: 17\equiv 2\pmod{5}
+c :: 180^{\circ}=\pi
+c :: 2\frac{1}{3}=\frac{7}{3}
+c :: 2^{-3}=\frac{1}{8}
+c :: 2x+3x=5x
+c :: 3+4\cdot 2=11
+c :: 5!=120
+c :: 6.02\times 10^{23}\cdot 2=1.204\times 10^{24}
+c :: 7\cdot 8=56
+c :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3\\7\end{pmatrix}
+c :: \binom{5}{2}=10
+c :: \binom{n}{k}+\binom{n}{k-1}=\binom{n+1}{k}
+c :: \cos(2x)=1-2\sin^{2}x
+c :: \det[\begin{matrix}1&-1\\ 1&2\end{matrix}]=3
+c :: \det\begin{pmatrix}1&2\\3&4\end{pmatrix}=4-6=-2
+c :: \frac{1}{1+i}=\frac{1-i}{2}
+c :: \frac{1}{3}=0.\overline{3}
+c :: \frac{1}{3}\approx 0.333
+c :: \frac{2}{3}\div\frac{4}{5}=\frac{5}{6}
+c :: \frac{d}{dx}(x^{2}\sin x)=2x\sin x+x^{2}\cos x
+c :: \frac{d}{dx}\frac{x}{x+1}=\frac{1}{(x+1)^{2}}
+c :: \frac{d}{dx}\sin x=\cos x
+c :: \frac{d}{dx}\sin(x^{2})=2x\cos(x^{2})
+c :: \frac{x^{2}-9}{x-3}=x+3
+c :: \gcd(12,18)=6
+c :: \int 3x^{2}dx=x^{3}+C
+c :: \int x^{2}dx=\frac{x^{3}}{3}+C
+c :: \int xe^{x}dx=xe^{x}-e^{x}+C
+c :: \int\frac{1}{x}dx=\ln|x|+C
+c :: \int_{-\infty}^{\infty}\frac{1}{x^{2}+1}dx=\pi
+c :: \int_{-\infty}^{\infty}e^{-x^{2}}dx=\sqrt{\pi}
+c :: \int_{0}^{1}x^{2}dx=\left[\frac{x^{3}}{3}\right]_{0}^{1}=\frac{1}{3}
+c :: \int_{0}^{2}x\,dx=2
+c :: \lim_{n\to\infty}(\sqrt{n+2}-\sqrt{n})=0
+c :: \lim_{x\to 0^{+}}\ln x=-\infty
+c :: \lim_{x\to 0}\frac{\sin x}{x}=1
+c :: \lim_{x\to 2}\frac{x^{2}-4}{x-2}=\lim_{x\to 2}(x+2)=4
+c :: \lim_{x\to\infty}\frac{2x^{2}+1}{x^{2}-3}=2
+c :: \lim_{x\to\infty}\frac{\sin x}{x}=0
+c :: \ln(ab)=\ln a+\ln b
+c :: \sin 30^{\circ}=\frac{1}{2}
+c :: \sin(2x)=2\sin x\cos x
+c :: \sin\frac{\pi}{6}=\frac{1}{2}
+c :: \sqrt{-4}=2i
+c :: \sqrt{50}=5\sqrt{2}
+c :: \sum_{k=1}^{4}k^{2}=30
+c :: \sum_{k=1}^{n}k=\frac{n(n+1)}{2}
+c :: \sum_{n=0}^{\infty}\frac{1}{2^{n}}=2
+c :: \tan x=\frac{\sin x}{\cos x}
+c :: x^{2}\cdot x^{3}=x^{5}
+c :: |-5|=5
+ccc :: 3(x+2)-2(x-1)=3x+6-2x+2 ;; =x+8 ;; =8+x
+i :: \int 3x^{2}dx=x^{3}
+i :: \int x^{2}dx=\frac{x^{3}}{3}
+i :: \sin 30=\frac{1}{2}
+w :: (-3)^{2}=-9
+w :: (2+3i)(1-i)=2-2i+3i-3=-1+i
+w :: (2x)^{3}=2x^{3}
+w :: (\begin{matrix}6\\ 2\end{matrix})=14
+w :: (x+2)^{2}=x^{2}+4
+w :: (x^{2})^{3}=x^{5}
+w :: -3^{2}=9
+w :: 14-3=12
+w :: 17\equiv 3\pmod{5}
+w :: 2\frac{1}{3}=\frac{6}{3}
+w :: 2^{-3}=-8
+w :: 2x+3=11\Rightarrow 2x=8\Rightarrow x=5
+w :: 2x+3x=5x^{2}
+w :: 2x+3y=5xy
+w :: 3+4\cdot 2=14
+w :: 5!=60
+w :: 5^{0}=0
+w :: 7\cdot 8=54
+w :: \begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}4\\6\end{pmatrix}
+w :: \det\begin{pmatrix}1&2\\3&4\end{pmatrix}=10
+w :: \frac{1}{2}+\frac{1}{3}=\frac{2}{5}
+w :: \frac{2}{3}\approx 0.65
+w :: \frac{2}{3}\div\frac{4}{5}=\frac{8}{15}
+w :: \frac{3}{4}-\frac{1}{4}=\frac{2}{0}
+w :: \frac{d}{dx}(x^{2}\sin x)=2x\cos x
+w :: \frac{d}{dx}\cos x=\sin x
+w :: \frac{d}{dx}\frac{x}{x+1}=1
+w :: \frac{d}{dx}\frac{x}{x+1}=\frac{-1}{(x+1)^{2}}
+w :: \frac{d}{dx}\ln(3x)=\frac{1}{3x}
+w :: \frac{d}{dx}\sin(x^{2})=\cos(x^{2})
+w :: \frac{d}{dx}e^{2x}=e^{2x}
+w :: \frac{x^{2}-9}{x-3}=x-3
+w :: \gcd(12,18)=3
+w :: \int x^{2}dx=2x+C
+w :: \int x^{3}dx=\frac{x^{3}}{3}+C
+w :: \int x^{3}dx=x^{4}+C
+w :: \int xe^{x}dx=\frac{x^{2}}{2}e^{x}+C
+w :: \int\cos x\,dx=-\sin x+C
+w :: \int\frac{1}{x}dx=-\frac{1}{x^{2}}+C
+w :: \int_{1}^{2}x^{2}dx=\left[\frac{x^{3}}{3}\right]_{1}^{2}=\frac{8}{3}
+w :: \int_{1}^{3}2x\,dx=1^{2}-3^{2}
+w :: \lim_{n\to\infty}(1+\frac{1}{n})^n=1
+w :: \lim_{x\to 0}\frac{\sin 3x}{x}=1
+w :: \lim_{x\to 0}\frac{\sin x}{x}=0
+w :: \lim_{x\to\infty}\frac{2x^{2}+1}{x^{2}-3}=\infty
+w :: \lim_{x\to\infty}\frac{\sin x}{x}=1
+w :: \ln(a+b)=\ln a+\ln b
+w :: \ln(ab)=\ln a\cdot\ln b
+w :: \sin 30^{\circ}=\frac{\sqrt{3}}{2}
+w :: \sin(a+b)=\sin a+\sin b
+w :: \sqrt{-4}=-2
+w :: \sqrt{50}=2\sqrt{5}
+w :: \sqrt{x^{2}+9}=x+3
+w :: \sum_{k=1}^{4}k^{2}=14
+w :: \sum_{k=1}^{n}k=\frac{n(n-1)}{2}
+w :: a^{2}-b^{2}=(a-b)(a+b)=(a-b)^{2}
+w :: x^{2}\cdot x^{3}=x^{6}
+w :: |-5|=-5
+-w :: 2x+6=14 ;; 2x=1 ## Check $14-6$: it is $8$, not $1$.
+-w :: 2x+6=14 ;; 2x=9 ## 14-6
+-w :: 2x+3=14 ;; 2x=12 ## Check $14-3$: it is $11$, not $12$.
+-w :: x+4=9 ;; x=6 ## 9-4
+
+# 0 = y' = ..., and a derivative that is set to zero in one line
+-cc :: f(x)=x^3-3x ;; 0=f'(x)=3x^2-3 ;; x=\pm1
+-w :: f(x)=x^3-3x ;; 0=f'(x)=3x^2-3x ## The term $3x$ still has to be differentiated.
+-c :: y=x^2-4x ;; 0=y'=2x-4
+-w :: y=x^2-4x ;; 0=y'=2x+4
+-c :: f(x)=x^3-3x ;; 0=\frac{df}{dx}=3x^2-3
+-cc :: h(t)=20t-5t^2 ;; 0=h'(t)=20-10t ;; t=2
+-wc :: h(t)=20t-5t^2 ;; 0=h'(t)=20-5t ;; t=4
+-cc :: f(x)=x^3-3x ;; 0=f''(x)=6x ;; x=0
+-c :: y=x(20-2x)^2 ;; y'=(20-2x)(20-6x)=0
+-w :: y=x(20-2x)^2 ;; y'=(20-2x)(20-4x)=0
+-ci :: V=x(20-2x)^2 ;; V'=400-160x+12x^2=0 ;; x=10
+-cc :: s=5t^2-20t ;; v=\dot s=10t-20=0 ;; t=2
+-cc :: C=2x^2+\frac{100}{x} ;; C'=4x-\frac{100}{x^2}=0 ;; x=\sqrt[3]{25}
+-w :: C=2x^2+\frac{100}{x} ;; C'=4x+\frac{100}{x^2}=0
+
+# A line that starts with = below a vector, a point, a matrix or a set
+-- :: \vec{a}=\begin{pmatrix}1\\2\end{pmatrix} ;; =2s
+--c :: P(1|2) ;; 3a+2a ;; =5a
+--w :: P(1|2) ;; 3a+2a ;; =6a
+---c :: A(1|2) ;; f(x)=x^2 ;; f'(x) ;; =2x
+---w :: A(1|2) ;; f(x)=x^2 ;; f'(x) ;; =x
+--c :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; 5x-3x ;; =2x
+--w :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; 3km ;; =300m
+--c :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; 3km ;; =3000m
+--c :: A(1,2,3), B(4,6,3) ;; 3a+2a ;; =5a
+--ccc :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \lambda=3 ;; v=\begin{pmatrix}1\\1\end{pmatrix} ;; Av=\begin{pmatrix}3\\3\end{pmatrix} ;; =3v
+--ccw :: A=\begin{pmatrix}2&1\\1&2\end{pmatrix} ;; \lambda=3 ;; v=\begin{pmatrix}1\\1\end{pmatrix} ;; Av=\begin{pmatrix}3\\3\end{pmatrix} ;; =2v
+-- :: A\cap B=B ;; =\{1\}
+--cc :: A=\{1,2,3\} ;; B=\{2,3\} ;; A\cap B=B ;; =\{2,3\}
+---c :: A=\{1,2,3\} ;; B\subset A ;; 5-3 ;; =2
+---w :: A=\{1,2,3\} ;; B\subset A ;; 5-3 ;; =3
+--c :: A\cap B=A ;; 3x+2x ;; =5x
+c-c :: A\cup\emptyset=A ;; 5+3 ;; =8
+
+# Equations with large solutions that are found by values
+-c :: x\ln x=300 ;; x\approx 70.50
+-w :: x\ln x=300 ;; x\approx 75.43
+-c :: x\ln x=1000 ;; x\approx 190.49
+-w :: x\ln x=1000 ;; x\approx 203.82
+-c :: x\ln x=20000 ;; x\approx 2549.79
+-w :: x\ln x=20000 ;; x\approx 2728.28
+-c :: x\ln x=50000 ;; x\approx 5773.04
+-w :: x\ln x=50000 ;; x\approx 6177.15
+-c :: x\ln x=1000000 ;; x\approx 87847.54
+-w :: x\ln x=1000000 ;; x\approx 93996.87
+-c :: x+\sqrt{x}+\ln x=300 ;; x\approx 277.71
+-w :: x+\sqrt{x}+\ln x=300 ;; x\approx 297.15
+-c :: x+\sqrt{x}+\ln x=1000 ;; x\approx 962.11
+-w :: x+\sqrt{x}+\ln x=1000 ;; x\approx 1029.46
+-c :: x+\sqrt{x}+\ln x=20000 ;; x\approx 19849.22
+-w :: x+\sqrt{x}+\ln x=20000 ;; x\approx 21238.66
+-c :: x+\sqrt{x}+\ln x=50000 ;; x\approx 49766.10
+-w :: x+\sqrt{x}+\ln x=50000 ;; x\approx 53249.73
+-c :: x+\sqrt{x}+\ln x=1000000 ;; x\approx 998986.69
+-w :: x+\sqrt{x}+\ln x=1000000 ;; x\approx 1068915.76
+-c :: x+\cos x=300 ;; x\approx 300.01
+-w :: x+\cos x=300 ;; x\approx 321.01
+-c :: x+\cos x=1000 ;; x\approx 999.00
+-w :: x+\cos x=1000 ;; x\approx 1068.93
+-c :: x+\cos x=20000 ;; x\approx 19999.05
+-w :: x+\cos x=20000 ;; x\approx 21398.99
+-c :: x+\cos x=50000 ;; x\approx 50000.01
+-w :: x+\cos x=50000 ;; x\approx 53500.01
+-c :: x+\cos x=1000000 ;; x\approx 999999.41
+-w :: x+\cos x=1000000 ;; x\approx 1069999.37
+-c :: x\sqrt{x}+x=300 ;; x\approx 40.67
+-w :: x\sqrt{x}+x=300 ;; x\approx 43.51
+-c :: x\sqrt{x}+x=1000 ;; x\approx 93.65
+-w :: x\sqrt{x}+x=1000 ;; x\approx 100.21
+-c :: x\sqrt{x}+x=20000 ;; x\approx 719.04
+-w :: x\sqrt{x}+x=20000 ;; x\approx 769.37
+-c :: x\sqrt{x}+x=50000 ;; x\approx 1332.98
+-w :: x\sqrt{x}+x=50000 ;; x\approx 1426.29
+-c :: x\sqrt{x}+x=1000000 ;; x\approx 9933.67
+-w :: x\sqrt{x}+x=1000000 ;; x\approx 10629.02
+-c :: x^2\ln x=300 ;; x\approx 11.15
+-w :: x^2\ln x=300 ;; x\approx 11.93
+-c :: x^2\ln x=1000 ;; x\approx 18.51
+-w :: x^2\ln x=1000 ;; x\approx 19.81
+-c :: x^2\ln x=20000 ;; x\approx 68.76
+-w :: x^2\ln x=20000 ;; x\approx 73.57
+-c :: x^2\ln x=50000 ;; x\approx 103.78
+-w :: x^2\ln x=50000 ;; x\approx 111.05
+-c :: x^2\ln x=1000000 ;; x\approx 407.88
+-w :: x^2\ln x=1000000 ;; x\approx 436.43
+
+# One angle of several letters
+-c :: \sin(ab)=0 ;; \cos(ab)=\pm1
+-c :: \sin(kL)=0 ;; \cos^2(kL)=1
+-c :: \cos(kL)=0 ;; \sin^2(kL)=1
+-c :: \cos(\omega t)=0 ;; \sin(\omega t)=\pm1
+-c :: \sin(\omega t)=\cos(\omega t) ;; \tan(\omega t)=1
+-w :: \sin(\omega t)=\cos(\omega t) ;; \tan(\omega t)=-1
+-c :: 2\sin(\omega t)=1 ;; \sin(\omega t)=\frac{1}{2}
+-c :: 2\sin^2(kx)-1=0 ;; \cos(2kx)=0
+-c :: 2\sin^2(kx)-1=0 ;; \sin(kx)=\pm\frac{1}{\sqrt{2}}
+-w :: 2\sin^2(kx)-1=0 ;; \sin(kx)=\pm\frac{1}{2}
+-c :: \sin^2(kx)+\sin(kx)=2 ;; \sin(kx)=1
+-w :: \sin^2(kx)+\sin(kx)=2 ;; \sin(kx)=-1
+-c :: \tan^2(ab)=3 ;; \tan(ab)=\pm\sqrt{3}
+-c :: \tan^2(ab)=3 ;; \cos(ab)=\pm\frac{1}{2}
+
+# Large numbers, long periods and deep brackets
+-cc :: 2x+3=1000000000003 ;; 2x=1000000000000 ;; x=500000000000
+-cw :: 2x+3=1000000000003 ;; 2x=1000000000000 ;; x=50000000000
+c :: 12345678901234567890+1=12345678901234567891
+w :: 12345678901234567890+1=12345678901234567892
+c :: 99999999999\cdot 2=199999999998
+w :: 99999999999\cdot 2=199999999988
+c :: \frac{4000000000000}{2000000000000}=2
+w :: \frac{4000000000000}{2000000000000}=20
+c :: 2^{64}=18446744073709551616
+w :: 2^{64}=18446744073709551615
+c :: 2^{70}=2^{60}\cdot 2^{10}
+w :: 2^{70}=2^{60}\cdot 2^{12}
+c :: 10^{12}\cdot 10^{9}=10^{21}
+w :: 10^{12}\cdot 10^{9}=10^{108}
+c :: 3\cdot 10^{25}\cdot 2\cdot 10^{-3}=6\cdot 10^{22}
+w :: 3\cdot 10^{25}\cdot 2\cdot 10^{-3}=6\cdot 10^{28}
+c :: x^{100}\cdot x^{50}=x^{150}
+c :: (x^{40})^3=x^{120}
+w :: (x^{40})^3=x^{43}
+-c :: f(x)=x^{2024} ;; f'(x)=2024x^{2023}
+-w :: f(x)=x^{2024} ;; f'(x)=2023x^{2023}
+-w :: f(x)=x^{2024} ;; f'(x)=2024x^{2024}
+c :: \int x^{99}dx=\frac{x^{100}}{100}+C
+w :: \int x^{99}dx=\frac{x^{100}}{99}+C
+-cc :: \sin(1000x)=0 ;; 1000x=k\pi ;; x=\frac{k\pi}{1000}
+-cw :: \sin(1000x)=0 ;; 1000x=k\pi ;; x=\frac{k\pi}{100}
+-cc :: \cos(0.001x)=1 ;; 0.001x=2\pi k ;; x=2000\pi k
+-cw :: \cos(0.001x)=1 ;; 0.001x=2\pi k ;; x=200\pi k
+--- :: \sin(x)=0.5 ;; x=30° ;; x=750°
+-c :: \sin(x)=\frac{1}{2} ;; x=\frac{\pi}{6}+2k\pi
+-c :: T=\frac{2\pi}{100\pi} ;; T=0.02
+-w :: T=\frac{2\pi}{100\pi} ;; T=0.2
+-c :: x^2=10^{20} ;; x=\pm 10^{10}
+-w :: x^2=10^{20} ;; x=\pm 10^{18}
+c :: \sqrt{1000000000000}=1000000
+w :: \sqrt{1000000000000}=100000
+c :: \log(10^{50})=50
+w :: \log(10^{50})=500
+c :: 123456789\cdot 1000=123456789000
+w :: 123456789\cdot 1000=12345678900
+c :: \frac{1}{3}+\frac{1}{1000000007}=\frac{1000000010}{3000000021}
+w :: \frac{1}{3}+\frac{1}{1000000007}=\frac{2}{1000000010}
+c :: 1+2+3+4+5+6+7+8+9+10+11+12=78
+w :: 1+2+3+4+5+6+7+8+9+10+11+12=76
+c :: 2\cdot 3\cdot 4\cdot 5\cdot 6\cdot 7=5040
+w :: 2\cdot 3\cdot 4\cdot 5\cdot 6\cdot 7=5400
+-cc :: x+2x+3x+4x+5x+6x=42 ;; 21x=42 ;; x=2
+-w :: x+2x+3x+4x+5x+6x=42 ;; 20x=42
+c :: 2:3:5=4:6:10
+w :: 2:3:5=4:6:12
+cc :: \frac{100!}{98!}=100\cdot 99 ;; =9900
+cw :: \frac{100!}{98!}=100\cdot 99 ;; =9990
+c :: \binom{100}{2}=4950
+w :: \binom{100}{2}=4850
+cc :: \sum_{k=1}^{1000}k=\frac{1000\cdot 1001}{2} ;; =500500
+cw :: \sum_{k=1}^{1000}k=\frac{1000\cdot 1001}{2} ;; =50500
+-cc :: ((((x+1)+1)+1)+1)=7 ;; x+4=7 ;; x=3
+-wc :: ((((x+1)+1)+1)+1)=7 ;; x+5=7 ;; x=2
+cc :: \frac{1}{1+\frac{1}{1+\frac{1}{2}}}=\frac{1}{1+\frac{2}{3}} ;; =\frac{3}{5}
+cw :: \frac{1}{1+\frac{1}{1+\frac{1}{2}}}=\frac{1}{1+\frac{2}{3}} ;; =\frac{5}{3}
+cc :: \sqrt{\sqrt{16}}=\sqrt{4} ;; =2
+cw :: \sqrt{\sqrt{16}}=\sqrt{4} ;; =4
+cc :: 2^{2^3}=2^8 ;; =256
+wc :: 2^{2^3}=4^3 ;; =64
+
+# A number next to which the unknown is lost, and short or long periods
+-w :: x+99999999999999999999=100000000000000000000 ;; x=11
+-c :: x+10^{17}=10^{17}+5 ;; x=5
+-w :: x+10^{17}=10^{17}+5 ;; x=7
+-c :: x+1000000000000=1000000000005 ;; x=5
+-w :: x+1000000000000=1000000000005 ;; x=7
+-w :: x+100000000000000=100000000000005 ;; x=7
+-w :: x+10000000000000000=10000000000000005 ;; x=7
+-c :: x+10000000000000000=10000000000000005 ;; x=5
+-c :: x+100000000000000000=100000000000000005 ;; x=5
+-w :: x+100000000000000000=100000000000000005 ;; x=7
+-c :: x^2+10^{20}=10^{20}+4 ;; x=\pm2
+-w :: x^2+10^{20}=10^{20}+4 ;; x=\pm3
+-cc :: x^2+10^{20}=10^{20}+4 ;; x^2=4 ;; x=\pm2
+-c :: f(x)=x+10^{20} ;; f(1)=10^{20}+1
+c :: (10^{20}+1)-10^{20}=1
+c :: (10^{20}+x)-10^{20}=x
+c :: (x+10^{20})^2=x^2+2\cdot 10^{20}x+10^{40}
+-c :: x>10^{20} ;; x-10^{20}>0
+-c :: x+10^{20}>10^{20}+1 ;; x>1
+-w :: x+10^{20}>10^{20}+1 ;; x>2
+-w :: x+y=10^{20} ;; y=10^{20}+x
+-c :: \sin(1000x)=0 ;; x=\frac{k\pi}{1000}
+-cw :: \sin(100x)=0 ;; 100x=k\pi ;; x=\frac{k\pi}{10}
+-cw :: \sin(50x)=0 ;; 50x=k\pi ;; x=\frac{k\pi}{5}
+-cw :: \sin(20x)=0 ;; 20x=k\pi ;; x=\frac{k\pi}{2}
+-cw :: \cos(0.01x)=1 ;; 0.01x=2\pi k ;; x=20\pi k
+-cw :: \cos(0.1x)=1 ;; 0.1x=2\pi k ;; x=2\pi k
+-cw :: \sin(100\pi t)=0 ;; 100\pi t=k\pi ;; t=\frac{k}{10}
+-cw :: \sin(7x)=0 ;; 7x=k\pi ;; x=\frac{k\pi}{2}
+w :: \ln(e^{100})=10
+w :: \ln(e^{700})=70
+w :: x^{10}\cdot x^{5}=x^{50}
+w :: x^{20}\cdot x^{30}=x^{600}
+w :: x^{12}\cdot x^{10}=x^{120}
+c :: \frac{x^{100}}{x^{50}}=x^{50}
+w :: \frac{x^{100}}{x^{50}}=x^{2}
+w :: \frac{x^{300}}{x^{100}}=x^{3}
+
+# Numbers of physical size, sums with a large number and small differences
+--c :: E=mc^2 ;; E=0.001\cdot(3\cdot10^8)^2 ;; E=9\cdot10^{13}
+--w :: E=mc^2 ;; E=0.001\cdot(3\cdot10^8)^2 ;; E=9\cdot10^{16}
+--c :: F=\frac{Gm_1m_2}{r^2} ;; F=\frac{6.67\cdot10^{-11}\cdot 6\cdot10^{24}\cdot 70}{(6.37\cdot10^6)^2} ;; F=690
+--w :: F=\frac{Gm_1m_2}{r^2} ;; F=\frac{6.67\cdot10^{-11}\cdot 6\cdot10^{24}\cdot 70}{(6.37\cdot10^6)^2} ;; F=6900
+--c :: v=\sqrt{\frac{GM}{r}} ;; v=\sqrt{\frac{6.67\cdot10^{-11}\cdot6\cdot10^{24}}{6.7\cdot10^6}} ;; v\approx 7729
+--w :: v=\sqrt{\frac{GM}{r}} ;; v=\sqrt{\frac{6.67\cdot10^{-11}\cdot6\cdot10^{24}}{6.7\cdot10^6}} ;; v\approx 772
+--c :: \lambda=\frac{h}{mv} ;; \lambda=\frac{6.63\cdot10^{-34}}{9.11\cdot10^{-31}\cdot 2\cdot10^6} ;; \lambda=3.64\cdot10^{-10}
+--w :: \lambda=\frac{h}{mv} ;; \lambda=\frac{6.63\cdot10^{-34}}{9.11\cdot10^{-31}\cdot 2\cdot10^6} ;; \lambda=3.64\cdot10^{-9}
+--c :: N=N_0e^{-\lambda t} ;; N=10^{20}e^{-0.1\cdot 10} ;; N=3.68\cdot10^{19}
+--w :: N=N_0e^{-\lambda t} ;; N=10^{20}e^{-0.1\cdot 10} ;; N=3.68\cdot10^{20}
+--c :: n=\frac{N}{N_A} ;; n=\frac{3.01\cdot10^{23}}{6.02\cdot10^{23}} ;; n=0.5
+--w :: n=\frac{N}{N_A} ;; n=\frac{3.01\cdot10^{23}}{6.02\cdot10^{23}} ;; n=2
+c :: 1.5\cdot10^{11}+4\cdot10^8=1.504\cdot10^{11}
+w :: 1.5\cdot10^{11}+4\cdot10^8=5.5\cdot10^{11}
+w :: 1.5\cdot10^{11}+4\cdot10^8=5.5\cdot10^{19}
+-c :: r=6371000+400000 ;; r=6771000
+-w :: r=6371000+400000 ;; r=6411000
+-c :: r=6.371\cdot10^6+4\cdot10^5 ;; r=6.771\cdot10^6
+-w :: r=6.371\cdot10^6+4\cdot10^5 ;; r=10.371\cdot10^6
+-c :: h+6371000=6771000 ;; h=400000
+-w :: h+6371000=6771000 ;; h=40000
+-c :: h+6.371\cdot10^6=6.771\cdot10^6 ;; h=4\cdot10^5
+-w :: h+6.371\cdot10^6=6.771\cdot10^6 ;; h=4\cdot10^6
+-c :: h+6371000=6371002.5 ;; h=2.5
+-w :: h+6371000=6371002.5 ;; h=3.5
+-c :: h+6371000=6371000.005 ;; h=0.005
+-w :: h+6371000=6371000.005 ;; h=0.007
+-c :: x-149600000=5 ;; x=149600005
+-w :: x-149600000=5 ;; x=149599995
+-cc :: 2x+299792458=299792468 ;; 2x=10 ;; x=5
+-wc :: 2x+299792458=299792468 ;; 2x=20 ;; x=10
+-w :: 2x+299792458=299792468 ;; x=10
+-c :: 1000000x+1=1000003 ;; x=1.000002
+-w :: 1000000x+1=1000003 ;; x=1.00002
+-c :: 0.000001x=5 ;; x=5000000
+-w :: 0.000001x=5 ;; x=500000
+-c :: 0.000001x+3=3.000005 ;; x=5
+-w :: 0.000001x+3=3.000005 ;; x=50
+-c :: 10^{-9}x=2 ;; x=2\cdot10^9
+-w :: 10^{-9}x=2 ;; x=2\cdot10^{-9}
+-c :: x^2=1.6\cdot10^{-19} ;; x=\pm4\cdot10^{-10}
+-w :: x^2=1.6\cdot10^{-19} ;; x=\pm4\cdot10^{-9}
+-c :: x^2-10^{12}=0 ;; x=\pm10^6
+-w :: x^2-10^{12}=0 ;; x=\pm10^{10}
+-cc :: (x-1000000)^2=4 ;; x-1000000=\pm2 ;; x=1000002\text{ or }x=999998
+-cw :: (x-1000000)^2=4 ;; x-1000000=\pm2 ;; x=1000002\text{ or }x=1000000
+-i :: (x-1000000)^2=4 ;; x=1000002
+-c :: x^2-2000000x+999999999996=0 ;; x=1000000\pm2
+-w :: x^2-2000000x+999999999996=0 ;; x=1000000\pm4
+-c :: x^2-2000001x+2000000=0 ;; x=1\text{ or }x=2000000
+-w :: x^2-2000001x+2000000=0 ;; x=1\text{ or }x=200000
+--ccc :: x+y=1000000 ;; x-y=2 ;; 2x=1000002 ;; x=500001 ;; y=499999
+--ccw :: x+y=1000000 ;; x-y=2 ;; 2x=1000002 ;; x=500001 ;; y=499998
+-c :: x<1000000000 ;; x+5<1000000005
+-c :: |x-1000000|<3 ;; 999997<x<1000003
+-w :: |x-1000000|<3 ;; 999997<x<1000030
+-cc :: |x-1000000|<3 ;; -3<x-1000000<3 ;; 999997<x<1000003
+--c :: A=\pi r^2 ;; A=\pi\cdot 6371^2 ;; A\approx 1.275\cdot10^8
+--w :: A=\pi r^2 ;; A=\pi\cdot 6371^2 ;; A\approx 1.275\cdot10^7
+c :: 2^{100}=1.27\cdot10^{30}
+w :: 2^{100}=1.27\cdot10^{29}
+c :: 2^{100}\approx1.27\cdot10^{30}
+w :: 2^{1000}=10^{301}
+c :: 2^{1000}\approx1.07\cdot10^{301}
+c :: 100000(1+0.05)^{100}=13150125.78
+c :: 1000\cdot1.02^{50}\approx2691.59
+w :: 1000\cdot1.02^{50}\approx2961.59
+
+# Solutions that lie close together, tiny solutions and huge powers
+-c :: x^2-2000000x+999999999996=0 ;; x=1000002\text{ or }x=999998
+-c :: x^2-2000000x+999999999996<0 ;; 999998<x<1000002
+-w :: x^2-2000000x+999999999996<0 ;; 999996<x<1000004
+-c :: x^2-20000x+99999996=0 ;; x=10002\text{ or }x=9998
+-w :: x^2-20000x+99999996=0 ;; x=10002\text{ or }x=9996
+-cc :: x^3-3000x^2+3000000x-1000000000=0 ;; (x-1000)^3=0 ;; x=1000
+-w :: x^3-3000x^2+3000000x-1000000000=0 ;; x=100
+-c :: x^2=4\cdot10^{-20} ;; x=\pm2\cdot10^{-10}
+-c :: x^2=4\cdot10^{-20} ;; x=2\cdot10^{-10}
+-w :: x^2=4\cdot10^{-20} ;; x=\pm2\cdot10^{-5}
+-c :: (x-10^6)(x-10^6-1)=0 ;; x=10^6\text{ or }x=10^6+1
+-w :: (x-10^6)(x-10^6-1)=0 ;; x=10^6\text{ or }x=10^6-1
+-c :: \ln(x)+10^9=10^9+1 ;; x=e
+-w :: \ln(x)+10^9=10^9+1 ;; x=e^2
+w :: 2^{1000}=10^{300}
+w :: 2^{1000}=1.07\cdot10^{300}
+c :: 2^{2000}=1.15\cdot10^{602}
+w :: 2^{2000}=1.15\cdot10^{601}
+-c :: 1000x+1=1003 ;; x=1.002
+-w :: 1000x+1=1003 ;; x=1.02
+-c :: 10000x+1=10003 ;; x=1.0002
+-w :: 10000x+1=10003 ;; x=1.002
+-w :: 10000x+1=10003 ;; x\approx1.002
+
+# Decay, solutions next to the edge of a root, far out and close to zero
+-c :: e^{0.007x}=0.00001 ;; x\approx -1644.70
+-w :: e^{0.007x}=0.00001 ;; x\approx -164.47
+-c :: e^{-0.007t}=0.00001 ;; t\approx 1645
+-cc :: e^{-0.007t}=0.00001 ;; -0.007t=\ln 0.00001 ;; t\approx 1645
+-c :: e^{0.09x}=0.00002 ;; x\approx -120.22
+-w :: e^{0.09x}=0.00002 ;; x\approx 120.22
+-cc :: 40e^{0.009x}=4\cdot10^{-4} ;; e^{0.009x}=10^{-5} ;; x\approx -1279
+-wc :: 40e^{0.009x}=4\cdot10^{-4} ;; e^{0.009x}=10^{-4} ;; x\approx -1023
+-c :: e^{0.0035x}=10^{-9} ;; x\approx -5921
+-c :: \frac{x}{1000}=\ln\sqrt[7]{0.00001} ;; x\approx -1644.70
+c :: \sqrt[7]{0.00001}=\frac{\sqrt[7]{100}}{10}
+w :: \sqrt[7]{0.00001}=\frac{\sqrt[7]{10}}{10}
+c :: \sqrt[5]{\frac{2}{3}}=\frac{\sqrt[5]{162}}{3}
+w :: \sqrt[5]{\frac{2}{3}}=\frac{\sqrt[5]{6}}{3}
+c :: \sqrt[3]{0.02}=\frac{\sqrt[3]{20}}{10}
+-c :: \sqrt{3600000000x+9000000000}=20 ;; x=-2.50
+-w :: \sqrt{3600000000x+9000000000}=20 ;; x=2.50
+-c :: \sqrt{250x+1250000}=3 ;; x\approx -5000
+-cc :: \sqrt{250x+1250000}=3 ;; 250x+1250000=9 ;; x=-4999.964
+-cw :: \sqrt{250x+1250000}=3 ;; 250x+1250000=9 ;; x=-5000.036
+-w :: \sqrt{250x+1250000}=3 ;; x=-5000.00
+-c :: \sqrt{800x+37500000}=150 ;; x\approx -46847
+-c :: \sqrt{40000000x+250000000}=1001 ;; x=-6.2249
+-w :: \sqrt{40000000x+250000000}=1001 ;; x=-6.25
+-c :: \sqrt{5000x+10000}=3 ;; x\approx -2.00
+-w :: \sqrt{5000x+10000}=3 ;; x=-2
+-c :: \sqrt{2x+6}=0.01 ;; x\approx -3.00
+-cc :: \sqrt{2x+6}=0.01 ;; 2x+6=0.0001 ;; x=-2.99995
+-wc :: \sqrt{2x+6}=0.01 ;; 2x+6=0.1 ;; x=-2.95
+-c :: x+\sqrt{x}=7000000 ;; x\approx 6997355
+-c :: x+\sqrt{x}=7000000 ;; x=6.997\cdot10^{6}
+-c :: x+\sqrt{x}=10^{12} ;; x\approx 9.99999\cdot10^{11}
+-c :: x\ln x=10^{9} ;; x\approx 5.60\cdot10^{7}
+-c :: x+\sqrt[3]{x}=-5000 ;; x\approx -4982.9
+-w :: x+\sqrt[3]{x}=-5000 ;; x\approx 4982.9
+-i :: x-e^{x}=-700 ;; x\approx -700
+-c :: x-e^{x}=-700 ;; x\approx -700\text{ or }x\approx 6.56
+-c :: x+\arctan x=-300 ;; x\approx -298.43
+-w :: x+\arctan x=-300 ;; x\approx -301.57
+-c :: (x-0.000001)(x-0.000002)(x-0.000004)=0 ;; x=0.000001\text{ or }x=0.000002\text{ or }x=0.000004
+-c :: x^3=8\cdot10^{-18} ;; x=2\cdot10^{-6}
+-w :: x^3=8\cdot10^{-18} ;; x=2\cdot10^{-15}
+-c :: x^3+x=10^{12} ;; x\approx 10000.00
+-w :: x^3+x=10^{12} ;; x\approx 9999.79
+
+# Fast oscillations, cut-off angles, tiny coefficients next to large ones
+-c :: \sin(1000x)=0.05, 0<x<0.0015 ;; x\approx 0.00005002
+-c :: \sin(1000x)=0.05, 0<x<0.001571 ;; x\approx 5.002\cdot10^{-5}
+-c :: \sin(1000x)=0.3, 0<x<0.0015 ;; x\approx 0.0003047
+-w :: \sin(1000x)=0.3, 0<x<0.0015 ;; x\approx 0.003047
+-c :: \sin(100\pi t)=0.5, 0<t<0.02 ;; t=\frac{1}{600}\text{ or }t=\frac{1}{120}
+-i :: \sin(100\pi t)=0.5, 0<t<0.02 ;; t=\frac{1}{600}
+-w :: \sin(100\pi t)=0.5, 0<t<0.02 ;; t=\frac{1}{600}\text{ or }t=\frac{1}{60}
+-c :: \sin(100\pi t)=0.05, 0<t<0.02 ;; t\approx 0.000159\text{ or }t\approx 0.00984
+-i :: \sin(100\pi t)=0.05, 0<t<0.02 ;; t\approx 0.000159
+-c :: \cos(10^6 t)=0.5, 0<t<0.000003 ;; t\approx 0.000001047
+-w :: \cos(10^6 t)=0.5, 0<t<0.000003 ;; t\approx 0.000002047
+-c :: \cos(2\pi\cdot 50t)=0, 0\leq t\leq 0.02 ;; t=0.005\text{ or }t=0.015
+-i :: \cos(2\pi\cdot 50t)=0, 0\leq t\leq 0.02 ;; t=0.005
+-c :: \sin(100\pi t)=0, 0\leq t\leq 0.02 ;; t=0\text{ or }t=0.01\text{ or }t=0.02
+-i :: \sin(100\pi t)=0, 0\leq t\leq 0.02 ;; t=0\text{ or }t=0.01
+-cc :: \sin(2000\pi t)=0.5 ;; 2000\pi t=\frac{\pi}{6}+2\pi n ;; t=\frac{1}{12000}+0.001n
+-cc :: \sin(2000\pi t)=0.5 ;; 2000\pi t=\frac{\pi}{6}+2\pi n\text{ or }2000\pi t=\frac{5\pi}{6}+2\pi n ;; t=\frac{1}{12000}+\frac{n}{1000}\text{ or }t=\frac{5}{12000}+\frac{n}{1000}
+-cw :: \sin(2000\pi t)=0.5 ;; 2000\pi t=\frac{\pi}{6}+2\pi n\text{ or }2000\pi t=\frac{5\pi}{6}+2\pi n ;; t=\frac{1}{12000}+\frac{n}{2000}\text{ or }t=\frac{5}{12000}+\frac{n}{2000}
+-c :: \sin x=0.3 ;; x=0.3046\text{ or }x=2.8369
+-c :: \sin x=0.3 ;; x=17.45^{\circ}
+-c :: \cos x=0.7 ;; x=45.5^{\circ}
+-c :: \cos x=0.7, 0^{\circ}<x<360^{\circ} ;; x=45.5^{\circ}\text{ or }x=314.4^{\circ}
+-i :: \cos x=0.7, 0^{\circ}<x<360^{\circ} ;; x=45.5^{\circ}
+-w :: \cos x=0.7, 0^{\circ}<x<360^{\circ} ;; x=45.4^{\circ}
+-c :: x^2+0.0000000001x-0.01=0 ;; x\approx 0.1000\text{ or }x\approx -0.1000
+-w :: x^2+0.0000000001x-0.01=0 ;; x\approx 0.1000\text{ or }x\approx 0.2000
+-c :: 1250000x^2+0.000144x=12500 ;; x\approx -0.1000\text{ or }x\approx 0.1000
+-w :: 1250000x^2+0.000144x=12500 ;; x=5
+-c :: x^2+6.2\cdot10^{-10}x-6.2\cdot10^{-11}=0 ;; x\approx 7.87\cdot10^{-6}\text{ or }x\approx -7.87\cdot10^{-6}
+-w :: x^2+6.2\cdot10^{-10}x-6.2\cdot10^{-11}=0 ;; x\approx 7.87\cdot10^{-5}\text{ or }x\approx -7.87\cdot10^{-5}
+-c :: \frac{x^2}{0.1-x}=6.2\cdot10^{-10}, x>0 ;; x=7.87\cdot10^{-6}
+-w :: \frac{x^2}{0.1-x}=6.2\cdot10^{-10}, x>0 ;; x=7.87\cdot10^{-5}
+-ccc :: \frac{x^2}{0.1-x}=1.8\cdot10^{-5}, x>0 ;; x^2=1.8\cdot10^{-5}(0.1-x) ;; x^2+1.8\cdot10^{-5}x-1.8\cdot10^{-6}=0 ;; x=1.33\cdot10^{-3}
+-cwc :: \frac{x^2}{0.1-x}=1.8\cdot10^{-5}, x>0 ;; x^2=1.8\cdot10^{-5}(0.1-x) ;; x^2+1.8\cdot10^{-5}x-1.8\cdot10^{-5}=0 ;; x=4.23\cdot10^{-3}
+-c :: f(x)=4000000000x^3+0.8x ;; f'(x)=12000000000x^{2}+0.8
+-w :: f(x)=4000000000x^3+0.8x ;; f'(x)=12000000000x^{2}+1.6
+-c :: f(x)=8\cdot10^{9}x^2+0.5x ;; f'(x)=1.6\cdot10^{10}x+0.5
+-w :: f(x)=8\cdot10^{9}x^2+0.5x ;; f'(x)=1.6\cdot10^{10}x+0.05
+c :: \frac{600000}{12}\approx 50000
+- :: \frac{600000}{12}\approx 100000
+w :: \frac{600000}{12}\approx 500000
+c :: 0.6\approx 1
+c :: \frac{3}{4}\approx 1
+w :: \frac{3}{4}\approx 2
+
+# Very large and very small values, long sums and powers, binomial chances
+c :: (1+x)^{100}=1+100x+4950x^2+\ldots
+w :: (1+x)^{100}=1+100x+5000x^2+\ldots
+w :: (x+1)^{10}=x^{10}+10x^9+45x^8+120x^7+210x^6+250x^5+210x^4+120x^3+45x^2+10x+1
+c :: (x+1)^{10}=x^{10}+10x^9+45x^8+120x^7+210x^6+252x^5+210x^4+120x^3+45x^2+10x+1
+-w :: 0.000125x+1200\geq 14400000000 ;; x\geq 1.15\cdot10^{13}
+-c :: 0.000125x+1200\geq 14400000000 ;; x\geq 115199990400000
+c :: 1+\frac{2^{2000}}{2^{1990}}=1025
+w :: 1+\frac{2^{2000}}{2^{1990}}=1026
+c :: 1+\frac{e^{1000}}{e^{998}}\approx 8.389
+w :: 1-0.99^{500}\approx 0.9834
+c :: 1-0.99^{500}\approx 0.9934
+c :: 1-\left(\frac{5}{6}\right)^{1000}\approx 1
+w :: 1000001=101\cdot 9801
+c :: 1000001=101\cdot 9901
+w :: 123456789\cdot 987654321=121932631112635260
+c :: 123456789\cdot 987654321=121932631112635269
+c :: 21!=51090942171709440000
+w :: 25!\approx 1.55\cdot10^{24}
+c :: 25!\approx 1.55\cdot10^{25}
+c :: 2^{1000000}\equiv 2\pmod{7}
+w :: 2^{1000000}\equiv 5\pmod{7}
+c :: 2^{100}\equiv 1\pmod{101}
+cc :: 2^{10}\cdot 2^{20}=2^{30} ;; 2^{30}\approx 10^9
+c :: 2^{63}-1=9223372036854775807
+w :: 2^{63}-1=9223372036854775808
+-c :: 2x\geq 5\cdot10^{15} ;; x\geq 2.5\cdot10^{15}
+-w :: 2x\geq 5\cdot10^{15} ;; x\geq 2.5\cdot10^{16}
+- :: 38\cdot 52\approx 2100
+c :: 3^{100}\equiv 1\pmod{10}
+c :: 600851475143=71\cdot 839\cdot 1471\cdot 6857
+w :: 600851475143=71\cdot 839\cdot 1471\cdot 6877
+w :: 7^{222}\equiv 3\pmod{10}
+c :: 7^{222}\equiv 9\pmod{10}
+w :: 99999^2=9999700001
+c :: 99999^2=9999800001
+-c :: E=\frac{6.63\cdot10^{-34}\cdot 3\cdot10^{8}}{5\cdot10^{-7}} ;; E=3.978\cdot10^{-19}
+-w :: E=\frac{6.63\cdot10^{-34}\cdot 3\cdot10^{8}}{5\cdot10^{-7}} ;; E=3.978\cdot10^{-20}
+-w :: E=\frac{6.63\cdot10^{-34}\cdot 3\cdot10^{8}}{5\cdot10^{-7}} ;; E=9.945\cdot10^{-33}
+-w :: F=\frac{6.67\cdot10^{-11}\cdot 5.97\cdot10^{24}\cdot 7.35\cdot10^{22}}{(3.84\cdot10^{8})^2} ;; F\approx 1.98\cdot10^{19}
+-c :: F=\frac{6.67\cdot10^{-11}\cdot 5.97\cdot10^{24}\cdot 7.35\cdot10^{22}}{(3.84\cdot10^{8})^2} ;; F\approx 1.98\cdot10^{20}
+-w :: F=\frac{6.67\cdot10^{-11}\cdot 5.97\cdot10^{24}\cdot 7.35\cdot10^{22}}{(3.84\cdot10^{8})^2} ;; F\approx 7.62\cdot10^{28}
+-- :: K=1000\cdot 1.05^{100} ;; K\approx 130000
+-- :: K=1000\cdot 1.05^{100} ;; K\approx 131400
+-c :: K=1000\cdot 1.05^{100} ;; K\approx 131501
+-- :: K=1000\cdot 1.05^{100} ;; K\approx 150000
+-w :: K=1000\cdot 1.05^{100} ;; K\approx 151501
+-w :: K=\binom{10}{3} ;; K=70
+-c :: K=\binom{10}{3}\cdot 0.5 ;; K=60
+-w :: K=\binom{10}{3}\cdot 0.5 ;; K=70
+--cc :: K_n=1000\cdot 1.03^n, K_n=2000 ;; 1.03^n=2 ;; n=\frac{\ln 2}{\ln 1.03} ;; n\approx 23.45
+--cw :: K_n=1000\cdot 1.03^n, K_n=2000 ;; 1.03^n=2 ;; n=\frac{\ln 2}{\ln 1.03} ;; n\approx 24.45
+-w :: N=6.022\cdot10^{23}\cdot 2.5 ;; N=1.5055\cdot10^{23}
+-c :: N=6.022\cdot10^{23}\cdot 2.5 ;; N=1.5055\cdot10^{24}
+-w :: N=\binom{49}{6} ;; N=13983861
+-c :: P(X=3)=\binom{10}{3}\cdot 0.2^{3}\cdot 0.8^7 ;; P(X=3)\approx 0.2013
+-w :: P(X=3)=\binom{10}{3}\cdot 0.2^{3}\cdot 0.8^7 ;; P(X=3)\approx 0.3013
+-c :: P=1-\frac{365!}{342!\cdot 365^{23}} ;; P\approx 0.507
+-w :: P=1-\frac{365!}{342!\cdot 365^{23}} ;; P\approx 0.607
+-w :: P=1-\left(\frac{364}{365}\right)^{253} ;; P\approx 0.4995
+-c :: P=1-\left(\frac{364}{365}\right)^{253} ;; P\approx 0.5005
+-c :: P=\binom{1000}{500}\cdot 0.5^{1000} ;; P\approx 0.0252
+-w :: P=\binom{1000}{500}\cdot 0.5^{1000} ;; P\approx 0.0352
+c :: P=\binom{1000}{500}\left(\frac{1}{2}\right)^{1000}\approx 0.0252
+-w :: P=\binom{10}{3}\cdot 0.5^{10} ;; P\approx 0.2172
+-c :: P=\binom{200}{100}\cdot 0.5^{100}\cdot 0.5^{100} ;; P\approx 0.0563
+-w :: P=\binom{200}{100}\cdot 0.5^{100}\cdot 0.5^{100} ;; P\approx 0.563
+c :: \begin{pmatrix}0&-1\\1&0\end{pmatrix}^{202}=\begin{pmatrix}-1&0\\0&-1\end{pmatrix}
+w :: \begin{pmatrix}0&-1\\1&0\end{pmatrix}^{202}=\begin{pmatrix}1&0\\0&1\end{pmatrix}
+c :: \begin{pmatrix}0.8&0.3\\0.2&0.7\end{pmatrix}^{1000}\approx\begin{pmatrix}0.6&0.6\\0.4&0.4\end{pmatrix}
+w :: \begin{pmatrix}0.8&0.3\\0.2&0.7\end{pmatrix}^{100}\approx\begin{pmatrix}0.4&0.4\\0.6&0.6\end{pmatrix}
+c :: \begin{pmatrix}0.8&0.3\\0.2&0.7\end{pmatrix}^{100}\approx\begin{pmatrix}0.6&0.6\\0.4&0.4\end{pmatrix}
+c :: \begin{pmatrix}1&1\\0&1\end{pmatrix}^{100}=\begin{pmatrix}1&100\\0&1\end{pmatrix}
+w :: \begin{pmatrix}1&1\\0&1\end{pmatrix}^{100}=\begin{pmatrix}1&99\\0&1\end{pmatrix}
+w :: \begin{pmatrix}1&1\\1&0\end{pmatrix}^{10}=\begin{pmatrix}89&55\\55&32\end{pmatrix}
+c :: \begin{pmatrix}1&1\\1&0\end{pmatrix}^{10}=\begin{pmatrix}89&55\\55&34\end{pmatrix}
+c :: \begin{pmatrix}2&0\\0&3\end{pmatrix}^{20}=\begin{pmatrix}1048576&0\\0&3486784401\end{pmatrix}
+w :: \begin{pmatrix}2&0\\0&3\end{pmatrix}^{20}=\begin{pmatrix}1048576&0\\0&59049\end{pmatrix}
+c :: \begin{pmatrix}a&1\\0&a\end{pmatrix}^{3}=\begin{pmatrix}a^3&3a^2\\0&a^3\end{pmatrix}
+c :: \begin{vmatrix}10^6&1\\1&10^{-6}\end{vmatrix}=0
+w :: \begin{vmatrix}10^6&1\\1&10^{-6}\end{vmatrix}=1
+c :: \binom{1000}{2}=499500
+w :: \binom{1000}{2}=999000
+w :: \binom{1000}{500}\approx 2.7\cdot 10^{298}
+c :: \binom{1000}{500}\approx 2.7\cdot 10^{299}
+c :: \binom{1000}{997}=166167000
+w :: \binom{1000}{997}=166167001
+cc :: \binom{1000}{998}=\binom{1000}{2} ;; \binom{1000}{2}=499500
+c :: \binom{49}{6}=13983816
+w :: \binom{50}{25}=126410606437751
+c :: \binom{50}{25}=126410606437752
+c :: \binom{52}{5}=2598960
+w :: \det\begin{pmatrix}2&0&0&0&0\\0&2&0&0&0\\0&0&2&0&0\\0&0&0&2&0\\0&0&0&0&2\end{pmatrix}=10
+c :: \det\begin{pmatrix}2&0&0&0&0\\0&2&0&0&0\\0&0&2&0&0\\0&0&0&2&0\\0&0&0&0&2\end{pmatrix}=32
+w :: \frac{100!}{98!}=100
+c :: \frac{100!}{98!}=9900
+w :: \frac{1000!}{998!}=998000
+c :: \frac{1000!}{998!}=999000
+w :: \frac{1}{1+\frac{1}{1+\frac{1}{1+\frac{1}{1+1}}}}=\frac{3}{8}
+c :: \frac{1}{1+\frac{1}{1+\frac{1}{1+\frac{1}{1+1}}}}=\frac{5}{8}
+w :: \frac{1}{1+\frac{1}{1+\frac{1}{1+\frac{1}{1+1}}}}=\frac{8}{13}
+c :: \frac{200!}{198!\cdot 2!}=19900
+w :: \frac{200!}{198!\cdot 2!}=39800
+w :: \frac{2^{2000}}{2^{1990}}=2048
+c :: \frac{365!}{342!\cdot 365^{23}}\approx 0.493
+w :: \frac{365!}{342!\cdot 365^{23}}\approx 0.593
+c :: \frac{e^{1000}}{e^{998}}\approx 7.389
+w :: \frac{e^{1000}}{e^{998}}\approx 8.389
+w :: \gcd(123456789, 987654321)=3
+c :: \gcd(123456789, 987654321)=9
+-c :: \lambda=\frac{h}{mv}, h=6.63\cdot10^{-34}, m=9.11\cdot10^{-31}, v=10^6 ;; \lambda=7.28\cdot10^{-10}
+-w :: \lambda=\frac{h}{mv}, h=6.63\cdot10^{-34}, m=9.11\cdot10^{-31}, v=10^6 ;; \lambda=7.28\cdot10^{-9}
+c :: \left(1+\frac{1}{1000000}\right)^{1000000}\approx 2.71828
+w :: \left(1+\frac{1}{1000000}\right)^{1000000}\approx 2.81828
+cc :: \log_{10}(2^{2000})=2000\log_{10}2 ;; 2000\log_{10}2\approx 602.06
+w :: \prod_{k=1}^{10}k=362880
+c :: \prod_{k=1}^{10}k=3628800
+c :: \sqrt[3]{10^{15}}=10^5
+w :: \sqrt[3]{10^{15}}=10^{12}
+w :: \sqrt{2+\sqrt{2+\sqrt{2+\sqrt{2}}}}\approx 1.8904
+c :: \sqrt{2+\sqrt{2+\sqrt{2+\sqrt{2}}}}\approx 1.9904
+c :: \sqrt{\sqrt{\sqrt{256}}}=2
+w :: \sqrt{\sqrt{\sqrt{256}}}=4
+w :: \sum_{k=0}^{\infty}\frac{1}{2^k}=1
+c :: \sum_{k=0}^{\infty}\frac{1}{2^k}=2
+- :: \sum_{k=1}^{1000000}k=500000000000
+c :: \sum_{k=1}^{1000000}k=500000500000
+w :: \sum_{k=1}^{100}k=5000
+c :: \sum_{k=1}^{100}k=5050
+c :: \sum_{k=1}^{10^{12}}k=\frac{10^{12}(10^{12}+1)}{2}
+c :: \sum_{k=1}^{365}\frac{1}{k}\approx 6.48
+w :: \sum_{k=1}^{365}\frac{1}{k}\approx 7.48
+c :: \sum_{k=1}^{365}k=66795
+c :: \sum_{k=1}^{50}(2k-1)=2500
+w :: \sum_{k=1}^{50}(2k-1)=2550
+c :: \text{lcm}(1,2,3,4,5,6,7,8,9,10)=2520
+w :: \text{lcm}(1,2,3,4,5,6,7,8,9,10)=5040
+-c :: a=\binom{3}{4} ;; |a|=5
+-c :: f(x)=\sin(\cos(\sin(\cos x))) ;; f'(x)=\cos(\cos(\sin(\cos x)))\cdot(-\sin(\sin(\cos x)))\cdot\cos(\cos x)\cdot(-\sin x)
+-w :: f(x)=\sin(\cos(\sin(\cos x))) ;; f'(x)=\cos(\cos(\sin(\cos x)))\cdot\sin(\sin(\cos x))\cdot\cos(\cos x)\cdot(-\sin x)
+-c :: v=\binom{4}{3}+\binom{1}{2} ;; v=\binom{5}{5}
+w :: x^{100}\cdot x^{50}=x^{160}
+
+# Values of letters above integrals with these letters, and whole numbers beyond a thousand millions
+--cc :: x=13 ;; \int\frac{1}{x^{2}}dx ;; =\int x^{-2}dx ;; =-\frac{1}{x}+C
+-- :: x=5 ;; \int\frac{dy}{1+y^2}=\int dx
+--cc :: x=0 ;; \int xe^xdx ;; =xe^x-\int e^xdx ;; =xe^x-e^x+C
+-c :: x=2 ;; \int_{0}^{2}x^{3}\,dx \approx 1\cdot (1+8)
+-- :: h=0.5 ;; \int_1^2 x^2dx\approx\frac{h}{2}(1+2\cdot 2.25+4)
+--c :: h=0.5 ;; x=2 ;; \int_1^2 x^2dx=\int_1^2 x\cdot x\,dx
+-w :: 2\sqrt{x+1}=x ;; =x^2
+-cc :: 2\sqrt{x+1}=x ;; 4x+4=x^2 ;; x=2+2\sqrt{2}
+--w :: m=\frac{(x+h)^{2}-x^{2}}{h} ;; m ;; =2x+h^{2}
+-w :: u=2x-1 ;; =u^3
+- :: 2.{5}=2\frac{1}{
+- :: 2\frac{1}{
+- :: 5\frac{1}{s}=5\text{ Hz}
+c :: f=50\frac{1}{\text{s}}=50\text{ Hz}
+--- :: G=\mathbb{N} ;; x<99999999999999999999 ;; L=\{1,2,...,99\}
+--cc :: G=\mathbb{N} ;; x+5<104 ;; x<99 ;; L=\{1,2,...,98\}
+--c- :: G=\mathbb{N} ;; x+5<1004 ;; x<999 ;; L=\{1,2,...,998\}
+--c- :: G=\mathbb{N} ;; x+5<10004 ;; x<9999 ;; L=\{1,2,...,9998\}
+--- :: G=\mathbb{N} ;; x<10^{6} ;; L=\{1,2,...,999999\}
+--- :: G=\mathbb{N} ;; x<10^{6} ;; L=\{1,2,3,\dots,10^6-1\}
+-- :: n>10^{25} ;; n\geq 10^{25}+1
+-- :: n>10^{25} ;; n\geq 10^{25}
+-- :: n>10^{25} ;; n=10^{25}
+-- :: n>10^{12} ;; n=10^{12}+1
+-- :: n>10^{12}+0.5 ;; n\geq 10^{12}+1
+-c :: n>1000000.5 ;; n\geq 1000001
+-w :: n>1000000.5 ;; n\geq 1000002
+-c- :: n^2>10^{30} ;; n>10^{15} ;; n\geq 10^{15}+1
+-c :: f''(x)=3 ;; f(x)=x
+-c :: f''(x)=3 ;; f(x)=1.5x^2
+-c :: f''(x)=2 ;; f(x)=x^2
+-c :: f''(x)=6x ;; f(x)=x^3
+-w :: f''(x)=6x ;; f(x)=x^2
+-w :: f'(x)=3 ;; f(x)=x
+-w :: f'(x)=3 ;; f(x)=x^2
+-w :: f'(x)=2x ;; f(x)=x^3
+-w :: f'(x)=2x ;; f(x)=x
+--c :: G=\mathbb{N} ;; x>5 ;; L=\{6,7,8,\dots\}
+--c :: G=\mathbb{N} ;; x>5000 ;; L=\{5001,5002,5003,\dots\}
+--- :: G=\mathbb{N} ;; x>10^{12} ;; L=\{10^{12}+1,10^{12}+2,\dots\}
+-- :: n>10^{9}+0.5 ;; n\geq 10^{9}+1
+-cc :: 2^n>10^{12} ;; n>39.86 ;; n\geq 40
+-cw :: 2^n>10^{12} ;; n>39.86 ;; n\geq 39
+-wc :: 1.05^n>10^{20} ;; n>943.88 ;; n\geq 944
+-- :: n\geq 10^{12} ;; n>10^{12}-1
+-- :: k<-10^{15} ;; k\leq-10^{15}-1
+-c :: y''=6 ;; y=3x^2+2x+1
+-c :: y''+4y=8 ;; y=\sin 2x
+-c :: y''+4y=8 ;; y=\sin 2x+2
+-w :: y''+4y=8 ;; y=\sin 3x+2
+-c :: y'+2y=6 ;; y=e^{-2x}+3
+-w :: y'+2y=6 ;; y=e^{-3x}+3
+
+# Rounded ends of inequalities, whole numbers that differ in the last digits, powers of ten and logarithms of products
+-c :: 0.000125x+1200\geq 14400000000 ;; x\geq 1.15\cdot10^{14}
+-c :: 0.000125x+1200= 14400000000 ;; x= 1.15\cdot10^{14}
+-c :: 0.000125x+1200\geq 14400000000 ;; x\geq 1.152\cdot10^{14}
+-w :: 0.000125x+1200\geq 14400000000 ;; x\geq 1.05\cdot10^{14}
+-c :: 0.000125x\geq 14400000000 ;; x\geq 1.152\cdot10^{14}
+-c :: 0.000125x\geq 14400000000 ;; x\geq 115200000000000
+-w :: 0.000125x\geq 14400000000 ;; x\geq 115300000000000
+-c :: 2x>10^{13} ;; x>5\cdot 10^{12}
+-w :: 2x>10^{13} ;; x>5\cdot 10^{13}
+-c :: 2x>10^{13} ;; x>5000000000000
+-c :: 2x>10^{13}+1 ;; x>5000000000000.5
+-c :: x+10^{15}>10^{16} ;; x>9\cdot 10^{15}
+-c :: x^2>10^{30} ;; x>10^{15}\text{ or }x<-10^{15}
+-i :: x^2>10^{30} ;; x>10^{15}
+-c :: 3x<10^{14} ;; x<3.33\cdot 10^{13}
+-c :: 3x<10^{14} ;; x<3.3\cdot 10^{13}
+-w :: 3x<10^{14} ;; x<3.43\cdot 10^{13}
+-c :: 6.02\cdot 10^{23}n>10^{25} ;; n>16.6
+-w :: 6.02\cdot 10^{23}n>10^{25} ;; n>17.6
+-c :: 5.97\cdot 10^{24}x<2\cdot 10^{30} ;; x<335008
+-c :: 5.97\cdot 10^{24}x<2\cdot 10^{30} ;; x<3.35\cdot 10^5
+-c :: 2^n>10^{15} ;; n>49.8
+-cc :: 2^n>10^{15} ;; n>\log_2 10^{15} ;; n>49.83
+-c :: 10^x>10^{15} ;; x>15
+-c :: 3x<10 ;; x<3.3
+-c :: 3x<10 ;; x<3.33
+-c :: 3x<100 ;; x<33
+-c :: 3x<10000 ;; x<3300
+-c :: 3x<10000 ;; x<3.3\cdot 10^3
+-c :: 3x=10000 ;; x=3.3\cdot 10^3
+-c :: 3x=10000 ;; x\approx 3.3\cdot 10^3
+-c :: 3x<10000 ;; x<3.33\cdot 10^3
+-c :: 3x<10^{9} ;; x<3.3\cdot 10^{8}
+-c :: 3x<10^{9} ;; x<3.33\cdot 10^{8}
+-c :: 3x<10^{12} ;; x<3.3\cdot 10^{11}
+-c :: 3x<10^{12} ;; x<3.33\cdot 10^{11}
+-c :: 3x<10^{13} ;; x<3.3\cdot 10^{12}
+-c :: 3x<10^{13} ;; x<3.33\cdot 10^{12}
+-c :: 3x=10^{14} ;; x=3.3\cdot 10^{13}
+-c :: 0.125x+1200\geq 14400000 ;; x\geq 1.15\cdot10^{8}
+-w :: 0.125x+1200\geq 14400000 ;; x\geq 1.05\cdot10^{8}
+w :: 10^{10}+7=10^{10}+8
+c :: 10^{12}+1=10^{12}
+w :: (10^6-1)^2=10^{12}+1
+c :: (10^6-1)^2=10^{12}-2\cdot 10^6+1
+w :: (10^6-1)^2=10^{12}-2\cdot 10^6
+c :: (10^6+1)(10^6-1)=10^{12}-1
+w :: (10^6+1)(10^6-1)=10^{12}+1
+c :: (10^6+1)(10^6-1)=10^{12}
+c :: 6\cdot 10^{24}+10^{20}=6\cdot 10^{24}
+c :: 2^{40}\approx 10^{12}
+c :: 2^{40}=1.1\cdot 10^{12}
+c :: 2^{10}\cdot 2^{20}=10^3\cdot 10^6
+c :: 2^{10}\cdot 2^{20}\approx 10^3\cdot 10^6=10^9
+c :: 86400\cdot 365=8.64\cdot 10^4\cdot 365=3.15\cdot 10^7
+c :: 10^9+10^6=10^9
+c :: 10^9+10^6=1.001\cdot 10^9
+w :: 2^{100}+1=2^{100}
+w :: 2^{100}+1=2^{100}+2
+c :: 2^{31}-1=2147483647
+w :: 2^{31}-1=2147483648
+c :: 2^{31}-1=2.147\cdot 10^9
+w :: 2^{31}-1=2^{31}
+w :: 2^{61}-1=2^{61}+1
+w :: 2^{61}-1=(2^{30}-1)(2^{31}+1)
+-w :: pH=-\log_{10}(2.5\cdot 10^{-4}) ;; pH=4.40
+-w :: pH=-\log_{10}(2.5\cdot 10^{-4}) ;; pH=4.4
+w :: -\log(2.5\cdot 10^{-4})=\log 2.5+4
+w :: -\log(2.5\cdot 10^{-4})=4+0.398=4.398
+c :: -\log(2.5\cdot 10^{-4})=4-0.398=3.602
+w :: -\ln(ab)=-\ln a+\ln b
+w :: -\ln(ab)=\ln a-\ln b
+w :: -\ln(ab)=\ln a+\ln b
+w :: \ln(ab)=\ln a-\ln b
+w :: \ln(ab)=\ln b-\ln a
+w :: -\ln(2x)=-\ln 2+\ln x
+-c :: x=10^{10}+7 ;; x=10000000007
+w :: \frac{10^{10}+1}{3}=\frac{10^{10}}{3}
+c :: \frac{10^{10}+1}{3}\approx\frac{10^{10}}{3}
+c :: 1000000\cdot 1000001=10^{12}+10^6
+w :: 1000000\cdot 1000001=10^{12}+10^5
+c :: 99999\cdot 100001=10^{10}-1
+w :: 99999\cdot 100001=10^{10}+1
+c :: 99999\cdot 100001=9999999999
+-w :: ab=\ln 12 ;; ab=2.7
+-w :: x^2=\ln 12 ;; x^2=2.7
+-c :: x^2=\ln 12 ;; x^2=2.48
+-w :: 2x=\sqrt{2}+1 ;; 2x=2.6
+-w :: 2x=\sqrt{2}+1 ;; 2x=\sqrt{2}-1
+-w :: pH=-\log(2.5\cdot 10^{-4}) ;; pH=4.4
+-w :: pH=-\log(3.2\cdot 10^{-5}) ;; pH=-4.49
+-w :: pH=-\log(3.2\cdot 10^{-5}) ;; pH=5.51
+-c :: pH=-\log(3.2\cdot 10^{-5}) ;; pH=4.49
+-w :: 3x+1=\pi ;; 3x=2.24
+-w :: 3x+1=\frac{22}{7} ;; 3x=2.24
+-w :: \sin^2 x=0.3 ;; \sin x=0.45
+-w :: 2\cos x=\sqrt{3} ;; 2\cos x=1.63
+-w :: e^{2x}=\frac{7}{3} ;; e^{2x}=2.43
+-w :: pV=2\cdot 8.314\cdot 298 ;; pV=4995
+-w :: v^2=2\cdot 9.81\cdot 3 ;; v^2=56.86
+-c :: v^2=2\cdot 9.81\cdot 3 ;; v^2=58.86
+cc :: \sum_{k=1}^{1000}k^2=\frac{1000\cdot 1001\cdot 2001}{6} ;; =333833500
+cw :: \sum_{k=1}^{1000}k^2=\frac{1000\cdot 1001\cdot 2001}{6} ;; =333333500
+c :: 2^{64}-1=18446744073709551615
+w :: 2^{64}-1=18446744073709551616
+c :: 2^{64}\approx 1.84\cdot 10^{19}
+w :: 2^{64}\approx 1.84\cdot 10^{18}
+cc :: 2^{10}=1024 ;; 2^{20}=1024^2=1048576
+cw :: 2^{10}=1024 ;; 2^{20}=1024^2=1048567
+c :: \frac{20!}{18!}=20\cdot 19=380
+w :: \frac{20!}{18!}=20\cdot 18=360
+c :: \frac{100!}{98!}=100\cdot 99=9900
+w :: \frac{100!}{98!}=9800
+c :: \frac{n!}{(n-2)!}=n(n-1)
+w :: \frac{n!}{(n-2)!}=n(n-2)
+w :: \binom{49}{6}=13983861
+c :: P=\frac{1}{\binom{49}{6}}\approx 7.15\cdot 10^{-8}
+w :: P=\frac{1}{\binom{49}{6}}\approx 7.15\cdot 10^{-7}
+c :: \binom{52}{5}=\frac{52!}{5!\cdot 47!}=2598960
+w :: \binom{52}{5}=\frac{52!}{5!\cdot 48!}
+c :: 1000000^2=10^{12}
+w :: 1000000^2=10^{36}
+c :: (10^6)^2=10^{12}
+w :: (10^6)^2=10^{8}
+c :: (2\cdot 10^5)(3\cdot 10^7)=6\cdot 10^{12}
+w :: (2\cdot 10^5)(3\cdot 10^7)=6\cdot 10^{35}
+c :: \frac{6\cdot 10^{12}}{3\cdot 10^4}=2\cdot 10^8
+w :: \frac{6\cdot 10^{12}}{3\cdot 10^4}=2\cdot 10^3
+---c :: E=mc^2 ;; m=2 ;; c=3\cdot 10^8 ;; E=1.8\cdot 10^{17}
+---w :: E=mc^2 ;; m=2 ;; c=3\cdot 10^8 ;; E=6\cdot 10^{16}
+---cc :: E=mc^2 ;; m=2 ;; c=3\cdot 10^8 ;; E=2\cdot(3\cdot 10^8)^2 ;; =1.8\cdot 10^{17}
+--c :: F=G\frac{m_1m_2}{r^2} ;; F=6.67\cdot 10^{-11}\cdot\frac{5.97\cdot 10^{24}\cdot 7.35\cdot 10^{22}}{(3.84\cdot 10^8)^2} ;; F=1.98\cdot 10^{20}
+--w :: F=G\frac{m_1m_2}{r^2} ;; F=6.67\cdot 10^{-11}\cdot\frac{5.97\cdot 10^{24}\cdot 7.35\cdot 10^{22}}{(3.84\cdot 10^8)^2} ;; F=7.62\cdot 10^{28}
+c :: F=6.67\cdot 10^{-11}\cdot\frac{5.97\cdot 10^{24}\cdot 70}{(6.37\cdot 10^6)^2}\approx 687
+--c :: \lambda=\frac{h}{p} ;; \lambda=\frac{6.63\cdot 10^{-34}}{9.11\cdot 10^{-31}\cdot 2.2\cdot 10^6} ;; \lambda=3.31\cdot 10^{-10}
+--w :: \lambda=\frac{h}{p} ;; \lambda=\frac{6.63\cdot 10^{-34}}{9.11\cdot 10^{-31}\cdot 2.2\cdot 10^6} ;; \lambda=3.31\cdot 10^{-9}
+c :: 1.05^{100}=131.5
+c :: 1.05^{100}\approx 131.5
+w :: 1.05^{100}\approx 141.5
+-c :: K=1000\cdot 1.03^{50} ;; K=4383.91
+-w :: K=1000\cdot 1.03^{50} ;; K=4393.91
+c :: 0.5^{20}\approx 9.54\cdot 10^{-7}
+w :: 0.5^{20}\approx 9.54\cdot 10^{-6}
+c :: 0.5^{20}=\frac{1}{1048576}
+w :: 0.5^{20}=\frac{1}{1048567}
+c :: 1-0.99^{100}\approx 0.634
+w :: 1-0.99^{100}\approx 0.734
+c :: \frac{1}{10^{-9}}=10^9
+w :: \frac{1}{10^{-9}}=10^{-9}
+c :: \sqrt{10^{-12}}=10^{-6}
+w :: \sqrt{10^{-12}}=10^{-10}
+c :: \sqrt{4\cdot 10^{16}}=2\cdot 10^8
+w :: \sqrt{4\cdot 10^{16}}=2\cdot 10^4
+c :: \log_{10}(5\cdot 10^{-8})=\log_{10}5-8\approx -7.30
+w :: \log_{10}(5\cdot 10^{-8})=\log_{10}5-8\approx -8.70
+-c :: pH=-\log_{10}(2.5\cdot 10^{-4}) ;; pH=3.60
+w :: 123456789\cdot 987654321=121932631112635268
+c :: 999999^2=(10^6-1)^2=10^{12}-2\cdot 10^6+1=999998000001
+w :: 999999^2=(10^6-1)^2=10^{12}-2\cdot 10^6+1=999998000000
+w :: 999999^2=(10^6-1)^2=10^{12}+1
+c :: 10^{100}:10^{98}=100
+w :: 10^{100}:10^{98}=10
+c :: \frac{2^{100}}{2^{97}}=2^3=8
+w :: \frac{2^{100}}{2^{97}}=2^{-3}
+c :: \frac{3^{200}}{9^{99}}=3^2=9
+w :: \frac{3^{200}}{9^{99}}=3^{101}
+c :: \sqrt[100]{2^{300}}=2^3=8
+w :: \sqrt[100]{2^{300}}=2^{200}
+-c :: x^2<10^7 ;; -3162<x<3162
+-c :: x^2<10^7 ;; -3.16\cdot 10^3<x<3.16\cdot 10^3
+-c :: x^2<10^7 ;; -3.2\cdot 10^3<x<3.2\cdot 10^3
+-w :: x^2<10^7 ;; -3.3\cdot 10^3<x<3.3\cdot 10^3
+-c :: x^2>10^7 ;; x>3.16\cdot 10^3\text{ or }x<-3.16\cdot 10^3
+-w :: x^2>10^7 ;; x>3.16\cdot 10^3\text{ or }x<-3.26\cdot 10^3
+-c :: 3x>10000 ;; x>3.3\cdot 10^3
+-w :: 3x>10000 ;; x<3.3\cdot 10^3
+-w :: 3x\geq 10000 ;; x>3.33\cdot 10^3
+-c :: 7x\leq 10^6 ;; x\leq 1.4\cdot 10^5
+-c :: 7x\leq 10^6 ;; x\leq 1.43\cdot 10^5
+-w :: 7x\leq 10^6 ;; x\leq 1.44\cdot 10^5
+-c :: 7x\leq 10^6 ;; x\leq 142857
+-c :: 7x\leq 10^6 ;; x\leq 142900
+-c :: 1000<3x<10000 ;; 3.3\cdot 10^2<x<3.3\cdot 10^3
+-c :: 1000<3x<10000 ;; 333<x<3333
+-c :: 1000<3x<10000 ;; 333.3<x<3333.3
+-c :: x-10000<0.5 ;; x<10000.5
+-c :: (x-1000)(x-2000)<0 ;; 1000<x<2000
+-w :: (x-1000)(x-2000)<0 ;; 1000<x<2010
+-c :: 3x(x-10000)>0 ;; x>10000\text{ or }x<0
+-c :: x^2-10000x+7<0 ;; 0.0007<x<9999.9993
+-c :: x^2-10000x+7<0 ;; 0.0007<x<10000
+-c :: 1500x+20000\geq 85000 ;; x\geq 43.3
+-c :: 1500x+20000\geq 8500000 ;; x\geq 5653
+-c :: 1500x+20000\geq 8500000 ;; x\geq 5.65\cdot 10^3
+-w :: 1500x+20000\geq 8500000 ;; x\geq 5.75\cdot 10^3
+-c :: 0.02x>1500 ;; x>75000
+-c :: 0.02x>1500 ;; x>7.5\cdot 10^4
+-w :: 0.02x>1500 ;; x>7.5\cdot 10^3
+-c :: 0.07x\leq 9600 ;; x\leq 1.37\cdot 10^5
+-c :: 0.07x\leq 9600 ;; x\leq 137143
+-w :: 0.07x\leq 9600 ;; x\leq 147143
+-c :: 2.5\cdot 10^4 x<7\cdot 10^9 ;; x<2.8\cdot 10^5
+-w :: 2.5\cdot 10^4 x<7\cdot 10^9 ;; x<2.8\cdot 10^6
+-c :: -3x<10000 ;; x>-3.3\cdot 10^3
+-w :: -3x<10000 ;; x<-3.3\cdot 10^3
+-c :: -3x<10000 ;; x>-3333.3
+-c :: |x|<10000/3 ;; -3333<x<3333
+-c :: |x-5000|\leq 1/3 ;; 4999.67\leq x\leq 5000.33
+c--- :: D=\begin{vmatrix}2&1\\5&3\end{vmatrix}=6-5=1 ;; x=\frac{D_x}{D}=23 ;; y=x^{x} ;; y'=x\cdot x^{x-1}
+---w :: D=3 ;; x=\frac{D_x}{D} ;; y=x^{x} ;; y'=x\cdot x^{x-1}
+---c :: k=3 ;; x=\frac{a}{k}=23 ;; y=x^{2} ;; y'=2x
+---c :: k=3 ;; x=\frac{a}{k}=23 ;; y=x^{2} ;; f'(x)=2x
+---w :: k=3 ;; x=\frac{a}{k}=23 ;; y=x^{2} ;; y'=3x
+---c :: k=3 ;; x=\frac{a}{k}=23 ;; f=x^{2} ;; f'=2x
+---c :: D=5 ;; x=\frac{D_x}{D}=2 ;; y=x^2 ;; y'(x)=2x
+-- :: y=\begin{pmatrix}1\\2\end{pmatrix} ;; y'=3
+-c :: y=\begin{pmatrix}t\\t^2\end{pmatrix} ;; y'=\begin{pmatrix}1\\2t\end{pmatrix}
+-w :: y=\begin{pmatrix}t\\t^2\end{pmatrix} ;; y'=\begin{pmatrix}1\\t\end{pmatrix}
+-- :: y=\begin{pmatrix}t\\t^2\end{pmatrix} ;; y'(1)=\begin{pmatrix}1\\2\end{pmatrix}
+--c :: A=\begin{pmatrix}1&2\\3&4\end{pmatrix} ;; y=Ax ;; y'=A
+-w :: 2.5x<70 ;; x<280
+-w :: 2.5x<70 ;; x<2.8
+-- :: 0.5x+3<7 ;; 5x+3<70
+-w :: y=y^2+x ;; y'=2x
+-w :: 0.5x+3<7 ;; x<0.8
+-w :: 0.5x+3<7 ;; x<2
+-w :: 0.25x+3>5 ;; x+3>20
+-c :: 0.25x+3>5 ;; x>8
+-w :: 0.25x+3>5 ;; x>17
+-w :: 0.25x+3>5 ;; x>0.5
+
+# High powers, long sums, limits with large numbers
+-c :: f(x)=x^{100} ;; f'(x)=100x^{99}
+-w :: f(x)=x^{100} ;; f'(x)=99x^{99}
+-c :: f(x)=x^{1000} ;; f''(x)=999000x^{998}
+-w :: f(x)=x^{1000} ;; f''(x)=1000000x^{998}
+w :: \int x^{99}dx=\frac{x^{98}}{98}+C
+c :: (1+x)^{100}=1+100x+4950x^2+\cdots
+w :: (1+x)^{100}=1+100x+9900x^2+\cdots
+c :: \sum_{k=0}^{10}\binom{10}{k}=2^{10}=1024
+w :: \sum_{k=0}^{10}\binom{10}{k}=2^{10}=1000
+c :: \sum_{k=1}^{100}\frac{1}{k(k+1)}=1-\frac{1}{101}=\frac{100}{101}
+w :: \sum_{k=1}^{100}\frac{1}{k(k+1)}=1-\frac{1}{100}=\frac{99}{100}
+c :: \prod_{k=2}^{100}\left(1-\frac{1}{k}\right)=\frac{1}{100}
+w :: \prod_{k=2}^{100}\left(1-\frac{1}{k}\right)=\frac{1}{101}
+w :: \lim_{n\to\infty}\left(1+\frac{1}{n}\right)^{n}=1
+- :: \lim_{n\to\infty}\frac{n!}{n^n}=0
+c :: \lim_{n\to\infty}\frac{2^n}{n^{100}}=\infty
+w :: \lim_{n\to\infty}\frac{2^n}{n^{100}}=0
+c :: \lim_{x\to\infty}\frac{x^{100}}{e^x}=0
+c :: \lim_{x\to 0}\frac{\sin(1000x)}{x}=1000
+w :: \lim_{x\to 0}\frac{\sin(1000x)}{x}=1
+c :: \int_0^{100}e^{-x}dx=1-e^{-100}\approx 1
+w :: \int_0^{100}e^{-x}dx=1-e^{-100}\approx 0
+c :: \int_0^{1000}x\,dx=500000
+w :: \int_0^{1000}x\,dx=1000000
+c :: \int_0^{2\pi}\sin(100x)dx=0
+c :: \int_0^{2\pi}\sin^2(100x)dx=\pi
+-c :: x^4-10001x^2+10000=0 ;; x=\pm 1,\ x=\pm 100
+-w :: x^4-10001x^2+10000=0 ;; x=\pm 1,\ x=\pm 10
+-c :: x^2-1000001x+1000000=0 ;; x_1=1,\ x_2=1000000
+-w :: x^2-1000001x+1000000=0 ;; x_1=-1,\ x_2=-1000000
+-c :: x^3=10^9 ;; x=1000
+-w :: x^3=10^9 ;; x=10^6
+-c :: x^{10}=1024 ;; x=\pm 2
+-i :: x^{10}=1024 ;; x=2
+-c :: x^{11}=2048 ;; x=2
+-c :: 2^x=10^6 ;; x=\frac{6}{\log 2}\approx 19.93
+-w :: 2^x=10^6 ;; x=\frac{6}{\log 2}\approx 18.93
+-c :: e^{100x}=2 ;; x=\frac{\ln 2}{100}\approx 0.00693
+-w :: e^{100x}=2 ;; x=\frac{\ln 2}{100}\approx 0.0693
+-c :: \ln x=20 ;; x=e^{20}\approx 4.85\cdot 10^8
+-w :: \ln x=20 ;; x=e^{20}\approx 4.85\cdot 10^7
+-c :: \log x=-12 ;; x=10^{-12}
+-w :: \log x=-12 ;; x=-10^{12}
+-c :: \frac{1}{x}=10^{-6} ;; x=10^6
+-w :: \frac{1}{x}=10^{-6} ;; x=-10^{6}
+c :: \sin(1000^\circ)=\sin(280^\circ)=-0.985
+w :: \sin(1000^\circ)=\sin(100^\circ)=0.985
+c :: \cos(100\pi)=1
+w :: \cos(101\pi)=1
+c :: \cos(101\pi)=-1
+w :: 7^{100}\equiv 2\pmod{5}
+c :: 7^{100}\equiv 1\pmod{5}
+c :: 2^{1000}\equiv 1\pmod{5}
+w :: 2^{1000}\equiv 2\pmod{5}
+c :: 123456789\equiv 0\pmod{9}
+w :: 123456789\equiv 1\pmod{9}
+c :: \gcd(123456,7890)=6
+w :: \gcd(123456,7890)=12
+
+# Angles beyond the first quarter, and rounded differences with e
+w :: \sin(400^\circ)=\sin(50^\circ)
+c :: \sin(400^\circ)=\sin(40^\circ)
+w :: \cos(750^\circ)=\cos(20^\circ)
+w :: \tan(200^\circ)=\tan(30^\circ)
+w :: \sin(150^\circ)=\sin(50^\circ)
+w :: \cos(120^\circ)=\cos(60^\circ)
+w :: \cos(120^\circ)=\cos(30^\circ)
+w :: \cos(-30^\circ)=\cos(20^\circ)
+w :: \sin 30^\circ=\cos 50^\circ
+c :: \sin 30^\circ=\cos 60^\circ
+w :: 400^\circ=50^\circ
+w :: 180^\circ-50^\circ-60^\circ=80^\circ
+w :: \sin\frac{5\pi}{6}=\sin\frac{\pi}{3}
+w :: \sin\frac{13\pi}{6}=\sin\frac{\pi}{3}
+-w :: \alpha=180^\circ-40^\circ-70^\circ ;; \alpha=80^\circ
+w :: \tan(225^\circ)=\tan(55^\circ)
+w :: \cos(300^\circ)=\cos(50^\circ)
+w :: \sin(-30^\circ)=\sin(30^\circ)
+w :: \sin(210^\circ)=\sin(30^\circ)
+w :: 1-e^{-5}\approx 0
+c :: 1-e^{-5}\approx 1
+c :: 1-e^{-5}\approx 0.99
+w :: 1-e^{-1}=0
+w :: 1-e^{-1}\approx 0.3
+c :: 2-\ln 2\approx 1
+- :: e^{-5}\approx 0
+w :: 1-e^{-0.2}\approx 0.8
+w :: 3-\sqrt{2}\approx 1
+w :: 3+\sqrt{2}=4\sqrt{2}
+w :: \cos 40^\circ=\cos 20^\circ
+w :: \sin 1=\sin 2
+w :: \cos\frac{7\pi}{4}=\cos\frac{\pi}{3}
+c :: \cos\frac{7\pi}{4}=\cos\frac{\pi}{4}
+c :: \sin 60^\circ=\sin 120^\circ
+w :: \sin 60^\circ=\sin 110^\circ
+-w :: h=12\cdot\sin 150^\circ ;; h=12\cdot\sin 50^\circ
+w :: \sin(-400^\circ)=\sin(50^\circ)
+w :: \cos 480^\circ=\cos 100^\circ
+w :: \tan 135^\circ=\tan 35^\circ
+w :: \sin(90^\circ+30^\circ)=\sin 100^\circ
+w :: \sin(\frac{\pi}{2}+\frac{\pi}{6})=\sin\frac{\pi}{8}
+c :: e^{-3}+1\approx 1
+w :: \sin\pi=\sin\frac{\pi}{2}
+w :: \cos 2\pi=\cos\pi
+w :: \cos 0=\cos 90^\circ
+w :: 1-e^{-5}=0.9
+w :: \frac{3}{e^2}=0.5
+- :: \frac{1}{e}=0.3
+w :: e^{-2}\cdot 4=0.6
+w :: \frac{e^2-1}{e}=2
+w :: \frac{4}{e^2}=\frac{2}{e}
+c :: \sin 30^\circ+\cos 400^\circ=\sin 30^\circ+\cos 40^\circ
+c :: \sin(500^\circ)=\sin(40^\circ)
+c :: \sin(500^\circ)=\sin(140^\circ)
+w :: \sin(500^\circ)=\sin(60^\circ)
+c :: \cos(-120^\circ)=-\cos(60^\circ)
+c :: \cos\frac{2\pi}{3}=-\cos\frac{\pi}{3}
+w :: \cos\frac{2\pi}{3}=-\cos\frac{\pi}{4}
+c :: \tan\frac{5\pi}{4}=\tan\frac{\pi}{4}=1
+w :: \tan\frac{5\pi}{4}=\tan\frac{\pi}{6}
+c :: 1-e^{-3}\approx 0.95
+w :: 1-e^{-3}\approx 0.05
+-w :: c^2=a^2+b^2-2ab\cos 120^\circ ;; c^2=a^2+b^2-2ab\cos 60^\circ
+-c :: c^2=a^2+b^2-2ab\cos 120^\circ ;; c^2=a^2+b^2+2ab\cos 60^\circ
+-cc :: A=\frac{1}{2}\cdot 6\cdot 8\cdot\sin 150^\circ ;; A=\frac{1}{2}\cdot 6\cdot 8\cdot\sin 30^\circ ;; A=12
+-w :: A=\frac{1}{2}\cdot 6\cdot 8\cdot\sin 150^\circ ;; A=\frac{1}{2}\cdot 6\cdot 8\cdot\sin 50^\circ
+-- :: x=\sin 45^\circ ;; x=\sin 40^\circ
+c :: 2\sin 15^\circ\cos 15^\circ=\sin 30^\circ=\frac{1}{2}
+w :: 2\sin 15^\circ\cos 15^\circ=\sin 15^\circ
+c :: \sin 75^\circ=\sin(45^\circ+30^\circ)
+w :: \sin 75^\circ=\sin(45^\circ+20^\circ)

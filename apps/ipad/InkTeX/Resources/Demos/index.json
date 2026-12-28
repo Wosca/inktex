@@ -1,7 +1,11 @@
 [
   "algebra-mistakes.json",
+  "notebook-exercises.json",
   "calculus-mistakes.json",
   "graph-labels.json",
+  "derivative-rules.json",
+  "carried-slip.json",
+  "fractions-logs.json",
   "nested-fractions.json",
   "fourier-integral.json",
   "matrix.json",

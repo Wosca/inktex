@@ -1,11 +1,9 @@
 import SwiftUI
 
 struct ModelSetupSheet: View {
+    @ObservedObject var desk: ModelDesk
     @ObservedObject var engine: InkTeXEngine
     @ObservedObject var store: ModelStore
-    var coordinatorRAM: Double?
-    var onUse: (URL) -> Void
-    var onRemove: (URL) -> Void
     @Environment(\.dismiss) private var dismiss
     /// Bundles that are not in the catalogue: older versions and the user's own exports.
     @State private var otherBundles: [LocatedModelBundle] = []
@@ -18,7 +16,7 @@ struct ModelSetupSheet: View {
                     ForEach(store.models) { model in
                         ModelCard(
                             store: store, model: model, isInUse: isInUse(model), measuredRAM: measuredRAM(model),
-                            onUse: onUse, onRemove: remove)
+                            onUse: desk.use, onRemove: remove)
                     }
                     if let message = store.message {
                         Text(message).font(.caption).foregroundStyle(.red)
@@ -52,10 +50,10 @@ struct ModelSetupSheet: View {
                 if let bundle = engine.loadedBundle {
                     Section("Active Model") {
                         LabeledContent("Model", value: bundle.manifest.modelName)
-                        LabeledContent(
-                            "Architecture",
-                            value: "InkTeX \(bundle.isV3 ? "v3 format" : bundle.isV2 ? "v2" : "v1") (\(bundle.manifest.preset))"
-                        )
+                        // Newer models say it all with their name.
+                        if !bundle.isV3 {
+                            LabeledContent("Architecture", value: "InkTeX \(bundle.isV2 ? "v2" : "v1") (\(bundle.manifest.preset))")
+                        }
                         if let stage = bundle.manifest.stage, let epoch = bundle.manifest.epoch {
                             LabeledContent("Checkpoint", value: "Stage \(stage) · Epoch \(epoch)")
                         }
@@ -83,6 +81,13 @@ struct ModelSetupSheet: View {
                                 ? "Static KV (\(engine.staticKvLen!)) + Prefix Verify"
                                 : (isV3 ? "KV cache, beam 5, language model" : engine.supportsV2FastDecode ? "Prefix Verify + Batched Beam" : "Legacy v1")
                         )
+                        if isV3 {
+                            LabeledContent("Single equations run on", value: Self.runsOn(engine.accelerator))
+                            LabeledContent("Full pages and the Notebook run on", value: "CPU")
+                        }
+                        if desk.isCoordinatorLoaded {
+                            LabeledContent("Page model runs on", value: Self.runsOn(desk.fullPage.accelerator ?? desk.notebook.accelerator))
+                        }
                         LabeledContent("Source", value: bundle.sourceDescription)
                     }
                 }
@@ -115,7 +120,7 @@ struct ModelSetupSheet: View {
                 }
 
                 // 5. Runtime Acceleration (CoreML MLProgram + On-Disk Cache)
-                // v3 models choose their own beam width and weights and run on the CPU, which was faster and exact.
+                // v3 models choose their own beam width and weights, and use Core ML only where it helps.
                 if !isV3 {
                     Section("CoreML Acceleration (MLProgram)") {
                         Picker("CoreML Profile", selection: Binding(
@@ -150,6 +155,12 @@ struct ModelSetupSheet: View {
                         Label("Reload Active Model", systemImage: "arrow.clockwise")
                     }
                 }
+
+                Section("About") {
+                    LabeledContent("InkTeX", value: AppVersion.text)
+                    LabeledContent("Commit", value: AppVersion.commit)
+                }
+                .textSelection(.enabled)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -169,6 +180,11 @@ struct ModelSetupSheet: View {
 
     private var isV3: Bool { engine.loadedBundle?.isV3 == true }
 
+    /// The decoder and the smaller graphs always run on the CPU.
+    private static func runsOn(_ accelerator: AcceleratorInfo?) -> String {
+        accelerator.map { $0.state == .active ? $0.runsOn : $0.summary } ?? "CPU (no Core ML version in this model)"
+    }
+
     private func refresh() {
         let catalogue = store.models.compactMap { model -> URL? in
             if case .installed(let folder) = store.state(of: model) { return folder.standardizedFileURL }
@@ -178,20 +194,20 @@ struct ModelSetupSheet: View {
     }
 
     private func remove(_ folder: URL) {
-        onRemove(folder)
+        desk.remove(folder)
         refresh()
     }
 
     private func isInUse(_ model: CatalogModel) -> Bool {
         guard case .installed(let folder) = store.state(of: model) else { return false }
-        if model.kind == .coordinator { return coordinatorRAM != nil }
+        if model.kind == .coordinator { return desk.isCoordinatorLoaded }
         return engine.loadedBundle?.directory.standardizedFileURL == folder.standardizedFileURL
     }
 
     private func measuredRAM(_ model: CatalogModel) -> Double? {
-        if model.kind == .coordinator { return coordinatorRAM }
+        if model.kind == .coordinator { return desk.coordinatorRAM }
         // Too low before the first refined reading, which loads the language model, and too high with page mode loaded.
-        guard coordinatorRAM == nil, engine.memorySnapshot.components.contains(where: { $0.id == "lm" }) else { return nil }
+        guard !desk.isCoordinatorLoaded, engine.memorySnapshot.components.contains(where: { $0.id == "lm" }) else { return nil }
         let loaded = engine.memorySnapshot.currentFootprintMB - engine.memorySnapshot.baselineMB
         return isInUse(model) && loaded > 0 ? loaded : nil
     }

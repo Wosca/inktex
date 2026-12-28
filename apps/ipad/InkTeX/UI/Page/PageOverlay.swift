@@ -1,3 +1,4 @@
+import InkTeXCAS
 import SwiftUI
 
 extension PageObjectKind {
@@ -24,16 +25,6 @@ extension PageObjectKind {
     }
 }
 
-extension CheckMark.Level {
-    var color: Color {
-        switch self {
-        case .correct: return .green
-        case .wrong: return .red
-        case .incomplete: return .orange
-        }
-    }
-}
-
 /// Outlines around objects, thin lines between related ones, and what the checker found. Sits below the ink.
 struct PageOverlay: View, Equatable {
     let content: PageContent
@@ -44,7 +35,7 @@ struct PageOverlay: View, Equatable {
         Canvas { context, _ in
             if showsOutlines {
                 for object in content.objects where !isGraphInk(object) { draw(object, in: context) }
-                for relation in content.relations where !isGraphInk(content.objects[relation.from]) && !isGraphInk(content.objects[relation.to]) {
+                for relation in content.relations where !isGraphInk(content.objects[relation.from]) && !isGraphInk(content.objects[relation.to]) && !isBetweenExercises(relation) {
                     draw(relation, in: context)
                 }
             }
@@ -54,6 +45,11 @@ struct PageOverlay: View, Equatable {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// The page model takes any line below another for its next step. The checker knows better where something new begins.
+    private func isBetweenExercises(_ relation: PageContent.Relation) -> Bool {
+        relation.kind == .nextStep && review.starts.contains(content.objects[relation.to].id)
     }
 
     /// Axes and curves. Outlines would only clutter a graph.
@@ -66,7 +62,9 @@ struct PageOverlay: View, Equatable {
     private func draw(_ mark: CheckMark, on object: PageObject, in context: GraphicsContext) {
         let outline = Path(roundedRect: object.outline, cornerRadius: 12, style: .continuous)
         context.fill(outline, with: .color(mark.level.color.opacity(mark.level == .wrong ? 0.10 : 0.05)))
-        context.stroke(outline, with: .color(mark.level.color.opacity(0.7)), lineWidth: mark.level == .correct ? 1.5 : 2)
+        // A right step on top of a slip gets a dashed line.
+        context.stroke(outline, with: .color(mark.level.color.opacity(0.7)),
+                       style: StrokeStyle(lineWidth: mark.level == .correct ? 1.5 : 2, dash: mark.level == .correct && mark.follows != nil ? [6, 4] : []))
         guard mark.level == .wrong else { return }
         var wave = Path()
         let y = object.bounds.maxY + 4
