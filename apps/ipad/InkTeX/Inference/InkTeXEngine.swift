@@ -102,6 +102,8 @@ public final class InkTeXEngine: ObservableObject {
     private var visibleReadings = 0
     /// Folder name of the model the user chose. Not the path, which can change with an app update.
     private static let chosenModelKey = "inktex.chosenModel"
+    /// The user chose a model from before v3 in this version of the app. They read worse and cannot read pages.
+    private static let acceptsOlderModelKey = "inktex.acceptsOlderModel"
     private let defaults: UserDefaults
     private var peakFootprintMB: Double = 0
     private var latestPersonalization: PersonalizationState = .none
@@ -637,6 +639,7 @@ public final class InkTeXEngine: ObservableObject {
     public func selectBundle(_ bundle: LocatedModelBundle) {
         preferredBundleId = bundle.id
         defaults.set(bundle.directory.lastPathComponent, forKey: Self.chosenModelKey)
+        defaults.set(!bundle.isV3, forKey: Self.acceptsOlderModelKey)
         reloadModel()
     }
 
@@ -701,6 +704,13 @@ public final class InkTeXEngine: ObservableObject {
         return loadGeneration.withLock { $0 += 1; return $0 }
     }
 
+    /// An older model is only used if someone picked it in the model manager of this version.
+    nonisolated static func choose(_ installed: [LocatedModelBundle], preferred: String?, name: String?, acceptsOlder: Bool) -> LocatedModelBundle? {
+        installed.first { $0.id == preferred }
+            ?? installed.first { $0.directory.lastPathComponent == name && ($0.isV3 || acceptsOlder) }
+            ?? installed.first(where: \.isV3)
+    }
+
     public func reloadModel() {
         status = .loading
         let generation = startNewGeneration()
@@ -708,14 +718,14 @@ public final class InkTeXEngine: ObservableObject {
         let profile = coreMLProfile
         let preferred = preferredBundleId
         let chosenName = defaults.string(forKey: Self.chosenModelKey)
+        let acceptsOlder = defaults.bool(forKey: Self.acceptsOlderModelKey)
         let currentPersonalization = latestPersonalization
         let workerQueue = workerQueue
         workerQueue.async { [weak self] in
             // The old model was freed before this block started, because all its work ran on this queue.
             guard let self, isCurrent() else { return }
             let allBundles = ModelBundleLocator.locateAll()
-            let chosen = allBundles.first(where: { $0.id == preferred })
-                ?? allBundles.first(where: { $0.directory.lastPathComponent == chosenName }) ?? allBundles.first
+            let chosen = Self.choose(allBundles, preferred: preferred, name: chosenName, acceptsOlder: acceptsOlder)
             guard let bundle = chosen else {
                 let current = MemoryMonitor.physicalFootprintMB()
                 let headroom = MemoryMonitor.availableHeadroomMB()

@@ -40,6 +40,21 @@ final class RecognizerBundleTests: XCTestCase {
         XCTAssertNil(locate())
     }
 
+    func testAnOlderModelIsNeverUsedSilently() throws {
+        try TestManifest.writeBundle(to: folder)
+        let new = try XCTUnwrap(locate())
+        // Without its description it counts as one of the older formats.
+        let old = LocatedModelBundle(directory: folder.appendingPathComponent("old"), sourceDescription: "", manifest: new.manifest)
+        func choose(_ installed: [LocatedModelBundle], _ preferred: String? = nil, name: String? = nil, acceptsOlder: Bool = false) -> LocatedModelBundle? {
+            InkTeXEngine.choose(installed, preferred: preferred, name: name, acceptsOlder: acceptsOlder)
+        }
+        XCTAssertNil(choose([old]))
+        XCTAssertNil(choose([old], name: "old"), "chosen in an older version of the app")
+        XCTAssertEqual(choose([old, new], name: "old"), new)
+        XCTAssertEqual(choose([old, new], name: "old", acceptsOlder: true), old)
+        XCTAssertEqual(choose([new, old], old.id), old, "picked just now")
+    }
+
     func testImportCopiesEveryNamedFile() throws {
         try TestManifest.writeBundle(to: folder, precisions: ["fp16", "int8"])
         try Data([1]).write(to: folder.appendingPathComponent("unrelated.txt"))

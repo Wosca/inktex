@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The app's two pages. Both stay alive (so each keeps its drawing) and share one InkTeX engine,
-/// personalization store and tutor, so the models load once.
+/// The app's two pages. Both stay alive, so each keeps its drawing, and share the models, the personalization store and
+/// the tutor.
 enum AppPage: String, CaseIterable, Identifiable {
     case inktex, notebook
+
+    static let key = "inktex.page"
 
     var id: String { rawValue }
 
@@ -23,23 +25,32 @@ enum AppPage: String, CaseIterable, Identifiable {
 }
 
 struct AppRootView: View {
-    @StateObject private var engine = InkTeXEngine()
+    @StateObject private var desk = ModelDesk()
     @StateObject private var personalization = PersonalizationStore()
     @StateObject private var tutor = TutorCoordinator()
-    @AppStorage("inktex.page") private var page: AppPage = .inktex
+    @AppStorage(AppPage.key) private var page: AppPage = .inktex
+    @AppStorage(WritingMode.key) private var mode: WritingMode = .page
+
+    private var screen: ModelDesk.Screen { page == .notebook ? .notebook : mode == .page ? .fullPage : .equation }
 
     var body: some View {
         ZStack {
-            ContentView(engine: engine, personalization: personalization, tutor: tutor, page: $page)
+            ContentView(desk: desk, personalization: personalization, tutor: tutor, page: $page)
                 .pageVisible(page == .inktex)
-            NotebookDemoView(engine: engine, tutor: tutor, page: $page, isActive: page == .notebook)
+            NotebookView(desk: desk, tutor: tutor, page: $page, isActive: page == .notebook)
                 .pageVisible(page == .notebook)
         }
         // The notebook is always light paper; the InkTeX page follows the system.
         .preferredColorScheme(page == .notebook ? .light : nil)
-        .onChange(of: page) { _, _ in
-            // Feedback belongs to the page it was written on.
-            tutor.clearPage()
+        .sheet(isPresented: $desk.showsManager) {
+            ModelSetupSheet(desk: desk, engine: desk.engine, store: desk.store).pageSizedSheet()
+        }
+        .onChange(of: screen, initial: true) { old, new in
+            desk.show(new)
+            // Full page never writes by hand.
+            tutor.prepare(writesHints: new != .fullPage)
+            // Feedback belongs to the drawing it was written on.
+            if old != new { tutor.clearPage() }
         }
     }
 }
@@ -50,6 +61,13 @@ private extension View {
             .allowsHitTesting(visible)
             .accessibilityHidden(!visible)
             .zIndex(visible ? 1 : 0)
+    }
+}
+
+extension View {
+    /// The usual sheet leaves half of a large iPad's screen unused.
+    @ViewBuilder func pageSizedSheet() -> some View {
+        if #available(iOS 18, *) { presentationSizing(.page) } else { self }
     }
 }
 
