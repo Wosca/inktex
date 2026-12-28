@@ -58,7 +58,8 @@ struct LineParser {
         if let parts = SeriesVerdict.apart(plain) { return try line(parts, context, reading) }
         if Labels.isNote(plain, hasEquation: context.hasEquation) || Labels.isRowOperation(plain) || Labels.isAside(plain, hasEquation: context.hasEquation) { return Line(steps: []) }
         var reader = UnitReader(intervals(primed(try spaced(plain), context)), context, reading)
-        let tokens = reader.read()
+        var seenRates: Reading = []
+        let rates = RatesOfFormulas(reader.read(), context, reading, &seenRates), tokens = rates.tokens
         // `y[n] = ...` is a function of whole numbers, and so is every other letter with square brackets behind it.
         if tokens.count > 4, tokens[1] == "[", ExpressionParser.isName(tokens[0]), let end = tokens.firstIndex(of: "]"), end + 1 < tokens.count, Relation(rawValue: tokens[end + 1]) != nil { context.hasIndexBrackets = true }
         // H(0) = H(1) = 0: values of one function
@@ -111,7 +112,8 @@ struct LineParser {
         if !reader.found.units.isEmpty { line.resolveUnits(reader.found, context.units, reading, seen: &seen) }
         if reader.found.hasPlain { seen.insert(.unitIsProduct) }
         if reader.found.hasDoubtful { seen.insert(.letterIsUnit) }
-        line.ambiguities = seen
+        line.ambiguities = seen.union(seenRates)
+        line.rateNote = rates.note
         return line
     }
 

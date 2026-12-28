@@ -20,6 +20,7 @@ import InkTeXCAS
 // --pace 20      microseconds that every look at the clock takes, in place of the real time (debug builds)
 // --time         adds how long each page took, and the quantiles at the end
 // --read         only tells which lines can be read
+// --about        tells what the lines without a mark are
 // --prepare      builds all tables before the first page, as the app does
 
 let milliseconds = CommandLine.arguments.firstIndex(of: "--budget").flatMap { CommandLine.arguments.dropFirst($0 + 1).first.flatMap(Double.init) }
@@ -78,6 +79,7 @@ func run() {
         print(expected.map { $0 == verdict ? "" : "expected \($0), got " } ?? "", isSaid ? "" : "expected \"\(words!)\" in ", separator: "", terminator: "")
         print(verdict, text, isTiming ? String(format: "  %.2f ms", time) : "")
         if isShort { continue }
+        if CommandLine.arguments.contains("--about") { for (i, (line, mark)) in zip(lines, marks).enumerated() where mark == nil { print("    \(i + 1): about: \(checker.about(line))") } }
         for (i, mark) in marks.enumerated() {
             guard let mark, mark.hint != nil || mark.note != nil else { continue }
             let parts = [mark.hint, mark.correction.map { "=> \($0)" }, mark.note.map { "note: \($0)" }, mark.follows.map { "follows line \($0 + 1)" }].compactMap { $0 }

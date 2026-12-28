@@ -100,6 +100,10 @@ public struct Reading: OptionSet, Hashable, Sendable {
     static let logOfNumber = Reading(rawValue: 1 << 50)
     /// `f^{2}(x)` is `f(f(x))`, not the square of `f(x)`.
     static let powerIsRepeated = Reading(rawValue: 1 << 51)
+    /// `\frac{dy}{dx}x^{2}` is a product, not the derivative of `x^{2}`.
+    static let rateIsFactor = Reading(rawValue: 1 << 52)
+    /// `\frac{dy}{dx}x^{2}` is the derivative of `x^{2}` although there is a `y` on the page.
+    static let rateIsOperator = Reading(rawValue: 1 << 53)
     /// `x = 2/3` names the two solutions 2 and 3.
     static let slashIsOr = Reading(rawValue: 1 << 49)
     /// Everything counts in metres, kilograms and seconds; in kilometres and hours; in centimetres, grams and minutes.
@@ -180,6 +184,8 @@ struct NameContext: Equatable, Sendable {
     var units = PageUnits()
     /// The line above ends in a calculation without letters.
     var isCalculation = false
+    /// The letters of the lines above and the formulas of some of them, for a line with `\frac{dy}{dx}`.
+    var letters: Set<String> = [], formulas: [String: Expr] = [:]
 }
 
 enum ParseFailure: Error, Equatable {

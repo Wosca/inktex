@@ -13,6 +13,28 @@ final class StepCheckerTests: XCTestCase {
         XCTAssertEqual(marks.map(\.?.level), [nil, .correct, .wrong])
     }
 
+    /// An app can always say something about a line, and nothing of it is a claim that the line is wrong.
+    func testLinesWithoutAMark() {
+        let checker = StepChecker(milliseconds: Page.patience)
+        for (line, text) in [
+            ("2x+", "This line is not finished yet."),
+            ("\\oint_C F\\cdot dr", "I can't read this notation yet."),
+            ("\\text{Exercise 3}", "There is nothing to calculate in this line."),
+            ("x^2-5x+6=0", "This is an equation for $x$. Write the next step below it."),
+            ("f(x)=4\\cos x", "This defines $f$. Write the next step below it."),
+            ("y=4\\cos x", "This says what $y$ is. Write the next step below it."),
+            ("4\\cos x", "This is an expression. Write the next step below it."),
+            ("a^2+b^2=c^2", "I have nothing to compare this with yet. Write the next step below it."),
+            ("2x+3=2x+5", "No $x$ makes this true."),
+            ("0.3+0.01=0.3", "Exactly, the left side is $0.31$."),
+            ("0{,}3+0{,}01=0{,}3", "Exactly, the left side is $0{,}31$."),
+            ("\\sin(2x)=2\\sin(x)", "This is only true for some $x$. As a rule, it would be $\\sin(2x)=2\\sin x\\cos x$."),
+        ] {
+            XCTAssertNil(checker.check([MathLine(latex: line)])[0], line)
+            XCTAssertEqual(checker.about(MathLine(latex: line)), text)
+        }
+    }
+
     /// One letter per line: c correct, w wrong, i incomplete, - nothing to say.
     private func assert(_ lines: [String], _ marks: String, _ hint: String? = nil, line: UInt = #line) {
         let checker = StepChecker(milliseconds: Page.patience)

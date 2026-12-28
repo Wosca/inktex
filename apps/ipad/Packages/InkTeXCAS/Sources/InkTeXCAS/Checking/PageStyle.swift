@@ -138,7 +138,7 @@ extension CheckMark {
 
 extension Expr {
     /// The highest power of the letters without working anything out: 1 for `2(x-3)`, and many for `\frac{1}{x}` or `\sin x`.
-    fileprivate var writtenDegree: Int {
+    var writtenDegree: Int {
         switch self {
         case .variable: return 1
         case .negative(let a): return a.writtenDegree

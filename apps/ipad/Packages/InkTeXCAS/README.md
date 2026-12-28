@@ -12,7 +12,7 @@ marks[1]?.hint        // what to look at, with maths between dollar signs
 marks[1]?.correction  // LaTeX of the line as it should be
 ```
 
-A line without a mark (`nil`) was not judged: it stands on its own, or the engine is not sure. It never calls a line wrong because it could not read or finish it.
+A line without a mark (`nil`) was not judged: it stands on its own, or the engine is not sure. It never calls a line wrong because it could not read or finish it. `checker.about(line)` says in a sentence what such a line is, for example "This is an equation for $x$. Write the next step below it."
 
 Keep one `StepChecker` for a page. It remembers what it has worked out, so only lines that changed, and those below them, are checked again. Call `StepChecker.prepare()` once in the background when the app starts: the first page is then as fast as the others.
 

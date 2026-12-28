@@ -23,8 +23,10 @@ extension Judge {
             let ends = [g, h].map { form in form.top.terms.sorted { $0.key.degree < $1.key.degree } }
             return ends[0].count > 2 && ends[0].first?.value == ends[1].first?.value && ends[0].last?.value == ends[1].last?.value
         }
-        if isHalfFactored(a, b) || isPartlyFactored(a, b) { return true }
+        if isHalfFactored(a, b) || isPartlyFactored(a, b) || isWrongSquare(a, b) { return true }
         guard diagnosis.isExplained else { return false }
+        // (x-2)^{2} = x^{2}-4 and x(x+1) = x^{2}+1 hold for one value, but whoever poses an equation hardly hits on just these terms.
+        if count == 1, weight >= 5, [.powerOfSum, .partialDistribution].contains(kind), isTermwise(a, b) { return true }
         if a.terms.count == 1, b.terms.count == 1 {
             // 2x\cdot 5x = 10x
             let factors = a.factors, letters = factors.compactMap { factor -> String? in if case .power(let base, _) = factor { return base.name } else { return factor.name } }
@@ -59,6 +61,27 @@ extension Judge {
         guard !front.variables.isEmpty, a.terms.allSatisfy({ algebra.form($0)?.top.terms.count == 1 }) else { return false }
         let kept = pairs.filter { $0 == $1 }.count
         return kept > 0 && kept < a.terms.count && pairs.allSatisfy { $0 == $1 || algebra.form($0) == algebra.form(front * $1) }
+    }
+
+    /// `(x-2)^{2} = x^{2}-4`, `x(x+1) = x^{2}+1`: the first and the last term are there but for the sign, and the rest is missing.
+    private func isTermwise(_ a: Expr, _ b: Expr) -> Bool {
+        guard a.terms.count == 1, b.terms.count == 2, !b.contains(where: { if case .product(let all) = $0 { return all.contains { $0.terms.count > 1 } } else { return false } }) else { return false }
+        if case .power(let base, let n) = a.unsigned.1 {
+            guard base.terms.count == 2, let n = n.int, (2...4).contains(n), let f = algebra.form(a), let g = algebra.form(b), f.bottom.isOne, g.bottom.isOne else { return false }
+            let ends = [f, g].map { form in form.top.terms.sorted { $0.key.degree < $1.key.degree }.map(\.value) }
+            return ends[0].count == n + 1 && ends[1].count == 2 && ends[0].first?.magnitude == ends[1].first?.magnitude && ends[0].last == ends[1].last
+        }
+        let sums = a.factors.filter { $0.terms.count > 1 }
+        return sums.count == 1 && sums[0].terms.count == 2 && a.factors.contains { !$0.variables.isEmpty && $0.terms.count == 1 }
+    }
+
+    /// `x^{2}-9 = (x-3)(x-3)`, `x^{2}-4 = (x-2)^{2}`: one factor is right, and the other one only has the wrong sign.
+    private func isWrongSquare(_ a: Expr, _ b: Expr) -> Bool {
+        guard a.variables.count == 1, a.terms.count == 2, b.terms.count == 1, let f = algebra.form(a), let g = algebra.form(b), f.bottom.isOne, g.bottom.isOne, f.top.terms.count == 2, g.top.terms.count == 3 else { return false }
+        let factors = b.factors.flatMap { factor -> [Expr] in if case .power(let base, .two) = factor { return [base, base] } else { return [factor] } }
+        guard factors.count == 2, factors.allSatisfy({ $0.terms.count == 2 }), factors.contains(where: { algebra.form(.quotient(a, $0))?.bottom.isOne == true }) else { return false }
+        let ends = [f, g].map { form in form.top.terms.sorted { $0.key.degree < $1.key.degree }.map(\.value) }
+        return ends[0].last == ends[1].last && ends[0].first?.magnitude == ends[1].first?.magnitude
     }
 
     /// `2x^{2}y-6xy^{2} = 2xy(x-3)`: one term in the brackets is right, and the others lack a letter or a number.
