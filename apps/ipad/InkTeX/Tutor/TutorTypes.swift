@@ -37,10 +37,14 @@ enum TutorPreferences {
     static let autoCheckKey = "tutor.autoCheck"
     static let autoCheckPaceKey = "tutor.autoCheckPace"
     static let autoCheckPaceDefault = TutorAutoCheckPace.balanced
+    /// InkForge writes explanations by hand, which takes memory and some seconds. Otherwise they are typeset at once.
+    static let handwrittenKey = "tutor.handwritten"
     static let casFirstKey = "tutor.casFirst"
     static let casFirstDefault = true
     static let playbackModeKey = "tutor.playbackMode"
     static let playbackModeDefault = TutorPlaybackMode.streamHuman
+
+    static func handwritten(in defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: handwrittenKey) }
 
     static func casFirst(in defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: casFirstKey) as? Bool ?? casFirstDefault
@@ -185,6 +189,13 @@ struct TutorVerdict: Codable, Equatable, Sendable {
     var explanation: String
     /// LaTeX of the line, or of its right side, as it should be. Only the last hint may show it.
     var correction = ""
+
+    /// Says only that something is missing. The explanation of unfinished work often holds the answer, and so may a
+    /// question such as "what about the minus root?".
+    static let unfinished = "Right so far, but something is missing. Can you find it?"
+
+    /// What to show before the student asks for more.
+    var nudge: String? { status == .incomplete ? Self.unfinished : nil }
 
     /// The explanation as text for `MathText`.
     func note(withCorrection: Bool) -> String? {

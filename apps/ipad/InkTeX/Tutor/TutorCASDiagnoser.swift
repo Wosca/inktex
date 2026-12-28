@@ -12,6 +12,8 @@ final class TutorCASDiagnoser: Sendable {
         /// The marks in words, for the details of the last check.
         var summary: String
         var elapsedMs: Double
+        var marks: [CheckMark?] = []
+        var working = Working([], []) { _ in false }
     }
 
     /// Remembers the lines of a page, so that only what changed is worked out again. Pages with other lines do not
@@ -30,20 +32,26 @@ final class TutorCASDiagnoser: Sendable {
             let marks = checker.check(lines)
             let elapsed = start.duration(to: .now) / .milliseconds(1)
             try Task.checkCancellation()
-            return Outcome(verdict: Self.verdict(marks, lines, vocabulary), summary: Self.summary(marks), elapsedMs: elapsed)
+            let working = Working(lines, marks) { checker.check([$0])[0]?.level == .wrong }
+            return Outcome(
+                verdict: Self.verdict(marks, lines, working, vocabulary), summary: Self.summary(marks), elapsedMs: elapsed, marks: marks, working: working)
         }
         return try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
     }
 
+    /// What to say about the lines that an outcome has no verdict for.
+    func remark(_ readings: [TutorReading], _ outcome: Outcome) async -> String? {
+        await Task.detached(priority: .userInitiated) { [checker] in
+            TutorRemark.text(readings, outcome.marks, outcome.working, checker)
+        }.value
+    }
+
     // MARK: From marks to a verdict
 
-    static func verdict(_ marks: [CheckMark?], _ lines: [MathLine?], _ vocabulary: Set<String>) -> TutorVerdict? {
+    static func verdict(_ marks: [CheckMark?], _ lines: [MathLine?], _ working: Working, _ vocabulary: Set<String>) -> TutorVerdict? {
         // Lines that carry on a slip are right in themselves, so the first wrong line is where it happened.
         if let line = marks.firstIndex(where: { $0?.level == .wrong }), let mark = marks[line] {
-            return TutorVerdict(
-                status: .error, errorLine: line + 1, errorRegion: region(of: mark, in: lines[line]?.latex ?? ""),
-                hintMath: hintMath(for: mark, lines.prefix(line + 1).compactMap { $0?.latex }), hintWords: hintWords(for: mark.kind, vocabulary),
-                explanation: mark.hint ?? "", correction: mark.correction ?? "")
+            return slip(mark, line: line, page: lines.map { $0?.latex }, vocabulary)
         }
         func done(_ status: TutorVerdict.Status, _ mark: CheckMark? = nil) -> TutorVerdict {
             TutorVerdict(
@@ -51,10 +59,22 @@ final class TutorCASDiagnoser: Sendable {
                 hintWords: mark == nil ? "" : hintWords(for: mark?.kind, vocabulary), explanation: mark?.hint ?? "", correction: mark?.correction ?? "")
         }
         if let mark = marks.lazy.compactMap({ $0 }).first(where: { $0.level == .incomplete }) { return done(.incomplete, mark) }
-        // The first line is usually the exercise, and nothing above says whether it is right. A misreading is no verdict.
-        let needed = marks.count > 1 ? marks.dropFirst() : marks[...]
-        guard !needed.isEmpty, needed.allSatisfy({ $0?.level == .correct }), marks[0]?.level != .misread else { return nil }
-        return done(.correct)
+        // Praise needs a mark on every step. The exercise itself has none, and nothing above it says whether it is right.
+        guard working.unjudged.isEmpty, marks.contains(where: { $0?.level == .correct }) else { return nil }
+        var verdict = done(.correct)
+        verdict.explanation = marks.lazy.compactMap { $0?.note }.first ?? ""
+        return verdict
+    }
+
+    /// The verdict for one wrong line.
+    /// - Parameters:
+    ///   - line: Its index in `page`.
+    ///   - page: The lines of the same working, `nil` for one that could not be read.
+    static func slip(_ mark: CheckMark, line: Int, page: [String?], _ vocabulary: Set<String>) -> TutorVerdict {
+        TutorVerdict(
+            status: .error, errorLine: line + 1, errorRegion: region(of: mark, in: page[line] ?? ""),
+            hintMath: hintMath(for: mark, page.prefix(line + 1).compactMap { $0 }), hintWords: hintWords(for: mark.kind, vocabulary),
+            explanation: mark.hint ?? "", correction: mark.correction ?? "")
     }
 
     private static func summary(_ marks: [CheckMark?]) -> String {

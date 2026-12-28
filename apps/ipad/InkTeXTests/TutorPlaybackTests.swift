@@ -233,8 +233,9 @@ final class TutorPlaybackTests: XCTestCase {
         // Nothing certain to say about the second line, and no key: neither a failure nor a checkmark.
         XCTAssertEqual(keyReads, 0)
         check(["z=x^2-y^2", "w=x+y"], dx: 3)
-        try await waitUntil("the end of the check") { tutor.phase == .nothingFound }
+        try await waitUntil("the end of the check") { tutor.phase == .undecided }
         XCTAssertEqual(keyReads, 1)
+        XCTAssertEqual(tutor.note(explains: false)?.hasPrefix("Line 2 was read as $w=x+y$. "), true, tutor.remark ?? "")
         XCTAssertNil(tutor.verdict)
         XCTAssertFalse(tutor.canvasInk.hasInk)
     }
@@ -242,15 +243,63 @@ final class TutorPlaybackTests: XCTestCase {
     @MainActor
     func testCheckButton() async throws {
         let tutor = TutorCoordinator()
-        for (latex, phase) in [("1+1=2", TutorCoordinator.Phase.showing), ("y'+y=0", .nothingFound)] {
+        for (latex, phase) in [("1+1=2", TutorCoordinator.Phase.showing), ("y'+y=0", TutorCoordinator.Phase.undecided)] {
             tutor.check(page: Self.ink(), canvasSize: Self.bounds, apiKey: { nil }) { _ in TutorReading(latex: latex) }
             XCTAssertEqual(tutor.phase, .reading, "starts at once, also on ink that was checked before")
             try await waitUntil(latex) { tutor.phase == phase }
         }
         // Ink that was hardly read is nobody's mistake.
         tutor.check(page: Self.ink(), canvasSize: Self.bounds, apiKey: { nil }) { _ in TutorReading(latex: "1+1=5", confidence: 0.2) }
-        try await waitUntil("a doubtful reading") { tutor.phase == .nothingFound }
+        try await waitUntil("a doubtful reading") { tutor.phase == .undecided }
         XCTAssertNil(tutor.verdict)
+        XCTAssertEqual(tutor.note(explains: false), "Read as $1+1=5$. I'm not sure of this reading. Try writing it more clearly.")
+        tutor.check(page: Self.ink(), canvasSize: Self.bounds, apiKey: { nil }) { _ in TutorReading(latex: "") }
+        try await waitUntil("no reading") { tutor.phase == .undecided }
+        XCTAssertEqual(tutor.note(explains: false), "I couldn't read this.")
+    }
+
+    /// Check never ends in silence, and never praises what it did not check.
+    @MainActor
+    func testCheckAlwaysAnswers() async throws {
+        let tutor = TutorCoordinator()
+        func check(_ lines: [String]) async throws {
+            var next = 0
+            tutor.check(page: Self.ink(lines: lines.count), canvasSize: Self.bounds, apiKey: { nil }) { _ in
+                next += 1
+                return TutorReading(latex: lines[next - 1])
+            }
+            try await waitUntil(lines.joined(separator: " | ")) { [.showing, .undecided].contains(tutor.phase) }
+        }
+        try await check([#"\frac{dy}{dx}4\cos(x)=4\sin(x)"#])
+        XCTAssertEqual(tutor.verdict?.status, .error)
+        XCTAssertEqual(tutor.note(explains: true)?.hasPrefix(#"The derivative of $\cos x$ is $-\sin x$, with a minus."#), true, tutor.verdict?.explanation ?? "")
+        XCTAssertTrue(tutor.canvasInk.playback.strokes.contains { $0.role == .underline })
+
+        try await check(["(x-2)^2=x^2-4"])
+        XCTAssertEqual(tutor.verdict?.status, .error)
+        XCTAssertNotNil(tutor.note(explains: true))
+
+        try await check([#"\sin(2x)=2\sin(x)"#])
+        XCTAssertNil(tutor.verdict)
+        XCTAssertEqual(tutor.note(explains: false), #"Read as $\sin(2x)=2\sin(x)$. This is only true for some $x$. As a rule, it would be $\sin(2x)=2\sin x\cos x$."#)
+
+        try await check(["x^2-5x+6=0"])
+        XCTAssertNil(tutor.verdict)
+        XCTAssertEqual(tutor.note(explains: false), "Read as $x^2-5x+6=0$. This is an equation for $x$. Write the next step below it.")
+
+        // Right, with something worth knowing.
+        try await check([#"\frac{dy}{dx}4\cos(x)=-4\sin(x)"#])
+        XCTAssertEqual(tutor.verdict?.status, .correct)
+        XCTAssertEqual(tutor.note(explains: false)?.contains(#"$\frac{d}{dx}$"#), true)
+
+        // Right so far. The first answer says that something is missing, not what.
+        try await check(["x^2=9", "x=3"])
+        XCTAssertEqual(tutor.verdict?.status, .incomplete)
+        let nudge = try XCTUnwrap(tutor.note(explains: false))
+        XCTAssertTrue(nudge.hasPrefix("Right so far, but something is missing"), nudge)
+        XCTAssertFalse(nudge.contains("-3"), nudge)
+        XCTAssertEqual(tutor.note(explains: true)?.contains("-3"), true)
+        XCTAssertEqual(tutor.readout, "1  $x^2=9$\n2  … $x=3$")
     }
 
     // MARK: Playback

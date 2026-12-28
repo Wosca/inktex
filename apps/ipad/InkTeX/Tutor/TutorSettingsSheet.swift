@@ -11,6 +11,7 @@ struct TutorSettingsSheet: View {
     @AppStorage(TutorPreferences.autoCheckPaceKey) private var autoCheckPace = TutorPreferences.autoCheckPaceDefault
     @AppStorage(TutorPreferences.casFirstKey) private var casFirst = TutorPreferences.casFirstDefault
     @AppStorage(TutorPreferences.playbackModeKey) private var playbackMode = TutorPreferences.playbackModeDefault
+    @AppStorage(TutorPreferences.handwrittenKey) private var handwritten = false
     @State private var keyField: String = ""
     @State private var hasKey: Bool = TutorKeychain.hasKey
     @State private var model: String = ""
@@ -31,7 +32,7 @@ struct TutorSettingsSheet: View {
                 } header: {
                     Text("Checking")
                 } footer: {
-                    Text("InkTeX's own maths checker follows your working line by line, offline and without a Gemini key. It covers algebra, equations, derivatives, integrals, limits, matrices and more. Only work it can't judge goes to Gemini. Without a key it then says \u{201C}No mistakes found\u{201D}.")
+                    Text("InkTeX's own maths checker follows your working line by line, offline and without a Gemini key. It covers algebra, equations, derivatives, integrals, limits, matrices and more. If it can't judge a line, it says so and shows how the line was read. With a Gemini key, Single equation then asks Gemini. The Notebook and Full page never do.")
                 }
 
                 Section {
@@ -74,7 +75,7 @@ struct TutorSettingsSheet: View {
                     .pickerStyle(.segmented)
                     .disabled(!autoCheck)
                 } footer: {
-                    Text("Checks when your work looks ready. Choose how long the tutor waits after you lift the pen.")
+                    Text("For Single equation. Checks when your work looks ready. Choose how long the tutor waits after you lift the pen. Full page and the Notebook always check by themselves.")
                 }
 
                 Section("Writing playback") {
@@ -88,6 +89,9 @@ struct TutorSettingsSheet: View {
                 }
 
                 Section {
+                    Toggle("Handwritten explanations", isOn: $handwritten)
+                        .disabled(!inkforge.isInstalled)
+                        .onChange(of: handwritten) { inkforge.prepare() }
                     HStack {
                         Text("Status")
                         Spacer()
@@ -105,7 +109,7 @@ struct TutorSettingsSheet: View {
                 } header: {
                     Text("Handwriting model (InkForge)")
                 } footer: {
-                    Text("Copy the `inkforge-ipad-bundle` folder to the iPad (Files or AirDrop), then import it here. Without it the tutor still works, but it can only write words it has pre-written and won't write maths.")
+                    Text("Copy the `inkforge-ipad-bundle` folder to the iPad (Files or AirDrop), then import it here. It writes hints by hand, which takes memory and a few seconds. Without it, or with the switch off, explanations are typeset at once.")
                 }
 
                 if !tutor.timingsMs.isEmpty || !tutor.lineLatex.isEmpty || tutor.casReason != nil {
@@ -161,7 +165,7 @@ struct TutorSettingsSheet: View {
             .onAppear {
                 model = tutor.model
                 hasKey = TutorKeychain.hasKey
-                inkforge.load()
+                inkforge.prepare()
             }
         }
     }
@@ -169,6 +173,7 @@ struct TutorSettingsSheet: View {
     @ViewBuilder private var statusView: some View {
         switch inkforge.status {
         case .missing: Text("Not installed").foregroundStyle(.orange)
+        case .installed: Text("Installed, not loaded").foregroundStyle(.secondary)
         case .loading: ProgressView().controlSize(.small)
         case .ready(let name): Text(name).foregroundStyle(.green)
         case .failed(let msg): Text(msg).font(.caption).foregroundStyle(.red).lineLimit(3)

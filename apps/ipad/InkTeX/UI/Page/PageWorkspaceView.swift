@@ -9,6 +9,8 @@ struct PageWorkspaceView: View {
     @ObservedObject var session: PageSession
     @ObservedObject var canvas: PencilCanvasController
     var pencilOnly: Bool
+    /// The page is on screen.
+    var isActive = true
     /// Runs before the page is cleared.
     var onClear: () -> Void = {}
     var onOpenModels: () -> Void = {}
@@ -19,9 +21,7 @@ struct PageWorkspaceView: View {
     @AppStorage("inktex.page.showsOutlines") private var showsOutlines = true
     @AppStorage("inktex.page.showsReadings") private var showsReadings = true
     @AppStorage("inktex.page.showsMistakes") private var showsMistakes = true
-    @State private var visibleSize = CGSize.zero
-    /// Below 1 if the ink does not fit into the window, for example after a rotation.
-    @State private var scale: CGFloat = 1
+    @State private var paper = CGSize.zero
     @State private var chipSizes: [UInt64: CGSize] = [:]
     @State private var chipFrames: [UInt64: CGRect] = [:]
     /// A copy, so the sheet survives when the equation changes underneath it.
@@ -41,28 +41,13 @@ struct PageWorkspaceView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Color(uiColor: .systemGroupedBackground))
-        .sheet(item: $inspected) { equation in
-            let origin = review.origins[equation.id].flatMap { id in session.content.objects.first { $0.id == id } }
-            EquationInspector(
-                equation: session.content.objects.first { $0.id == equation.id } ?? equation, mark: review.marks[equation.id],
-                onShowOrigin: origin.map { origin in { inspected = origin } }
-            ) {
-                session.setEdit($0, for: current(equation).id)
-            }
-            .presentationDetents([.medium, .large])
-        }
+        .equationInspector($inspected, session: session) { review.marks[$0] }
         // Clearing the canvas and playing a demo change the drawing without a pen.
-        .onChange(of: canvas.strokeCount) {
-            session.strokesChanged(canvas.extractRawStrokes())
-            fitInk()
-        }
+        .onChange(of: canvas.strokeCount) { session.strokesChanged(canvas.extractRawStrokes()) }
         .onChange(of: session.content) { placeChips() }
+        .onChange(of: session.freshInk) { _, ink in if ChipLayout.covers(chipFrames, ink) { placeChips() } }
         .sensoryFeedback(trigger: review.mistakes) { old, new in new > old ? .warning : nil }
-        .onChange(of: visibleSize) {
-            fitInk(again: true)
-            placeChips()
-        }
-        .onChange(of: scale) { placeChips() }
+        .onChange(of: paper) { placeChips() }
         .onChange(of: chipSizes) { placeChips() }
         .alert("Clear the whole page?", isPresented: $confirmsClear) {
             Button("Clear page", role: .destructive) {
@@ -74,59 +59,26 @@ struct PageWorkspaceView: View {
         }
     }
 
-    /// The equation as it is now: it gets a new id if it was regrouped while its sheet was open.
-    private func current(_ equation: PageObject) -> PageObject {
-        let now = session.content.equations
-        return now.first { $0.id == equation.id }
-            ?? now.first { $0.strokes.contains(where: equation.strokes.contains) } ?? equation
-    }
-
     // MARK: Page
 
-    /// The paper covers the window at the current scale. Ink keeps its coordinates whatever the scale is.
-    private var paper: CGSize { CGSize(width: visibleSize.width / scale, height: visibleSize.height / scale) }
-
-    /// Shrinks the paper until all ink is in the window.
-    /// - Parameter again: Also enlarges it again, which would be a surprise while writing.
-    private func fitInk(again: Bool = false) {
-        guard visibleSize.width > 0, visibleSize.height > 0 else { return }
-        guard let ink = canvas.canvasView?.drawing.bounds, !ink.isEmpty else { return scale = 1 }
-        // The pen's width may reach over the edge.
-        func fit(_ size: CGSize) -> Bool { ink.maxX <= size.width + 8 && ink.maxY <= size.height + 8 }
-        if fit(visibleSize) {
-            if again { scale = 1 }
-        } else if again || !fit(paper) {
-            scale = min(1, visibleSize.width / (ink.maxX + 24), visibleSize.height / (ink.maxY + 24))
-        }
-    }
-
     private var page: some View {
-        layers
-            .frame(width: paper.width, height: paper.height)
-            .scaleEffect(scale, anchor: .topLeading)
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+        FittedPaper(canvas: canvas, size: $paper) { layers }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.secondary.opacity(0.22), lineWidth: 1)
             }
-            .background {
-                GeometryReader { geometry in
-                    Color.clear
-                        .onAppear { visibleSize = geometry.size }
-                        .onChange(of: geometry.size) { _, size in visibleSize = size }
-                }
-            }
     }
 
     private var layers: some View {
-        ZStack {
+        Group {
             PageBackground()
             PageOverlay(content: session.content, review: review, showsOutlines: showsOutlines).equatable()
             ForEach(review.ghosts) { GhostCurve(ghost: $0) }
             PencilCanvasView(
                 controller: canvas, pencilOnly: pencilOnly, isDark: colorScheme == .dark,
                 onDrawingChanged: session.strokesChanged)
-            if showsReadings {
+            // Its web view takes memory, which the other page may need.
+            if showsReadings && isActive {
                 ChipBoard(chips: chips, frames: chipFrames, isDark: colorScheme == .dark, textScale: min(chipFontSize / 16, 1.5)) { chipSizes = $0 }
                     .allowsHitTesting(false)
             }
@@ -190,7 +142,7 @@ struct PageWorkspaceView: View {
         let items = PageExport.readingOrder(objects).map { objects[$0] }.compactMap { object in
             chipSizes[object.id].map { ChipLayout.Item(id: object.id, equation: object.bounds, size: $0) }
         }
-        chipFrames = ChipLayout.place(items, around: objects, in: paper)
+        chipFrames = ChipLayout.place(items, around: objects, and: session.freshInk, in: paper)
     }
 
     // MARK: Tools
@@ -230,18 +182,13 @@ struct PageWorkspaceView: View {
 
     /// The result for the whole page. Nothing is praised before every line is read and checked.
     @ViewBuilder private func verdict(isCompact: Bool) -> some View {
-        let review = review
-        if !review.marks.isEmpty, review.isFinal || review.mistakes + review.warnings + review.misreadings > 0 {
-            let count = review.mistakes, unfinished = review.warnings + review.misreadings
-            let (title, icon, color): (String, String, Color) = count > 0
-                ? ("\(count) mistake\(count == 1 ? "" : "s")" + (unfinished > 0 ? ", \(unfinished) to look at" : ""), "xmark.circle.fill", .red)
-                : unfinished > 0 ? ("Almost there", "exclamationmark.circle.fill", .orange)
-                : (review.undecided > 0 ? "No mistakes found" : "All steps correct", "checkmark.circle.fill", .green)
+        if let verdict = PageVerdict(review) {
+            let label = Label(verdict.title, systemImage: verdict.icon)
             Group {
-                if isCompact { Label(title, systemImage: icon).labelStyle(.iconOnly) } else { Label(title, systemImage: icon).labelStyle(.titleAndIcon) }
+                if isCompact { label.labelStyle(.iconOnly) } else { label.labelStyle(.titleAndIcon) }
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(color)
+            .foregroundStyle(verdict.color)
             .fixedSize()
         }
     }

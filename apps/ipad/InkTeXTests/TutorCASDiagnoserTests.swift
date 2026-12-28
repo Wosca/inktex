@@ -226,7 +226,8 @@ final class TutorCASDiagnoserTests: XCTestCase {
 
     private func verdict(_ marks: [CheckMark?], _ lines: [String]? = nil) throws -> TutorVerdict? {
         let lines = lines ?? marks.indices.map { "x=\($0)" }
-        return TutorCASDiagnoser.verdict(marks, lines.map { MathLine(latex: $0) }, Set(try vocabulary))
+        let read = lines.map { MathLine(latex: $0) }
+        return TutorCASDiagnoser.verdict(marks, read, Working(read, marks) { _ in false }, Set(try vocabulary))
     }
 
     func testFirstSlipCounts() throws {

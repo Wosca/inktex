@@ -5,13 +5,22 @@ import WebKit
 
 /// What one chip shows.
 struct EquationChip: Equatable, Identifiable {
-    enum State: String { case reading, failed, greedy, refined, edited }
+    enum State: String {
+        case reading, failed, greedy, refined, edited
+        /// Only the note.
+        case card
+    }
 
     let id: UInt64
     let latex: String
     let state: State
     /// What the checker found.
     let mark: CheckMark?
+    /// Stands under the reading. Maths stands between dollar signs.
+    var note: String
+
+    /// A card that belongs to a line but stands on its own.
+    init(card id: UInt64, note: String) { (self.id, latex, state, mark, self.note) = (id, "", .card, nil, note) }
 
     /// What VoiceOver says.
     var spoken: String {
@@ -22,6 +31,7 @@ struct EquationChip: Equatable, Identifiable {
         switch state {
         case .reading: return "Reading"
         case .failed: return "Could not read this"
+        case .card: return SpokenMath.sentence(note)
         case .greedy, .refined, .edited: return latex.isEmpty ? "Nothing found" : SpokenMath.words(latex)
         }
     }
@@ -31,6 +41,7 @@ struct EquationChip: Equatable, Identifiable {
         guard object.kind == .equation else { return nil }
         id = object.id
         self.mark = mark
+        note = mark?.remark ?? ""
         if let edit = object.edit {
             (latex, state) = (edit, .edited)
         } else if let reading = object.reading {
@@ -48,11 +59,19 @@ struct EquationChip: Equatable, Identifiable {
 /// Draws all chips in one web view, because a web view per equation costs too much memory. It never takes touches:
 /// `ChipTapCatcher` handles taps, so the Pencil can write straight through a chip.
 struct ChipBoard: UIViewRepresentable {
+    enum Look: String {
+        /// Cards with the result in their colour.
+        case cards
+        /// Pencilled beside the ink of the Notebook, which draws its marks itself.
+        case paper
+    }
+
     let chips: [EquationChip]
     let frames: [UInt64: CGRect]
     let isDark: Bool
     /// How much larger than usual the text is.
     var textScale: CGFloat = 1
+    var look = Look.cards
     /// Called with the size of every chip once its maths is laid out.
     let onSizes: ([UInt64: CGSize]) -> Void
 
@@ -73,12 +92,15 @@ struct ChipBoard: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.onSizes = onSizes
+        context.coordinator.look = look
         context.coordinator.show(chips, frames, isDark, textScale, in: webView)
     }
 
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate {
         var onSizes: ([UInt64: CGSize]) -> Void = { _ in }
+        /// Does not change once chips are shown.
+        var look = Look.cards
         private var chips: [EquationChip] = []
         private var frames: [UInt64: CGRect] = [:]
         private var isDark = false
@@ -111,11 +133,12 @@ struct ChipBoard: UIViewRepresentable {
             let sent = chips
             let list = sent.map {
                 ["id": String($0.id), "latex": $0.latex, "state": $0.state.rawValue, "mark": $0.mark?.level.rawValue ?? "",
-                 "hint": $0.mark?.remark ?? "", "extra": $0.mark?.style ?? ""]
+                 "hint": $0.note, "extra": ($0.mark?.style ?? "") + ($0.note.isEmpty ? "" : " told")]
             }
-            Task { [weak self, isDark, textScale] in
+            Task { [weak self, isDark, textScale, look] in
                 let result = try? await webView.callAsyncJavaScript(
-                    "return await render(chips, dark, scale)", arguments: ["chips": list, "dark": isDark, "scale": Double(textScale)], contentWorld: .page)
+                    "return await render(chips, dark, scale, look)",
+                    arguments: ["chips": list, "dark": isDark, "scale": Double(textScale), "look": look.rawValue], contentWorld: .page)
                 guard let self, self.chips == sent, self.textScale == textScale, let sizes = result as? [String: [Double]] else { return }
                 onSizes(Dictionary(sizes.compactMap { id, size in
                     UInt64(id).map { ($0, CGSize(width: size[0], height: size[1])) }
@@ -165,7 +188,8 @@ struct ChipBoard: UIViewRepresentable {
           .hint .katex { font-size: 1em; white-space: nowrap; }
           .hint.long .katex { white-space: normal; }
           .wrong .hint, .incomplete .hint, .misread .hint, .follows .hint { display: block; }
-          .follows .hint { font-size: calc(13px * var(--scale, 1)); color: #6b7280; }
+          /* Narrow, so that it fits next to its line. */
+          .follows .hint { max-width: calc(170px * var(--scale, 1)); font-size: calc(13px * var(--scale, 1)); color: #6b7280; }
           .dark .chip {
             background: rgba(28, 32, 42, .96); color: #f3f4f6; border-color: rgba(120, 180, 255, .45); box-shadow: none;
           }
@@ -182,6 +206,23 @@ struct ChipBoard: UIViewRepresentable {
           .dark .chip.correct::before { color: #5fd38a; }
           .dark .chip.wrong::before { color: #ff7a72; }
           .dark .chip.incomplete::before { color: #ffb347; }
+          .paper .chip, .paper .chip.correct, .paper .chip.wrong, .paper .chip.incomplete, .paper .chip.misread {
+            padding: 2px 6px; border: 1px solid transparent; background: transparent; box-shadow: none; color: #8a8272;
+            font-size: calc(14px * var(--scale, 1)); transition: transform .28s ease, background .28s ease;
+          }
+          .paper .chip::before { display: none !important; }
+          .paper .chip.reading { color: #b3ab9b; }
+          .paper .chip.card {
+            padding: 9px 13px; border-color: #e6dfcf; border-radius: 12px; background: rgba(255, 254, 250, .97);
+            box-shadow: 0 2px 10px rgba(90, 70, 40, .10); animation: tell .32s ease;
+          }
+          .paper .hint { display: none; margin-top: 1px; font: calc(13px * var(--scale, 1))/1.4 -apple-system, sans-serif; color: #8a8272; }
+          .paper .told .hint { display: block; }
+          .paper .card .hint { margin: 0; font: calc(16px * var(--scale, 1))/1.45 ui-serif, serif; color: #9e4a29; }
+          .paper .card.quiet .hint { color: #6f6858; }
+          .paper .hint .katex-display { margin: .4em 0 .1em; }
+          @keyframes tell { from { opacity: 0 } }
+          @media (prefers-reduced-motion: reduce) { .paper .chip { transition: none; animation: none !important; } }
         </style>
         <script src="katex.min.js"></script>
         </head>
@@ -190,8 +231,8 @@ struct ChipBoard: UIViewRepresentable {
           const nodes = new Map();
           let lastPositions = {};
           \(MathText.script)
-          async function render(chips, dark, scale) {
-            document.body.className = dark ? 'dark' : '';
+          async function render(chips, dark, scale, look) {
+            document.body.className = (dark ? 'dark ' : '') + look;
             document.body.style.setProperty('--scale', scale);
             const wanted = new Set(chips.map(chip => chip.id));
             for (const [id, node] of nodes) if (!wanted.has(id)) { node.remove(); nodes.delete(id); }
@@ -209,7 +250,8 @@ struct ChipBoard: UIViewRepresentable {
               if (node.dataset.key === key) continue;
               node.dataset.key = key;
               const text = node.firstChild;
-              if (chip.state === 'reading') text.textContent = 'Reading…';
+              if (chip.state === 'card') text.textContent = '';
+              else if (chip.state === 'reading') text.textContent = 'Reading…';
               else if (chip.state === 'failed') text.textContent = 'Could not read this';
               else if (!chip.latex.trim()) text.textContent = 'Nothing found';
               else katex.render(chip.latex, text, { throwOnError: false, strict: false });
@@ -225,7 +267,8 @@ struct ChipBoard: UIViewRepresentable {
               if (hint.scrollWidth > hint.clientWidth) hint.classList.add('long');
               text.style.fontSize = '';
               const note = /noted/.test(node.className) ? 23 : 0, width = text.getBoundingClientRect().width - note;
-              const room = node.clientWidth - 20 - (/correct|wrong|incomplete|misread/.test(node.className) ? 24 : 0) - note;
+              const sign = look !== 'paper' && /correct|wrong|incomplete|misread/.test(node.className) ? 24 : 0;
+              const room = node.clientWidth - 20 - sign - note;
               if (width > room) text.style.fontSize = Math.max(0.6, room / width) + 'em';
               const box = node.getBoundingClientRect();
               sizes[id] = [Math.ceil(box.width), Math.ceil(box.height)];
@@ -265,6 +308,7 @@ struct ChipTapCatcher: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.controller = canvas
         context.coordinator.targets = targets
         context.coordinator.onTap = onTap
         if let canvasView = canvas.canvasView { context.coordinator.attach(to: canvasView) }
@@ -274,6 +318,7 @@ struct ChipTapCatcher: UIViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        weak var controller: PencilCanvasController?
         var targets: [(id: UInt64, frame: CGRect)] = []
         var onTap: (UInt64) -> Void = { _ in }
         private lazy var tap: UITapGestureRecognizer = {
@@ -296,7 +341,9 @@ struct ChipTapCatcher: UIViewRepresentable {
         private func equation(at point: CGPoint) -> UInt64? { targets.first { $0.frame.contains(point) }?.id }
 
         func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            equation(at: touch.location(in: recognizer.view)) != nil
+            guard equation(at: touch.location(in: recognizer.view)) != nil else { return false }
+            controller?.fingerLandedOnTarget()
+            return true
         }
 
         @objc private func tapped() {

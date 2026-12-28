@@ -7,14 +7,18 @@ enum ChipLayout {
         let id: UInt64
         let equation: CGRect
         let size: CGSize
+        /// Behind the equation is the natural place, not below it.
+        var isBeside = false
     }
 
     private static let cell: CGFloat = 8
     private static let gap: CGFloat = 10
     private static let edge: CGFloat = 6
 
-    /// - Parameter items: In order of priority; earlier chips choose first.
-    static func place(_ items: [Item], around objects: [PageObject], in page: CGSize) -> [UInt64: CGRect] {
+    /// - Parameters:
+    ///   - items: In order of priority; earlier chips choose first.
+    ///   - marks: What else is on the page and should stay visible.
+    static func place(_ items: [Item], around objects: [PageObject], and marks: [CGRect] = [], in page: CGSize) -> [UInt64: CGRect] {
         guard page.width > 0, page.height > 0 else { return [:] }
         var taken = Occupancy(page: page, cell: cell)
         for object in objects {
@@ -24,6 +28,7 @@ enum ChipLayout {
             case .equation, .text, .drawing: taken.mark(object.bounds)
             }
         }
+        marks.forEach { taken.mark($0) }
         let equations = objects.filter { $0.kind == .equation }
         var result: [UInt64: CGRect] = [:]
         for item in items {
@@ -34,6 +39,10 @@ enum ChipLayout {
             result[item.id] = frame
         }
         return result
+    }
+
+    static func covers(_ chips: [UInt64: CGRect], _ ink: [CGRect]) -> Bool {
+        ink.contains { stroke in chips.values.contains { $0.intersects(stroke.insetBy(dx: -1, dy: -1)) } }
     }
 
     private static func best(for item: Item, _ others: [CGRect], _ taken: Occupancy, _ page: CGSize) -> CGRect {
@@ -51,9 +60,14 @@ enum ChipLayout {
         for corner in corners {
             let frame = CGRect(x: min(max(corner.x, edge), right), y: min(max(corner.y, edge), bottom),
                                width: size.width, height: size.height)
-            // Below is the natural place, then beside, then above.
-            var cost = frame.gap(to: target) + abs(frame.minX - target.minX) * 0.1
-            if frame.maxY <= target.minY { cost += 12 } else if frame.minY < target.maxY { cost += 6 }
+            var cost = frame.gap(to: target)
+            if item.isBeside, frame.minX >= target.maxX {
+                cost += abs(frame.midY - target.midY) * 0.3
+            } else {
+                // Below is the natural place, then beside, then above.
+                cost += abs(frame.minX - target.minX) * 0.1 + (item.isBeside ? 40 : 0)
+                if frame.maxY <= target.minY { cost += 12 } else if frame.minY < target.maxY { cost += 6 }
+            }
             guard cost < lowest else { continue }
             // Beside another line, the chip would seem to belong to that one, unless it nearly touches its own.
             let own = sharedHeight(frame, target)

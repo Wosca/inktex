@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import InkTeX
 
@@ -254,6 +255,32 @@ final class PageSessionTests: XCTestCase {
         }
         await wait("review") { session.review.mistakes == 1 }
         XCTAssertTrue(session.review.isFinal)
+    }
+
+    func testMarksStayWhileANewLineIsRead() async {
+        let session = await makeSession(idle: 150)
+        let slip = writeASlip()
+        session.strokesChanged(slip)
+        await wait("review") { session.review.mistakes == 1 }
+        var seen = Set<Int>()
+        let watching = session.$review.sink { seen.insert($0.mistakes) }
+        session.strokesChanged(slip + [boxStroke(900, 0)])
+        await wait("new line") { session.content.equations.count == 3 && session.review.isFinal }
+        XCTAssertEqual(seen, [1])
+        watching.cancel()
+    }
+
+    func testNewInkIsKnownUntilThePageIsAnalysed() async {
+        let session = await makeSession(settle: 60)
+        session.strokesChanged([a])
+        await wait("first line") { session.content.equations.count == 1 }
+        XCTAssertEqual(session.freshInk, [])
+        session.strokesChanged([a, b])
+        XCTAssertEqual(session.freshInk, [[b].bounds])
+        XCTAssertTrue(ChipLayout.covers([1: [b].bounds.offsetBy(dx: 5, dy: 0)], session.freshInk))
+        XCTAssertFalse(ChipLayout.covers([1: [a].bounds], session.freshInk))
+        await wait("second line") { session.content.equations.count == 2 }
+        XCTAssertEqual(session.freshInk, [])
     }
 
     func testWithoutRecognizerThePageIsStillGrouped() async {

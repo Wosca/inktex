@@ -8,6 +8,8 @@ struct MathText: View {
         case plain
         /// The tutor's handwriting: its ink on the paper.
         case note
+        /// How the ink was read: small, and one line for each.
+        case reading
     }
 
     let text: String
@@ -19,7 +21,7 @@ struct MathText: View {
     @State private var height: CGFloat = 24
 
     var body: some View {
-        MathTextWeb(text: text, look: look, isDark: colorScheme == .dark, fontSize: fontSize, height: $height)
+        MathTextWeb(text: text, look: look, isDark: colorScheme == .dark, fontSize: fontSize * (look == .reading ? 0.82 : 1), height: $height)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .accessibilityElement()
@@ -29,11 +31,22 @@ struct MathText: View {
     /// Writes such a text into a node of a page that has KaTeX.
     static let script = """
       function writeMath(node, text) {
-        const parts = text.split(/(\\$\\$[^$]*\\$\\$|\\$[^$]*\\$)/).filter(part => part);
+        const parts = text.split(/(\\$\\$[^$]*\\$\\$|\\$[^$]*\\$|\\n)/).filter(part => part);
+        let formula = null;  // the one just before, if it stands in the line
         node.replaceChildren(...parts.map(part => {
+          if (part === '\\n') { formula = null; return document.createElement('br'); }
           const span = document.createElement('span'), isDisplay = part.startsWith('$$');
-          if (part[0] === '$') katex.render(part.replaceAll('$', ''), span, { displayMode: isDisplay, throwOnError: false, strict: false });
-          else span.textContent = part;
+          if (part[0] === '$') {
+            katex.render(part.replaceAll('$', ''), span, { displayMode: isDisplay, throwOnError: false, strict: false });
+            formula = isDisplay ? null : span;
+            return span;
+          }
+          // A line may break behind a formula, which would leave its full stop alone on the next one. So the last piece of
+          // the formula, which stays together, takes it in.
+          const stop = part.match(/^[.,;:!?)]+/), pieces = stop && formula ? formula.querySelectorAll('.base') : [];
+          if (pieces.length) pieces[pieces.length - 1].append(stop[0]);
+          span.textContent = pieces.length ? part.slice(stop[0].length) : part;
+          formula = null;
           return span;
         }));
       }
@@ -123,6 +136,8 @@ private struct MathTextWeb: UIViewRepresentable {
       .dark #text { color: #f3f4f6; }
       .note #text { font-family: ui-serif, serif; color: #9e4a29; }
       .note.dark #text { color: #e38c66; }
+      .reading #text { color: #6b7280; }
+      .reading.dark #text { color: #a1a7b3; }
       .katex { font-size: 1.08em; }
       .katex-display { margin: 0.35em 0; }
     </style>

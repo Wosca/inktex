@@ -14,10 +14,15 @@ struct PageReview: Equatable, Sendable {
     private(set) var isFinal = false
     /// The equations as they were checked, by id, and the pieces of working they form.
     private var checked: [UInt64: String] = [:]
-    private var columns: [[UInt64]] = []
+    private(set) var columns: [[UInt64]] = []
+    /// Lines that begin something new, although they stand below another line.
+    private(set) var starts: Set<UInt64> = []
+    /// Lines without a mark that no marked line carries on from. Check has to say something about them.
+    private(set) var unjudged: Set<UInt64> = []
 
     /// Lines below others that nothing was said about.
-    var undecided: Int { columns.reduce(0) { $0 + $1.dropFirst().filter { marks[$0] == nil }.count } }
+    var undecided: Int { columns.reduce(0) { $0 + $1.dropFirst().filter { marks[$0] == nil && !starts.contains($0) }.count } }
+    var correct: Int { count(.correct) }
     var mistakes: Int { count(.wrong) }
     var warnings: Int { count(.incomplete) }
     var misreadings: Int { count(.misread) }
@@ -35,7 +40,7 @@ struct PageReview: Equatable, Sendable {
         checked = Self.texts(content)
         let struckOut = Set(content.relations.filter { $0.kind == .strikes }.map(\.to))
         let ready = objects.indices.filter { i in
-            objects[i].kind == .equation && !struckOut.contains(i) && (objects[i].edit != nil || objects[i].refined.map { $0.confidence > 0.4 } == true)
+            objects[i].kind == .equation && !struckOut.contains(i) && objects[i].isReadWell
         }
         // Axes and curves may be classed as nearly anything but writing.
         let ink = objects.filter { $0.kind != .equation && $0.kind != .text }.flatMap(\.strokes)
@@ -53,7 +58,11 @@ struct PageReview: Equatable, Sendable {
             guard !Task.isCancelled else { return }
             let read = column.map { isReady.contains($0) ? objects[$0].line : nil }
             columns.append(column.map { objects[$0].id })
-            for (line, mark) in zip(column, checker.check(read)) {
+            let found = checker.check(read)
+            let working = Working(read, found) { checker.check([$0])[0]?.level == .wrong }
+            starts.formUnion(working.starts.map { objects[column[$0]].id })
+            unjudged.formUnion(working.unjudged.map { objects[column[$0]].id })
+            for (line, mark) in zip(column, found) {
                 marks[objects[line].id] = mark
                 if let origin = mark?.follows, column.indices.contains(origin) { origins[objects[line].id] = objects[column[origin]].id }
             }
@@ -78,6 +87,8 @@ struct PageReview: Equatable, Sendable {
         result.marks = marks.filter { ids.contains($0.key) }
         result.origins = origins.filter { ids.contains($0.key) && ids.contains($0.value) }
         result.ghosts = ghosts.filter { ids.contains($0.id) }
+        result.starts = starts.intersection(ids)
+        result.unjudged = unjudged.intersection(ids)
         if texts.isEmpty { result.graphs = [] }
         return result
     }
@@ -123,7 +134,10 @@ struct PageReview: Equatable, Sendable {
     }
 }
 
-private extension PageObject {
+extension PageObject {
+    /// Sure enough to be checked. A slip in anything less would be the reader's.
+    var isReadWell: Bool { edit != nil || refined.map { $0.confidence > 0.4 } == true }
+
     /// What the checker reads. The user's own text has no other readings.
     var line: MathLine { MathLine(latex: latex ?? "", alternatives: edit == nil ? refined?.alternatives ?? [] : []) }
 }

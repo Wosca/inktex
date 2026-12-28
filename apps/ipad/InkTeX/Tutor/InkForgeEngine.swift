@@ -126,12 +126,15 @@ final class InkForgeORTBackend: InkForgeStepBackend {
 final class InkForgeEngine: ObservableObject {
     enum Status: Equatable {
         case missing
+        /// Not loaded, because nobody asked for handwritten explanations.
+        case installed
         case loading
         case ready(String)
         case failed(String)
     }
 
     @Published private(set) var status: Status = .missing
+    private var isWanted = false
     @Published private(set) var bundleDirectory: URL?
 
     private let queue = DispatchQueue(label: "com.wosca.inktex.inkforge", qos: .userInitiated)
@@ -222,6 +225,23 @@ final class InkForgeEngine: ObservableObject {
         return candidates.first { fm.fileExists(atPath: $0.appendingPathComponent(InkForgeManifest.fileName).path) }
     }
 
+    var isInstalled: Bool { status != .missing }
+
+    /// Loads the model if handwritten explanations are wanted, and otherwise frees it and only looks whether it is there.
+    func prepare(isWanted: Bool = TutorPreferences.handwritten()) {
+        self.isWanted = isWanted
+        if isWanted { return load() }
+        guard status != .loading else { return }
+        runtime = nil
+        bundleDirectory = Self.locateBundle()
+        status = bundleDirectory == nil ? .missing : .installed
+    }
+
+    /// Returns at once unless the model is loading.
+    func finishLoading() async {
+        for await status in $status.values where status != .loading { return }
+    }
+
     func load() {
         guard runtime == nil, status != .loading else { return }
         guard let dir = Self.locateBundle() else {
@@ -243,6 +263,8 @@ final class InkForgeEngine: ObservableObject {
             case .failure(let error):
                 self.status = .failed(error.localizedDescription)
             }
+            // Switched off in the meantime.
+            if !self.isWanted { self.prepare(isWanted: false) }
         }
     }
 
@@ -261,7 +283,7 @@ final class InkForgeEngine: ObservableObject {
         }
         runtime = nil
         status = .missing
-        load()
+        prepare()
     }
 
     var isReady: Bool { if case .ready = status { return true } else { return false } }

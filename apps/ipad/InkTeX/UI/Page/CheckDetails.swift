@@ -13,7 +13,7 @@ extension CheckMark {
     }
 
     /// What stands under the reading of the line.
-    var remark: String? { follows != nil && level == .correct ? "This step is right, but it builds on the slip above." : hint }
+    var remark: String? { follows != nil && level == .correct ? "Right, but it builds on the slip above." : hint }
 
     /// How its chip differs from others of its level.
     var style: String { level != .correct ? "" : follows != nil ? "follows" : note != nil ? "noted" : "" }

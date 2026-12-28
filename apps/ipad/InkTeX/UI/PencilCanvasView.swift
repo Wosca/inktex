@@ -51,6 +51,11 @@ public final class PencilCanvasController: ObservableObject {
     var onPenDown: () -> Void = {}
     var onPenUp: () -> Void = {}
 
+    /// A finger just came down on something that can be tapped. PencilKit reports that as the start of a stroke, too.
+    var isTapLikely: Bool { targetTouch.map { $0.duration(to: .now) < .milliseconds(400) } ?? false }
+    private var targetTouch: ContinuousClock.Instant?
+    func fingerLandedOnTarget() { targetTouch = .now }
+
     /// PencilKit may resample the path of a stroke it did not record itself, so the points of added strokes are kept.
     private struct AddedStroke {
         let points: [RawStrokePoint]
@@ -60,6 +65,8 @@ public final class PencilCanvasController: ObservableObject {
     private var partialLayer: CAShapeLayer?
 
     static let penWidth: CGFloat = 3.5
+    /// PencilKit turns black into white in Dark Mode, but not `.label`, which it would turn twice.
+    var penColor = UIColor.black
 
     public init() {}
 
@@ -136,9 +143,7 @@ public final class PencilCanvasController: ObservableObject {
         let canvas = InkCanvas()
         canvas.backgroundColor = .clear
         canvas.isOpaque = false
-        // Always pass Light Mode .black: PencilKit automatically inverts it to white in Dark Mode.
-        // Passing .label (white in Dark Mode) caused PencilKit to double-invert it back to black!
-        canvas.tool = PKInkingTool(.pen, color: .black, width: Self.penWidth)
+        canvas.tool = PKInkingTool(.pen, color: penColor, width: Self.penWidth)
         canvas.alwaysBounceVertical = false
         canvas.alwaysBounceHorizontal = false
         canvas.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (canvas: InkCanvas, _) in canvas.scheduleRedraw() }
@@ -167,7 +172,7 @@ public final class PencilCanvasController: ObservableObject {
             }
             let path = PKStrokePath(controlPoints: points, creationDate: Date(timeIntervalSince1970: start / 1000))
             addedStrokes[path.creationDate] = AddedStroke(points: stroke.points, pathCount: path.count)
-            return PKStroke(ink: PKInk(.pen, color: .black), path: path)
+            return PKStroke(ink: PKInk(.pen, color: penColor), path: path)
         }
         let canvas = canvas()
         canvas.drawing = PKDrawing(strokes: canvas.drawing.strokes + added)
@@ -193,7 +198,7 @@ public final class PencilCanvasController: ObservableObject {
             layer.lineCap = .round
             layer.lineJoin = .round
             layer.zPosition = 1
-            layer.strokeColor = UIColor.label.resolvedColor(with: canvas.traitCollection).cgColor
+            layer.strokeColor = (penColor == .black ? UIColor.label : penColor).resolvedColor(with: canvas.traitCollection).cgColor
             canvas.layer.addSublayer(layer)
             partialLayer = layer
         }

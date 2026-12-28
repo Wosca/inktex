@@ -35,7 +35,7 @@ struct PageOverlay: View, Equatable {
         Canvas { context, _ in
             if showsOutlines {
                 for object in content.objects where !isGraphInk(object) { draw(object, in: context) }
-                for relation in content.relations where !isGraphInk(content.objects[relation.from]) && !isGraphInk(content.objects[relation.to]) {
+                for relation in content.relations where !isGraphInk(content.objects[relation.from]) && !isGraphInk(content.objects[relation.to]) && !isBetweenExercises(relation) {
                     draw(relation, in: context)
                 }
             }
@@ -45,6 +45,11 @@ struct PageOverlay: View, Equatable {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// The page model takes any line below another for its next step. The checker knows better where something new begins.
+    private func isBetweenExercises(_ relation: PageContent.Relation) -> Bool {
+        relation.kind == .nextStep && review.starts.contains(content.objects[relation.to].id)
     }
 
     /// Axes and curves. Outlines would only clutter a graph.
