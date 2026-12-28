@@ -20,6 +20,7 @@ import InkTeXCAS
 // --pace 20      microseconds that every look at the clock takes, in place of the real time (debug builds)
 // --time         adds how long each page took, and the quantiles at the end
 // --read         only tells which lines can be read
+// --prepare      builds all tables before the first page, as the app does
 
 let milliseconds = CommandLine.arguments.firstIndex(of: "--budget").flatMap { CommandLine.arguments.dropFirst($0 + 1).first.flatMap(Double.init) }
 let isTiming = CommandLine.arguments.contains("--time"), isShort = CommandLine.arguments.contains("--short"), showsAll = CommandLine.arguments.contains("--all")
@@ -30,6 +31,7 @@ func run() {
     #if DEBUG
     if let at = CommandLine.arguments.firstIndex(of: "--pace"), let pace = CommandLine.arguments.dropFirst(at + 1).first.flatMap(UInt64.init) { Deadline.pace = pace * 1000 }
     #endif
+    if CommandLine.arguments.contains("--prepare") { StepChecker.prepare() }
     var times: [Double] = [], checked = 0, failed = 0
     setvbuf(stdout, nil, _IOLBF, 0)
     while var text = readLine() {

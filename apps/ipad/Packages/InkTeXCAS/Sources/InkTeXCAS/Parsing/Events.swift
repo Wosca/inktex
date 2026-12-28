@@ -59,9 +59,10 @@ enum Events {
         return !found.isEmpty && !(found.allSatisfy { $0 == "|" } && found.count > 1) || inside.contains { Relation(rawValue: $0) != nil }
     }
 
-    /// `A` and `\bar{X}`, but `P(x)` and `P(X)` are polynomials, and `P(V)` is more likely the pressure for a volume.
+    /// `A`, `+` and `\bar{X}`, but `P(x)` and `P(X)` are polynomials, and `P(V)` is more likely the pressure for a volume.
     private static func isLetter(_ inside: ArraySlice<String>) -> Bool {
         let text = inside.joined()
+        if ChanceParser.testResult(text) != nil { return true }
         var name = text
         for end in ["\\prime", "^{\\prime}", "^{c}", "^{C}", "^c", "^{\\complement}"] where name.hasSuffix(end) { name.removeLast(end.count) }
         for bar in ["\\bar{", "\\overline{"] where name.hasPrefix(bar) && name.hasSuffix("}") { name = String(name.dropFirst(bar.count).dropLast()) }

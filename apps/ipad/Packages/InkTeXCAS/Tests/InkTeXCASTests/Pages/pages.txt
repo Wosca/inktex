@@ -4795,3 +4795,28 @@ w :: e^{2\pi i}=-1 ## $e^{i\varphi}=\cos\varphi+i\sin\varphi$
 -- :: M=xy ;; E[W_t^1]=E[W_t^2]=0
 -- :: M=xy ;; E[X_1]=E[X_2]=0
 --- :: E[X_1]=2 ;; E[X_2]=3 ;; E[X_1+X_2]=6
+# The results of a test, and complex numbers that turn up in the second line
+---cw :: P(D)=0.01 ;; P(+|D)=0.95 ;; P(+|\overline{D})=0.1 ;; P(+)=0.95\cdot0.01+0.1\cdot0.99=0.1085 ;; P(D|+)=\frac{0.95}{0.1085}\approx8.76 ## A chance is at most $1$
+---cc :: P(D)=0.01 ;; P(+|D)=0.95 ;; P(+|\overline{D})=0.1 ;; P(+)=0.95\cdot0.01+0.1\cdot0.99=0.1085 ;; P(D|+)=\frac{0.95\cdot0.01}{0.1085}\approx0.0876
+---cw :: P(D)=0.01 ;; P(T^+|D)=0.95 ;; P(T^+|\overline{D})=0.1 ;; P(T^+)=0.95\cdot0.01+0.1\cdot0.99=0.1085 ;; P(D|T^+)=\frac{0.95}{0.1085}\approx8.76 ## A chance is at most $1$
+w :: P(+)=0.95\cdot0.01+0.1\cdot0.99=0.1185 ## it is $0.1085$, not $0.1185$
+c :: P(D|+)=\frac{P(+|D)P(D)}{P(+)}
+c :: P(+)=P(+|D)P(D)+P(+|\overline{D})P(\overline{D})
+c :: P(+)=1-P(-)
+c :: P(D|+)=\frac{P(+\cap D)}{P(+)}
+w :: P(D|+)=\frac{P(+\cap D)}{P(D)} ## Divide by the chance of the condition
+w :: P(D|+)=P(+|D) ## the wrong way round
+-c :: P(+|D)=0.95 ;; P(-|D)=0.05
+-w :: P(+|D)=0.95 ;; P(-|D)=0.5 ## has to make $1$
+-c :: P(T^{+}|D)=0.95 ;; P(T^{-}|D)=0.05
+-w :: P(T^{+}|D)=0.95 ;; P(T^{-}|D)=0.95 ## has to make $1$
+-c :: z^3=-8 ;; z^3=8e^{i\pi}
+-cc :: z^3=-8 ;; z^3=8e^{i\pi} ;; z=2e^{i(\pi+2k\pi)/3}
+-w :: z^3=-8 ;; z^3=8e^{i\pi/2} ## The line above has $-8$ here
+-c :: z^3=-8 ;; z^3=8(\cos\pi+i\sin\pi)
+-c :: x^3=-8 ;; x^3=8e^{i\pi}
+-c :: z^3=-8 ;; z^3=(2e^{i\pi/3})^3
+-c :: z^3=8 ;; z^3=8e^{2\pi i}
+-w :: z^3=8 ;; z^3=8e^{\pi i} ## not $-8$
+-ccc :: z^2=-4 ;; z^2=4e^{i\pi} ;; z=\pm2e^{i\pi/2} ;; z=\pm 2i
+-cc :: z^2+4=0 ;; (z-2i)(z+2i)=0 ;; z=\pm2i

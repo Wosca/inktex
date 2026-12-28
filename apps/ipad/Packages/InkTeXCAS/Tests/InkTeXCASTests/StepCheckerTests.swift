@@ -2,6 +2,17 @@ import XCTest
 import InkTeXCAS
 
 final class StepCheckerTests: XCTestCase {
+    /// The app calls it when it starts, maybe while a page is checked already.
+    func testPreparingChangesNoMarks() {
+        let page = ["2(x+3)=10", "2x+6=10", "2x=16"].map { MathLine(latex: $0) }
+        let marks = StepChecker().check(page)
+        DispatchQueue.concurrentPerform(iterations: 4) { i in
+            StepChecker.prepare()
+            XCTAssertEqual(StepChecker().check(page), marks, "\(i)")
+        }
+        XCTAssertEqual(marks.map(\.?.level), [nil, .correct, .wrong])
+    }
+
     /// One letter per line: c correct, w wrong, i incomplete, - nothing to say.
     private func assert(_ lines: [String], _ marks: String, _ hint: String? = nil, line: UInt = #line) {
         let checker = StepChecker(milliseconds: Page.patience)

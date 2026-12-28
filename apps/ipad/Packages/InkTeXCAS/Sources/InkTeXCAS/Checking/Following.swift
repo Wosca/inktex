@@ -133,8 +133,8 @@ extension Judge {
             // y = \pm\sqrt{x}, or several equations at once
             return several(old, new)
         }
-        // Values such as 2i are no real ones.
-        if old.exprs.contains(where: \.isComplex), let overlap = solver.overlap(old, new, x) {
+        // Values such as 2i are no real ones. z^{3} = 8e^{i\pi} after z^{3} = -8 has i only in the second line.
+        if old.exprs.contains(where: \.isComplex) || !isSolved(new) && old.chain?.isEquation == true && new.chain?.isEquation == true && new.exprs.contains(where: \.isComplex), let overlap = solver.overlap(old, new, x) {
             return overlap == .same ? .same : overlap == .different || isSolved(new) ? .different : overlap == .wider ? .wider([]) : .narrower([])
         }
         // (2\sin x-1)(\sin x+1) = 0 after 2\sin^{2}x+3\sin x-2 = 0
